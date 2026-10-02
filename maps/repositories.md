@@ -15,6 +15,7 @@ authority.
 | `projectkoios-api` | `github.com/eragasa/projectkoios-api` | HTTP API and runtime boundary |
 | `projectkoios-courses` | `github.com/eragasa/projectkoios-courses` | Course-related functionality and content |
 | `projectkoios-ingestion` | `github.com/eragasa/projectkoios-ingestion` | Source ingestion and document processing |
+| `projectkoios-laptop` | `github.com/eragasa/projectkoios-laptop` | Private laptop reproducibility and deployment overlay; no live state |
 | `projectkoios-obsidian` | `github.com/eragasa/projectkoios-obsidian` | Obsidian integration and vault management |
 | `projectkoios-references` | `github.com/eragasa/projectkoios-references` | References and citations |
 | `projectkoios-research` | `github.com/eragasa/projectkoios-research` | Research-portfolio identity, discovery, and external-project relationships |
