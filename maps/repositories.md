@@ -17,11 +17,27 @@ authority.
 | `projectkoios-ingestion` | `github.com/eragasa/projectkoios-ingestion` | Source ingestion and document processing |
 | `projectkoios-laptop` | `github.com/eragasa/projectkoios-laptop` | Private laptop reproducibility and deployment overlay; no live state |
 | `projectkoios-obsidian` | `github.com/eragasa/projectkoios-obsidian` | Obsidian integration and vault management |
+| `projectkoios-optimization` | `github.com/eragasa/projectkoios-optimization` | Reusable mathematical optimization and numerical-method contracts under `projectkoios.numerics` |
 | `projectkoios-references` | `github.com/eragasa/projectkoios-references` | References and citations |
 | `projectkoios-research` | `github.com/eragasa/projectkoios-research` | Research-portfolio identity, discovery, and external-project relationships |
 | `projectkoios-search` | `github.com/eragasa/projectkoios-search` | Search and indexing |
 | `projectkoios-web` | `github.com/eragasa/projectkoios-web` | Browser interface |
 | `projectkoios-workflow` | `github.com/eragasa/projectkoios-workflow` | Reusable workflow execution |
+
+## Ownership routing
+
+`projectkoios-optimization` owns reusable mathematical numerics in the
+`projectkoios.numerics` namespace. Route reusable linear algebra,
+finite-periodic numerical geometry, gauge and frame transport numerics,
+fitting, selection, assignment, sampling, root-finding, and numerical
+inference contracts there after capability-specific review.
+
+Each consuming domain owner retains responsibility for scientific units,
+model meaning, domain thresholds, evidence interpretation, acceptance, and
+publication claims. `ksdft2effmass` is one consumer and has no exclusive claim
+to physical or scientific interpretation; routing one of its reusable
+numerical mechanisms does not transfer that interpretation to
+`projectkoios-optimization`.
 
 The following sibling directories may exist but are not Git repositories:
 
