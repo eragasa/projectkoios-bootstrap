@@ -61,6 +61,39 @@ def _tab_created(command: tuple[str, ...]) -> subprocess.CompletedProcess[str]:
     )
 
 
+def _tabs_listed(
+    command: tuple[str, ...],
+    tabs: list[dict[str, object]] | None = None,
+) -> subprocess.CompletedProcess[str]:
+    return _completed(
+        command,
+        stdout=json.dumps(
+            {
+                "id": "cli:tab:list",
+                "result": {
+                    "type": "tab_list",
+                    "tabs": [] if tabs is None else tabs,
+                },
+            }
+        ),
+    )
+
+
+def _panes_listed(
+    command: tuple[str, ...],
+    panes: list[dict[str, object]],
+) -> subprocess.CompletedProcess[str]:
+    return _completed(
+        command,
+        stdout=json.dumps(
+            {
+                "id": "cli:pane:list",
+                "result": {"type": "pane_list", "panes": panes},
+            }
+        ),
+    )
+
+
 def test_open_runs_named_pi_in_new_herdr_tab(tmp_path: Path) -> None:
     root = _repository(tmp_path)
     calls: list[tuple[str, ...]] = []
@@ -73,6 +106,17 @@ def test_open_runs_named_pi_in_new_herdr_tab(tmp_path: Path) -> None:
         if command[1:] == ("--version",):
             return _completed(command, stdout="herdr 0.9.5\n")
         calls.append(command)
+        if command[1:3] == ("tab", "list"):
+            return _tabs_listed(
+                command,
+                [
+                    {
+                        "tab_id": "w1:tExisting",
+                        "workspace_id": "w1",
+                        "label": "projectkoios-example:other-task",
+                    }
+                ],
+            )
         if command[1:3] == ("tab", "create"):
             return _tab_created(command)
         return _completed(command)
@@ -89,6 +133,13 @@ def test_open_runs_named_pi_in_new_herdr_tab(tmp_path: Path) -> None:
     assert launch.tab_id == "w1:tA"
     assert launch.pane_id == "w1:pA"
     assert calls == [
+        (
+            "/test/bin/herdr",
+            "tab",
+            "list",
+            "--workspace",
+            "w1",
+        ),
         (
             "/test/bin/herdr",
             "tab",
@@ -125,6 +176,8 @@ def test_no_focus_is_explicit(tmp_path: Path) -> None:
         if command[1:] == ("--version",):
             return _completed(command, stdout="herdr 0.9.5\n")
         calls.append(command)
+        if command[1:3] == ("tab", "list"):
+            return _tabs_listed(command)
         if command[1:3] == ("tab", "create"):
             return _tab_created(command)
         return _completed(command)
@@ -137,7 +190,7 @@ def test_no_focus_is_explicit(tmp_path: Path) -> None:
 
     spawner.open(RepositorySessionRequest(root, "task", focus=False))
 
-    assert calls[0][-1] == "--no-focus"
+    assert calls[1][-1] == "--no-focus"
 
 
 def test_environment_preflight_fails_closed() -> None:
@@ -185,6 +238,102 @@ def test_version_mismatch_stops_before_tab_creation() -> None:
         )
 
     assert calls == [("/test/bin/herdr", "--version")]
+
+
+def test_exact_named_session_stops_before_tab_creation(tmp_path: Path) -> None:
+    root = _repository(tmp_path)
+    calls: list[tuple[str, ...]] = []
+
+    def run(
+        command: tuple[str, ...],
+        _environment: object,
+        _timeout: float,
+    ) -> subprocess.CompletedProcess[str]:
+        calls.append(command)
+        if command[1:3] == ("tab", "list"):
+            return _tabs_listed(
+                command,
+                [
+                    {
+                        "tab_id": "w1:tExisting",
+                        "workspace_id": "w1",
+                        "label": "projectkoios-example:task",
+                    }
+                ],
+            )
+        if command[1:3] == ("pane", "list"):
+            return _panes_listed(
+                command,
+                [
+                    {
+                        "pane_id": "w1:pExisting",
+                        "tab_id": "w1:tExisting",
+                        "workspace_id": "w1",
+                        "cwd": str(root.resolve()),
+                    }
+                ],
+            )
+        raise AssertionError(f"unexpected mutation: {command}")
+
+    spawner = RepositorySessionSpawner(
+        Path("/test/bin/herdr"),
+        Path("/test/bin/pi"),
+        {"HERDR_WORKSPACE_ID": "w1"},
+        run,
+    )
+
+    with pytest.raises(
+        RepositorySessionError,
+        match="repository session already exists",
+    ) as raised:
+        spawner.open(RepositorySessionRequest(root, "task"))
+
+    message = str(raised.value)
+    assert "w1:tExisting" in message
+    assert "w1:pExisting" in message
+    assert str(root.resolve()) in message
+    assert [command[1:3] for command in calls] == [
+        ("tab", "list"),
+        ("pane", "list"),
+    ]
+
+
+def test_matching_tab_without_valid_pane_evidence_fails_closed(
+    tmp_path: Path,
+) -> None:
+    root = _repository(tmp_path)
+    calls: list[tuple[str, ...]] = []
+
+    def run(
+        command: tuple[str, ...],
+        _environment: object,
+        _timeout: float,
+    ) -> subprocess.CompletedProcess[str]:
+        calls.append(command)
+        if command[1:3] == ("tab", "list"):
+            return _tabs_listed(
+                command,
+                [
+                    {
+                        "tab_id": "w1:tExisting",
+                        "workspace_id": "w1",
+                        "label": "projectkoios-example:task",
+                    }
+                ],
+            )
+        return _panes_listed(command, [])
+
+    spawner = RepositorySessionSpawner(
+        Path("/test/bin/herdr"),
+        Path("/test/bin/pi"),
+        {"HERDR_WORKSPACE_ID": "w1"},
+        run,
+    )
+
+    with pytest.raises(RepositorySessionError, match="omitted"):
+        spawner.open(RepositorySessionRequest(root, "task"))
+
+    assert len(calls) == 2
 
 
 @pytest.mark.parametrize("task", ["", "Upper", "two words", " leading", "a_b"])
@@ -238,7 +387,9 @@ def test_relative_or_unmarked_root_stops_before_herdr(tmp_path: Path) -> None:
     assert calls == []
 
 
-def test_invalid_tab_evidence_stops_before_run(tmp_path: Path) -> None:
+def test_invalid_tab_list_evidence_stops_before_creation(
+    tmp_path: Path,
+) -> None:
     root = _repository(tmp_path)
     calls: list[tuple[str, ...]] = []
 
@@ -277,6 +428,8 @@ def test_other_workspace_evidence_stops_before_pane_run(
         if command[1:] == ("--version",):
             return _completed(command, stdout="herdr 0.9.5\n")
         calls.append(command)
+        if command[1:3] == ("tab", "list"):
+            return _tabs_listed(command)
         return _completed(
             command,
             stdout=json.dumps(
@@ -301,7 +454,7 @@ def test_other_workspace_evidence_stops_before_pane_run(
     ):
         spawner.open(RepositorySessionRequest(root, "task"))
 
-    assert len(calls) == 1
+    assert len(calls) == 2
 
 
 def test_executable_launcher_exposes_help() -> None:
@@ -344,6 +497,8 @@ def test_run_failure_preserves_new_tab_and_bounds_error(
         _timeout: float,
     ) -> subprocess.CompletedProcess[str]:
         calls.append(command)
+        if command[1:3] == ("tab", "list"):
+            return _tabs_listed(command)
         if command[1:3] == ("tab", "create"):
             return _tab_created(command)
         return _completed(command, returncode=9, stderr="x" * 1000)

@@ -14,9 +14,11 @@ repository or task. This candidate makes identity explicit at tab creation
 without adding a session registry or durable orchestration state.
 
 `scripts/open-repository-session` accepts one absolute Git worktree root and one
-lowercase kebab-case task slug. From a Herdr-managed coordinator pane, it asks
-Herdr to create a labeled tab in the current workspace and then runs the
-resolved Pi executable in its root pane as:
+lowercase kebab-case task slug. From a Herdr-managed coordinator pane, it first
+lists tabs in the inherited workspace. If the exact deterministic label already
+exists, it resolves that tab's pane evidence and stops. Otherwise it asks Herdr
+to create the labeled tab and then runs the resolved Pi executable in its root
+pane as:
 
 ```text
 pi --name <repository-directory-name>:<task-slug>
@@ -61,28 +63,34 @@ The launcher fails before tab creation when:
 - the repository root is relative, missing, not a Git worktree, or lacks
   `AGENTS.md`; or
 - the task slug or repository directory name cannot form the bounded session
-  name.
+  name;
+- current-workspace tab or pane evidence is malformed or ambiguous; or
+- the exact `<repository>:<task>` tab label already exists in that workspace.
 
+A duplicate error reports the existing tab, panes, and available cwd evidence.
 It validates the tab and root-pane IDs returned by Herdr before invoking
 `pane run`. Commands are passed as argument vectors without a shell. If
 `pane run` fails after successful tab creation, the command reports the exact
 new tab and pane and leaves them intact; it does not silently close or
 repurpose them.
 
-The launcher does not inspect other repositories, list sessions, send messages,
-close panes, install dependencies, write runtime state, or contact a remote.
+The launcher does not inspect other repositories or workspaces, list intercom
+sessions, send messages, close panes, install dependencies, write runtime state,
+or contact a remote.
 
 ## Validation and limits
 
-Python tests cover exact Herdr version, tab-create, and pane-run arguments,
-deterministic naming, focus behavior, environment and repository preflight,
-invalid tasks, malformed tab evidence, bounded failures, and preservation of a
-tab after run failure.
+Python tests cover exact Herdr version, tab-list, pane-list, tab-create, and
+pane-run arguments, deterministic naming, focus behavior, environment and
+repository preflight, exact duplicate rejection, malformed evidence, bounded
+failures, and preservation of a tab after run failure.
 A Node test exercises the actual Pi extension policy and registration handler.
 The pytest suite invokes that test when Node is available.
 
-The command establishes the name passed to Pi; it does not prove that Pi loaded
-successfully or that pi-intercom registered. The first scoped `list-cwd` and
-subsequent `send` or `ask` provide that live evidence. Automatic spawning can be
-reconsidered only after the installed integration supports and verifies an
-explicit session name.
+The duplicate observation and tab creation are separate Herdr commands. Another
+caller can create the same label between them; no persistent registry or atomic
+reservation is added. The command establishes the name passed to Pi, but does
+not prove that Pi loaded successfully or that pi-intercom registered. The first
+scoped `list-cwd` and subsequent `send` or `ask` provide that live evidence.
+Automatic spawning can be reconsidered only after the installed integration
+supports and verifies an explicit session name.

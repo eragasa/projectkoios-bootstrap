@@ -10,7 +10,7 @@ to implement, commit, or push it.
   behind a thin executable wrapper.
 - [x] **Ask:** [Add a Herdr version preflight](herdr-version-preflight/)
   before starting the coordinator or creating a repository tab.
-- [ ] **Ask:** [Prevent duplicate named sessions](prevent-duplicate-session-names/)
+- [x] **Ask:** [Prevent duplicate named sessions](prevent-duplicate-session-names/)
   before creating another `<repository>:<task>` tab.
 - [ ] **Ask:** [Add repository-session dry-run output](repository-session-dry-run/)
   without creating a tab or starting Pi.

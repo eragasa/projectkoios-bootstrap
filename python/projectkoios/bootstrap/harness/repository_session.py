@@ -77,6 +77,13 @@ class RepositorySessionLaunch:
 
 
 @dataclass(frozen=True, slots=True)
+class _ExistingRepositorySession:
+    tab_id: str
+    pane_ids: tuple[str, ...]
+    cwds: tuple[str, ...]
+
+
+@dataclass(frozen=True, slots=True)
 class RepositorySessionSpawner:
     """Open a Herdr tab and run Pi with a deterministic session name."""
 
@@ -165,6 +172,20 @@ class RepositorySessionSpawner:
             raise RepositorySessionError(
                 "HERDR_WORKSPACE_ID has an invalid format"
             )
+        existing = self._find_existing_sessions(
+            workspace_id=workspace_id,
+            session_name=session_name,
+        )
+        if existing:
+            evidence = "; ".join(
+                _format_existing_session(item) for item in existing
+            )
+            raise RepositorySessionError(
+                _bounded(
+                    f"repository session already exists: {session_name}; "
+                    f"{evidence}"
+                )
+            )
         create_arguments = [
             str(self.herdr_executable),
             "tab",
@@ -209,6 +230,46 @@ class RepositorySessionSpawner:
             pane_id=pane_id,
             herdr_executable=self.herdr_executable,
             pi_executable=self.pi_executable,
+        )
+
+    def _find_existing_sessions(
+        self,
+        *,
+        workspace_id: str,
+        session_name: str,
+    ) -> tuple[_ExistingRepositorySession, ...]:
+        tabs_result = self._invoke(
+            (
+                str(self.herdr_executable),
+                "tab",
+                "list",
+                "--workspace",
+                workspace_id,
+            ),
+            operation="tab list",
+        )
+        tab_ids = _parse_matching_tab_ids(
+            tabs_result.stdout,
+            expected_workspace_id=workspace_id,
+            session_name=session_name,
+        )
+        if not tab_ids:
+            return ()
+
+        panes_result = self._invoke(
+            (
+                str(self.herdr_executable),
+                "pane",
+                "list",
+                "--workspace",
+                workspace_id,
+            ),
+            operation="pane list",
+        )
+        return _parse_existing_sessions(
+            panes_result.stdout,
+            expected_workspace_id=workspace_id,
+            tab_ids=tab_ids,
         )
 
     def _invoke(
@@ -262,6 +323,139 @@ def _validate_task(task: str) -> str:
             "task must be a lowercase kebab-case slug of at most 64 characters"
         )
     return normalized
+
+
+def _parse_matching_tab_ids(
+    output: str,
+    *,
+    expected_workspace_id: str,
+    session_name: str,
+) -> tuple[str, ...]:
+    result = _parse_cli_result(output, operation="tab list")
+    if result.get("type") != "tab_list":
+        raise RepositorySessionError("Herdr tab list returned invalid evidence")
+    tabs = result.get("tabs")
+    if not isinstance(tabs, list):
+        raise RepositorySessionError("Herdr tab list returned invalid evidence")
+
+    seen: set[str] = set()
+    matching: list[str] = []
+    for tab in tabs:
+        if not isinstance(tab, dict):
+            raise RepositorySessionError(
+                "Herdr tab list returned invalid evidence"
+            )
+        tab_id = tab.get("tab_id")
+        workspace_id = tab.get("workspace_id")
+        label = tab.get("label")
+        if (
+            not isinstance(tab_id, str)
+            or _TAB_PATTERN.fullmatch(tab_id) is None
+            or tab_id in seen
+            or workspace_id != expected_workspace_id
+            or tab_id.partition(":")[0] != expected_workspace_id
+            or not isinstance(label, str)
+        ):
+            raise RepositorySessionError(
+                "Herdr tab list returned invalid evidence"
+            )
+        seen.add(tab_id)
+        if label == session_name:
+            matching.append(tab_id)
+    return tuple(sorted(matching))
+
+
+def _parse_existing_sessions(
+    output: str,
+    *,
+    expected_workspace_id: str,
+    tab_ids: tuple[str, ...],
+) -> tuple[_ExistingRepositorySession, ...]:
+    result = _parse_cli_result(output, operation="pane list")
+    if result.get("type") != "pane_list":
+        raise RepositorySessionError(
+            "Herdr pane list returned invalid evidence"
+        )
+    panes = result.get("panes")
+    if not isinstance(panes, list):
+        raise RepositorySessionError(
+            "Herdr pane list returned invalid evidence"
+        )
+
+    requested = set(tab_ids)
+    pane_ids_by_tab: dict[str, list[str]] = {
+        tab_id: [] for tab_id in tab_ids
+    }
+    cwds_by_tab: dict[str, set[str]] = {tab_id: set() for tab_id in tab_ids}
+    seen_panes: set[str] = set()
+    for pane in panes:
+        if not isinstance(pane, dict):
+            raise RepositorySessionError(
+                "Herdr pane list returned invalid evidence"
+            )
+        pane_id = pane.get("pane_id")
+        tab_id = pane.get("tab_id")
+        workspace_id = pane.get("workspace_id")
+        cwd = pane.get("cwd")
+        if (
+            not isinstance(pane_id, str)
+            or _PANE_PATTERN.fullmatch(pane_id) is None
+            or pane_id in seen_panes
+            or not isinstance(tab_id, str)
+            or _TAB_PATTERN.fullmatch(tab_id) is None
+            or workspace_id != expected_workspace_id
+            or pane_id.partition(":")[0] != expected_workspace_id
+            or tab_id.partition(":")[0] != expected_workspace_id
+            or (cwd is not None and not isinstance(cwd, str))
+        ):
+            raise RepositorySessionError(
+                "Herdr pane list returned invalid evidence"
+            )
+        seen_panes.add(pane_id)
+        if tab_id in requested:
+            pane_ids_by_tab[tab_id].append(pane_id)
+            if cwd:
+                cwds_by_tab[tab_id].add(cwd)
+
+    if any(not pane_ids_by_tab[tab_id] for tab_id in tab_ids):
+        raise RepositorySessionError(
+            "Herdr pane list omitted a matching tab's panes"
+        )
+    return tuple(
+        _ExistingRepositorySession(
+            tab_id=tab_id,
+            pane_ids=tuple(sorted(pane_ids_by_tab[tab_id])),
+            cwds=tuple(sorted(cwds_by_tab[tab_id])),
+        )
+        for tab_id in tab_ids
+    )
+
+
+def _parse_cli_result(output: str, *, operation: str) -> dict[str, Any]:
+    try:
+        payload: Any = json.loads(output)
+    except json.JSONDecodeError as error:
+        raise RepositorySessionError(
+            f"Herdr {operation} returned invalid JSON"
+        ) from error
+    if not isinstance(payload, dict):
+        raise RepositorySessionError(
+            f"Herdr {operation} returned invalid evidence"
+        )
+    result = payload.get("result", payload)
+    if not isinstance(result, dict):
+        raise RepositorySessionError(
+            f"Herdr {operation} returned invalid evidence"
+        )
+    return result
+
+
+def _format_existing_session(session: _ExistingRepositorySession) -> str:
+    panes = ",".join(session.pane_ids)
+    value = f"tab {session.tab_id}, panes {panes}"
+    if session.cwds:
+        value += ", cwd " + ",".join(session.cwds)
+    return value
 
 
 def _parse_tab_creation(

@@ -1,5 +1,15 @@
 # Prevent duplicate named repository sessions
 
+## Status
+
+Complete. The launcher lists tabs in the inherited workspace before creation,
+resolves matching tab and pane evidence, and rejects an exact active session
+name with its tab, pane, and available cwd details.
+
+The observation and later tab creation are separate Herdr commands, so another
+caller can still create the same label in between them. The launcher documents
+rather than conceals that remaining race.
+
 ## Ask
 
 Before creating a repository tab, reject an already-active exact
