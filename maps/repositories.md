@@ -14,12 +14,14 @@ authority.
 | `projectkoios-agent` | `github.com/eragasa/projectkoios-agent` | Deferred reusable agent-domain components |
 | `projectkoios-api` | `github.com/eragasa/projectkoios-api` | HTTP API and runtime boundary |
 | `projectkoios-courses` | `github.com/eragasa/projectkoios-courses` | Course-related functionality and content |
+| `projectkoios-formal` | Not assigned; local-only and remote creation is not authorized | Lean formalization harness, theorem and axiom audits, exact-certificate boundaries, and publication crosswalks |
 | `projectkoios-ingestion` | `github.com/eragasa/projectkoios-ingestion` | Source ingestion and document processing |
 | `projectkoios-laptop` | `github.com/eragasa/projectkoios-laptop` | Private laptop reproducibility and deployment overlay; no live state |
 | `projectkoios-obsidian` | `github.com/eragasa/projectkoios-obsidian` | Obsidian integration and vault management |
 | `projectkoios-optimization` | `github.com/eragasa/projectkoios-optimization` | Reusable mathematical optimization and numerical-method contracts under `projectkoios.numerics` |
 | `projectkoios-references` | `github.com/eragasa/projectkoios-references` | References and citations |
-| `projectkoios-research` | `github.com/eragasa/projectkoios-research` | Research-portfolio identity, discovery, and external-project relationships |
+| `projectkoios-research` | `github.com/eragasa/projectkoios-research` | Public research-portfolio identity, discovery, and external-project relationships |
+| `projectkoios-research-operations` | `github.com/eragasa/projectkoios-research-operations` | Private CONTROL-side grant, compute-credit, application, budget, and sanitized research-harness operations |
 | `projectkoios-search` | `github.com/eragasa/projectkoios-search` | Search and indexing |
 | `projectkoios-web` | `github.com/eragasa/projectkoios-web` | Browser interface |
 | `projectkoios-workflow` | `github.com/eragasa/projectkoios-workflow` | Reusable workflow execution |
