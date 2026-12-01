@@ -25,6 +25,14 @@ product architecture or component implementation.
   when assigning work.
 - Verify repository state before reporting completion.
 - Preserve unrelated working-tree changes.
+- For an authorized, bounded Bootstrap-local change, authorization includes
+  implementation, validation, commit, and a normal fast-forward push to the
+  current tracked branch unless the operator says `local-only` or
+  `do not push`.
+- Require separate direction for force pushes or history rewriting; merges or
+  pull-request actions; releases, deployments, or publication; creating
+  remotes or changing visibility; cross-repository mutation; and pushes when
+  the remote diverged or unrelated changes are present.
 
 ## Boundaries
 
