@@ -8,12 +8,16 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
+from projectkoios.bootstrap.integrations.herdr.references import (
+    HERDR_DOCUMENTATION_BASELINE,
+)
+
 COORDINATOR_REPOSITORY_NAME = "projectkoios-bootstrap"
 DEFAULT_SESSION_TASK = "coordination"
 _SESSION_NAME_PATTERN = re.compile(
     r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}:[a-z0-9][a-z0-9-]{0,63}$"
 )
-STARTUP_PROMPT = """\
+STARTUP_PROMPT = f"""\
 Start as the main coordination session for Project Koios software development
 across repositories.
 
@@ -21,7 +25,9 @@ Before proposing or assigning work:
 1. Read AGENTS.md and maps/repositories.md.
 2. Use pi-intercom `list-cwd` with an explicit authorized repository root to
    discover its live Pi sessions; do not infer a target from a global roster.
-3. Verify that HERDR_ENV=1 and run ./scripts/inspect-herdr-session.
+3. Verify that HERDR_ENV=1, confirm the inherited Herdr executable reports
+   the reviewed {HERDR_DOCUMENTATION_BASELINE} baseline, and run
+   ./scripts/inspect-herdr-session.
 4. Summarize repository-session availability and ask for the operator's
    objective if none has been provided.
 

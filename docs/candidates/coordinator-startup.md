@@ -11,6 +11,8 @@ The candidate performs deterministic preflight and constructs the initial Pi
 invocation for the Project Koios multi-repository coordination session. It:
 
 - requires `HERDR_ENV=1` before Pi starts;
+- directs the coordinator to confirm the inherited Herdr executable matches the
+  reviewed `0.9.5` baseline before relying on session evidence;
 - verifies the bootstrap repository markers;
 - resolves `pi` from `PATH`;
 - applies a recognizable, operator-overridable session name;
@@ -98,7 +100,7 @@ are sourced from Herdr's official [persistence](https://herdr.dev/docs/persisten
 [session-state](https://herdr.dev/docs/session-state/),
 [CLI](https://herdr.dev/docs/cli-reference/), and
 [integration](https://herdr.dev/docs/integrations/) documentation. Immutable
-`v0.9.1` source links are recorded in the continuity candidate and its code.
+`v0.9.5` source links are recorded in the continuity candidate and its code.
 
 ## Owner routing and revisit criteria
 

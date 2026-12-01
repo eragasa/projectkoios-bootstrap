@@ -1,7 +1,7 @@
 """Read-only Herdr session-continuity evidence.
 
 This external-application integration follows the adapter taxonomy extracted
-from Project Koios Frankenstein and the official Herdr 0.9.1 references in
+from Project Koios Frankenstein and the official Herdr 0.9.5 references in
 :mod:`projectkoios.bootstrap.integrations.herdr.references`.
 
 It does not detach clients, close panes, start agents, restore sessions, write

@@ -44,7 +44,7 @@ with:
 
 The read-only
 [Herdr session-continuity candidate](docs/candidates/herdr-session-continuity.md)
-is pinned to the installed and reviewed Herdr `0.9.1` behavior. Detach the
+is pinned to the installed and reviewed Herdr `0.9.5` behavior. Detach the
 Herdr **client** with `Ctrl-b`, then `q`; reattach with `herdr` or the exact
 absolute reattach argv in the inspector output. Do not use pane,
 tab, workspace, or server close commands as substitutes for client detach:

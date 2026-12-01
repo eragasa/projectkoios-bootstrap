@@ -109,7 +109,8 @@ def test_plan_builds_exact_customized_pi_invocation(tmp_path: Path) -> None:
     assert launch.argv[6] == coordinator_startup.STARTUP_PROMPT
     assert "pi-intercom `list-cwd`" in launch.argv[6]
     assert "do not infer a target from a global roster" in launch.argv[6]
-    assert "run ./scripts/inspect-herdr-session" in launch.argv[6]
+    assert "reviewed 0.9.5 baseline" in launch.argv[6]
+    assert "run\n   ./scripts/inspect-herdr-session" in launch.argv[6]
     assert "Herdr client detach and pane termination" in launch.argv[6]
     assert "Never close a" in launch.argv[6]
     assert "pane, tab, workspace, or server" in launch.argv[6]

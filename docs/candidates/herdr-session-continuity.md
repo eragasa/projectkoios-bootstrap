@@ -51,7 +51,7 @@ The inspector:
 - requires Herdr's documented `HERDR_ENV`, `HERDR_BIN_PATH`, socket, workspace,
   tab, and pane environment values;
 - uses `HERDR_BIN_PATH` rather than guessing an installation path;
-- accepts exactly the reviewed Herdr `0.9.1` baseline;
+- accepts exactly the reviewed Herdr `0.9.5` baseline;
 - identifies the running session by the inherited socket path;
 - verifies that the selected live pane appears in `herdr agent list`;
 - requires a current official Pi integration new enough for documented native
@@ -69,7 +69,7 @@ runtime state.
 ## Correct lifecycle semantics
 
 Herdr is a background-server/client multiplexer. According to the official
-`0.9.1` documentation:
+`0.9.5` documentation:
 
 1. `ctrl+b`, then `q` detaches the **client**. A simple terminal-window close
    also detaches. The server, pane PTYs, and original Pi processes continue.
@@ -140,23 +140,23 @@ connectivity, or recovery after deliberate pane/server termination.
 
 ## Official Herdr references
 
-The implementation was reviewed against installed Herdr `0.9.1`. Each stable
-operator page below is paired with the immutable source at tag `v0.9.1`.
+The implementation was reviewed against installed Herdr `0.9.5`. Each stable
+operator page below is paired with the immutable source at tag `v0.9.5`.
 
 - Agent guide: [operator page](https://herdr.dev/agent-guide.md) ·
-  [v0.9.1 source](https://raw.githubusercontent.com/herdrdev/herdr/v0.9.1/distribution/agent-guide.md)
+  [v0.9.5 source](https://raw.githubusercontent.com/herdrdev/herdr/v0.9.5/distribution/agent-guide.md)
 - Quick start: [operator page](https://herdr.dev/docs/quick-start/) ·
-  [v0.9.1 source](https://raw.githubusercontent.com/herdrdev/herdr/v0.9.1/docs/next/website/src/content/docs/quick-start.mdx)
+  [v0.9.5 source](https://raw.githubusercontent.com/herdrdev/herdr/v0.9.5/docs/next/website/src/content/docs/quick-start.mdx)
 - Persistence and remote access:
   [operator page](https://herdr.dev/docs/persistence-remote/) ·
-  [v0.9.1 source](https://raw.githubusercontent.com/herdrdev/herdr/v0.9.1/docs/next/website/src/content/docs/persistence-remote.mdx)
+  [v0.9.5 source](https://raw.githubusercontent.com/herdrdev/herdr/v0.9.5/docs/next/website/src/content/docs/persistence-remote.mdx)
 - Session state and restore:
   [operator page](https://herdr.dev/docs/session-state/) ·
-  [v0.9.1 source](https://raw.githubusercontent.com/herdrdev/herdr/v0.9.1/docs/next/website/src/content/docs/session-state.mdx)
+  [v0.9.5 source](https://raw.githubusercontent.com/herdrdev/herdr/v0.9.5/docs/next/website/src/content/docs/session-state.mdx)
 - CLI reference: [operator page](https://herdr.dev/docs/cli-reference/) ·
-  [v0.9.1 source](https://raw.githubusercontent.com/herdrdev/herdr/v0.9.1/docs/next/website/src/content/docs/cli-reference.mdx)
+  [v0.9.5 source](https://raw.githubusercontent.com/herdrdev/herdr/v0.9.5/docs/next/website/src/content/docs/cli-reference.mdx)
 - Integrations: [operator page](https://herdr.dev/docs/integrations/) ·
-  [v0.9.1 source](https://raw.githubusercontent.com/herdrdev/herdr/v0.9.1/docs/next/website/src/content/docs/integrations.mdx)
+  [v0.9.5 source](https://raw.githubusercontent.com/herdrdev/herdr/v0.9.5/docs/next/website/src/content/docs/integrations.mdx)
 
 ## Owner routing and revisit criteria
 

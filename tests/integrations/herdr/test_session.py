@@ -187,8 +187,8 @@ def test_inspection_emits_versioned_evidence_and_official_references() -> None:
     evidence = integration.inspect_session().to_dict()
 
     assert evidence["schema_version"] == 1
-    assert evidence["documentation_baseline"] == "0.9.1"
-    assert evidence["herdr_version"] == "0.9.1"
+    assert evidence["documentation_baseline"] == "0.9.5"
+    assert evidence["herdr_version"] == "0.9.5"
     assert evidence["herdr_executable"] == str(_EXECUTABLE)
     assert evidence["session"] == {
         "default": True,
