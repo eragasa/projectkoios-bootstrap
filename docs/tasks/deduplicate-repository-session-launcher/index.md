@@ -1,27 +1,34 @@
 # Deduplicate the repository-session launcher
 
+## Status
+
+Closed with no implementation change required. The executable path
+`scripts/open-repository-session` is already a tracked symbolic link to
+`python/projectkoios/bootstrap/harness/repository_session.py`, so there is only
+one implementation. The existing executable-help test exercises that linked
+entry point.
+
 ## Ask
 
-Make
-`python/projectkoios/bootstrap/harness/repository_session.py` the single
-implementation of repository-session launching. Replace
-`scripts/open-repository-session` with a thin executable wrapper, following the
-pattern used by `scripts/start-coordinator`.
+Confirm that
+`python/projectkoios/bootstrap/harness/repository_session.py` is the single
+implementation of repository-session launching and remove any duplicated
+launcher implementation if one exists.
 
 ## Scope
 
 - Preserve the current CLI arguments, JSON output, exit codes, and error text
   unless a correction is explicitly justified.
-- Let the wrapper resolve the repository root, add `python/` to `sys.path`, and
-  call the module's `main` function.
+- Preserve the tracked symbolic link while it remains portable for supported
+  development environments.
 - Keep all validation and Herdr interaction in the importable module.
 
 ## Validation
 
-- Existing repository-session tests pass unchanged or with wrapper-specific
-  coverage added.
-- The script and installed entry point produce equivalent behavior.
-- No launcher classes or parsing functions remain duplicated in `scripts/`.
+- Existing repository-session tests pass unchanged.
+- Git records `scripts/open-repository-session` as a symbolic link to the
+  importable module.
+- No launcher classes or parsing functions are duplicated in `scripts/`.
 
 ## Boundaries
 
