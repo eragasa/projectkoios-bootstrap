@@ -31,7 +31,8 @@ Inside the managed pane, start the named coordination session with:
 ./scripts/start-coordinator
 ```
 
-The launcher verifies that it inherited `HERDR_ENV=1`, starts Pi from this
+The launcher verifies that it inherited `HERDR_ENV=1`, requires the inherited
+Herdr executable to report the reviewed `0.9.5` baseline, starts Pi from this
 repository, and supplies a bounded coordination startup prompt. Its behavior
 lives in the tested
 [coordinator startup candidate](docs/candidates/coordinator-startup.md).

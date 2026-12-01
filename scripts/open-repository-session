@@ -1,1 +1,19 @@
-../python/projectkoios/bootstrap/harness/repository_session.py
+#!/usr/bin/env python3.14
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+
+def _main() -> int:
+    repository_root = Path(__file__).resolve().parents[1]
+    sys.path.insert(0, str(repository_root / "python"))
+
+    from projectkoios.bootstrap.harness.repository_session import main
+
+    return main(sys.argv[1:])
+
+
+if __name__ == "__main__":
+    raise SystemExit(_main())

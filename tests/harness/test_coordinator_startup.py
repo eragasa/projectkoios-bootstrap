@@ -109,8 +109,8 @@ def test_plan_builds_exact_customized_pi_invocation(tmp_path: Path) -> None:
     assert launch.argv[6] == coordinator_startup.STARTUP_PROMPT
     assert "pi-intercom `list-cwd`" in launch.argv[6]
     assert "do not infer a target from a global roster" in launch.argv[6]
-    assert "reviewed 0.9.5 baseline" in launch.argv[6]
-    assert "run\n   ./scripts/inspect-herdr-session" in launch.argv[6]
+    assert "required the reviewed 0.9.5" in launch.argv[6]
+    assert "run ./scripts/inspect-herdr-session" in launch.argv[6]
     assert "Herdr client detach and pane termination" in launch.argv[6]
     assert "Never close a" in launch.argv[6]
     assert "pane, tab, workspace, or server" in launch.argv[6]
@@ -240,6 +240,50 @@ def test_main_renders_bounded_preflight_error(
     assert "must run in a Herdr-managed pane" in captured.err
 
 
+def test_main_rejects_mismatched_herdr_before_pi_execution(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    root = _repository_root(tmp_path)
+    executions: list[CoordinatorLaunch] = []
+
+    def run_version(
+        command: tuple[str, ...],
+        _environment: object,
+        _timeout: float,
+    ) -> subprocess.CompletedProcess[str]:
+        return subprocess.CompletedProcess(
+            command,
+            0,
+            "herdr 0.9.4\n",
+            "",
+        )
+
+    monkeypatch.setattr(
+        coordinator_startup,
+        "execute_coordinator_startup",
+        executions.append,
+    )
+
+    status = coordinator_startup.main(
+        (),
+        repository_root=root,
+        environ={
+            "HERDR_ENV": "1",
+            "HERDR_BIN_PATH": "/test/bin/herdr",
+        },
+        find_executable=lambda _command: "/test/bin/pi",
+        version_runner=run_version,
+    )
+
+    captured = capsys.readouterr()
+    assert status == 2
+    assert captured.out == ""
+    assert "expected 0.9.5, observed 0.9.4" in captured.err
+    assert executions == []
+
+
 def test_executable_launcher_resolves_repository_from_another_directory(
     tmp_path: Path,
 ) -> None:
@@ -253,10 +297,18 @@ def test_executable_launcher_resolves_repository_from_another_directory(
         encoding="utf-8",
     )
     fake_pi.chmod(0o755)
+    fake_herdr = binary_directory / "herdr"
+    fake_herdr.write_text(
+        "#!/usr/bin/env python3.14\n"
+        "print('herdr 0.9.5')\n",
+        encoding="utf-8",
+    )
+    fake_herdr.chmod(0o755)
     environment = os.environ.copy()
     environment.update(
         {
             "HERDR_ENV": "1",
+            "HERDR_BIN_PATH": str(fake_herdr),
             "PATH": f"{binary_directory}{os.pathsep}{environment['PATH']}",
             "PROJECTKOIOS_COORDINATOR_NAME": (
                 "projectkoios-bootstrap:integration"

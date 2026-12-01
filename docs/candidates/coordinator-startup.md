@@ -11,8 +11,8 @@ The candidate performs deterministic preflight and constructs the initial Pi
 invocation for the Project Koios multi-repository coordination session. It:
 
 - requires `HERDR_ENV=1` before Pi starts;
-- directs the coordinator to confirm the inherited Herdr executable matches the
-  reviewed `0.9.5` baseline before relying on session evidence;
+- observes `HERDR_BIN_PATH --version` and requires the exact reviewed `0.9.5`
+  baseline before Pi starts;
 - verifies the bootstrap repository markers;
 - resolves `pi` from `PATH`;
 - applies a recognizable, operator-overridable session name;
@@ -62,7 +62,8 @@ coordinator to discover live sessions and obtain authority before those
 operations.
 
 Startup stops before invoking Pi when the process is not Herdr-managed, the
-repository markers are absent, or `pi` cannot be resolved. Pi and Herdr retain
+repository markers are absent, `pi` cannot be resolved, or the inherited Herdr
+version observation fails or differs from the reviewed baseline. Pi and Herdr retain
 ownership of session and pane behavior. The separate read-only
 [Herdr session-continuity candidate](herdr-session-continuity.md) checks the
 running pane after Pi starts; the launcher does not pretend to prove future
@@ -86,7 +87,8 @@ Pytest coverage includes unmanaged startup, missing repository markers, missing
 Pi, a rejected caller option terminator, custom and empty session-name
 overrides, absolute executable resolution, exact argument construction,
 working-directory selection, process replacement, executable entry-point root
-resolution, deferred-finding prompt policy, and rendered failure output. Run:
+resolution, Herdr version mismatch, deferred-finding prompt policy, and
+rendered failure output. Run:
 
 ```bash
 python3.14 -m pytest -q tests/harness/test_coordinator_startup.py

@@ -11,6 +11,11 @@ from pathlib import Path
 from projectkoios.bootstrap.integrations.herdr.references import (
     HERDR_DOCUMENTATION_BASELINE,
 )
+from projectkoios.bootstrap.integrations.herdr.version import (
+    HerdrVersionError,
+    VersionCommandRunner,
+    require_reviewed_herdr_version,
+)
 
 COORDINATOR_REPOSITORY_NAME = "projectkoios-bootstrap"
 DEFAULT_SESSION_TASK = "coordination"
@@ -25,9 +30,9 @@ Before proposing or assigning work:
 1. Read AGENTS.md and maps/repositories.md.
 2. Use pi-intercom `list-cwd` with an explicit authorized repository root to
    discover its live Pi sessions; do not infer a target from a global roster.
-3. Verify that HERDR_ENV=1, confirm the inherited Herdr executable reports
-   the reviewed {HERDR_DOCUMENTATION_BASELINE} baseline, and run
-   ./scripts/inspect-herdr-session.
+3. Verify that HERDR_ENV=1 and run ./scripts/inspect-herdr-session. The
+   launcher has already required the reviewed {HERDR_DOCUMENTATION_BASELINE}
+   Herdr baseline.
 4. Summarize repository-session availability and ask for the operator's
    objective if none has been provided.
 
@@ -166,14 +171,27 @@ def main(
     argv: Sequence[str] | None = None,
     *,
     repository_root: str | Path | None = None,
+    environ: Mapping[str, str] | None = None,
+    find_executable: Callable[[str], str | None] = shutil.which,
+    version_runner: VersionCommandRunner | None = None,
 ) -> int:
     """Run the coordinator launcher and return only after a preflight error."""
     arguments = tuple(sys.argv[1:] if argv is None else argv)
     root = Path.cwd() if repository_root is None else Path(repository_root)
+    environment = os.environ if environ is None else environ
     try:
-        launch = plan_coordinator_startup(root, arguments)
+        launch = plan_coordinator_startup(
+            root,
+            arguments,
+            environ=environment,
+            find_executable=find_executable,
+        )
+        require_reviewed_herdr_version(
+            environment,
+            runner=version_runner,
+        )
         execute_coordinator_startup(launch)
-    except CoordinatorStartupError as error:
+    except (CoordinatorStartupError, HerdrVersionError) as error:
         print(f"error: {error}", file=sys.stderr)
         return error.exit_code
     return 0

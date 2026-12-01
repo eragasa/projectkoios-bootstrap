@@ -70,6 +70,8 @@ def test_open_runs_named_pi_in_new_herdr_tab(tmp_path: Path) -> None:
         _environment: object,
         _timeout: float,
     ) -> subprocess.CompletedProcess[str]:
+        if command[1:] == ("--version",):
+            return _completed(command, stdout="herdr 0.9.5\n")
         calls.append(command)
         if command[1:3] == ("tab", "create"):
             return _tab_created(command)
@@ -120,6 +122,8 @@ def test_no_focus_is_explicit(tmp_path: Path) -> None:
         _environment: object,
         _timeout: float,
     ) -> subprocess.CompletedProcess[str]:
+        if command[1:] == ("--version",):
+            return _completed(command, stdout="herdr 0.9.5\n")
         calls.append(command)
         if command[1:3] == ("tab", "create"):
             return _tab_created(command)
@@ -157,6 +161,30 @@ def test_missing_pi_reports_command_not_found() -> None:
         )
 
     assert raised.value.exit_code == 127
+
+
+def test_version_mismatch_stops_before_tab_creation() -> None:
+    calls: list[tuple[str, ...]] = []
+
+    def run(
+        command: tuple[str, ...],
+        _environment: object,
+        _timeout: float,
+    ) -> subprocess.CompletedProcess[str]:
+        calls.append(command)
+        return _completed(command, stdout="herdr 0.9.4\n")
+
+    with pytest.raises(
+        RepositorySessionError,
+        match=r"expected 0\.9\.5, observed 0\.9\.4",
+    ):
+        RepositorySessionSpawner.from_environment(
+            environ=_herdr_environment(),
+            find_executable=lambda _command: "/test/bin/pi",
+            runner=run,
+        )
+
+    assert calls == [("/test/bin/herdr", "--version")]
 
 
 @pytest.mark.parametrize("task", ["", "Upper", "two words", " leading", "a_b"])
@@ -246,6 +274,8 @@ def test_other_workspace_evidence_stops_before_pane_run(
         _environment: object,
         _timeout: float,
     ) -> subprocess.CompletedProcess[str]:
+        if command[1:] == ("--version",):
+            return _completed(command, stdout="herdr 0.9.5\n")
         calls.append(command)
         return _completed(
             command,
@@ -287,6 +317,19 @@ def test_executable_launcher_exposes_help() -> None:
     assert result.returncode == 0, result.stderr
     assert "--repository-root" in result.stdout
     assert "--task" in result.stdout
+
+
+def test_executable_launcher_delegates_to_importable_module() -> None:
+    source = (_REPOSITORY / "scripts/open-repository-session").read_text(
+        encoding="utf-8"
+    )
+
+    import_statement = (
+        "from projectkoios.bootstrap.harness.repository_session import main"
+    )
+    assert import_statement in source
+    assert "class RepositorySessionSpawner" not in source
+    assert "def _parse_tab_creation" not in source
 
 
 def test_run_failure_preserves_new_tab_and_bounds_error(

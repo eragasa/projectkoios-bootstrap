@@ -1,5 +1,11 @@
 # Add a Herdr version preflight
 
+## Status
+
+Complete. Coordinator startup and repository-session opening now share one
+bounded version observation and stop before Pi execution or tab creation when
+the inherited executable does not report the reviewed baseline.
+
 ## Ask
 
 Fail before Pi startup or Herdr tab creation when the inherited Herdr executable

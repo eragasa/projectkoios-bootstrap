@@ -13,6 +13,11 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from projectkoios.bootstrap.integrations.herdr.version import (
+    HerdrVersionError,
+    require_reviewed_herdr_version,
+)
+
 _TASK_PATTERN = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
 _REPOSITORY_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
 _WORKSPACE_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]*$")
@@ -121,11 +126,23 @@ class RepositorySessionSpawner:
                 "pi is not available on PATH",
                 exit_code=127,
             )
+        command_runner = _run_command if runner is None else runner
+        try:
+            require_reviewed_herdr_version(
+                environment,
+                runner=command_runner,
+                timeout_seconds=timeout_seconds,
+            )
+        except HerdrVersionError as error:
+            raise RepositorySessionError(
+                str(error),
+                exit_code=error.exit_code,
+            ) from error
         return cls(
             herdr_executable=herdr.resolve(),
             pi_executable=Path(pi).resolve(),
             environment=environment,
-            runner=_run_command if runner is None else runner,
+            runner=command_runner,
             timeout_seconds=timeout_seconds,
         )
 

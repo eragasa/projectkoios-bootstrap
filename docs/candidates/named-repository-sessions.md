@@ -55,6 +55,8 @@ The launcher fails before tab creation when:
 - it is not running under Herdr;
 - required Herdr binary, pane, tab, workspace, or socket environment evidence
   is missing, or `HERDR_BIN_PATH` is relative;
+- the inherited Herdr executable cannot report the exact reviewed `0.9.5`
+  baseline;
 - Pi cannot be resolved;
 - the repository root is relative, missing, not a Git worktree, or lacks
   `AGENTS.md`; or
@@ -72,10 +74,10 @@ close panes, install dependencies, write runtime state, or contact a remote.
 
 ## Validation and limits
 
-Python tests cover exact Herdr tab-create/pane-run arguments, deterministic
-naming, focus behavior, environment and repository preflight, invalid tasks,
-malformed tab evidence, bounded failures, and preservation of a tab after run
-failure.
+Python tests cover exact Herdr version, tab-create, and pane-run arguments,
+deterministic naming, focus behavior, environment and repository preflight,
+invalid tasks, malformed tab evidence, bounded failures, and preservation of a
+tab after run failure.
 A Node test exercises the actual Pi extension policy and registration handler.
 The pytest suite invokes that test when Node is available.
 

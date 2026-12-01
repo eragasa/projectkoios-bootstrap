@@ -6,9 +6,9 @@ to implement, commit, or push it.
 
 ## Coordination harness
 
-- [x] **Ask:** [Confirm the repository-session launcher has one implementation](deduplicate-repository-session-launcher/);
-  the executable is already a tracked link to the importable module.
-- [ ] **Ask:** [Add a Herdr version preflight](herdr-version-preflight/)
+- [x] **Ask:** [Keep one repository-session implementation](deduplicate-repository-session-launcher/)
+  behind a thin executable wrapper.
+- [x] **Ask:** [Add a Herdr version preflight](herdr-version-preflight/)
   before starting the coordinator or creating a repository tab.
 - [ ] **Ask:** [Prevent duplicate named sessions](prevent-duplicate-session-names/)
   before creating another `<repository>:<task>` tab.
