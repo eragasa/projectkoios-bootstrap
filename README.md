@@ -69,10 +69,15 @@ already-running Pi process.
 
 1. Read the [repository map](maps/repositories.md).
 2. Use `pi-intercom list-cwd` with an explicit authorized repository root.
-3. Distinguish local intake/tool extraction from owner-repository execution.
-4. Use one visible Herdr-hosted Pi session per active repository when work spans
+3. Before a next-task or missing-task claim, duplicate-task creation, or owner
+   reroute, run `./scripts/task-context` with the exact owner repository,
+   selected linked worktree, `docs/tasks` path, artifact-root disposition, and
+   session name. Retain its `task_context_id` in handoffs and compacted
+   summaries.
+4. Distinguish local intake/tool extraction from owner-repository execution.
+5. Use one visible Herdr-hosted Pi session per active repository when work spans
    repositories.
-5. Open each repository session from the coordinator with an explicit root and
+6. Open each repository session from the coordinator with an explicit root and
    task slug:
 
    ```bash
@@ -87,9 +92,9 @@ already-running Pi process.
    `projectkoios-component:bounded-task`. Automatic project-pane
    spawning through pi-intercom is blocked in this repository. Every intercom
    send or ask must include both that exact name and the repository cwd.
-6. Keep product implementation, validation, and Git history in the owning
+7. Keep product implementation, validation, and Git history in the owning
    repository.
-7. Record cross-repository architecture in `projectkoios`.
+8. Record cross-repository architecture in `projectkoios`.
 
 ## Repository evidence tools
 
@@ -98,6 +103,7 @@ session-evidence operations:
 
 ```bash
 ./scripts/open-repository-session --help
+./scripts/task-context --help
 ./scripts/inspect-herdr-session
 ./scripts/inspect-project-preservation \
   /absolute/path/to/repository-a \
@@ -111,6 +117,13 @@ session-evidence operations:
   --repository "$PWD" \
   --python "$PWD/.venv/bin/python"
 ```
+
+The task-context command derives a bounded canonical registry from every linked
+worktree's `docs/tasks` records and the live pi-intercom roster. With
+`--require-verified`, it fails closed unless the selected repository, worktree,
+branch, HEAD, task path, artifact root, owner, and session/CWD are exact. The
+registry is a read-only derived snapshot, not a persistent task database or
+work queue.
 
 The preservation command emits deterministic path-level status, local remote
 reachability, and preservation signals across an explicit repository set. Its

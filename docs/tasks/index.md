@@ -12,6 +12,9 @@ to implement, commit, or push it.
   before starting the coordinator or creating a repository tab.
 - [x] **Ask:** [Prevent duplicate named sessions](prevent-duplicate-session-names/)
   before creating another `<repository>:<task>` tab.
+- [x] **Ask:** [Verify task context across linked worktrees](task-context-preflight/)
+  before next-task claims, missing-task claims, duplicate-task creation, or
+  owner rerouting.
 - [ ] **Ask:** [Add repository-session dry-run output](repository-session-dry-run/)
   without creating a tab or starting Pi.
 - [ ] **Ask:** [Shorten the coordinator startup prompt](shorten-coordinator-startup-prompt/)

@@ -8,10 +8,13 @@ product architecture or component implementation.
 
 1. Read `maps/repositories.md`.
 2. List live Pi sessions with `pi-intercom`.
-3. Classify the request as bootstrap-local, owner-repository, or
+3. Before a next-task claim, missing-task claim, duplicate-task creation, or
+   owner reroute, run `scripts/task-context` across the owner repository's
+   linked worktrees and retain its exact task-context pointer.
+4. Classify the request as bootstrap-local, owner-repository, or
    multi-repository work.
-4. Inspect only the repositories relevant to the request.
-5. Ask before opening sessions or delegating unless the operator already
+5. Inspect only the repositories relevant to the request.
+6. Ask before opening sessions or delegating unless the operator already
    authorized multi-repository execution.
 
 ## Working rules
@@ -23,6 +26,12 @@ product architecture or component implementation.
   (`HERDR_ENV=1`), with one visible Pi session and one writer per repository.
 - Use explicit repository paths, objectives, validation, and stop conditions
   when assigning work.
+- Do not answer “what is next,” declare a task absent, create a replacement
+  task, or reroute an active task from a primary-checkout-only search. Verify
+  the repository, worktree, branch, HEAD, task path, artifact root, owner, and
+  live session/CWD. Carry the resulting `task_context_id` and selected fields
+  through compaction and handoff summaries, then rerun the preflight before
+  relying on old live-state evidence.
 - Verify repository state before reporting completion.
 - Preserve unrelated working-tree changes.
 - For an authorized, bounded Bootstrap-local change, authorization includes
@@ -39,7 +48,9 @@ product architecture or component implementation.
 - Do not create a workflow engine, daemon, role system, package manager,
   installer, telemetry system, or persistent runtime database here.
 - Do not store transcripts, work queues, checkpoints, generated handoffs, or
-  live session state in the repository.
+  live session state in the repository. The durable task registry is the
+  reviewed `docs/tasks` content across linked worktrees; task-context output is
+  a derived snapshot, not a second mutable active-task database.
 - Keep product decisions and implementation in their owner repositories.
 - Keep stable generic Pi tooling in the operator's Pi installation or another
   explicitly accepted owner.

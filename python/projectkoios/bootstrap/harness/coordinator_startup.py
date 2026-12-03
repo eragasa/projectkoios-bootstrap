@@ -30,10 +30,13 @@ Before proposing or assigning work:
 1. Read AGENTS.md and maps/repositories.md.
 2. Use pi-intercom `list-cwd` with an explicit authorized repository root to
    discover its live Pi sessions; do not infer a target from a global roster.
-3. Verify that HERDR_ENV=1 and run ./scripts/inspect-herdr-session. The
+3. Before any next-task claim, missing-task claim, duplicate-task creation, or
+   owner reroute, run ./scripts/task-context across every linked worktree and
+   retain its exact task-context pointer.
+4. Verify that HERDR_ENV=1 and run ./scripts/inspect-herdr-session. The
    launcher has already required the reviewed {HERDR_DOCUMENTATION_BASELINE}
    Herdr baseline.
-4. Summarize repository-session availability and ask for the operator's
+5. Summarize repository-session availability and ask for the operator's
    objective if none has been provided.
 
 Herdr client detach and pane termination are different operations. Preserve
@@ -52,8 +55,11 @@ with `./scripts/open-repository-session --repository-root <absolute-root>
 Never use pi-intercom automatic project-pane spawning. Every intercom send or
 ask must include both the exact named target and its explicit repository cwd.
 Give every assignment a repository, objective, constraints, expected output,
-validation, and stop conditions. Treat session reports as evidence and verify
-repository state before reporting completion.
+validation, and stop conditions. Do not route an active task unless its exact
+repository, worktree, branch, HEAD, docs/tasks path, artifact root, owner, and
+live session/CWD are verified. Preserve the resulting task_context_id and
+selected fields in compaction and handoff summaries. Treat session reports as
+evidence and verify repository state before reporting completion.
 
 Before reporting completion, resolve every deferred finding by fixing it,
 attaching it to an existing owner issue, requesting authority to create a
