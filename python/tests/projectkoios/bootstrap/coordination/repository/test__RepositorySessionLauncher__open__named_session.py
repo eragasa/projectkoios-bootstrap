@@ -5,13 +5,17 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from projectkoios.bootstrap.harness.repository_session import (
+from projectkoios.bootstrap.coordination.repository.session import (
     RepositorySessionError,
+    RepositorySessionLauncher,
     RepositorySessionRequest,
-    RepositorySessionSpawner,
+)
+from projectkoios.bootstrap.integrations.herdr.session.launch import (
+    CommandRunner,
+    HerdrSessionClient,
 )
 
-_REPOSITORY = Path(__file__).parents[5]
+_REPOSITORY = Path(__file__).parents[6]
 
 
 def _herdr_environment() -> dict[str, str]:
@@ -31,6 +35,26 @@ def _repository(tmp_path: Path, name: str = "projectkoios-example") -> Path:
     (root / ".git").write_text("gitdir: /test/gitdir\n", encoding="utf-8")
     (root / "AGENTS.md").write_text("# Test\n", encoding="utf-8")
     return root
+
+
+def _launcher(
+    runner: CommandRunner,
+    *,
+    environment: dict[str, str] | None = None,
+) -> RepositorySessionLauncher:
+    return RepositorySessionLauncher(
+        herdr=HerdrSessionClient(
+            executable=Path("/test/bin/herdr"),
+            workspace_id="w1",
+            environment=(
+                {"HERDR_WORKSPACE_ID": "w1"}
+                if environment is None
+                else environment
+            ),
+            runner=runner,
+        ),
+        pi_executable=Path("/test/bin/pi"),
+    )
 
 
 def _completed(
@@ -121,7 +145,7 @@ def test_open_runs_named_pi_in_new_herdr_tab(tmp_path: Path) -> None:
             return _tab_created(command)
         return _completed(command)
 
-    spawner = RepositorySessionSpawner.from_environment(
+    spawner = RepositorySessionLauncher.from_environment(
         environ=_herdr_environment(),
         find_executable=lambda _command: "/test/bin/pi",
         runner=run,
@@ -182,7 +206,7 @@ def test_no_focus_is_explicit(tmp_path: Path) -> None:
             return _tab_created(command)
         return _completed(command)
 
-    spawner = RepositorySessionSpawner.from_environment(
+    spawner = RepositorySessionLauncher.from_environment(
         environ=_herdr_environment(),
         find_executable=lambda _command: "/test/bin/pi",
         runner=run,
@@ -195,20 +219,20 @@ def test_no_focus_is_explicit(tmp_path: Path) -> None:
 
 def test_environment_preflight_fails_closed() -> None:
     with pytest.raises(RepositorySessionError, match="Herdr-managed"):
-        RepositorySessionSpawner.from_environment(environ={})
+        RepositorySessionLauncher.from_environment(environ={})
 
     with pytest.raises(RepositorySessionError, match="HERDR_BIN_PATH"):
-        RepositorySessionSpawner.from_environment(environ={"HERDR_ENV": "1"})
+        RepositorySessionLauncher.from_environment(environ={"HERDR_ENV": "1"})
 
     relative = _herdr_environment()
     relative["HERDR_BIN_PATH"] = "herdr"
     with pytest.raises(RepositorySessionError, match="must be absolute"):
-        RepositorySessionSpawner.from_environment(environ=relative)
+        RepositorySessionLauncher.from_environment(environ=relative)
 
 
 def test_missing_pi_reports_command_not_found() -> None:
     with pytest.raises(RepositorySessionError, match="not available") as raised:
-        RepositorySessionSpawner.from_environment(
+        RepositorySessionLauncher.from_environment(
             environ=_herdr_environment(),
             find_executable=lambda _command: None,
         )
@@ -231,7 +255,7 @@ def test_version_mismatch_stops_before_tab_creation() -> None:
         RepositorySessionError,
         match=r"expected 0\.9\.5, observed 0\.9\.4",
     ):
-        RepositorySessionSpawner.from_environment(
+        RepositorySessionLauncher.from_environment(
             environ=_herdr_environment(),
             find_executable=lambda _command: "/test/bin/pi",
             runner=run,
@@ -275,12 +299,7 @@ def test_exact_named_session_stops_before_tab_creation(tmp_path: Path) -> None:
             )
         raise AssertionError(f"unexpected mutation: {command}")
 
-    spawner = RepositorySessionSpawner(
-        Path("/test/bin/herdr"),
-        Path("/test/bin/pi"),
-        {"HERDR_WORKSPACE_ID": "w1"},
-        run,
-    )
+    spawner = _launcher(run)
 
     with pytest.raises(
         RepositorySessionError,
@@ -323,12 +342,7 @@ def test_matching_tab_without_valid_pane_evidence_fails_closed(
             )
         return _panes_listed(command, [])
 
-    spawner = RepositorySessionSpawner(
-        Path("/test/bin/herdr"),
-        Path("/test/bin/pi"),
-        {"HERDR_WORKSPACE_ID": "w1"},
-        run,
-    )
+    spawner = _launcher(run)
 
     with pytest.raises(RepositorySessionError, match="omitted"):
         spawner.open(RepositorySessionRequest(root, "task"))
@@ -349,9 +363,7 @@ def test_invalid_task_stops_before_herdr(tmp_path: Path, task: str) -> None:
         calls.append(command)
         return _completed(command)
 
-    spawner = RepositorySessionSpawner(
-        Path("/test/bin/herdr"), Path("/test/bin/pi"), {}, run
-    )
+    spawner = _launcher(run, environment={})
 
     with pytest.raises(RepositorySessionError, match="kebab-case"):
         spawner.open(RepositorySessionRequest(root, task))
@@ -370,9 +382,7 @@ def test_relative_or_unmarked_root_stops_before_herdr(tmp_path: Path) -> None:
         calls.append(command)
         return _completed(command)
 
-    spawner = RepositorySessionSpawner(
-        Path("/test/bin/herdr"), Path("/test/bin/pi"), {}, run
-    )
+    spawner = _launcher(run, environment={})
 
     with pytest.raises(RepositorySessionError, match="absolute"):
         spawner.open(
@@ -401,12 +411,7 @@ def test_invalid_tab_list_evidence_stops_before_creation(
         calls.append(command)
         return _completed(command, stdout='{"result":{"tab":{}}}')
 
-    spawner = RepositorySessionSpawner(
-        Path("/test/bin/herdr"),
-        Path("/test/bin/pi"),
-        {"HERDR_WORKSPACE_ID": "w1"},
-        run,
-    )
+    spawner = _launcher(run)
 
     with pytest.raises(RepositorySessionError, match="invalid evidence"):
         spawner.open(RepositorySessionRequest(root, "task"))
@@ -442,7 +447,7 @@ def test_other_workspace_evidence_stops_before_pane_run(
             ),
         )
 
-    spawner = RepositorySessionSpawner.from_environment(
+    spawner = RepositorySessionLauncher.from_environment(
         environ=_herdr_environment(),
         find_executable=lambda _command: "/test/bin/pi",
         runner=run,
@@ -470,6 +475,7 @@ def test_executable_launcher_exposes_help() -> None:
     assert result.returncode == 0, result.stderr
     assert "--repository-root" in result.stdout
     assert "--task" in result.stdout
+    assert "--dry-run" in result.stdout
 
 
 def test_executable_launcher_delegates_to_importable_module() -> None:
@@ -478,10 +484,11 @@ def test_executable_launcher_delegates_to_importable_module() -> None:
     )
 
     import_statement = (
-        "from projectkoios.bootstrap.harness.repository_session import main"
+        "from projectkoios.bootstrap.coordination.repository.session "
+        "import main"
     )
     assert import_statement in source
-    assert "class RepositorySessionSpawner" not in source
+    assert "class RepositorySessionLauncher" not in source
     assert "def _parse_tab_creation" not in source
 
 
@@ -503,12 +510,7 @@ def test_run_failure_preserves_new_tab_and_bounds_error(
             return _tab_created(command)
         return _completed(command, returncode=9, stderr="x" * 1000)
 
-    spawner = RepositorySessionSpawner(
-        Path("/test/bin/herdr"),
-        Path("/test/bin/pi"),
-        {"HERDR_WORKSPACE_ID": "w1"},
-        run,
-    )
+    spawner = _launcher(run)
 
     with pytest.raises(RepositorySessionError, match="left intact") as raised:
         spawner.open(RepositorySessionRequest(root, "task"))

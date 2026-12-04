@@ -15,11 +15,18 @@ implementation.
 | --- | --- | --- |
 | `adapters` | Thin typed adapter boundaries. | [Adapter architecture](../../../../adapters.md) |
 | `branch` | Default-branch records and explicit migration behavior. | Candidate and task records under `docs/`. |
+| `coordination.repository` | Repository-session policy, deterministic planning, and live-launch composition. | [Named repository sessions](../../../../../candidates/named-repository-sessions.md) |
 | `git` | Git client and staged-snapshot verification primitives. | [Harness incubation](../../../../../harness-incubation.md) |
-| `harness` | Coordinator startup, repository-session launch, task-context, Python-intake, and offline-artifact candidates. | Corresponding pages under `docs/candidates/`. |
-| `integrations.herdr` | Explicit Herdr references, session inspection, and version evidence. | [Adapter architecture](../../../../adapters.md) |
-| `repository` | Project preservation and worktree summary projections. | Corresponding pages under `docs/candidates/`. |
+| `harness` | Coordinator startup, task-context, Python-intake, and offline-artifact candidates. | Corresponding pages under `docs/candidates/`. |
+| `integrations.herdr.session` | Herdr continuity inspection and explicit tab/pane launch operations. | [Adapter architecture](../../../../adapters.md) |
+| `repository` | Canonical local repository identity, preservation, and worktree summary projections. | Corresponding pages under `docs/candidates/`. |
 | `worktree` | Worktree inventory, preservation, and repository-set behavior. | [Adapter architecture](../../../../adapters.md) |
+
+Detailed source pages:
+
+- [`coordination.repository.session`](coordination/repository/session/)
+- [`integrations.herdr.session.launch`](integrations/herdr/session/launch/)
+- [`repository.base`](repository/base/)
 
 ## Source and test mapping
 

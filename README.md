@@ -83,10 +83,18 @@ already-running Pi process.
    ```bash
    ./scripts/open-repository-session \
      --repository-root /absolute/path/to/projectkoios-component \
+     --task bounded-task \
+     --dry-run
+
+   ./scripts/open-repository-session \
+     --repository-root /absolute/path/to/projectkoios-component \
      --task bounded-task
    ```
 
-   The launcher rejects an exact active session label in the inherited Herdr
+   Dry-run performs the same preflight and duplicate check, then emits the
+   canonical cwd, exact session identity, focus choice, resolved executables,
+   and planned `herdr tab create` argv without creating a tab or starting Pi.
+   The live launcher rejects an exact active session label in the inherited Herdr
    workspace, then asks Herdr to create a labeled tab and runs Pi in its root
    pane as the deterministic session name
    `projectkoios-component:bounded-task`. Automatic project-pane

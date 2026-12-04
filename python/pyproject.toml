@@ -11,7 +11,7 @@ authors = [
 dependencies = []
 
 [project.scripts]
-projectkoios-open-repository-session = "projectkoios.bootstrap.harness.repository_session:main"
+projectkoios-open-repository-session = "projectkoios.bootstrap.coordination.repository.session:main"
 projectkoios-task-context = "projectkoios.bootstrap.harness.task_context:main"
 
 [project.optional-dependencies]

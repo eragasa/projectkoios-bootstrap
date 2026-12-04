@@ -19,8 +19,9 @@ invocation for the Project Koios multi-repository coordination session. It:
 - forwards explicit Pi command-line options while preserving the launcher's
   fixed option boundary;
 - supplies the Project Koios coordination startup prompt;
-- requires repository sessions to be opened with the deterministic
-  `open-repository-session` helper and addressed by exact name plus cwd;
+- requires repository sessions to be inspected or opened with the deterministic
+  `open-repository-session` helper, including its non-mutating `--dry-run`, and
+  addressed by exact name plus cwd;
 - blocks reliance on pi-intercom automatic project-pane spawning;
 - directs the running coordinator to inspect Herdr session evidence and keep
   client detach distinct from pane or server termination; and

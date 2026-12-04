@@ -6,9 +6,8 @@ to implement, commit, or push it.
 
 ## Next Bootstrap priority
 
-- [ ] **Ask:** [Add repository-session dry-run output](repository-session-dry-run/)
-  so launch identity and commands can be inspected before creating a remote
-  session.
+- [ ] **Ask:** [Track response-required remote sessions](track-remote-session-responses/)
+  so delivery is not mistaken for a reply or completed work.
 
 ## Coordination harness
 
@@ -20,6 +19,9 @@ to implement, commit, or push it.
   before starting the coordinator or creating a repository tab.
 - [x] **Ask:** [Prevent duplicate named sessions](prevent-duplicate-session-names/)
   before creating another `<repository>:<task>` tab.
+- [x] **Ask:** [Add repository-session dry-run output](repository-session-dry-run/)
+  so launch identity and commands can be inspected before creating a remote
+  session.
 - [x] **Ask:** [Verify task context across linked worktrees](task-context-preflight/)
   before next-task claims, missing-task claims, duplicate-task creation, or
   owner rerouting.

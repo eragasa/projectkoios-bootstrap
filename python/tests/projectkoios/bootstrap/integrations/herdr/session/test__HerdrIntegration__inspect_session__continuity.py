@@ -12,12 +12,12 @@ from projectkoios.bootstrap.integrations.herdr.references import (
     HERDR_DOCUMENTATION_BASELINE,
     HERDR_REFERENCES,
 )
-from projectkoios.bootstrap.integrations.herdr.session import (
+from projectkoios.bootstrap.integrations.herdr.session.continuity import (
     HerdrIntegration,
     HerdrIntegrationError,
 )
 
-_REPOSITORY = Path(__file__).parents[6]
+_REPOSITORY = Path(__file__).parents[7]
 _EXECUTABLE = Path("/test/bin/herdr")
 _PANE_ID = "w4:p1"
 _SOCKET_PATH = "/test/herdr.sock"

@@ -10,7 +10,9 @@ def _main() -> int:
     repository_root = Path(__file__).resolve().parents[1]
     sys.path.insert(0, str(repository_root / "python" / "src"))
 
-    from projectkoios.bootstrap.integrations.herdr.session import main
+    from projectkoios.bootstrap.integrations.herdr.session.continuity import (
+        main,
+    )
 
     return main(sys.argv[1:])
 

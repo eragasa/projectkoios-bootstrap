@@ -32,11 +32,40 @@ Example:
   --task domain-packages
 ```
 
-The command emits deterministic JSON containing the canonical repository root,
-task, session name, tab and root-pane IDs, and exact Herdr and Pi executables.
-It does not send
+Inspect the same validated launch without creating a tab or starting Pi:
+
+```bash
+./scripts/open-repository-session \
+  --repository-root /absolute/path/to/projectkoios-ingestion \
+  --task domain-packages \
+  --dry-run
+```
+
+The dry-run document is explicitly a schema-versioned `plan`. It contains the
+canonical cwd, task, exact session name, focus choice, workspace, resolved
+executables, and exact proposed `herdr tab create` argv. It contains no invented
+tab or pane IDs. Planning still reads current tab and pane evidence so an exact
+duplicate fails before JSON is emitted.
+
+A live command emits deterministic JSON containing the canonical repository
+root, task, session name, tab and root-pane IDs, and exact Herdr and Pi
+executables. It does not send
 a message. After the named session registers, coordination uses pi-intercom with
 both its exact name and canonical cwd.
+
+## Placement
+
+Project Koios repository policy is implemented in
+`projectkoios.bootstrap.coordination.repository.session`. Canonical local Git
+worktree identity belongs to `projectkoios.bootstrap.repository.base`. Herdr
+environment selection, version evidence, tab and pane commands, and CLI
+response validation belong to
+`projectkoios.bootstrap.integrations.herdr.session.launch`.
+
+The split prevents Project Koios task and `AGENTS.md` policy from becoming part
+of the Herdr adapter while keeping external command authority out of the
+coordination layer. Package `__init__.py` files do not re-export these classes;
+callers import the owning modules directly.
 
 ## Guard
 
@@ -83,7 +112,8 @@ or contact a remote.
 Python tests cover exact Herdr version, tab-list, pane-list, tab-create, and
 pane-run arguments, deterministic naming, focus behavior, environment and
 repository preflight, exact duplicate rejection, malformed evidence, bounded
-failures, and preservation of a tab after run failure.
+failures, preservation of a tab after run failure, dry-run byte stability,
+absence of dry-run mutations, and parity between plan and live input failures.
 A Node test exercises the actual Pi extension policy and registration handler.
 The pytest suite invokes that test when Node is available.
 
@@ -92,5 +122,8 @@ caller can create the same label between them; no persistent registry or atomic
 reservation is added. The command establishes the name passed to Pi, but does
 not prove that Pi loaded successfully or that pi-intercom registered. The first
 scoped `list-cwd` and subsequent `send` or `ask` provide that live evidence.
-Automatic spawning can be reconsidered only after the installed integration
-supports and verifies an explicit session name.
+Automatic spawning can be reconsidered only after upstream intercom supports
+and verifies an explicit session name plus equivalent inspectable preflight.
+Bootstrap does not maintain a fork of fast-moving pi-intercom; the local
+launcher remains a narrow policy shim and should be retired rather than copied
+when upstream behavior becomes sufficient.

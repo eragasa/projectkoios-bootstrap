@@ -1,1 +1,1 @@
-"""Cross-repository coordination summaries."""
+"""Local repository identity and cross-repository summaries."""

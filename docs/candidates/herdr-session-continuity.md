@@ -20,8 +20,8 @@ uses the Python standard library rather than an imported Herdr client library.
 
 The executable entry point is `scripts/inspect-herdr-session`. The tested
 implementation is
-`python/src/projectkoios/bootstrap/integrations/herdr/session.py`, and reviewed
-upstream references are constants in
+`python/src/projectkoios/bootstrap/integrations/herdr/session/continuity.py`,
+and reviewed upstream references are constants in
 `python/src/projectkoios/bootstrap/integrations/herdr/references.py`.
 
 ## Contract
