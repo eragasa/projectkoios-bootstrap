@@ -36,7 +36,7 @@ owns the classification.
 ## Interface
 
 The implementation is
-`python/projectkoios/bootstrap/harness/offline_artifacts.py`. Its primary entry
+`python/src/projectkoios/bootstrap/harness/offline_artifacts.py`. Its primary entry
 points are:
 
 - `read_selection_policy(...)`;
@@ -51,7 +51,7 @@ points are:
 Stage a clean source checkout using its tracked TOML policy:
 
 ```bash
-PYTHONPATH=python python3.14 -m \
+PYTHONPATH=python/src python3.14 -m \
   projectkoios.bootstrap.harness.offline_artifacts stage \
   --repository-root /explicit/source/checkout \
   --policy offline-artifacts.toml \
@@ -78,7 +78,7 @@ Every path is normalized, relative, unique, and bound to one regular file.
 Verify a staging tree and its source revision:
 
 ```bash
-PYTHONPATH=python python3.14 -m \
+PYTHONPATH=python/src python3.14 -m \
   projectkoios.bootstrap.harness.offline_artifacts verify \
   --staging-root /explicit/staging/root \
   --manifest /explicit/MANIFEST.tsv \
@@ -90,7 +90,7 @@ PYTHONPATH=python python3.14 -m \
 Create an external archive bundle:
 
 ```bash
-PYTHONPATH=python python3.14 -m \
+PYTHONPATH=python/src python3.14 -m \
   projectkoios.bootstrap.harness.offline_artifacts archive \
   --staging-root /explicit/staging/root \
   --manifest /explicit/MANIFEST.tsv \
@@ -108,7 +108,7 @@ atomically publishes the completed destination.
 Recover into a new directory outside the evidence bundle:
 
 ```bash
-PYTHONPATH=python python3.14 -m \
+PYTHONPATH=python/src python3.14 -m \
   projectkoios.bootstrap.harness.offline_artifacts restore \
   --archive /explicit/bundle/source-offline-artifacts-git-0123456789ab.tar \
   --archive-checksum \
@@ -186,11 +186,13 @@ or private data is retained in this repository.
 Run:
 
 ```bash
-python3.14 -m pytest -q tests/harness/test_offline_artifacts.py
-ruff check python tests
-ruff format --check python tests
-PYTHONPATH=python mypy \
-  python/projectkoios/bootstrap/harness tests/harness
+python3.14 -m pytest -q -c python/pyproject.toml \
+  python/tests/projectkoios/bootstrap/harness/test_offline_artifacts.py
+ruff check --config python/pyproject.toml python/src python/tests
+ruff format --check --config python/pyproject.toml python/src python/tests
+mypy --config-file python/pyproject.toml \
+  python/src/projectkoios/bootstrap/harness \
+  python/tests/projectkoios/bootstrap/harness
 ```
 
 ## Limitations and stop conditions

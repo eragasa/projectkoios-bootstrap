@@ -1,0 +1,149 @@
+# Local Pi/OpenUI control-console candidate
+
+## Lifecycle
+
+**Implemented Bootstrap candidate; retention and extraction remain unresolved.**
+The first read-only vertical slice now provides deterministic task projection,
+a loopback Fastify server, no-tool Pi/OpenUI generation, a React control
+surface, and a sandboxed renderer. It remains private and does not establish a
+stable generic owner.
+
+## Purpose
+
+The candidate provides a local foreground browser view over reviewed Bootstrap
+project-management documents. Pi remains the harness for models, sessions,
+context, and actions. OpenUI is an optional adaptive renderer over a bounded
+typed snapshot; it is not an authority, task registry, workflow engine, or
+replacement harness.
+
+The first vertical slice is self-hosting: it reads `docs/tasks/index.md` and
+`docs/tasks/control-console/index.md`, renders them deterministically, and can
+ask an in-memory Pi session with no tools to produce an OpenUI Lang view of the
+same snapshot.
+
+## Authority and ownership
+
+- Reviewed `docs/tasks` Markdown remains durable task authority.
+- The deterministic parser owns only a derived projection of that Markdown.
+- The browser owns no filesystem, provider credential, Git, Pi-tool, or task
+  mutation authority.
+- Bootstrap owns this candidate while its Project Koios-specific reuse and
+  extraction boundary remain unresolved.
+- Cross-repository product architecture remains owned by `projectkoios`.
+- Domain records and validators remain owned by their repositories.
+
+The candidate does not authorize renaming Bootstrap, changing its remote,
+moving domain-console code, or adopting a product-wide `projectkoios.control`
+contract outside this bounded implementation.
+
+## Runtime boundary
+
+The application runs as an operator-started foreground development process and
+binds only to loopback. It has no OAuth, account, remote-access, daemon,
+autostart, installer, or deployment boundary in the candidate stage.
+
+The first slice keeps these values only in process memory:
+
+- Pi session handles;
+- active stream subscriptions;
+- accumulated OpenUI response text;
+- short-lived preview identities; and
+- parser caches, if later justified and explicitly bounded.
+
+Shutdown disposes sessions and loses those values. The application does not
+persist transcripts, browser task state, previews, queues, checkpoints, or a
+runtime database. Logs must omit prompt bodies, response bodies, provider
+credentials, and raw task-document content.
+
+## Task document projection
+
+The server reads only a configured bounded task root. It treats
+`docs/tasks/index.md` as the top-level project page and a selected
+`docs/tasks/<task-slug>/index.md` as the task decomposition page. Additional
+Markdown files are readable only when they are beneath the selected task
+directory and linked by the reviewed task documents.
+
+Parsing is deterministic. A model does not decide headings, checkbox state,
+links, ordering, task identity, or completion. The projection preserves source
+paths and original order and rejects traversal, symlink escape, unsupported
+file types, and configured file-count and byte limits.
+
+## Pi boundary
+
+The first slice creates an explicit-cwd Pi SDK session using:
+
+- an in-memory session manager;
+- in-memory settings suitable for the bounded host;
+- no filesystem or mutation tools;
+- no project or global extensions, skills, or prompt templates; and
+- only the server-produced typed task snapshot plus the restricted OpenUI
+  generation instructions.
+
+The server may use the operator's existing configured model runtime. That may
+transmit the selected task snapshot to the configured model provider. The UI
+must name the selected provider and model before generation and require a user
+action. Provider credentials, auth paths, and tokens never enter browser
+responses.
+
+## OpenUI boundary
+
+The candidate uses OpenUI Lang as declarative renderer input. It does not render
+model-generated JavaScript, JSX, HTML, CSS, or arbitrary component imports.
+The prompt and browser share one restricted component library and versioned
+contract.
+
+The first component library is presentation-only. It excludes queries,
+mutations, arbitrary URLs, images, remote resources, generated HTML, forms,
+file inputs, downloads, and custom actions. The renderer receives no
+`toolProvider`. Model-defined navigation and action events are ignored.
+
+A preview opens only from an operator click and renders inside a constrained
+preview boundary with a restrictive content-security policy. Malformed or
+unsupported output produces inspectable diagnostics and leaves the
+deterministic task view available.
+
+## Architecture and source documentation
+
+Capability pages describe durable operator-visible behavior across runtime
+boundaries. Source pages describe the actual code, symbols, state, algorithms,
+failures, and mapped tests by implementation language. Proposed pages must say
+that implementation evidence is absent. A page becomes current only when its
+mapped source and validation exist.
+
+Current architecture documentation includes:
+
+- `docs/architecture/capabilities/task-project-dashboard/index.md`; and
+- `docs/architecture/src/typescript/projectkoios/control/console/index.md`.
+
+Source documentation may become more detailed when implementation complexity
+justifies it. It must not create placeholder pages for every planned file or
+class.
+
+## Validation and stop conditions
+
+Validation must cover bounded parsing, path containment, malformed input,
+checkbox and link preservation, deterministic serialization, loopback binding,
+same-origin transport, session disposal, event ordering, output limits,
+malformed OpenUI, renderer sandboxing, and absence of runtime persistence.
+
+Stop rather than broaden the candidate when:
+
+- authoritative state would need to move out of reviewed repository records;
+- the browser would need provider credentials or unrestricted filesystem
+  access;
+- the first slice would require repository mutation or automatic agent action;
+- OpenUI would require generated code execution or a cloud gateway;
+- correct operation would require a daemon, persistent database, or replicated
+  work queue; or
+- source or domain code with another owner would need to be copied here.
+
+## Revisit and extraction
+
+**Current assessment:** retain the implementation as a Bootstrap-specific
+candidate. One self-hosting use proves the boundary but does not yet establish
+independent reuse or justify extraction to another owner.
+
+Revisit the owner only after independent bounded use establishes whether the
+console is Project Koios-specific coordination tooling, a domain consumer, or a
+generic Pi frontend. Until then, retain it as a private, local candidate under
+Bootstrap and do not rename the repository or publish a stable package.

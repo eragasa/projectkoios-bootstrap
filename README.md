@@ -140,7 +140,7 @@ Git index rather than unrelated working-tree changes.
 Place local source material under:
 
 ```text
-python/projectkoios/bootstrap/development/<topic>/intake/
+python/src/projectkoios/bootstrap/development/<topic>/intake/
 ```
 
 Raw intake directories are ignored by Git. A drop is treated as observational
@@ -165,16 +165,17 @@ licensing decisions, uploads, and storage management remain outside that tool.
 
 The tracked harness candidates target Python 3.14 and have no runtime package
 dependencies. Pytest, Ruff, and Mypy are optional development dependencies
-declared in `pyproject.toml`; installing them is an explicit local environment
+declared in `python/pyproject.toml`; installing them is an explicit local environment
 operation, not part of intake analysis. Run the complete test suite with:
 
 ```bash
-python3.14 -m pytest -q
+python3.14 -m pytest -q -c python/pyproject.toml python/tests
 ```
 
 Pytest also collects the existing `unittest.TestCase` suites, so those tests can
 be migrated incrementally.
 
-See [AGENTS.md](AGENTS.md) for operating rules and the
+See the [configuration guide](docs/userguide/configuration/) for language and
+application setup, [AGENTS.md](AGENTS.md) for operating rules, and the
 [harness-incubation policy](docs/harness-incubation.md) for candidate
 boundaries. Git, GitHub, and owner repositories remain the durable record.

@@ -41,7 +41,7 @@ candidate.
 ## Interface
 
 The library entry points are in
-`python/projectkoios/bootstrap/harness/python_intake.py`:
+`python/src/projectkoios/bootstrap/harness/python_intake.py`:
 
 - `analyze_python_intake(root, limits=...)`;
 - `compare_intake_to_git_patch(root, repository=..., base_ref=...,
@@ -51,19 +51,19 @@ The library entry points are in
 The same module has a command-line interface. Static analysis of an intake:
 
 ```bash
-PYTHONPATH=python python3.14 -m \
+PYTHONPATH=python/src python3.14 -m \
   projectkoios.bootstrap.harness.python_intake \
   --format markdown analyze \
-  python/projectkoios/bootstrap/development/ingestion/intake
+  python/src/projectkoios/bootstrap/development/ingestion/intake
 ```
 
 Read-only comparison with an owning-repository patch:
 
 ```bash
-PYTHONPATH=python python3.14 -m \
+PYTHONPATH=python/src python3.14 -m \
   projectkoios.bootstrap.harness.python_intake \
   --format markdown compare \
-  python/projectkoios/bootstrap/development/ingestion/intake \
+  python/src/projectkoios/bootstrap/development/ingestion/intake \
   --repository ../projectkoios-ingestion \
   --base-ref origin/master \
   --head-ref origin/feature/v0-ingestor-pilot
@@ -124,15 +124,18 @@ manifest change, and an absent module-to-package rename.
 Run:
 
 ```bash
-python3.14 -m pytest -q tests/harness/test_python_intake.py
+python3.14 -m pytest -q -c python/pyproject.toml \
+  python/tests/projectkoios/bootstrap/harness/test_python_intake.py
 ```
 
 Optional style checks, when Ruff and Mypy are available:
 
 ```bash
-ruff check python tests
-ruff format --check python tests
-PYTHONPATH=python mypy python/projectkoios/bootstrap/harness tests/harness
+ruff check --config python/pyproject.toml python/src python/tests
+ruff format --check --config python/pyproject.toml python/src python/tests
+mypy --config-file python/pyproject.toml \
+  python/src/projectkoios/bootstrap/harness \
+  python/tests/projectkoios/bootstrap/harness
 ```
 
 ## Limitations

@@ -37,8 +37,18 @@ protected excerpts, transcripts, generated handoffs, or copied task state.
 
 Do not incubate product implementation, component code with an established
 owner, replicated issue or roadmap state, daemons, telemetry, installers,
-schema catalogs, operator consoles, generic workflow engines, named-role
-systems, or stable generic Pi extensions.
+general-purpose schema catalogs, production operator consoles, generic workflow
+engines, named-role systems, or stable generic Pi extensions.
+
+A bounded control-console candidate is allowed when it remains a local
+foreground development application rather than an installed service. It must
+bind only to loopback, derive durable task state from reviewed repository
+records, keep sessions and previews disposable and in memory, expose no provider
+credentials to browser code, require user initiation for agent and preview
+operations, and begin without repository mutation authority. App-local typed
+transport contracts and renderer component descriptions are candidate
+implementation artifacts, not a product-wide schema catalog or second task
+registry.
 
 ## Lifecycle
 

@@ -6,6 +6,8 @@ to implement, commit, or push it.
 
 ## Coordination harness
 
+- [x] **Ask:** [Build the local read-only Pi/OpenUI control console](control-console/)
+  as a self-hosting project and task dashboard.
 - [x] **Ask:** [Keep one repository-session implementation](deduplicate-repository-session-launcher/)
   behind a thin executable wrapper.
 - [x] **Ask:** [Add a Herdr version preflight](herdr-version-preflight/)

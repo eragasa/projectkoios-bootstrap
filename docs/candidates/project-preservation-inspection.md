@@ -117,12 +117,15 @@ Tests cover:
 Run:
 
 ```bash
-python3.14 -m pytest -q \
-  tests/worktree/test_preservation.py \
-  tests/repository/test_preservation.py
-python3.14 -m ruff check python tests
-python3.14 -m ruff format --check python tests
-python3.14 -m mypy python tests
+python3.14 -m pytest -q -c python/pyproject.toml \
+  python/tests/projectkoios/bootstrap/worktree/test_preservation.py \
+  python/tests/projectkoios/bootstrap/repository/test_preservation.py
+python3.14 -m ruff check --config python/pyproject.toml \
+  python/src python/tests
+python3.14 -m ruff format --check --config python/pyproject.toml \
+  python/src python/tests
+python3.14 -m mypy --config-file python/pyproject.toml \
+  python/src python/tests
 ```
 
 Tests use temporary repositories and local bare remotes. They do not establish

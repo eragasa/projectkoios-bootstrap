@@ -1,0 +1,141 @@
+# Configuration
+
+Project Koios Bootstrap uses language-first toolchain roots. Repository-root
+files coordinate the repository; language and application settings remain with
+the code they configure.
+
+## Configuration ownership
+
+| Scope | Location | Responsibility |
+| --- | --- | --- |
+| Python library | `python/pyproject.toml` | Package metadata, Python source discovery, Pytest, Ruff, and Mypy settings. |
+| Shared TypeScript library | `typescript/package.json` | `@projectkoios/core` package metadata, exports, reusable-library dependencies and scripts, and app workspaces. |
+| Shared TypeScript compiler | `typescript/tsconfig.base.json` | Compiler rules shared by the library and applications. |
+| Shared TypeScript library check | `typescript/tsconfig.json` | Reusable `typescript/src/projectkoios/` source and test checking. |
+| Shared TypeScript library build | `typescript/tsconfig.build.json` | Declaration and JavaScript output under `typescript/dist/library/`. |
+| Shared TypeScript lint | `typescript/eslint.config.js` | Library and application lint rules. |
+| Shared TypeScript tests | `typescript/vitest.config.ts` | Reusable-library tests under `typescript/tests/projectkoios/`. |
+| Control-console package | `typescript/apps/control/console/package.json` | App dependencies and development, build, test, and start commands. |
+| Control-console compiler | `typescript/apps/control/console/tsconfig.*.json` | Server, browser, and app-test compilation boundaries. |
+| Control-console browser build | `typescript/apps/control/console/vite.config.ts` | Browser entrypoints, development proxy, and production asset output. |
+| Control-console app tests | `typescript/apps/control/console/vitest.config.ts` | Fastify and browser-composition tests owned by the app. |
+| Control-console runtime | `typescript/apps/control/console/control-console.config.json` | Repository root, loopback endpoints, parser limits, and Pi/OpenUI limits. |
+
+Configuration files contain reviewed defaults only. Credentials, provider
+tokens, transcripts, generated previews, and live session state must not be
+stored in them.
+
+## Python
+
+Install the package and optional development tools from the Python project
+root:
+
+```bash
+python3.14 -m pip install -e 'python[dev]'
+```
+
+Run the complete Python validation from the repository root:
+
+```bash
+python3.14 -m pytest -q -c python/pyproject.toml python/tests
+python3.14 -m ruff check --config python/pyproject.toml \
+  python/src python/tests
+python3.14 -m ruff format --check --config python/pyproject.toml \
+  python/src python/tests
+python3.14 -m mypy --config-file python/pyproject.toml \
+  python/src python/tests
+```
+
+Repository scripts add `python/src` to their import path explicitly, so they do
+not depend on an editable install to locate `projectkoios.bootstrap`.
+
+## TypeScript
+
+Install all TypeScript workspace dependencies from the language root:
+
+```bash
+cd typescript
+npm install
+```
+
+Run reusable-library and application validation from that directory:
+
+```bash
+npm run typecheck
+npm run lint
+npm test
+npm run build
+npm audit --audit-level=high
+```
+
+The reusable library lives under `typescript/src/projectkoios/`; app-specific
+composition lives under `typescript/apps/`.
+
+## Control console
+
+The reviewed runtime file is
+`typescript/apps/control/console/control-console.config.json`:
+
+```json
+{
+  "repositoryRoot": "../../../..",
+  "server": {
+    "host": "127.0.0.1",
+    "port": 4320
+  },
+  "web": {
+    "developmentPort": 5174,
+    "buildDirectory": "dist/web"
+  },
+  "tasks": {
+    "slugPattern": "^[a-z0-9][a-z0-9-]{0,127}$",
+    "maxDocumentBytes": 262144,
+    "maxSupportingDocuments": 16
+  },
+  "openui": {
+    "maxResponseCharacters": 100000,
+    "maxRetries": 1
+  }
+}
+```
+
+All relative paths resolve from the runtime configuration file.
+
+- `repositoryRoot` bounds every task-document read.
+- `server.host` is schema-restricted to `127.0.0.1`; remote binding is invalid.
+- `server.port` is the production and API port.
+- `web.developmentPort` is Vite's foreground development port.
+- `web.buildDirectory` is the app-relative production asset directory.
+- `tasks.slugPattern` defines accepted task directory names.
+- `tasks.maxDocumentBytes` limits each Markdown document before reading.
+- `tasks.maxSupportingDocuments` limits task-local linked Markdown documents.
+- `openui.maxResponseCharacters` bounds accumulated generated OpenUI text.
+- `openui.maxRetries` controls the Pi SDK retry setting for one disposable
+  generation session.
+
+Start development from the app root:
+
+```bash
+cd typescript/apps/control/console
+npm run dev
+```
+
+Build at the TypeScript root, then start the foreground production server from
+the app root:
+
+```bash
+cd typescript
+npm run build
+cd apps/control/console
+npm start
+```
+
+The server also accepts an explicit runtime configuration path:
+
+```bash
+npm start -- --config /absolute/path/to/control-console.config.json
+```
+
+A replacement configuration must pass the same schema. It cannot enable remote
+binding, browser credentials, filesystem tools, persistent state, or additional
+OpenUI components.

@@ -3,13 +3,14 @@
 ## Status
 
 Complete. `scripts/open-repository-session` is now a thin executable wrapper
-that loads the importable module from the repository's `python/` source root.
+that loads the importable module from the repository's `python/src/` source
+root.
 The module remains the single implementation of validation and Herdr behavior.
 
 ## Ask
 
 Make
-`python/projectkoios/bootstrap/harness/repository_session.py` the single
+`python/src/projectkoios/bootstrap/harness/repository_session.py` the single
 implementation of repository-session launching. Keep
 `scripts/open-repository-session` as a thin executable wrapper.
 
@@ -17,8 +18,8 @@ implementation of repository-session launching. Keep
 
 - Preserve the current CLI arguments, JSON output, exit codes, and error text
   unless a correction is explicitly justified.
-- Let the wrapper resolve the repository root, add `python/` to `sys.path`, and
-  call the module's `main` function.
+- Let the wrapper resolve the repository root, add `python/src/` to `sys.path`,
+  and call the module's `main` function.
 - Keep all validation and Herdr interaction in the importable module.
 
 ## Validation

@@ -20,9 +20,9 @@ uses the Python standard library rather than an imported Herdr client library.
 
 The executable entry point is `scripts/inspect-herdr-session`. The tested
 implementation is
-`python/projectkoios/bootstrap/integrations/herdr/session.py`, and reviewed
+`python/src/projectkoios/bootstrap/integrations/herdr/session.py`, and reviewed
 upstream references are constants in
-`python/projectkoios/bootstrap/integrations/herdr/references.py`.
+`python/src/projectkoios/bootstrap/integrations/herdr/references.py`.
 
 ## Contract
 
@@ -128,10 +128,14 @@ integration, bounded CLI failure, stable JSON, and executable-wrapper behavior.
 Run:
 
 ```bash
-python3.14 -m pytest -q tests/adapters tests/integrations/herdr
-python3.14 -m ruff check python tests
-python3.14 -m ruff format --check python tests
-python3.14 -m mypy python
+python3.14 -m pytest -q -c python/pyproject.toml \
+  python/tests/projectkoios/bootstrap/adapters \
+  python/tests/projectkoios/bootstrap/integrations/herdr
+python3.14 -m ruff check --config python/pyproject.toml \
+  python/src python/tests
+python3.14 -m ruff format --check --config python/pyproject.toml \
+  python/src python/tests
+python3.14 -m mypy --config-file python/pyproject.toml python/src
 ```
 
 A successful fake test does not prove that a real Herdr server is healthy. A

@@ -1,0 +1,50 @@
+{
+  "name": "@projectkoios/control-console",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "scripts": {
+    "prebuild": "npm --prefix ../../.. run build:library",
+    "build": "npm run build:server && npm run build:web",
+    "build:server": "tsc -p tsconfig.server.json",
+    "build:web": "vite build",
+    "predev": "npm --prefix ../../.. run build:library",
+    "dev": "concurrently -n server,web -c blue,green \"npm run dev:server\" \"npm run dev:web\"",
+    "dev:server": "tsx watch src/server/main.ts",
+    "dev:web": "vite",
+    "lint": "eslint --config ../../../eslint.config.js src tests *.ts",
+    "start": "node dist/server/server/main.js",
+    "pretest": "npm --prefix ../../.. run build:library",
+    "test": "vitest run",
+    "pretypecheck": "npm --prefix ../../.. run build:library",
+    "typecheck": "tsc -p tsconfig.server.json --noEmit && tsc -p tsconfig.web.json --noEmit && tsc -p tsconfig.tests.json --noEmit"
+  },
+  "dependencies": {
+    "@projectkoios/core": "file:../../..",
+    "@fastify/static": "11.0.0",
+    "@openuidev/react-lang": "1.2.1",
+    "fastify": "5.12.8",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@testing-library/react": "16.3.2",
+    "@types/mdast": "4.0.4",
+    "@types/node": "26.6.11",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "5.1.1",
+    "concurrently": "10.1.0",
+    "eslint": "10.16.0",
+    "jsdom": "27.4.0",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.74.0",
+    "vite": "7.3.8",
+    "vitest": "4.1.12"
+  }
+}

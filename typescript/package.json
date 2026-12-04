@@ -1,0 +1,50 @@
+{
+  "name": "@projectkoios/core",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "files": [
+    "dist/library"
+  ],
+  "exports": {
+    "./*": {
+      "types": "./dist/library/projectkoios/*.d.ts",
+      "default": "./dist/library/projectkoios/*.js"
+    }
+  },
+  "workspaces": [
+    "apps/control/console"
+  ],
+  "scripts": {
+    "build": "npm run build:library && npm --workspace @projectkoios/control-console run build",
+    "build:library": "tsc -p tsconfig.build.json",
+    "lint": "eslint src tests apps/control/console/src apps/control/console/tests apps/control/console/*.ts",
+    "test": "vitest run --config vitest.config.ts && npm --workspace @projectkoios/control-console run test",
+    "typecheck": "tsc -p tsconfig.json --noEmit && npm --workspace @projectkoios/control-console run typecheck"
+  },
+  "dependencies": {
+    "@earendil-works/pi-coding-agent": "1.8.0",
+    "@openuidev/react-lang": "1.2.1",
+    "mdast-util-to-string": "4.0.0",
+    "react": "19.3.1",
+    "remark-gfm": "4.0.1",
+    "remark-parse": "11.0.0",
+    "typebox": "1.4.7",
+    "unified": "11.0.5",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/mdast": "4.0.4",
+    "@types/node": "26.6.11",
+    "@types/react": "19.3.3",
+    "eslint": "10.16.0",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.74.0",
+    "vitest": "4.1.12"
+  },
+  "allowScripts": {
+    "@openuidev/lang-core": true,
+    "esbuild": true,
+    "protobufjs": true
+  }
+}

@@ -1,0 +1,38 @@
+# Python package `projectkoios.bootstrap`
+
+**Status:** Current
+
+## Responsibility
+
+`projectkoios.bootstrap` contains bounded repository coordination, Git and
+worktree inspection, owner-session startup, task-context derivation, and
+incubating harness candidates. It does not own product workflows or component
+implementation.
+
+## Package map
+
+| Package | Responsibility | Detailed documentation |
+| --- | --- | --- |
+| `adapters` | Thin typed adapter boundaries. | [Adapter architecture](../../../../adapters.md) |
+| `branch` | Default-branch records and explicit migration behavior. | Candidate and task records under `docs/`. |
+| `git` | Git client and staged-snapshot verification primitives. | [Harness incubation](../../../../../harness-incubation.md) |
+| `harness` | Coordinator startup, repository-session launch, task-context, Python-intake, and offline-artifact candidates. | Corresponding pages under `docs/candidates/`. |
+| `integrations.herdr` | Explicit Herdr references, session inspection, and version evidence. | [Adapter architecture](../../../../adapters.md) |
+| `repository` | Project preservation and worktree summary projections. | Corresponding pages under `docs/candidates/`. |
+| `worktree` | Worktree inventory, preservation, and repository-set behavior. | [Adapter architecture](../../../../adapters.md) |
+
+## Source and test mapping
+
+- Source: `python/src/projectkoios/bootstrap/`
+- Mirrored package tests: `python/tests/projectkoios/bootstrap/`
+- Repository-script tests: `python/tests/scripts/`
+- Sanitized fixtures: `python/tests/fixtures/`
+- Package configuration: `python/pyproject.toml`
+
+The package is discovered from the canonical Python `src` layout. Repository
+script wrappers add `python/src` explicitly before importing package entrypoints.
+
+## Configuration
+
+See the [configuration guide](../../../../../userguide/configuration/) for the
+Python package, Pytest, Ruff, and Mypy boundaries.

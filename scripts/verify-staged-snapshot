@@ -29,7 +29,7 @@ def _parser() -> argparse.ArgumentParser:
 def _main(arguments: list[str] | None = None) -> int:
     options = _parser().parse_args(arguments)
     repository_root = Path(__file__).resolve().parents[1]
-    sys.path.insert(0, str(repository_root / "python"))
+    sys.path.insert(0, str(repository_root / "python" / "src"))
 
     from projectkoios.bootstrap.git.staged_snapshot import (
         StagedSnapshotVerification,
@@ -44,11 +44,28 @@ def _main(arguments: list[str] | None = None) -> int:
         commands=(
             VerificationCommand(
                 label="tests",
-                arguments=(python, "-m", "pytest", "-q"),
+                arguments=(
+                    python,
+                    "-m",
+                    "pytest",
+                    "-q",
+                    "-c",
+                    "python/pyproject.toml",
+                    "python/tests",
+                ),
             ),
             VerificationCommand(
                 label="lint",
-                arguments=(python, "-m", "ruff", "check", "python", "tests"),
+                arguments=(
+                    python,
+                    "-m",
+                    "ruff",
+                    "check",
+                    "--config",
+                    "python/pyproject.toml",
+                    "python/src",
+                    "python/tests",
+                ),
             ),
             VerificationCommand(
                 label="format",
@@ -58,14 +75,23 @@ def _main(arguments: list[str] | None = None) -> int:
                     "ruff",
                     "format",
                     "--check",
-                    "python",
-                    "tests",
+                    "--config",
+                    "python/pyproject.toml",
+                    "python/src",
+                    "python/tests",
                 ),
             ),
             VerificationCommand(
                 label="types",
-                arguments=(python, "-m", "mypy", "python", "tests"),
-                environment=(("PYTHONPATH", "python"),),
+                arguments=(
+                    python,
+                    "-m",
+                    "mypy",
+                    "--config-file",
+                    "python/pyproject.toml",
+                    "python/src",
+                    "python/tests",
+                ),
             ),
         ),
     )

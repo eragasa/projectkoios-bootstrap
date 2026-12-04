@@ -48,6 +48,10 @@ product architecture or component implementation.
 
 - Do not create a workflow engine, daemon, role system, package manager,
   installer, telemetry system, or persistent runtime database here.
+- A bounded control-console candidate may run on loopback with disposable
+  in-memory state and explicit read-only Pi sessions. It must derive task state
+  from reviewed repository records, remain user initiated, and not become a
+  persistent orchestration service or independent task authority.
 - Do not store transcripts, work queues, checkpoints, generated handoffs, or
   live session state in the repository. The durable task registry is the
   reviewed `docs/tasks` content across linked worktrees; task-context output is

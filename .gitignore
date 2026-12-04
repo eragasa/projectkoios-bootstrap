@@ -10,12 +10,13 @@
 !.pi/extensions/
 .pi/extensions/*
 !.pi/extensions/coordination-guard.js
+!.pi/extensions/coordination-guard.test.mjs
 !.pi/extensions/package.json
 .obsidian/
 workspaces/
 
 # Local operator-provided source drops
-python/projectkoios/bootstrap/development/**/intake/
+python/src/projectkoios/bootstrap/development/**/intake/
 
 # Generated development state
 .venv/
@@ -24,6 +25,7 @@ __pycache__/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+node_modules/
 build/
 dist/
 coverage/

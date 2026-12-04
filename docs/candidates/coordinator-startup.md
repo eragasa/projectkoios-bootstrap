@@ -29,7 +29,7 @@ invocation for the Project Koios multi-repository coordination session. It:
 
 The executable entry point is `scripts/start-coordinator`; testable behavior is
 implemented in
-`python/projectkoios/bootstrap/harness/coordinator_startup.py`.
+`python/src/projectkoios/bootstrap/harness/coordinator_startup.py`.
 
 Run it from a Herdr-managed pane:
 
@@ -91,7 +91,8 @@ resolution, Herdr version mismatch, deferred-finding prompt policy, and
 rendered failure output. Run:
 
 ```bash
-python3.14 -m pytest -q tests/harness/test_coordinator_startup.py
+python3.14 -m pytest -q -c python/pyproject.toml \
+  python/tests/projectkoios/bootstrap/harness/test_coordinator_startup.py
 ```
 
 The tests mock process replacement. They do not claim that Herdr is attached,
