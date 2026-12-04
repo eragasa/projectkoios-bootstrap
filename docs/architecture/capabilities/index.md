@@ -8,8 +8,14 @@ and validation evidence.
 Capabilities are not tasks. Their delivery and progress remain in
 `docs/tasks`; their implementation details remain in `docs/architecture/src`.
 
-## Proposed capabilities
+## Current capabilities
 
 - [Task project dashboard](task-project-dashboard/) — a deterministic and
   optionally adaptive local view over reviewed `docs/tasks` project and task
   documents.
+
+## Proposed capabilities
+
+- [Remote-session response obligations](remote-session-response-obligations/) —
+  disposable exact-message tracking that distinguishes delivery from a reply;
+  production work is blocked on public pi-intercom lifecycle visibility.

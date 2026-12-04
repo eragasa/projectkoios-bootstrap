@@ -1,14 +1,23 @@
 # Track response-required remote sessions
 
+## Status
+
+The bounded ownership and protocol investigation is complete. The reviewed Pi
+Coding Agent `1.8.0` and pi-intercom `0.19.0` public contracts do not expose a
+blocking ask's message identity and matching successful reply edge atomically,
+or terminal receipt and cancellation transitions. Production tracking stops
+until pi-intercom provides an accepted public lifecycle event. See
+[`docs/candidates/remote-session-response-contract.md`](../../candidates/remote-session-response-contract.md).
+
 ## Priority
 
-**Important later coordination-reliability task; not the immediate next task.**
-Multi-repository work depends on remote Pi sessions, and transport delivery does
-not prove that a remote session read, answered, or completed an assignment.
-However, the implementation and generic-tool ownership boundary require design
-work, while repository-session dry-run is already bounded and directly reduces
-launch risk. Address response tracking after that dry-run capability and before
-lower-impact prompt optimization or lifecycle-documentation work.
+**Next coordination-reliability capability after its upstream observability
+blocker is resolved.** Multi-repository work depends on remote Pi sessions, and
+transport delivery does not prove that a remote session read, answered, or
+completed an assignment. The repository-session dry-run prerequisite is
+complete. Response tracking still outranks lower-impact prompt optimization or
+lifecycle-documentation work, but Bootstrap must not implement it by polling
+unversioned pi-intercom records or duplicating package internals.
 
 ## Outcome
 
@@ -37,9 +46,12 @@ sessions.
   did not answer.
 - Define a bounded operator-visible follow-up path for a remote that remains
   connected but does not respond.
-- Determine whether implementation belongs in Bootstrap-specific coordination
-  policy, a bounded Pi extension, or another explicitly accepted owner before
-  adding generic runtime code.
+- Keep Project Koios classification, stalled-state policy, and guarded
+  follow-up in a bounded Bootstrap extension after generic lifecycle facts are
+  publicly available.
+- Route missing generic message-creation, reply, receipt, cancellation, and
+  supersession visibility to pi-intercom rather than duplicating it in
+  Bootstrap.
 
 ## Validation
 
@@ -57,6 +69,8 @@ sessions.
   trigger automatic duplicate creation, owner rerouting, or mutation.
 - No live message IDs, response queues, transcripts, or session status are
   written to the repository.
+- The sanitized protocol fixture and tests demonstrate the current public
+  observability gap without becoming production tracking code.
 
 ## Boundaries
 

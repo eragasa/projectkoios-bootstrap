@@ -26,6 +26,10 @@ under `docs/tasks`.
 - [Python Bootstrap package](src/python/projectkoios/bootstrap/)
 - [TypeScript control console](src/typescript/projectkoios/control/console/)
 
+## Proposed architecture
+
+- [Remote-session response obligations](capabilities/remote-session-response-obligations/)
+
 ## Documentation rule
 
 Capability and source pages must link each other rather than duplicate prose.
