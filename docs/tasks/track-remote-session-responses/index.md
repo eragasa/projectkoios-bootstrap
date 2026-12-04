@@ -69,8 +69,8 @@ sessions.
   trigger automatic duplicate creation, owner rerouting, or mutation.
 - No live message IDs, response queues, transcripts, or session status are
   written to the repository.
-- The sanitized protocol fixture and tests demonstrate the current public
-  observability gap without becoming production tracking code.
+- Direct review of the pinned Pi and pi-intercom public contracts documents the
+  current observability gap without inventing a Bootstrap source unit to test.
 
 ## Boundaries
 

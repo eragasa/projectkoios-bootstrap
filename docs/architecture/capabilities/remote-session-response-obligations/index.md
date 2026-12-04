@@ -2,9 +2,9 @@
 
 **Status:** Proposed; blocked on a public pi-intercom lifecycle contract
 
-**Implementation evidence:** No production tracker exists. The bounded protocol
-probe and sanitized fixture demonstrate that the reviewed public surfaces cannot
-represent every required state reliably.
+**Implementation evidence:** No production tracker exists. Direct review of the
+pinned Pi and pi-intercom public surfaces shows that they cannot represent every
+required state reliably.
 
 ## Operator outcome
 
@@ -81,9 +81,9 @@ bounded operator choices:
 The console or extension must show which operations are transport actions and
 which require separate operator authorization.
 
-## Candidate and validation evidence
+## Candidate and review evidence
 
 - [Remote-session response contract](../../../candidates/remote-session-response-contract.md)
-- `python/tests/fixtures/pi_intercom/remote_session_response_public_observations.json`
-- `.pi/extensions/remote-session-response-contract.test.mjs`
-- `python/tests/projectkoios/bootstrap/harness/test_remote_session_response_contract.py`
+- Pi Coding Agent `1.8.0` extension and session-state documentation
+- pi-intercom `0.19.0` `extension-api.ts`, `index.ts`, `reply-tracker.ts`, and
+  `types.ts`

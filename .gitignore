@@ -11,7 +11,6 @@
 .pi/extensions/*
 !.pi/extensions/coordination-guard.js
 !.pi/extensions/coordination-guard.test.mjs
-!.pi/extensions/remote-session-response-contract.test.mjs
 !.pi/extensions/package.json
 !.pi/prompts/
 .pi/prompts/*

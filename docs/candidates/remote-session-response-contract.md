@@ -20,7 +20,7 @@ pi-intercom internals, reading broker files, or forking the package.
 
 ## Reviewed baseline
 
-The evidence snapshot covers:
+The source review covers:
 
 - Pi Coding Agent `1.8.0` extension events, `pi.events`, custom messages,
   custom entries, tool lifecycle events, and `SessionManager` reads; and
@@ -28,10 +28,10 @@ The evidence snapshot covers:
   `intercom_received` entries, injected `intercom_message` details, and the
   public extension API in `extension-api.ts`.
 
-`python/tests/fixtures/pi_intercom/remote_session_response_public_observations.json`
-contains sanitized representative shapes. The Node contract test checks only
-those reviewed public observations; it contains no session IDs, transcripts,
-broker records, or live message state.
+The relevant pi-intercom evidence is in `extension-api.ts`, `index.ts`,
+`reply-tracker.ts`, and `types.ts`. This candidate records the resulting
+architecture finding; it does not manufacture a source unit under test or
+assert against a repository-authored snapshot of the same finding.
 
 ## State evidence
 
@@ -107,16 +107,12 @@ implementation action is an independently authorized upstream pi-intercom API
 change or an accepted equivalent public event; only then should Bootstrap add
 policy and presentation.
 
-## Validation
+## Verification boundary
 
-`.pi/extensions/remote-session-response-contract.test.mjs` proves against the
-sanitized fixture that:
-
-- ask classification is public before delivery but its message ID is not;
-- the sent entry has an ID but no operation or tool-call identity;
-- successful ask result records do not expose the exact reply edge;
-- ordinary send delivery does not claim a response;
-- explicit and late injected replies preserve their original IDs;
-- cancellation confirms a request, not terminal cancellation;
-- supersession preserves the authored replacement edge; and
-- the public event names contain no receipt, control, or matching-reply event.
+There is no Bootstrap source implementation in this slice, so there is no
+source-based unit test. The finding is supported by direct review of the pinned
+Pi and pi-intercom source named above. When an upstream lifecycle API exists and
+Bootstrap adds TypeScript source that consumes it, mirrored Vitest tests must
+cover the response-state reducer and thin extension wiring. A future upstream
+compatibility test, if needed, must execute against an explicitly pinned
+pi-intercom development dependency rather than a copied fixture.
