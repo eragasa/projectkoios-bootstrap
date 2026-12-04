@@ -7,7 +7,8 @@ product architecture or component implementation.
 ## Start
 
 1. Read `maps/repositories.md`.
-2. List live Pi sessions with `pi-intercom`.
+2. List live Pi sessions using `pi-intercom list-cwd` with an explicit
+   authorized repository root; do not infer a target from a global roster.
 3. Before a next-task claim, missing-task claim, duplicate-task creation, or
    owner reroute, run `scripts/task-context` across the owner repository's
    linked worktrees and retain its exact task-context pointer.
