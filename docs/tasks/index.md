@@ -4,6 +4,11 @@ This directory records bounded improvement asks for the Project Koios
 coordination bootstrap. An unchecked item is a proposed task, not authorization
 to implement, commit, or push it.
 
+## Next priority
+
+- [ ] **Ask:** [Track response-required remote sessions](track-remote-session-responses/)
+  so delivery is not mistaken for a reply or completed work.
+
 ## Coordination harness
 
 - [x] **Ask:** [Build the local read-only Pi/OpenUI control console](control-console/)
