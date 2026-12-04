@@ -12,6 +12,10 @@
 !.pi/extensions/coordination-guard.js
 !.pi/extensions/coordination-guard.test.mjs
 !.pi/extensions/package.json
+!.pi/prompts/
+.pi/prompts/*
+!.pi/prompts/recommend.md
+!.pi/prompts/next.md
 .obsidian/
 workspaces/
 
