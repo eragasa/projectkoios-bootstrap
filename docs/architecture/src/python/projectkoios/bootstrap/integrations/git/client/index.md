@@ -32,11 +32,11 @@ and tracing variables. It disables terminal prompting and lazy object fetching.
 Read-only clients may also disable optional locks; mutation clients may preserve
 global configuration so normal credentials remain available.
 
-## Parsing helpers
+## Scalar parsing helpers
 
-`parse_worktree_records()` parses NUL-delimited `git worktree list --porcelain`
-records and rejects duplicate fields or an empty record set. `decode()` requires
-strict UTF-8. `one_line()` removes only trailing newline bytes before decoding.
+`decode()` requires strict UTF-8, and `one_line()` removes only trailing newline
+bytes before decoding. Structured Git worktree porcelain is owned separately by
+`integrations.git.worktree.porcelain`.
 
 ## Failures and side effects
 
@@ -48,4 +48,3 @@ itself does not grant or infer that authority.
 ## Tests
 
 - `python/tests/projectkoios/bootstrap/integrations/git/test__GitClient.py`
-- `python/tests/projectkoios/bootstrap/integrations/git/test__GitWorktreePorcelain.py`

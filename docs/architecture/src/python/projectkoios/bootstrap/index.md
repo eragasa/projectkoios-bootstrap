@@ -27,6 +27,7 @@ Detailed source pages:
 
 - [`coordination.repository.session`](coordination/repository/session/)
 - [`integrations.git.client`](integrations/git/client/)
+- [`integrations.git.worktree.porcelain`](integrations/git/worktree/porcelain/)
 - [`integrations.herdr.session.launch`](integrations/herdr/session/launch/)
 - [`repository.base`](repository/base/)
 - [`repository.git.staged_snapshot`](repository/git/staged_snapshot/)

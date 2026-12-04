@@ -24,7 +24,10 @@ from typing import Any
 from projectkoios.bootstrap.integrations.git.client import (
     GitClient,
     GitCommandError,
-    parse_worktree_records,
+)
+from projectkoios.bootstrap.integrations.git.worktree.porcelain import (
+    GitWorktreePorcelain,
+    GitWorktreePorcelainError,
 )
 from projectkoios.bootstrap.repository.base import Repository, RepositoryError
 
@@ -129,8 +132,8 @@ def _repository_root(path: Path) -> Path:
 def _worktree_records(repository_root: Path) -> tuple[dict[str, Any], ...]:
     raw = _git(repository_root, "worktree", "list", "--porcelain", "-z")
     try:
-        records = parse_worktree_records(raw)
-    except ValueError as error:
+        records = GitWorktreePorcelain.from_bytes(raw)
+    except GitWorktreePorcelainError as error:
         raise TaskContextError(
             "Git returned malformed worktree evidence"
         ) from error

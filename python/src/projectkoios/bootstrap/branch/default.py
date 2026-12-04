@@ -7,11 +7,10 @@ from pathlib import Path
 from typing import Any, Never
 
 from projectkoios.bootstrap.branch.base import GitBranchChange
-from projectkoios.bootstrap.integrations.git.client import (
-    GitClient,
-    GitCommandError,
-    decode,
-    parse_worktree_records,
+from projectkoios.bootstrap.integrations.git.client import GitClient, decode
+from projectkoios.bootstrap.integrations.git.worktree.porcelain import (
+    GitWorktreePorcelain,
+    GitWorktreePorcelainError,
 )
 
 _GITHUB_TIMEOUT_SECONDS = 30
@@ -152,8 +151,8 @@ class DefaultBranchService:
             "-z",
         ).stdout
         try:
-            records = parse_worktree_records(worktree_payload)
-        except GitCommandError as error:
+            records = GitWorktreePorcelain.from_bytes(worktree_payload)
+        except GitWorktreePorcelainError as error:
             self._fail(str(error))
         paths = [
             value

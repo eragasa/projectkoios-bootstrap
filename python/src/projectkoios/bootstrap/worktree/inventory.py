@@ -8,14 +8,17 @@ import os
 import stat
 import subprocess
 import sys
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from pathlib import Path
 from typing import Any
 
 from projectkoios.bootstrap.integrations.git.client import (
     GitClient,
     GitCommandError,
-    parse_worktree_records,
+)
+from projectkoios.bootstrap.integrations.git.worktree.porcelain import (
+    GitWorktreePorcelain,
+    GitWorktreePorcelainError,
 )
 from projectkoios.bootstrap.repository.base import Repository, RepositoryError
 
@@ -276,7 +279,7 @@ def upstream_details(worktree: str, head: str) -> dict[str, Any] | None:
 
 
 def inspect_worktree(
-    metadata: dict[str, Any], default_ref: dict[str, Any]
+    metadata: Mapping[str, Any], default_ref: dict[str, Any]
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     path = metadata.get("worktree")
     if not isinstance(path, str) or not os.path.isabs(path):
@@ -441,8 +444,8 @@ def collect(repo: str) -> tuple[dict[str, Any], dict[str, Any]]:
         repo, "worktree", "list", "--porcelain", "-z", "--expire=now"
     ).stdout
     try:
-        metadata = parse_worktree_records(worktree_raw)
-    except GitCommandError as error:
+        metadata = GitWorktreePorcelain.from_bytes(worktree_raw)
+    except GitWorktreePorcelainError as error:
         raise InventoryError(str(error)) from error
     default_ref = resolve_default_remote_ref(repo)
     origin = git(

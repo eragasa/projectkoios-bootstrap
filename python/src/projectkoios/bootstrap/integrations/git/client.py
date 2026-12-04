@@ -192,30 +192,6 @@ class GitClient(Integration):
         return result
 
 
-def parse_worktree_records(
-    payload: bytes,
-) -> tuple[dict[str, str | bool], ...]:
-    records: list[dict[str, str | bool]] = []
-    current: dict[str, str | bool] = {}
-    for field in payload.split(b"\0"):
-        if not field:
-            if current:
-                records.append(current)
-                current = {}
-            continue
-        key, separator, value = field.partition(b" ")
-        name = os.fsdecode(key)
-        parsed: str | bool = os.fsdecode(value) if separator else True
-        if name in current:
-            raise GitCommandError(f"duplicate worktree metadata field: {name}")
-        current[name] = parsed
-    if current:
-        records.append(current)
-    if not records:
-        raise GitCommandError("Git reported no registered worktrees")
-    return tuple(records)
-
-
 def decode(payload: bytes, label: str = "Git output") -> str:
     try:
         return payload.decode("utf-8", errors="strict")
