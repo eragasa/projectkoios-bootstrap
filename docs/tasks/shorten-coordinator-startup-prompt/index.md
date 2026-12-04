@@ -3,7 +3,7 @@
 ## Status
 
 Complete. The injected prompt now contains startup checks and critical safety
-boundaries only, falling from 444 to 194 words. Durable assignment,
+boundaries only, falling from 444 to 190 words. Durable assignment,
 deferred-finding, script-reuse, ownership, and completion policy remains in
 `AGENTS.md`. Tests cover the required safety boundaries, prompt-size bound, and
 unchanged Pi argument ordering.

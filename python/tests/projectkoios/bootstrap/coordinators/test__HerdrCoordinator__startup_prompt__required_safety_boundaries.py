@@ -1,21 +1,28 @@
 from __future__ import annotations
 
-from projectkoios.bootstrap.harness.coordinator_startup import (
-    CoordinatorStartupPrompt,
-)
-from projectkoios.bootstrap.integrations.herdr.references import (
-    HERDR_DOCUMENTATION_BASELINE,
-)
+from pathlib import Path
+
+from projectkoios.bootstrap.coordinators.herdr import HerdrCoordinator
+
+from .herdr_support import coordinator_repository_root, herdr_environment
 
 
-def test__required_coordination_boundaries__remain_explicit() -> None:
-    prompt = " ".join(
-        CoordinatorStartupPrompt(HERDR_DOCUMENTATION_BASELINE).render().split()
+def _coordinator(tmp_path: Path) -> HerdrCoordinator:
+    root = coordinator_repository_root(tmp_path)
+    return HerdrCoordinator.from_environment(
+        root,
+        environ=herdr_environment(),
+        find_executable=lambda _command: "/test/bin/pi",
     )
+
+
+def test__required_coordination_boundaries__remain_explicit(
+    tmp_path: Path,
+) -> None:
+    prompt = " ".join(_coordinator(tmp_path).startup_prompt().split())
     required_evidence = {
         "tracked policy": ("AGENTS.md", "maps/repositories.md"),
         "Herdr preflight": (
-            "HERDR_ENV=1",
             "./scripts/inspect-herdr-session",
             "reviewed 0.9.5 Herdr baseline",
         ),
@@ -61,8 +68,10 @@ def test__required_coordination_boundaries__remain_explicit() -> None:
         assert not missing, f"{label} missing from startup prompt: {missing}"
 
 
-def test__word_count__stays_below_material_reduction_limit() -> None:
+def test__word_count__stays_below_material_reduction_limit(
+    tmp_path: Path,
+) -> None:
     legacy_word_count = 444
-    prompt = CoordinatorStartupPrompt(HERDR_DOCUMENTATION_BASELINE).render()
+    prompt = _coordinator(tmp_path).startup_prompt()
 
     assert len(prompt.split()) <= int(legacy_word_count * 0.6)

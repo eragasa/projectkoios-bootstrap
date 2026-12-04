@@ -30,10 +30,10 @@ Durable assignment, deferred-finding, script-reuse, ownership, and completion
 policy lives in `AGENTS.md` rather than being repeated in the injected prompt.
 
 The executable entry point is `scripts/start-coordinator`; typed behavior is
-owned by `CoordinatorStartupPrompt`, `CoordinatorStartupCommand`, and
-`CoordinatorLaunch` in
-`python/src/projectkoios/bootstrap/harness/coordinator_startup.py`; see the
-[source architecture](../architecture/src/python/projectkoios/bootstrap/harness/coordinator_startup/).
+owned by `HerdrCoordinator` and `HerdrCoordinatorPlan` in
+`python/src/projectkoios/bootstrap/coordinators/herdr.py`. Herdr command and
+version behavior remains in `HerdrIntegration`; see the
+[source architecture](../architecture/src/python/projectkoios/bootstrap/HerdrCoordinator/).
 
 Run it from a Herdr-managed pane:
 
@@ -90,14 +90,14 @@ operator.
 Pytest coverage includes unmanaged startup, missing repository markers, missing
 Pi, a rejected caller option terminator, custom and empty session-name
 overrides, absolute executable resolution, exact argument construction,
-working-directory selection, process replacement, executable entry-point root
-resolution, Herdr version mismatch, retained startup safety boundaries, a
-bounded prompt-size regression check, and rendered failure output. The prompt
-was reduced from 444 to 194 words without changing Pi argument ordering. Run:
+working-directory selection, process replacement, Herdr version mismatch,
+retained startup safety boundaries, and a bounded prompt-size regression check.
+The prompt remains materially shorter than the former 444-word version without
+changing Pi argument ordering. Run:
 
 ```bash
 python3.14 -m pytest -q -c python/pyproject.toml \
-  python/tests/projectkoios/bootstrap/harness/test__Coordinator*.py
+  python/tests/projectkoios/bootstrap/coordinators/test__HerdrCoordinator*.py
 ```
 
 The tests mock process replacement. They do not claim that Herdr is attached,

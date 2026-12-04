@@ -16,7 +16,8 @@ implementation.
 | `adapters` | Thin typed adapter boundaries. | [Adapter architecture](../../../../adapters.md) |
 | `branch` | Default-branch records and explicit migration behavior. | Candidate and task records under `docs/`. |
 | `coordination.repository` | Repository-session policy, deterministic planning, and live-launch composition. | [Named repository sessions](../../../../../candidates/named-repository-sessions.md) |
-| `harness` | Coordinator startup, task-context, Python-intake, and offline-artifact candidates. | Corresponding pages under `docs/candidates/`. |
+| `coordinators` | Typed Project Koios coordinator implementations that compose external integrations. | [`HerdrCoordinator`](HerdrCoordinator/) |
+| `harness` | Task-context, Python-intake, and offline-artifact candidates. | Corresponding pages under `docs/candidates/`. |
 | `integrations.git` | Bounded execution and parsing at the external Git application boundary. | [`integrations.git.client`](integrations/git/client/) |
 | `integrations.herdr.session` | Herdr continuity inspection and explicit tab/pane launch operations. | [Adapter architecture](../../../../adapters.md) |
 | `repository` | Canonical local repository identity, preservation, and worktree summary projections. | Corresponding pages under `docs/candidates/`. |
@@ -26,7 +27,9 @@ implementation.
 Detailed source pages:
 
 - [`coordination.repository.session`](coordination/repository/session/)
-- [`harness.coordinator_startup`](harness/coordinator_startup/)
+- [`HerdrCoordinator`](HerdrCoordinator/)
+- [`HerdrCoordinatorPlan`](HerdrCoordinatorPlan/)
+- [`HerdrIntegration`](HerdrIntegration/)
 - [`integrations.git.client`](integrations/git/client/)
 - [`integrations.git.worktree.base`](integrations/git/worktree/base/)
 - [`integrations.git.worktree.porcelain`](integrations/git/worktree/porcelain/)

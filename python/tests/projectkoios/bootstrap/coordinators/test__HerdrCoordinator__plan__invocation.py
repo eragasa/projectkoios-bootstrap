@@ -3,46 +3,40 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from projectkoios.bootstrap.harness.coordinator_startup import (
+from projectkoios.bootstrap.coordinators.herdr import (
     COORDINATOR_REPOSITORY_NAME,
     DEFAULT_SESSION_TASK,
-    CoordinatorStartupCommand,
-    CoordinatorStartupPrompt,
+    HerdrCoordinator,
 )
 
-from .coordinator_startup_support import coordinator_repository_root
+from .herdr_support import coordinator_repository_root, herdr_environment
 
 
 def test__customized_arguments__preserve_fixed_order(tmp_path: Path) -> None:
     root = coordinator_repository_root(tmp_path)
     session_name = "projectkoios-bootstrap:test-coordinator"
-    prompt = CoordinatorStartupPrompt("test-herdr")
-    command = CoordinatorStartupCommand(
+    coordinator = HerdrCoordinator.from_environment(
         root,
-        environ={
-            "HERDR_ENV": "1",
-            "PROJECTKOIOS_COORDINATOR_NAME": session_name,
-        },
+        environ=herdr_environment(PROJECTKOIOS_COORDINATOR_NAME=session_name),
         find_executable=lambda _command: "/test/bin/pi",
-        prompt=prompt,
     )
 
-    launch = command.plan(("--model", "test-model"))
+    plan = coordinator.plan(("--model", "test-model"))
 
-    assert launch.repository_root == root.resolve()
-    assert launch.executable == "/test/bin/pi"
-    assert launch.argv == (
+    assert plan.repository_root == root.resolve()
+    assert plan.pi_executable == Path("/test/bin/pi")
+    assert plan.argv == (
         "/test/bin/pi",
         "--model",
         "test-model",
         "--name",
         session_name,
         "--",
-        prompt.render(),
+        coordinator.startup_prompt(),
     )
 
 
-def test__relative_executable__becomes_absolute_before_chdir(
+def test__relative_executable__becomes_absolute_before_start(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -50,34 +44,31 @@ def test__relative_executable__becomes_absolute_before_chdir(
     launch_directory.mkdir()
     root = coordinator_repository_root(tmp_path / "repository")
     monkeypatch.chdir(launch_directory)
-    command = CoordinatorStartupCommand(
+    coordinator = HerdrCoordinator.from_environment(
         root,
-        environ={"HERDR_ENV": "1"},
+        environ=herdr_environment(),
         find_executable=lambda _command: "relative-bin/pi",
     )
 
-    launch = command.plan()
+    plan = coordinator.plan()
 
-    assert launch.executable == str(
-        (launch_directory / "relative-bin/pi").resolve()
+    assert (
+        plan.pi_executable == (launch_directory / "relative-bin/pi").resolve()
     )
-    assert launch.argv[0] == launch.executable
+    assert plan.argv[0] == str(plan.pi_executable)
 
 
 def test__empty_name_override__uses_default_identity(tmp_path: Path) -> None:
     root = coordinator_repository_root(tmp_path)
-    command = CoordinatorStartupCommand(
+    coordinator = HerdrCoordinator.from_environment(
         root,
-        environ={
-            "HERDR_ENV": "1",
-            "PROJECTKOIOS_COORDINATOR_NAME": "",
-        },
+        environ=herdr_environment(PROJECTKOIOS_COORDINATOR_NAME=""),
         find_executable=lambda _command: "/test/bin/pi",
     )
 
-    launch = command.plan()
+    plan = coordinator.plan()
 
-    assert launch.argv[1:3] == (
+    assert plan.argv[1:3] == (
         "--name",
         f"{COORDINATOR_REPOSITORY_NAME}:{DEFAULT_SESSION_TASK}",
     )

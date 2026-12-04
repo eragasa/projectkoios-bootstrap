@@ -4,4 +4,4 @@ script_directory=$(CDPATH= cd "$(dirname "$0")" && pwd)
 repository_root=$(CDPATH= cd "$script_directory/.." && pwd)
 cd "$repository_root"
 exec "$script_directory/lib/run-python-module" \
-    projectkoios.bootstrap.harness.coordinator_startup "$@"
+    projectkoios.bootstrap.coordinators.herdr "$@"

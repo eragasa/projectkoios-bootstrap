@@ -23,6 +23,9 @@ implementation is
 `python/src/projectkoios/bootstrap/integrations/herdr/session/continuity.py`,
 and reviewed upstream references are constants in
 `python/src/projectkoios/bootstrap/integrations/herdr/references.py`.
+`HerdrIntegration.require_reviewed_version()` also supplies the same reviewed
+version boundary to the Herdr-hosted coordinator startup without duplicating
+Herdr command parsing in coordinator policy.
 
 ## Contract
 

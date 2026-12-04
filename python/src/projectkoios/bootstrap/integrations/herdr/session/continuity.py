@@ -200,8 +200,7 @@ class HerdrIntegration(Integration):
         environment = dict(os.environ if environ is None else environ)
         if environment.get("HERDR_ENV") != "1":
             raise HerdrIntegrationError(
-                "session continuity can only be inspected from a "
-                "Herdr-managed pane (HERDR_ENV=1)"
+                "Herdr integration requires a Herdr-managed pane (HERDR_ENV=1)"
             )
         for name in (
             "HERDR_BIN_PATH",
@@ -221,6 +220,21 @@ class HerdrIntegration(Integration):
             timeout_seconds=timeout_seconds,
             runner=_run_command if runner is None else runner,
         )
+
+    def require_reviewed_version(self) -> str:
+        """Return the exact reviewed Herdr version or fail closed.
+
+        Returns
+        -------
+        str
+            Version matching ``HERDR_DOCUMENTATION_BASELINE``.
+
+        Raises
+        ------
+        HerdrIntegrationError
+            If Herdr cannot be invoked or reports an unsupported version.
+        """
+        return self._read_version()
 
     def inspect_session(
         self,
