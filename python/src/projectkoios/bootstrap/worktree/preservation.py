@@ -18,7 +18,11 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
-from projectkoios.bootstrap.git.client import GitClient, GitCommandError
+from projectkoios.bootstrap.integrations.git.client import (
+    GitClient,
+    GitCommandError,
+)
+from projectkoios.bootstrap.repository.base import Repository, RepositoryError
 from projectkoios.bootstrap.worktree.inventory import InventoryError
 from projectkoios.bootstrap.worktree.inventory import (
     collect as collect_inventory,
@@ -436,33 +440,24 @@ def preservation_signals(worktree: Mapping[str, Any]) -> list[str]:
 
 
 def _canonical_repository(supplied: str | Path) -> Path:
-    path = Path(supplied)
-    if not path.is_absolute():
-        raise PreservationInspectionError("repository path must be absolute")
     try:
-        resolved = path.resolve(strict=True)
-    except OSError as error:
-        raise PreservationInspectionError(
-            "repository path is unavailable"
-        ) from error
-    if resolved != path:
-        raise PreservationInspectionError(
-            f"repository path must be canonical: {resolved}"
-        )
+        repository = Repository.from_canonical_worktree_root(Path(supplied))
+    except RepositoryError as error:
+        raise PreservationInspectionError(str(error)) from error
     top = _git(
-        resolved,
+        repository.root,
         "rev-parse",
         "--path-format=absolute",
         "--show-toplevel",
         allowed=(0, 128),
     )
     if top.returncode != 0 or _decode(top.stdout.rstrip(b"\n")) != str(
-        resolved
+        repository.root
     ):
         raise PreservationInspectionError(
             "repository path must be a non-bare worktree root"
         )
-    return resolved
+    return repository.root
 
 
 def inspect_repository_preservation(

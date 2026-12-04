@@ -21,11 +21,12 @@ from projectkoios.bootstrap.branch.default import (
     DefaultBranchError,
     DefaultBranchService,
 )
-from projectkoios.bootstrap.git.client import (
+from projectkoios.bootstrap.integrations.git.client import (
     GitClient,
     GitCommandError,
     decode,
 )
+from projectkoios.bootstrap.repository.base import Repository, RepositoryError
 
 _GITHUB_REPOSITORY = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
 _REMOTE_NAME = re.compile(r"^[A-Za-z0-9._-]+$")
@@ -192,16 +193,12 @@ class GitBranchMigrator:
 
 def _validate_migration(migration: GitBranchMigration) -> None:
     repository = migration.repository
-    if not repository.root.is_absolute():
-        raise ValueError("repository root must be absolute")
-    if not repository.root.is_dir():
-        raise ValueError(
-            f"repository root is not a directory: {repository.root}"
+    try:
+        local_repository = Repository.from_canonical_worktree_root(
+            repository.root
         )
-    if repository.root.resolve() != repository.root:
-        raise ValueError(
-            f"repository root must be canonical: {repository.root.resolve()}"
-        )
+    except RepositoryError as error:
+        raise ValueError(str(error)) from error
     if not _GITHUB_REPOSITORY.fullmatch(repository.github_repository):
         raise ValueError("GitHub repository must be OWNER/REPO")
     if not _REMOTE_NAME.fullmatch(repository.remote):
@@ -225,7 +222,7 @@ def _validate_migration(migration: GitBranchMigration) -> None:
     try:
         top = decode(
             git.run(
-                repository.root,
+                local_repository.root,
                 "rev-parse",
                 "--show-toplevel",
             ).stdout,
@@ -233,7 +230,7 @@ def _validate_migration(migration: GitBranchMigration) -> None:
         ).strip()
     except GitCommandError as error:
         raise ValueError(f"not a Git worktree: {repository.root}") from error
-    if Path(top).resolve() != repository.root:
+    if Path(top).resolve() != local_repository.root:
         raise ValueError(f"repository root is not the worktree root: {top}")
 
 

@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from projectkoios.bootstrap.git.client import (
+from projectkoios.bootstrap.integrations.git.client import (
     GitClient,
     GitCommandError,
     parse_worktree_records,
@@ -14,6 +14,17 @@ from projectkoios.bootstrap.git.client import (
 
 
 class GitClientTests(unittest.TestCase):
+    def test_requires_positive_timeout(self) -> None:
+        with self.assertRaisesRegex(
+            GitCommandError,
+            "Git command timeout must be positive",
+        ):
+            GitClient(
+                disable_optional_locks=True,
+                preserve_global_config=False,
+                timeout_seconds=0,
+            )
+
     def test_inspection_environment_removes_side_effects_and_disables_locks(
         self,
     ) -> None:

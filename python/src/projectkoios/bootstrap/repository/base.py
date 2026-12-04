@@ -27,6 +27,31 @@ class Repository:
 
     root: Path
 
+    def __post_init__(self) -> None:
+        """Validate direct construction against the repository invariant.
+
+        Raises
+        ------
+        RepositoryError
+            If :attr:`root` is not an absolute, canonical Git worktree root.
+        """
+        if not self.root.is_absolute():
+            raise RepositoryError("repository root must be an absolute path")
+        try:
+            canonical = self.root.resolve(strict=True)
+        except OSError as error:
+            raise RepositoryError(
+                f"repository root could not be resolved: {error}"
+            ) from error
+        if canonical != self.root:
+            raise RepositoryError(
+                f"repository root must be canonical: {canonical}"
+            )
+        if not canonical.is_dir():
+            raise RepositoryError("repository root must be a directory")
+        if not (canonical / ".git").exists():
+            raise RepositoryError("repository root is not a Git worktree")
+
     @classmethod
     def from_worktree_root(cls, root: Path) -> Repository:
         """Create a repository from an absolute Git worktree root.
@@ -65,6 +90,33 @@ class Repository:
         if not (canonical / ".git").exists():
             raise RepositoryError("repository root is not a Git worktree")
         return cls(root=canonical)
+
+    @classmethod
+    def from_canonical_worktree_root(cls, root: Path) -> Repository:
+        """Create a repository from an already canonical worktree root.
+
+        Parameters
+        ----------
+        root
+            Absolute path that must already equal its strictly resolved path.
+
+        Returns
+        -------
+        Repository
+            Repository with the unchanged canonical root path.
+
+        Raises
+        ------
+        RepositoryError
+            If the path is not a valid worktree root or is not already
+            canonical.
+        """
+        repository = cls.from_worktree_root(root)
+        if repository.root != root:
+            raise RepositoryError(
+                f"repository root must be canonical: {repository.root}"
+            )
+        return repository
 
     @property
     def name(self) -> str:

@@ -16,17 +16,20 @@ implementation.
 | `adapters` | Thin typed adapter boundaries. | [Adapter architecture](../../../../adapters.md) |
 | `branch` | Default-branch records and explicit migration behavior. | Candidate and task records under `docs/`. |
 | `coordination.repository` | Repository-session policy, deterministic planning, and live-launch composition. | [Named repository sessions](../../../../../candidates/named-repository-sessions.md) |
-| `git` | Git client and staged-snapshot verification primitives. | [Harness incubation](../../../../../harness-incubation.md) |
 | `harness` | Coordinator startup, task-context, Python-intake, and offline-artifact candidates. | Corresponding pages under `docs/candidates/`. |
+| `integrations.git` | Bounded execution and parsing at the external Git application boundary. | [`integrations.git.client`](integrations/git/client/) |
 | `integrations.herdr.session` | Herdr continuity inspection and explicit tab/pane launch operations. | [Adapter architecture](../../../../adapters.md) |
 | `repository` | Canonical local repository identity, preservation, and worktree summary projections. | Corresponding pages under `docs/candidates/`. |
+| `repository.git` | Repository behavior defined specifically by the Git index and object model. | [`repository.git.staged_snapshot`](repository/git/staged_snapshot/) |
 | `worktree` | Worktree inventory, preservation, and repository-set behavior. | [Adapter architecture](../../../../adapters.md) |
 
 Detailed source pages:
 
 - [`coordination.repository.session`](coordination/repository/session/)
+- [`integrations.git.client`](integrations/git/client/)
 - [`integrations.herdr.session.launch`](integrations/herdr/session/launch/)
 - [`repository.base`](repository/base/)
+- [`repository.git.staged_snapshot`](repository/git/staged_snapshot/)
 
 ## Source and test mapping
 

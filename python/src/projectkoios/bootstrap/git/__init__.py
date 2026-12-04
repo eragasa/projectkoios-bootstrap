@@ -1,1 +1,0 @@
-"""Bounded Git command execution."""

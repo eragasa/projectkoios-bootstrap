@@ -6,6 +6,8 @@ from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
+from projectkoios.bootstrap.adapters.base import Integration
+
 _GIT_REDIRECTION_VARIABLES = frozenset(
     {
         "GIT_ALTERNATE_OBJECT_DIRECTORIES",
@@ -39,12 +41,40 @@ class GitCommandError(RuntimeError):
 
 
 @dataclass(frozen=True)
-class GitClient:
-    """Run bounded Git commands with repository redirection disabled."""
+class GitClient(Integration):
+    """Execute bounded Git commands through the local Git application.
+
+    Parameters
+    ----------
+    disable_optional_locks
+        Whether commands disable Git optional locks for read-only inspection.
+    preserve_global_config
+        Whether commands retain the caller's global and system Git
+        configuration.
+    timeout_seconds
+        Maximum duration of each Git process.
+
+    Notes
+    -----
+    The integration removes repository-redirection and tracing variables from
+    the child environment. It never selects a repository or grants mutation
+    authority on behalf of its caller.
+    """
 
     disable_optional_locks: bool
     preserve_global_config: bool
     timeout_seconds: int = 30
+
+    def __post_init__(self) -> None:
+        """Validate the process timeout.
+
+        Raises
+        ------
+        GitCommandError
+            If the configured timeout is not positive.
+        """
+        if self.timeout_seconds <= 0:
+            raise GitCommandError("Git command timeout must be positive")
 
     def run(
         self,
@@ -55,6 +85,36 @@ class GitClient:
         configuration: Mapping[str, str] | None = None,
         input_bytes: bytes | None = None,
     ) -> subprocess.CompletedProcess[bytes]:
+        """Run one Git command with bounded environment and exit statuses.
+
+        Parameters
+        ----------
+        repository
+            Worktree used with ``git -C``, or ``None`` for a command that does
+            not require a repository.
+        *arguments
+            Git subcommand and arguments.
+        allowed
+            Accepted process exit statuses.
+        environment
+            Source environment to sanitize instead of the current process
+            environment.
+        configuration
+            Per-command Git configuration values supplied with ``-c``.
+        input_bytes
+            Optional bytes delivered to the command's standard input.
+
+        Returns
+        -------
+        subprocess.CompletedProcess[bytes]
+            Captured Git process result with an accepted exit status.
+
+        Raises
+        ------
+        GitCommandError
+            If Git cannot run, exceeds the timeout, or returns an unaccepted
+            exit status.
+        """
         command = ["git", *_GIT_CONFIG]
         for key, value in (configuration or {}).items():
             command.extend(("-c", f"{key}={value}"))
@@ -87,6 +147,20 @@ class GitClient:
         self,
         supplied: Mapping[str, str] | None = None,
     ) -> dict[str, str]:
+        """Return the sanitized environment for a Git process.
+
+        Parameters
+        ----------
+        supplied
+            Environment to sanitize, or ``None`` to use the current process
+            environment.
+
+        Returns
+        -------
+        dict[str, str]
+            Independent environment mapping with repository redirection,
+            tracing, prompting, and lazy fetching disabled as configured.
+        """
         source = os.environ if supplied is None else supplied
         result = {
             key: value

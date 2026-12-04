@@ -12,11 +12,12 @@ from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
-from projectkoios.bootstrap.git.client import (
+from projectkoios.bootstrap.integrations.git.client import (
     GitClient,
     GitCommandError,
     parse_worktree_records,
 )
+from projectkoios.bootstrap.repository.base import Repository, RepositoryError
 
 
 class InventoryError(RuntimeError):
@@ -508,11 +509,12 @@ def inventory_repository(supplied: str | Path) -> dict[str, Any]:
     if not os.path.isdir(supplied_path):
         raise InventoryError("Repository path must name an existing directory")
     try:
-        repo = str(Path(supplied_path).resolve(strict=True))
-    except OSError as error:
-        raise RepositoryChanged(
-            "Repository path changed during inspection"
+        repository = Repository.from_worktree_root(Path(supplied_path))
+    except RepositoryError as error:
+        raise InventoryError(
+            "Path is not a canonical non-bare Git worktree root"
         ) from error
+    repo = str(repository.root)
     top = git(
         repo,
         "rev-parse",

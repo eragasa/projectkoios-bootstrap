@@ -12,22 +12,34 @@ code adds those policies separately.
 
 ## Construction algorithm
 
-`Repository.from_worktree_root()`:
+Direct construction and both factories enforce the same repository invariant:
+the stored root is an absolute, strictly resolved directory containing a `.git`
+worktree marker.
 
-1. requires an absolute input path;
-2. resolves the path strictly, including symlinks;
-3. requires the result to be a directory; and
-4. requires a `.git` worktree marker, which may be a directory or file.
+`Repository.from_worktree_root()` accepts an absolute path that may still
+contain symlinks or non-normalized components, resolves it strictly, and stores
+the canonical result. `Repository.from_canonical_worktree_root()` additionally
+requires the supplied path to equal that result. Direct `Repository(root=...)`
+construction also requires an already canonical path.
 
-The returned `root` is canonical. `name` is always the final component of that
-canonical path.
+The `.git` marker may be a directory or linked-worktree file. `name` is always
+the final component of the canonical path.
+
+Repository-session planning, task-context derivation, branch migration,
+Python-intake comparison, worktree inventory and preservation, and staged-index
+verification construct this identity before Git-specific work. Aggregators that
+consume injected or already-produced repository evidence continue to validate
+paths without constructing `Repository`; this preserves their ability to
+validate deterministic fixtures independently of a live worktree.
 
 ## Failures and invariants
 
 `RepositoryError` is raised before a value is returned when any construction
 check fails. The object is frozen and uses slots, so its canonical root cannot
-be changed after construction. The class does not execute Git and does not
-infer whether repository content is safe to modify.
+be changed after construction. The class does not execute Git or prove that the
+marker belongs to a healthy repository; Git-specific integrations perform any
+required command-level confirmation. It does not infer whether repository
+content is safe to modify.
 
 ## Tests
 

@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from projectkoios.bootstrap.git.staged_snapshot import (
+from projectkoios.bootstrap.repository.git.staged_snapshot import (
     StagedSnapshotVerification,
     StagedSnapshotVerificationError,
     StagedSnapshotVerifier,
@@ -93,6 +93,13 @@ class StagedSnapshotVerifierTests(unittest.TestCase):
                 "'fails'.*exit status 7",
             ):
                 StagedSnapshotVerifier().verify(verification)
+
+    def test_requires_positive_git_timeout(self) -> None:
+        with self.assertRaisesRegex(
+            StagedSnapshotVerificationError,
+            "Git command timeout must be positive",
+        ):
+            StagedSnapshotVerifier(git_timeout_seconds=0)
 
     def test_requires_explicit_commands(self) -> None:
         with self.assertRaisesRegex(

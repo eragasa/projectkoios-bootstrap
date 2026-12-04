@@ -21,11 +21,12 @@ from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 from typing import Any
 
-from projectkoios.bootstrap.git.client import (
+from projectkoios.bootstrap.integrations.git.client import (
     GitClient,
     GitCommandError,
     parse_worktree_records,
 )
+from projectkoios.bootstrap.repository.base import Repository, RepositoryError
 
 _MAX_TASK_FILES = 10_000
 _MAX_TASK_BYTES = 4 * 1024 * 1024
@@ -110,20 +111,19 @@ def _git(repo: Path, *arguments: str) -> bytes:
 def _repository_root(path: Path) -> Path:
     try:
         resolved = path.expanduser().resolve(strict=True)
-    except OSError as error:
+        repository = Repository.from_canonical_worktree_root(resolved)
+    except (OSError, RepositoryError) as error:
         raise TaskContextError(
             f"repository root could not be resolved: {error}"
         ) from error
-    if not resolved.is_dir():
-        raise TaskContextError("repository root must be a directory")
     top_level = Path(
         os.fsdecode(_git(resolved, "rev-parse", "--show-toplevel")).strip()
     ).resolve(strict=True)
-    if top_level != resolved:
+    if top_level != repository.root:
         raise TaskContextError(
             "repository root must be the exact Git worktree top level"
         )
-    return resolved
+    return repository.root
 
 
 def _worktree_records(repository_root: Path) -> tuple[dict[str, Any], ...]:

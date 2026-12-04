@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any, Never
 
 from projectkoios.bootstrap.branch.base import GitBranchChange
-from projectkoios.bootstrap.git.client import (
+from projectkoios.bootstrap.integrations.git.client import (
     GitClient,
     GitCommandError,
     decode,

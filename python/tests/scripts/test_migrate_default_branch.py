@@ -182,6 +182,7 @@ class MigrateDefaultBranchScriptTests(unittest.TestCase):
         self.root = Path(self.temporary_directory.name).resolve()
         self.repository = self.root / "repository"
         self.repository.mkdir()
+        (self.repository / ".git").mkdir()
         self.binary_directory = self.root / "bin"
         self.binary_directory.mkdir()
         self.state_path = self.root / "state.json"
