@@ -45,7 +45,7 @@ bounded stderr messages and their declared exit statuses.
 current process with the planned Pi executable and argument vector. It does not
 spawn a child process or retain launcher runtime state.
 
-## Invariants and failures
+## Guarantees and failures
 
 Planning is deterministic for the same worktree, environment, executable
 resolution, prompt, and arguments. Input failures occur before Herdr version
@@ -55,12 +55,12 @@ and requires operator authority for mutation, delegation, pane creation, and
 issue creation.
 
 The prompt-size regression bound is 60 percent of the former 444-word prompt;
-the current prompt is 194 words. Tests assert semantic safety evidence rather
-than paragraph layout.
+the current prompt is 194 words. Tests assert the required safety boundaries
+rather than paragraph layout.
 
 ## Tests
 
-- `python/tests/projectkoios/bootstrap/harness/test__CoordinatorStartupPrompt__render__safety_invariants.py`
+- `python/tests/projectkoios/bootstrap/harness/test__CoordinatorStartupPrompt__render__required_safety_boundaries.py`
 - `python/tests/projectkoios/bootstrap/harness/test__CoordinatorStartupCommand__plan__preflight.py`
 - `python/tests/projectkoios/bootstrap/harness/test__CoordinatorStartupCommand__plan__invocation.py`
 - `python/tests/projectkoios/bootstrap/harness/test__CoordinatorStartupCommand__run__preflight.py`

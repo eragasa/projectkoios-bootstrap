@@ -91,7 +91,7 @@ Pytest coverage includes unmanaged startup, missing repository markers, missing
 Pi, a rejected caller option terminator, custom and empty session-name
 overrides, absolute executable resolution, exact argument construction,
 working-directory selection, process replacement, executable entry-point root
-resolution, Herdr version mismatch, retained startup safety invariants, a
+resolution, Herdr version mismatch, retained startup safety boundaries, a
 bounded prompt-size regression check, and rendered failure output. The prompt
 was reduced from 444 to 194 words without changing Pi argument ordering. Run:
 

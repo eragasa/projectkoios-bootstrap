@@ -5,7 +5,7 @@
 Complete. The injected prompt now contains startup checks and critical safety
 boundaries only, falling from 444 to 194 words. Durable assignment,
 deferred-finding, script-reuse, ownership, and completion policy remains in
-`AGENTS.md`. Tests cover semantic safety invariants, the prompt-size bound, and
+`AGENTS.md`. Tests cover the required safety boundaries, prompt-size bound, and
 unchanged Pi argument ordering.
 
 ## Ask
@@ -31,7 +31,7 @@ can be followed by reading those files.
 ## Validation
 
 - Prompt construction remains deterministic.
-- Tests assert the retained safety invariants rather than exact paragraph
+- Tests assert the required safety boundaries rather than exact paragraph
   formatting.
 - Startup behavior and Pi argument ordering remain unchanged.
 - The resulting prompt is materially shorter than the current prompt.
