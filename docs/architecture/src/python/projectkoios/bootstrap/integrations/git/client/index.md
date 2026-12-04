@@ -48,4 +48,4 @@ itself does not grant or infer that authority.
 ## Tests
 
 - `python/tests/projectkoios/bootstrap/integrations/git/test__GitClient.py`
-- `python/tests/projectkoios/bootstrap/integrations/git/test__parse_worktree_records.py`
+- `python/tests/projectkoios/bootstrap/integrations/git/test__GitWorktreePorcelain.py`

@@ -8,7 +8,7 @@ from projectkoios.bootstrap.integrations.git.client import (
 )
 
 
-class TestParseWorktreeRecords(unittest.TestCase):
+class TestGitWorktreePorcelain(unittest.TestCase):
     def test__parse_worktree_records__nul_porcelain__parses(self) -> None:
         records = parse_worktree_records(
             b"worktree /repo\0HEAD abc\0branch refs/heads/main\0\0"
