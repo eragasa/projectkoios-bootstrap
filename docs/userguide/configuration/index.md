@@ -50,10 +50,11 @@ python3.14 -m mypy --config-file python/pyproject.toml \
 to immutable commit `ec3328783d6ce02f597b7a2638306148a3786afc`. Installation
 fetches that exact revision; Bootstrap does not copy the serialization modules.
 
-Repository scripts add `python/src` to their import path explicitly, so they do
-not depend on an editable install to locate `projectkoios.bootstrap`. They must
-still run in the configured Python environment so pinned package dependencies
-are importable.
+Repository wrappers add `python/src` to `PYTHONPATH`, so they do not depend on
+an editable install to locate `projectkoios.bootstrap`. Wrappers that require
+installed dependencies execute `PROJECTKOIOS_BOOTSTRAP_PYTHON` when supplied;
+otherwise they use `python/.venv/bin/python3.14`. They never install or download
+packages. A missing configured executable produces a bounded setup error.
 
 ## TypeScript
 

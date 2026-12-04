@@ -42,7 +42,8 @@ Detailed source pages:
 - Package configuration: `python/pyproject.toml`
 
 The package is discovered from the canonical Python `src` layout. Repository
-script wrappers add `python/src` explicitly before importing package entrypoints.
+scripts are thin shell wrappers: they select the configured interpreter, add
+`python/src` to `PYTHONPATH`, and invoke behavior owned by package objects.
 
 ## Configuration
 
