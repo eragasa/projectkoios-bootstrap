@@ -26,6 +26,7 @@ implementation.
 Detailed source pages:
 
 - [`coordination.repository.session`](coordination/repository/session/)
+- [`harness.coordinator_startup`](harness/coordinator_startup/)
 - [`integrations.git.client`](integrations/git/client/)
 - [`integrations.git.worktree.base`](integrations/git/worktree/base/)
 - [`integrations.git.worktree.porcelain`](integrations/git/worktree/porcelain/)

@@ -18,19 +18,22 @@ invocation for the Project Koios multi-repository coordination session. It:
 - applies a recognizable, operator-overridable session name;
 - forwards explicit Pi command-line options while preserving the launcher's
   fixed option boundary;
-- supplies the Project Koios coordination startup prompt;
+- supplies a bounded Project Koios startup prompt containing only initial
+  checks and critical coordination safety boundaries;
 - requires repository sessions to be inspected or opened with the deterministic
-  `open-repository-session` helper, including its non-mutating `--dry-run`, and
-  addressed by exact name plus cwd;
-- blocks reliance on pi-intercom automatic project-pane spawning;
+  `open-repository-session` helper and addressed by exact name plus cwd;
+- blocks reliance on pi-intercom automatic project-pane spawning; and
 - directs the running coordinator to inspect Herdr session evidence and keep
-  client detach distinct from pane or server termination; and
-- encodes the rule that every deferred finding is fixed, routed to justified
-  owner work with authority, or explicitly closed untracked.
+  client detach distinct from pane or server termination.
 
-The executable entry point is `scripts/start-coordinator`; testable behavior is
-implemented in
-`python/src/projectkoios/bootstrap/harness/coordinator_startup.py`.
+Durable assignment, deferred-finding, script-reuse, ownership, and completion
+policy lives in `AGENTS.md` rather than being repeated in the injected prompt.
+
+The executable entry point is `scripts/start-coordinator`; typed behavior is
+owned by `CoordinatorStartupPrompt`, `CoordinatorStartupCommand`, and
+`CoordinatorLaunch` in
+`python/src/projectkoios/bootstrap/harness/coordinator_startup.py`; see the
+[source architecture](../architecture/src/python/projectkoios/bootstrap/harness/coordinator_startup/).
 
 Run it from a Herdr-managed pane:
 
@@ -88,12 +91,13 @@ Pytest coverage includes unmanaged startup, missing repository markers, missing
 Pi, a rejected caller option terminator, custom and empty session-name
 overrides, absolute executable resolution, exact argument construction,
 working-directory selection, process replacement, executable entry-point root
-resolution, Herdr version mismatch, deferred-finding prompt policy, and
-rendered failure output. Run:
+resolution, Herdr version mismatch, retained startup safety invariants, a
+bounded prompt-size regression check, and rendered failure output. The prompt
+was reduced from 444 to 194 words without changing Pi argument ordering. Run:
 
 ```bash
 python3.14 -m pytest -q -c python/pyproject.toml \
-  python/tests/projectkoios/bootstrap/harness/test_coordinator_startup.py
+  python/tests/projectkoios/bootstrap/harness/test__Coordinator*.py
 ```
 
 The tests mock process replacement. They do not claim that Herdr is attached,

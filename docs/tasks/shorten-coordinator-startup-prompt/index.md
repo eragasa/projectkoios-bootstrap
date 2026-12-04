@@ -1,5 +1,13 @@
 # Shorten the coordinator startup prompt
 
+## Status
+
+Complete. The injected prompt now contains startup checks and critical safety
+boundaries only, falling from 444 to 194 words. Durable assignment,
+deferred-finding, script-reuse, ownership, and completion policy remains in
+`AGENTS.md`. Tests cover semantic safety invariants, the prompt-size bound, and
+unchanged Pi argument ordering.
+
 ## Ask
 
 Reduce the injected coordinator prompt to startup-specific checks and critical

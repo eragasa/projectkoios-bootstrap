@@ -27,7 +27,7 @@ to implement, commit, or push it.
   owner rerouting.
 - [ ] **Ask:** [Track response-required remote sessions](track-remote-session-responses/)
   so delivery is not mistaken for a reply or completed work.
-- [ ] **Ask:** [Shorten the coordinator startup prompt](shorten-coordinator-startup-prompt/)
+- [x] **Ask:** [Shorten the coordinator startup prompt](shorten-coordinator-startup-prompt/)
   and leave durable policy in `AGENTS.md` and the repository map.
 - [ ] **Ask:** [Refresh candidate lifecycle labels](refresh-candidate-lifecycle-labels/)
   using existing repeated-use and validation evidence.

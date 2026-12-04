@@ -25,8 +25,8 @@ product architecture or component implementation.
 - Extract the smallest reusable contract with sanitized fixtures and tests.
 - Run multi-repository work from a Herdr-managed coordinator
   (`HERDR_ENV=1`), with one visible Pi session and one writer per repository.
-- Use explicit repository paths, objectives, validation, and stop conditions
-  when assigning work.
+- Use explicit repository paths, objectives, constraints, expected outputs,
+  validation, and stop conditions when assigning work.
 - Do not answer “what is next,” declare a task absent, create a replacement
   task, or reroute an active task from a primary-checkout-only search. Verify
   the repository, worktree, branch, HEAD, task path, artifact root, owner, and
@@ -34,6 +34,16 @@ product architecture or component implementation.
   through compaction and handoff summaries, then rerun the preflight before
   relying on old live-state evidence.
 - Verify repository state before reporting completion.
+- Resolve every deferred finding before completion by fixing it, attaching it
+  to existing owner work, requesting authority to create justified owner work,
+  or explicitly closing it untracked. Do not keep a local deferred-decision
+  list.
+- Prefer an executable deterministic script over a pasted transcript for a
+  repeatable operational sequence. Keep repository-specific scripts with their
+  owner, assess reusable scripts here before reuse, and require explicit
+  inputs, safety and stop behavior, validation evidence, and reuse limits.
+  Scripts must not embed credentials, machine-specific defaults, or hidden
+  runtime state.
 - Preserve unrelated working-tree changes.
 - For an authorized, bounded Bootstrap-local change, authorization includes
   implementation, validation, commit, and a normal fast-forward push to the
