@@ -9,7 +9,9 @@ from projectkoios.bootstrap.repository.base import (
 )
 
 
-def test_resolves_canonical_git_worktree_identity(tmp_path: Path) -> None:
+def test__from_worktree_root__canonical_identity__resolves(
+    tmp_path: Path,
+) -> None:
     root = tmp_path / "projectkoios-example"
     root.mkdir()
     (root / ".git").write_text("gitdir: /test/gitdir\n", encoding="utf-8")
@@ -20,7 +22,7 @@ def test_resolves_canonical_git_worktree_identity(tmp_path: Path) -> None:
     assert repository.name == "projectkoios-example"
 
 
-def test_direct_construction_enforces_the_canonical_root_invariant(
+def test__init__noncanonical_root__rejects(
     tmp_path: Path,
 ) -> None:
     root = tmp_path / "repository"
@@ -32,7 +34,7 @@ def test_direct_construction_enforces_the_canonical_root_invariant(
         Repository(root=alias)
 
 
-def test_requires_unchanged_path_for_canonical_construction(
+def test__from_canonical_worktree_root__changed_path__rejects(
     tmp_path: Path,
 ) -> None:
     root = tmp_path / "repository"
@@ -47,7 +49,9 @@ def test_requires_unchanged_path_for_canonical_construction(
     assert repository.root == root.resolve()
 
 
-def test_rejects_relative_or_unmarked_roots(tmp_path: Path) -> None:
+def test__from_worktree_root__relative_or_unmarked__rejects(
+    tmp_path: Path,
+) -> None:
     with pytest.raises(RepositoryError, match="absolute"):
         Repository.from_worktree_root(Path("relative/repository"))
 

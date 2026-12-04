@@ -43,4 +43,4 @@ content is safe to modify.
 
 ## Tests
 
-- `python/tests/projectkoios/bootstrap/repository/test__Repository__from_worktree_root__canonical_identity.py`
+- `python/tests/projectkoios/bootstrap/repository/test__Repository.py`

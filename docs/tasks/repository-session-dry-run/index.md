@@ -43,10 +43,10 @@ input and duplicate failures cannot diverge between dry-run and live modes.
 
 Mapped tests:
 
-- `python/tests/projectkoios/bootstrap/coordination/repository/test__RepositorySessionLauncher__plan__dry_run.py`
-- `python/tests/projectkoios/bootstrap/coordination/repository/test__RepositorySessionLauncher__open__named_session.py`
-- `python/tests/projectkoios/bootstrap/integrations/herdr/session/test__HerdrSessionClient__plan_tab__command.py`
-- `python/tests/projectkoios/bootstrap/repository/test__Repository__from_worktree_root__canonical_identity.py`
+- `python/tests/projectkoios/bootstrap/coordination/repository/test__RepositorySessionLauncher__plan.py`
+- `python/tests/projectkoios/bootstrap/coordination/repository/test__RepositorySessionLauncher__open.py`
+- `python/tests/projectkoios/bootstrap/integrations/herdr/session/test__HerdrSessionClient.py`
+- `python/tests/projectkoios/bootstrap/repository/test__Repository.py`
 
 ## Boundaries
 

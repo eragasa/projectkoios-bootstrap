@@ -51,6 +51,6 @@ planning do not.
 
 ## Tests
 
-- `python/tests/projectkoios/bootstrap/integrations/herdr/session/test__HerdrSessionClient__plan_tab__command.py`
-- `python/tests/projectkoios/bootstrap/coordination/repository/test__RepositorySessionLauncher__open__named_session.py`
-- `python/tests/projectkoios/bootstrap/coordination/repository/test__RepositorySessionLauncher__plan__dry_run.py`
+- `python/tests/projectkoios/bootstrap/integrations/herdr/session/test__HerdrSessionClient.py`
+- `python/tests/projectkoios/bootstrap/coordination/repository/test__RepositorySessionLauncher__open.py`
+- `python/tests/projectkoios/bootstrap/coordination/repository/test__RepositorySessionLauncher__plan.py`

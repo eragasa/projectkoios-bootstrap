@@ -25,10 +25,8 @@ def _git(repository: Path, *arguments: str) -> str:
     return completed.stdout.strip()
 
 
-class StagedSnapshotVerifierTests(unittest.TestCase):
-    def test_verifies_index_without_copying_unstaged_or_untracked_content(
-        self,
-    ) -> None:
+class TestStagedSnapshotVerifier(unittest.TestCase):
+    def test__verify__mixed_worktree__uses_only_index(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             repository = Path(directory).resolve()
             _git(repository, "init", "--quiet")
@@ -65,7 +63,7 @@ class StagedSnapshotVerifierTests(unittest.TestCase):
             self.assertEqual(result.staged_tree, _git(repository, "write-tree"))
             self.assertEqual(tracked.read_text(encoding="utf-8"), "unstaged\n")
 
-    def test_reports_failing_command(self) -> None:
+    def test__verify__failing_command__reports_exit_status(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             repository = Path(directory).resolve()
             _git(repository, "init", "--quiet")
@@ -94,22 +92,12 @@ class StagedSnapshotVerifierTests(unittest.TestCase):
             ):
                 StagedSnapshotVerifier().verify(verification)
 
-    def test_requires_positive_git_timeout(self) -> None:
+    def test__init__nonpositive_git_timeout__rejects(self) -> None:
         with self.assertRaisesRegex(
             StagedSnapshotVerificationError,
             "Git command timeout must be positive",
         ):
             StagedSnapshotVerifier(git_timeout_seconds=0)
-
-    def test_requires_explicit_commands(self) -> None:
-        with self.assertRaisesRegex(
-            StagedSnapshotVerificationError,
-            "at least one",
-        ):
-            StagedSnapshotVerification(
-                repository_root=Path("/repository"),
-                commands=(),
-            )
 
 
 if __name__ == "__main__":

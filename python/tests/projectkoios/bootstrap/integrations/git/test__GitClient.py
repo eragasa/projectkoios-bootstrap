@@ -9,12 +9,11 @@ from pathlib import Path
 from projectkoios.bootstrap.integrations.git.client import (
     GitClient,
     GitCommandError,
-    parse_worktree_records,
 )
 
 
-class GitClientTests(unittest.TestCase):
-    def test_requires_positive_timeout(self) -> None:
+class TestGitClient(unittest.TestCase):
+    def test__init__nonpositive_timeout__rejects(self) -> None:
         with self.assertRaisesRegex(
             GitCommandError,
             "Git command timeout must be positive",
@@ -25,7 +24,7 @@ class GitClientTests(unittest.TestCase):
                 timeout_seconds=0,
             )
 
-    def test_inspection_environment_removes_side_effects_and_disables_locks(
+    def test__environment__inspection__removes_redirects_and_locks(
         self,
     ) -> None:
         client = GitClient(
@@ -58,7 +57,7 @@ class GitClientTests(unittest.TestCase):
         self.assertEqual(environment["GIT_OPTIONAL_LOCKS"], "0")
         self.assertEqual(environment["PATH"], "/test/bin")
 
-    def test_input_bytes_are_sent_without_an_interactive_stdin(self) -> None:
+    def test__run__input_bytes__uses_noninteractive_stdin(self) -> None:
         client = GitClient(
             disable_optional_locks=True,
             preserve_global_config=False,
@@ -74,7 +73,7 @@ class GitClientTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0)
         self.assertEqual(len(result.stdout.strip()), 40)
 
-    def test_lazy_fetch_is_disabled_for_promisor_repositories(self) -> None:
+    def test__run__promisor_repository__disables_lazy_fetch(self) -> None:
         with tempfile.TemporaryDirectory() as temporary_directory:
             root = Path(temporary_directory)
             repository = root / "repository"
@@ -149,7 +148,7 @@ class GitClientTests(unittest.TestCase):
             self.assertNotEqual(result.returncode, 0)
             self.assertFalse(marker.exists())
 
-    def test_mutating_environment_preserves_credentials_but_not_lock_override(
+    def test__environment__mutation__preserves_credentials_and_unlocks(
         self,
     ) -> None:
         client = GitClient(
@@ -172,37 +171,6 @@ class GitClientTests(unittest.TestCase):
         self.assertNotIn("GIT_CONFIG_NOSYSTEM", environment)
         self.assertEqual(environment["GIT_NO_LAZY_FETCH"], "1")
         self.assertNotIn("GIT_OPTIONAL_LOCKS", environment)
-
-
-class ParseWorktreeRecordsTests(unittest.TestCase):
-    def test_parses_nul_delimited_porcelain(self) -> None:
-        records = parse_worktree_records(
-            b"worktree /repo\0HEAD abc\0branch refs/heads/main\0\0"
-            b"worktree /linked\0HEAD def\0detached\0\0"
-        )
-
-        self.assertEqual(
-            records,
-            (
-                {
-                    "worktree": "/repo",
-                    "HEAD": "abc",
-                    "branch": "refs/heads/main",
-                },
-                {
-                    "worktree": "/linked",
-                    "HEAD": "def",
-                    "detached": True,
-                },
-            ),
-        )
-
-    def test_rejects_duplicate_metadata(self) -> None:
-        with self.assertRaisesRegex(
-            GitCommandError,
-            "duplicate worktree metadata field",
-        ):
-            parse_worktree_records(b"worktree /repo\0worktree /other\0\0")
 
 
 if __name__ == "__main__":

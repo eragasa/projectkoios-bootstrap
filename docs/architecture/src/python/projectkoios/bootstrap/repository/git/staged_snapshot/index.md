@@ -43,4 +43,5 @@ does not copy unstaged or untracked repository content into the snapshot.
 
 ## Tests
 
-- `python/tests/projectkoios/bootstrap/repository/git/test__StagedSnapshotVerifier__verify__staged_tree.py`
+- `python/tests/projectkoios/bootstrap/repository/git/test__StagedSnapshotVerifier.py`
+- `python/tests/projectkoios/bootstrap/repository/git/test__StagedSnapshotVerification.py`
