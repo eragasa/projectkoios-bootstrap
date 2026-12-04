@@ -14,7 +14,10 @@ from projectkoios.bootstrap.integrations.git.client import (
     GitCommandError,
     one_line,
 )
-from projectkoios.bootstrap.repository.base import Repository, RepositoryError
+from projectkoios.bootstrap.integrations.git.worktree.base import (
+    GitRepositoryWorktree,
+    GitRepositoryWorktreeError,
+)
 
 
 class StagedSnapshotVerificationError(RuntimeError):
@@ -317,14 +320,14 @@ class StagedSnapshotVerifier:
         unstaged or untracked repository content into that checkout.
         """
         try:
-            repository = Repository.from_canonical_worktree_root(
+            worktree = GitRepositoryWorktree.from_canonical_worktree_root(
                 verification.repository_root
             )
-        except RepositoryError as error:
+        except GitRepositoryWorktreeError as error:
             raise StagedSnapshotVerificationError(
                 "repository root must be an absolute canonical Git worktree"
             ) from error
-        root = repository.root
+        root = worktree.root
         git = GitClient(
             disable_optional_locks=False,
             preserve_global_config=False,

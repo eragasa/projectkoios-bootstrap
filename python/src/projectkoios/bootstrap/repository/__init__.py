@@ -1,1 +1,1 @@
-"""Local repository identity and cross-repository summaries."""
+"""Repository preservation, Git-index behavior, and summaries."""

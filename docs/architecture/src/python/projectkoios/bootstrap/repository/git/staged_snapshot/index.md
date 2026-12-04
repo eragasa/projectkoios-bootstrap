@@ -19,8 +19,8 @@ files in the verification snapshot.
 
 `verify()`:
 
-1. constructs a `Repository` from the supplied absolute canonical worktree
-   root;
+1. constructs a `GitRepositoryWorktree` from the supplied absolute canonical
+   worktree root;
 2. confirms Git reports that same worktree root;
 3. materializes the current index tree identifier with `git write-tree`;
 4. checks the index out into a disposable temporary directory;

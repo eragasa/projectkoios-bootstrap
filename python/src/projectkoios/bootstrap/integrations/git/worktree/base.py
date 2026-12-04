@@ -1,11 +1,16 @@
-"""Serializable object representation of one Git worktree record."""
+"""Serializable object representation of one Git repository worktree."""
 
 from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass, field
+from pathlib import Path
 from types import MappingProxyType
 
+from projectkoios.bootstrap.integrations.git.repository.base import (
+    GitRepository,
+)
+from projectkoios.repository.base import RepositoryWorktree
 from projectkoios.serialization.records import BaseTypedRecord
 from projectkoios.serialization.typed_values import SerializableValue
 
@@ -29,59 +34,35 @@ _SERIALIZED_FIELDS = frozenset(
         "head",
         "locked",
         "locked_reason",
-        "path",
         "prunable",
         "prunable_reason",
+        "repository",
+        "root",
+    }
+)
+_REPOSITORY_FIELDS = frozenset(
+    {
+        "common_directory",
+        "name",
+        "remote_url",
     }
 )
 
 
-class GitWorktreeError(ValueError):
-    """Git worktree data could not form a valid object."""
+class GitRepositoryWorktreeError(ValueError):
+    """Git repository worktree data could not form a valid object."""
 
 
 @dataclass(frozen=True, slots=True)
-class GitWorktree(BaseTypedRecord):
-    """Represent one serializable worktree reported by Git.
+class GitRepositoryWorktree(RepositoryWorktree, BaseTypedRecord):
+    """Represent one Git-specific worktree associated with a repository.
 
-    Parameters
-    ----------
-    path
-        Nonempty worktree path exactly as reported by Git.
-    head
-        Listed HEAD object identifier, when present.
-    branch_ref
-        Full attached branch reference, when present.
-    bare
-        Whether Git supplied the ``bare`` flag.
-    detached
-        Whether Git supplied the ``detached`` flag.
-    locked
-        Whether Git supplied a lock flag or reason.
-    locked_reason
-        Optional lock reason.
-    prunable
-        Whether Git supplied a prunable flag or reason.
-    prunable_reason
-        Optional prunable reason.
-    extra_fields
-        Unrecognized porcelain fields preserved as immutable evidence.
-
-    Raises
-    ------
-    TypeError
-        If a field has the wrong concrete type.
-    GitWorktreeError
-        If fields violate a worktree invariant.
-
-    Notes
-    -----
-    The object preserves reported values without resolving paths, inspecting
-    the filesystem, or invoking Git. ``BaseTypedRecord`` supplies final typed
-    mapping and canonical JSON boundaries.
+    The object preserves reported Git porcelain values without requiring the
+    worktree path to exist. The explicit factories additionally validate a live
+    local worktree root and derive the repository's shared common Git directory.
     """
 
-    path: str
+    repository: GitRepository
     head: str | None = None
     branch_ref: str | None = None
     bare: bool = False
@@ -96,19 +77,15 @@ class GitWorktree(BaseTypedRecord):
     )
 
     def __post_init__(self) -> None:
-        """Validate fields and retain immutable additional metadata.
-
-        Raises
-        ------
-        TypeError
-            If a field has the wrong concrete type.
-        GitWorktreeError
-            If fields violate a correlated invariant.
-        """
-        if type(self.path) is not str:
-            raise TypeError("path must be a built-in string")
-        if not self.path:
-            raise GitWorktreeError("path must be nonempty")
+        """Validate fields and retain immutable additional metadata."""
+        if not isinstance(self.repository, GitRepository):
+            raise TypeError("repository must be a GitRepository")
+        if not isinstance(self.root, Path):
+            raise TypeError("root must be a pathlib Path")
+        if not self.root.is_absolute():
+            raise GitRepositoryWorktreeError(
+                "worktree root must be an absolute path"
+            )
         for text_name, text_value in (
             ("head", self.head),
             ("branch_ref", self.branch_ref),
@@ -128,13 +105,15 @@ class GitWorktree(BaseTypedRecord):
             if type(boolean_value) is not bool:
                 raise TypeError(f"{boolean_name} must be a built-in boolean")
         if sum((self.bare, self.detached, self.branch_ref is not None)) > 1:
-            raise GitWorktreeError(
+            raise GitRepositoryWorktreeError(
                 "bare, detached, and attached-branch states conflict"
             )
         if self.locked_reason is not None and not self.locked:
-            raise GitWorktreeError("locked_reason requires locked")
+            raise GitRepositoryWorktreeError("locked_reason requires locked")
         if self.prunable_reason is not None and not self.prunable:
-            raise GitWorktreeError("prunable_reason requires prunable")
+            raise GitRepositoryWorktreeError(
+                "prunable_reason requires prunable"
+            )
         if not isinstance(self.extra_fields, Mapping):
             raise TypeError("extra_fields must be a mapping")
         copied: dict[str, str | bool] = {}
@@ -142,7 +121,7 @@ class GitWorktree(BaseTypedRecord):
             if type(extra_name) is not str or not extra_name:
                 raise TypeError("extra_fields keys must be nonempty strings")
             if extra_name in _KNOWN_PORCELAIN_FIELDS:
-                raise GitWorktreeError(
+                raise GitRepositoryWorktreeError(
                     f"extra_fields cannot replace recognized field {extra_name}"
                 )
             if type(extra_value) is not str and type(extra_value) is not bool:
@@ -156,30 +135,72 @@ class GitWorktree(BaseTypedRecord):
             MappingProxyType(dict(sorted(copied.items()))),
         )
 
+    @property
+    def path(self) -> str:
+        """Return the worktree root in Git's string vocabulary."""
+        return str(self.root)
+
+    @classmethod
+    def from_worktree_root(
+        cls,
+        root: Path,
+        *,
+        remote_url: str | None = None,
+    ) -> GitRepositoryWorktree:
+        """Create a worktree identity from an absolute local Git root."""
+        if not isinstance(root, Path):
+            raise TypeError("root must be a pathlib Path")
+        if not root.is_absolute():
+            raise GitRepositoryWorktreeError(
+                "worktree root must be an absolute path"
+            )
+        try:
+            canonical = root.resolve(strict=True)
+        except OSError as error:
+            raise GitRepositoryWorktreeError(
+                f"worktree root could not be resolved: {error}"
+            ) from error
+        if not canonical.is_dir():
+            raise GitRepositoryWorktreeError(
+                "worktree root must be a directory"
+            )
+        common_directory = cls._common_directory(canonical)
+        repository_name = (
+            common_directory.parent.name
+            if common_directory.name == ".git"
+            else common_directory.name.removesuffix(".git")
+        )
+        repository = GitRepository(
+            name=repository_name,
+            remote_url=remote_url,
+            common_directory=common_directory,
+        )
+        return cls(repository=repository, root=canonical)
+
+    @classmethod
+    def from_canonical_worktree_root(
+        cls,
+        root: Path,
+        *,
+        remote_url: str | None = None,
+    ) -> GitRepositoryWorktree:
+        """Create a worktree identity from an already canonical Git root."""
+        worktree = cls.from_worktree_root(root, remote_url=remote_url)
+        if worktree.root != root:
+            raise GitRepositoryWorktreeError(
+                f"worktree root must be canonical: {worktree.root}"
+            )
+        return worktree
+
     @classmethod
     def from_porcelain_mapping(
         cls,
+        repository: GitRepository,
         values: Mapping[str, str | bool],
-    ) -> GitWorktree:
-        """Construct one worktree from a parsed porcelain record.
-
-        Parameters
-        ----------
-        values
-            One parsed ``git worktree list --porcelain`` record.
-
-        Returns
-        -------
-        GitWorktree
-            Validated serializable worktree object.
-
-        Raises
-        ------
-        TypeError
-            If the input or a recognized field has the wrong type.
-        GitWorktreeError
-            If a required field is absent or a recognized flag is malformed.
-        """
+    ) -> GitRepositoryWorktree:
+        """Construct one associated worktree from a porcelain record."""
+        if not isinstance(repository, GitRepository):
+            raise TypeError("repository must be a GitRepository")
         if not isinstance(values, Mapping):
             raise TypeError("porcelain values must be a mapping")
         path = cls._required_porcelain_text(values=values, name="worktree")
@@ -199,7 +220,8 @@ class GitWorktree(BaseTypedRecord):
             name="prunable",
         )
         return cls(
-            path=path,
+            repository=repository,
+            root=Path(path),
             head=head,
             branch_ref=branch_ref,
             bare=bare,
@@ -216,13 +238,7 @@ class GitWorktree(BaseTypedRecord):
         )
 
     def to_porcelain_mapping(self) -> Mapping[str, str | bool]:
-        """Project the object back to Git porcelain field names.
-
-        Returns
-        -------
-        Mapping[str, str | bool]
-            Independent mapping preserving recognized and additional fields.
-        """
+        """Project the object back to Git porcelain field names."""
         values = dict(self.extra_fields)
         values["worktree"] = self.path
         if self.head is not None:
@@ -254,18 +270,32 @@ class GitWorktree(BaseTypedRecord):
             "head": self.head,
             "locked": self.locked,
             "locked_reason": self.locked_reason,
-            "path": self.path,
             "prunable": self.prunable,
             "prunable_reason": self.prunable_reason,
+            "repository": {
+                "common_directory": str(self.repository.common_directory),
+                "name": self.repository.name,
+                "remote_url": self.repository.remote_url,
+            },
+            "root": str(self.root),
         }
 
     @classmethod
     def _from_mapping(
         cls,
         values: Mapping[str, SerializableValue],
-    ) -> GitWorktree:
+    ) -> GitRepositoryWorktree:
         if set(values) != _SERIALIZED_FIELDS:
-            raise GitWorktreeError("GitWorktree fields do not match")
+            raise GitRepositoryWorktreeError(
+                "GitRepositoryWorktree fields do not match"
+            )
+        repository_values = values["repository"]
+        if not isinstance(repository_values, Mapping):
+            raise TypeError("repository must decode to a mapping")
+        if set(repository_values) != _REPOSITORY_FIELDS:
+            raise GitRepositoryWorktreeError(
+                "GitRepository fields do not match"
+            )
         extra = values["extra_fields"]
         if not isinstance(extra, Mapping):
             raise TypeError("extra_fields must decode to a mapping")
@@ -278,8 +308,25 @@ class GitWorktree(BaseTypedRecord):
                     "extra_fields values must decode to strings or booleans"
                 )
             extra_fields[name] = value
+        repository = GitRepository(
+            name=cls._serialized_text(
+                values=repository_values,
+                name="name",
+            ),
+            remote_url=cls._serialized_optional_text(
+                values=repository_values,
+                name="remote_url",
+            ),
+            common_directory=Path(
+                cls._serialized_text(
+                    values=repository_values,
+                    name="common_directory",
+                )
+            ),
+        )
         return cls(
-            path=cls._serialized_text(values=values, name="path"),
+            repository=repository,
+            root=Path(cls._serialized_text(values=values, name="root")),
             head=cls._serialized_optional_text(values=values, name="head"),
             branch_ref=cls._serialized_optional_text(
                 values=values,
@@ -301,6 +348,63 @@ class GitWorktree(BaseTypedRecord):
         )
 
     @staticmethod
+    def _common_directory(root: Path) -> Path:
+        marker = root / ".git"
+        try:
+            if marker.is_dir():
+                git_directory = marker.resolve(strict=True)
+            elif marker.is_file():
+                line = marker.read_text(encoding="utf-8").strip()
+                prefix = "gitdir: "
+                if not line.startswith(prefix) or not line[len(prefix) :]:
+                    raise GitRepositoryWorktreeError(
+                        "worktree .git file is malformed"
+                    )
+                supplied = Path(line[len(prefix) :])
+                git_directory = (
+                    supplied
+                    if supplied.is_absolute()
+                    else marker.parent / supplied
+                ).resolve(strict=True)
+                if not git_directory.is_dir():
+                    raise GitRepositoryWorktreeError(
+                        "worktree Git directory is not a directory"
+                    )
+            else:
+                raise GitRepositoryWorktreeError(
+                    "worktree root is not a Git worktree"
+                )
+            commondir = git_directory / "commondir"
+            if not commondir.exists():
+                return git_directory
+            if not commondir.is_file():
+                raise GitRepositoryWorktreeError(
+                    "Git commondir marker is not a file"
+                )
+            supplied_common = commondir.read_text(encoding="utf-8").strip()
+            if not supplied_common:
+                raise GitRepositoryWorktreeError(
+                    "Git commondir marker is empty"
+                )
+            common_path = Path(supplied_common)
+            common_directory = (
+                common_path
+                if common_path.is_absolute()
+                else git_directory / common_path
+            ).resolve(strict=True)
+            if not common_directory.is_dir():
+                raise GitRepositoryWorktreeError(
+                    "Git common directory is not a directory"
+                )
+            return common_directory
+        except GitRepositoryWorktreeError:
+            raise
+        except (OSError, UnicodeError) as error:
+            raise GitRepositoryWorktreeError(
+                f"Git worktree metadata could not be resolved: {error}"
+            ) from error
+
+    @staticmethod
     def _required_porcelain_text(
         *,
         values: Mapping[str, str | bool],
@@ -308,7 +412,7 @@ class GitWorktree(BaseTypedRecord):
     ) -> str:
         value = values.get(name)
         if type(value) is not str or not value:
-            raise GitWorktreeError(
+            raise GitRepositoryWorktreeError(
                 f"Git worktree porcelain requires text field {name}"
             )
         return value
@@ -323,7 +427,7 @@ class GitWorktree(BaseTypedRecord):
         if value is None:
             return None
         if type(value) is not str:
-            raise GitWorktreeError(
+            raise GitRepositoryWorktreeError(
                 f"Git worktree porcelain field {name} must contain text"
             )
         return value
@@ -338,7 +442,7 @@ class GitWorktree(BaseTypedRecord):
         if value is None:
             return False
         if value is not True:
-            raise GitWorktreeError(
+            raise GitRepositoryWorktreeError(
                 f"Git worktree porcelain field {name} must be a flag"
             )
         return True
@@ -356,7 +460,7 @@ class GitWorktree(BaseTypedRecord):
             return True, None
         if type(value) is str:
             return True, value
-        raise GitWorktreeError(
+        raise GitRepositoryWorktreeError(
             f"Git worktree porcelain field {name} must be a flag or text"
         )
 

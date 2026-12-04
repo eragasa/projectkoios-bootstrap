@@ -23,7 +23,9 @@ choice, workspace, resolved Herdr and Pi executables, and exact planned
 
 Planning first validates the Herdr-managed environment and resolved Pi
 executable, requires the reviewed Herdr version, canonicalizes the Git worktree
-through `projectkoios.bootstrap.repository.base.Repository`, requires the local
+through
+`projectkoios.bootstrap.integrations.git.worktree.base.GitRepositoryWorktree`,
+requires the local
 coordination marker `AGENTS.md`, validates the task and repository-derived
 session name, and rejects an exact existing session using current tab and pane
 evidence. Only after those checks does it construct the tab-create arguments.
@@ -46,7 +48,7 @@ Mapped tests:
 - `python/tests/projectkoios/bootstrap/coordination/repository/test__RepositorySessionLauncher__plan.py`
 - `python/tests/projectkoios/bootstrap/coordination/repository/test__RepositorySessionLauncher__open.py`
 - `python/tests/projectkoios/bootstrap/integrations/herdr/session/test__HerdrSessionClient.py`
-- `python/tests/projectkoios/bootstrap/repository/test__Repository.py`
+- `python/tests/projectkoios/bootstrap/integrations/git/worktree/test__GitRepositoryWorktree.py`
 
 ## Boundaries
 

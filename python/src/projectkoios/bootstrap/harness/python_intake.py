@@ -15,7 +15,10 @@ from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 from typing import Any
 
-from projectkoios.bootstrap.repository.base import Repository, RepositoryError
+from projectkoios.bootstrap.integrations.git.worktree.base import (
+    GitRepositoryWorktree,
+    GitRepositoryWorktreeError,
+)
 
 _SCHEMA_VERSION = 1
 _MANIFEST_NAMES = {"pyproject.toml", "uv.lock"}
@@ -259,36 +262,36 @@ def compare_intake_to_git_patch(
     analysis = analyze_python_intake(root, limits=limits)
     repository_path = Path(repository).expanduser().resolve()
     try:
-        local_repository = Repository.from_canonical_worktree_root(
+        local_worktree = GitRepositoryWorktree.from_canonical_worktree_root(
             repository_path
         )
-    except RepositoryError as error:
+    except GitRepositoryWorktreeError as error:
         raise IntakeAnalysisError(
             "Git repository path is not a worktree root"
         ) from error
 
     top_level = (
         _git(
-            local_repository.root,
+            local_worktree.root,
             ("rev-parse", "--show-toplevel"),
             limits=limits,
         )
         .decode("utf-8", errors="strict")
         .strip()
     )
-    if Path(top_level).resolve() != local_repository.root:
+    if Path(top_level).resolve() != local_worktree.root:
         raise IntakeAnalysisError("repository must name the Git worktree root")
-    base_commit = _resolve_commit(local_repository.root, base_ref, limits)
-    head_commit = _resolve_commit(local_repository.root, head_ref, limits)
+    base_commit = _resolve_commit(local_worktree.root, base_ref, limits)
+    head_commit = _resolve_commit(local_worktree.root, head_ref, limits)
     changes = _git_changes(
-        local_repository.root, base_commit, head_commit, limits
+        local_worktree.root, base_commit, head_commit, limits
     )
 
     intake_files = {item["path"]: item for item in analysis["files"]}
     changed_paths = {change.path for change in changes}
     comparisons: list[dict[str, Any]] = []
     for path, item in sorted(intake_files.items()):
-        blob = _git_blob(local_repository.root, head_commit, path, limits)
+        blob = _git_blob(local_worktree.root, head_commit, path, limits)
         if blob is None:
             status = "missing-at-head"
             head_sha256 = None

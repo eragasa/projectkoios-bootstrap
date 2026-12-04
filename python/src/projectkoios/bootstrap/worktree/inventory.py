@@ -17,12 +17,14 @@ from projectkoios.bootstrap.integrations.git.client import (
     GitClient,
     GitCommandError,
 )
-from projectkoios.bootstrap.integrations.git.worktree.base import GitWorktree
+from projectkoios.bootstrap.integrations.git.worktree.base import (
+    GitRepositoryWorktree,
+    GitRepositoryWorktreeError,
+)
 from projectkoios.bootstrap.integrations.git.worktree.porcelain import (
     GitWorktreePorcelain,
     GitWorktreePorcelainError,
 )
-from projectkoios.bootstrap.repository.base import Repository, RepositoryError
 
 
 class InventoryError(RuntimeError):
@@ -281,7 +283,7 @@ def upstream_details(worktree: str, head: str) -> dict[str, Any] | None:
 
 
 def inspect_worktree(
-    worktree: GitWorktree,
+    worktree: GitRepositoryWorktree,
     default_ref: dict[str, Any],
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     path = worktree.path
@@ -439,8 +441,17 @@ def collect(repo: str) -> tuple[dict[str, Any], dict[str, Any]]:
         repo, "worktree", "list", "--porcelain", "-z", "--expire=now"
     ).stdout
     try:
-        metadata = GitWorktreePorcelain.from_bytes(worktree_raw)
-    except GitWorktreePorcelainError as error:
+        selected = GitRepositoryWorktree.from_canonical_worktree_root(
+            Path(repo)
+        )
+        metadata = GitWorktreePorcelain.from_bytes(
+            worktree_raw,
+            repository=selected.repository,
+        )
+    except (
+        GitRepositoryWorktreeError,
+        GitWorktreePorcelainError,
+    ) as error:
         raise InventoryError(str(error)) from error
     default_ref = resolve_default_remote_ref(repo)
     origin = git(
@@ -507,12 +518,12 @@ def inventory_repository(supplied: str | Path) -> dict[str, Any]:
     if not os.path.isdir(supplied_path):
         raise InventoryError("Repository path must name an existing directory")
     try:
-        repository = Repository.from_worktree_root(Path(supplied_path))
-    except RepositoryError as error:
+        worktree = GitRepositoryWorktree.from_worktree_root(Path(supplied_path))
+    except GitRepositoryWorktreeError as error:
         raise InventoryError(
             "Path is not a canonical non-bare Git worktree root"
         ) from error
-    repo = str(repository.root)
+    repo = str(worktree.root)
     top = git(
         repo,
         "rev-parse",

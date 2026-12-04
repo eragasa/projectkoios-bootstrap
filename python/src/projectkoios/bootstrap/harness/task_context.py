@@ -25,11 +25,14 @@ from projectkoios.bootstrap.integrations.git.client import (
     GitClient,
     GitCommandError,
 )
+from projectkoios.bootstrap.integrations.git.worktree.base import (
+    GitRepositoryWorktree,
+    GitRepositoryWorktreeError,
+)
 from projectkoios.bootstrap.integrations.git.worktree.porcelain import (
     GitWorktreePorcelain,
     GitWorktreePorcelainError,
 )
-from projectkoios.bootstrap.repository.base import Repository, RepositoryError
 
 _MAX_TASK_FILES = 10_000
 _MAX_TASK_BYTES = 4 * 1024 * 1024
@@ -114,26 +117,35 @@ def _git(repo: Path, *arguments: str) -> bytes:
 def _repository_root(path: Path) -> Path:
     try:
         resolved = path.expanduser().resolve(strict=True)
-        repository = Repository.from_canonical_worktree_root(resolved)
-    except (OSError, RepositoryError) as error:
+        worktree = GitRepositoryWorktree.from_canonical_worktree_root(resolved)
+    except (OSError, GitRepositoryWorktreeError) as error:
         raise TaskContextError(
             f"repository root could not be resolved: {error}"
         ) from error
     top_level = Path(
         os.fsdecode(_git(resolved, "rev-parse", "--show-toplevel")).strip()
     ).resolve(strict=True)
-    if top_level != repository.root:
+    if top_level != worktree.root:
         raise TaskContextError(
             "repository root must be the exact Git worktree top level"
         )
-    return repository.root
+    return worktree.root
 
 
 def _worktree_records(repository_root: Path) -> tuple[dict[str, Any], ...]:
     raw = _git(repository_root, "worktree", "list", "--porcelain", "-z")
     try:
-        records = GitWorktreePorcelain.from_bytes(raw)
-    except GitWorktreePorcelainError as error:
+        selected = GitRepositoryWorktree.from_canonical_worktree_root(
+            repository_root
+        )
+        records = GitWorktreePorcelain.from_bytes(
+            raw,
+            repository=selected.repository,
+        )
+    except (
+        GitRepositoryWorktreeError,
+        GitWorktreePorcelainError,
+    ) as error:
         raise TaskContextError(
             "Git returned malformed worktree evidence"
         ) from error

@@ -6,9 +6,12 @@ import os
 from collections.abc import Iterator
 from dataclasses import dataclass
 
+from projectkoios.bootstrap.integrations.git.repository.base import (
+    GitRepository,
+)
 from projectkoios.bootstrap.integrations.git.worktree.base import (
-    GitWorktree,
-    GitWorktreeError,
+    GitRepositoryWorktree,
+    GitRepositoryWorktreeError,
 )
 
 
@@ -31,7 +34,7 @@ class GitWorktreePorcelain:
         If no worktrees are supplied.
     """
 
-    worktrees: tuple[GitWorktree, ...]
+    worktrees: tuple[GitRepositoryWorktree, ...]
 
     def __post_init__(self) -> None:
         """Enforce the nonempty decoded-worktree invariant.
@@ -47,7 +50,12 @@ class GitWorktreePorcelain:
             )
 
     @classmethod
-    def from_bytes(cls, payload: bytes) -> GitWorktreePorcelain:
+    def from_bytes(
+        cls,
+        payload: bytes,
+        *,
+        repository: GitRepository,
+    ) -> GitWorktreePorcelain:
         """Decode NUL-delimited Git worktree porcelain bytes.
 
         Parameters
@@ -70,6 +78,8 @@ class GitWorktreePorcelain:
         """
         if type(payload) is not bytes:
             raise TypeError("payload must be built-in bytes")
+        if not isinstance(repository, GitRepository):
+            raise TypeError("repository must be a GitRepository")
         records: list[dict[str, str | bool]] = []
         current: dict[str, str | bool] = {}
         for field in payload.split(b"\0"):
@@ -90,18 +100,22 @@ class GitWorktreePorcelain:
             records.append(current)
         try:
             worktrees = tuple(
-                GitWorktree.from_porcelain_mapping(record) for record in records
+                GitRepositoryWorktree.from_porcelain_mapping(
+                    repository,
+                    record,
+                )
+                for record in records
             )
-        except (TypeError, GitWorktreeError) as error:
+        except (TypeError, GitRepositoryWorktreeError) as error:
             raise GitWorktreePorcelainError(str(error)) from error
         return cls(worktrees=worktrees)
 
-    def __iter__(self) -> Iterator[GitWorktree]:
+    def __iter__(self) -> Iterator[GitRepositoryWorktree]:
         """Iterate over worktrees in Git output order.
 
         Returns
         -------
-        Iterator[GitWorktree]
+        Iterator[GitRepositoryWorktree]
             Iterator over immutable worktree objects.
         """
         return iter(self.worktrees)

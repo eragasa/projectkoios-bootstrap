@@ -48,7 +48,7 @@ python/.venv/bin/python -m mypy --config-file python/pyproject.toml \
 ```
 
 `python/pyproject.toml` pins the shared Project Koios serialization foundation
-to immutable commit `ec3328783d6ce02f597b7a2638306148a3786afc`. Installation
+to immutable commit `48353c3015fa19d3e4f4c3175fd51b318d0f34c7`. Installation
 fetches that exact revision; Bootstrap does not copy the serialization modules.
 
 Every repository command delegates to `scripts/lib/run-python-module`. The

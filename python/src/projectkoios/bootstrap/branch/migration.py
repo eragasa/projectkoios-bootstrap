@@ -15,7 +15,6 @@ from projectkoios.bootstrap.branch.base import (
     GitDevBranch,
     GitMainBranch,
     GitReleaseBranch,
-    GitRepository,
 )
 from projectkoios.bootstrap.branch.default import (
     DefaultBranchError,
@@ -26,7 +25,13 @@ from projectkoios.bootstrap.integrations.git.client import (
     GitCommandError,
     decode,
 )
-from projectkoios.bootstrap.repository.base import Repository, RepositoryError
+from projectkoios.bootstrap.integrations.git.repository.base import (
+    GitRepository,
+)
+from projectkoios.bootstrap.integrations.git.worktree.base import (
+    GitRepositoryWorktree,
+    GitRepositoryWorktreeError,
+)
 
 _GITHUB_REPOSITORY = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
 _REMOTE_NAME = re.compile(r"^[A-Za-z0-9._-]+$")
@@ -47,6 +52,7 @@ class GitBranchMigration(GitBranchChange):
     apply: bool = False
 
     def __post_init__(self) -> None:
+        super().__post_init__()
         if self.source.name == self.target.name:
             raise ValueError("source and target branches must differ")
         if self.source.commit != self.target.commit:
@@ -67,10 +73,9 @@ class GitBranchMigrationResult:
             return "\n".join(
                 (
                     "Preflight passed.",
-                    f"  repo path:       {request.repository.root}",
-                    "  GitHub repo:     "
-                    f"{request.repository.github_repository}",
-                    f"  remote:          {request.repository.remote}",
+                    f"  repo path:       {request.worktree.root}",
+                    f"  GitHub repo:     {request.github_repository}",
+                    f"  remote:          {request.remote}",
                     "  source:          "
                     f"{request.source.name} @ {request.source.commit}",
                     "  target:          "
@@ -120,6 +125,9 @@ class GitBranchMigrator:
     def from_branches(
         cls,
         repository: GitRepository,
+        worktree: GitRepositoryWorktree,
+        remote: str,
+        github_repository: str,
         source: GitBranch,
         target: GitBranch,
         *,
@@ -128,6 +136,9 @@ class GitBranchMigrator:
         return cls(
             GitBranchMigration(
                 repository=repository,
+                worktree=worktree,
+                remote=remote,
+                github_repository=github_repository,
                 source=source,
                 target=target,
                 apply=apply,
@@ -148,7 +159,7 @@ class GitBranchMigrator:
 
             self._stage = "create local target"
             self._mutate.run(
-                request.repository.root,
+                request.worktree.root,
                 "branch",
                 "--",
                 request.target.name,
@@ -157,13 +168,13 @@ class GitBranchMigrator:
 
             self._stage = "push target"
             self._mutate.run(
-                request.repository.root,
+                request.worktree.root,
                 "push",
                 "--porcelain",
                 "--no-verify",
                 "--recurse-submodules=no",
                 f"--force-with-lease=refs/heads/{request.target.name}:",
-                request.repository.remote,
+                request.remote,
                 "refs/heads/"
                 f"{request.target.name}:refs/heads/{request.target.name}",
                 configuration={
@@ -194,14 +205,17 @@ class GitBranchMigrator:
 def _validate_migration(migration: GitBranchMigration) -> None:
     repository = migration.repository
     try:
-        local_repository = Repository.from_canonical_worktree_root(
-            repository.root
+        local_worktree = GitRepositoryWorktree.from_canonical_worktree_root(
+            migration.worktree.root,
+            remote_url=repository.remote_url,
         )
-    except RepositoryError as error:
+    except GitRepositoryWorktreeError as error:
         raise ValueError(str(error)) from error
-    if not _GITHUB_REPOSITORY.fullmatch(repository.github_repository):
+    if local_worktree.repository != repository:
+        raise ValueError("worktree repository identity does not match")
+    if not _GITHUB_REPOSITORY.fullmatch(migration.github_repository):
         raise ValueError("GitHub repository must be OWNER/REPO")
-    if not _REMOTE_NAME.fullmatch(repository.remote):
+    if not _REMOTE_NAME.fullmatch(migration.remote):
         raise ValueError("remote contains unsupported characters")
 
     for command in ("git", "gh"):
@@ -222,15 +236,17 @@ def _validate_migration(migration: GitBranchMigration) -> None:
     try:
         top = decode(
             git.run(
-                local_repository.root,
+                local_worktree.root,
                 "rev-parse",
                 "--show-toplevel",
             ).stdout,
             "repository root",
         ).strip()
     except GitCommandError as error:
-        raise ValueError(f"not a Git worktree: {repository.root}") from error
-    if Path(top).resolve() != local_repository.root:
+        raise ValueError(
+            f"not a Git worktree: {migration.worktree.root}"
+        ) from error
+    if Path(top).resolve() != local_worktree.root:
         raise ValueError(f"repository root is not the worktree root: {top}")
 
 
@@ -250,14 +266,16 @@ def parse_migrator(
     parser.add_argument("--apply", action="store_true")
     arguments = parser.parse_args(argv)
 
-    repository = GitRepository(
-        root=Path(arguments.repo_path),
-        github_repository=arguments.github_repo,
-        remote=arguments.remote,
-    )
     try:
+        worktree = GitRepositoryWorktree.from_canonical_worktree_root(
+            Path(arguments.repo_path),
+            remote_url=f"https://github.com/{arguments.github_repo}.git",
+        )
         return GitBranchMigrator.from_branches(
-            repository,
+            worktree.repository,
+            worktree,
+            arguments.remote,
+            arguments.github_repo,
             _branch(arguments.source, arguments.expected_commit),
             _branch(arguments.target, arguments.expected_commit),
             apply=arguments.apply,

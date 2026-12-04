@@ -6,39 +6,44 @@
 
 ## Responsibility
 
-`GitWorktree` is the immutable object representation of one worktree reported
-by Git. It owns the recognized worktree fields, correlated state invariants,
-unknown-field preservation, Git-porcelain projection, and canonical Project
-Koios typed-record serialization. It does not invoke Git, resolve paths, inspect
-the filesystem, or decide repository policy.
+`GitRepositoryWorktree` is Bootstrap's Git specialization of
+`projectkoios.repository.base.RepositoryWorktree`. It composes one
+`GitRepository` with a local root and owns the Git worktree evidence reported
+by porcelain: HEAD, attached branch, bare or detached state, lock and prunable
+state, reasons, and unknown future fields.
 
-## Project Koios serialization
+The object also extends `projectkoios.serialization.records.BaseTypedRecord`.
+Its typed mapping includes the logical Git repository identity, common Git
+directory, worktree root, recognized state, and preserved additional metadata.
+The inherited final dictionary and canonical-JSON boundaries round-trip the
+complete association.
 
-`GitWorktree` extends
-`projectkoios.serialization.records.BaseTypedRecord` from the pinned Project
-Koios generic Python foundation. `_mapping()` projects the semantic fields and
-preserved additional metadata. `_from_mapping()` requires the exact field
-inventory and exact built-in scalar types. The inherited final `to_dict()`,
-`from_dict()`, `to_json()`, and `from_json()` methods provide the common typed
-mapping and canonical JSON boundaries.
+## Live-root factories
 
-Bootstrap pins Project Koios commit
-`ec3328783d6ce02f597b7a2638306148a3786afc`, which is published on
-`origin/migration/generic-python-foundation`. Bootstrap does not duplicate the
-serialization foundation.
+`from_worktree_root()` accepts an absolute local root, resolves it strictly,
+requires a `.git` directory or linked-worktree `.git` file, follows an optional
+`commondir` marker, and constructs the shared `GitRepository` identity.
+`from_canonical_worktree_root()` additionally requires the supplied root to
+already equal the strict result. These factories perform filesystem validation;
+direct construction and porcelain conversion may represent missing or prunable
+worktree evidence without inspecting the path.
 
 ## Porcelain conversion
 
-`from_porcelain_mapping()` recognizes `worktree`, `HEAD`, `branch`, `bare`,
-`detached`, `locked`, and `prunable`. Unknown fields remain in an immutable,
-sorted `extra_fields` mapping. `to_porcelain_mapping()` reconstructs the Git
-field vocabulary as an independent immutable mapping.
+`from_porcelain_mapping()` requires the associated `GitRepository` and
+recognizes `worktree`, `HEAD`, `branch`, `bare`, `detached`, `locked`, and
+`prunable`. Unknown fields remain in an immutable sorted mapping.
+`to_porcelain_mapping()` reconstructs Git's field vocabulary.
 
 A worktree has at most one of bare, detached, or attached-branch state. Lock and
-prunable reasons require their corresponding flags. Construction rejects empty
-paths, incorrect concrete scalar types, recognized fields hidden inside
-`extra_fields`, and conflicting state.
+prunable reasons require their flags. Paths must be absolute, scalar types are
+exact, recognized fields cannot be hidden in `extra_fields`, and conflicting
+state is rejected.
+
+Bootstrap pins Project Koios commit
+`48353c3015fa19d3e4f4c3175fd51b318d0f34c7`, published on
+`origin/migration/generic-python-foundation`.
 
 ## Tests
 
-- `python/tests/projectkoios/bootstrap/integrations/git/worktree/test__GitWorktree.py`
+- `python/tests/projectkoios/bootstrap/integrations/git/worktree/test__GitRepositoryWorktree.py`

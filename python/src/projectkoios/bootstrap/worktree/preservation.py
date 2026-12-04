@@ -22,7 +22,10 @@ from projectkoios.bootstrap.integrations.git.client import (
     GitClient,
     GitCommandError,
 )
-from projectkoios.bootstrap.repository.base import Repository, RepositoryError
+from projectkoios.bootstrap.integrations.git.worktree.base import (
+    GitRepositoryWorktree,
+    GitRepositoryWorktreeError,
+)
 from projectkoios.bootstrap.worktree.inventory import InventoryError
 from projectkoios.bootstrap.worktree.inventory import (
     collect as collect_inventory,
@@ -441,23 +444,25 @@ def preservation_signals(worktree: Mapping[str, Any]) -> list[str]:
 
 def _canonical_repository(supplied: str | Path) -> Path:
     try:
-        repository = Repository.from_canonical_worktree_root(Path(supplied))
-    except RepositoryError as error:
+        worktree = GitRepositoryWorktree.from_canonical_worktree_root(
+            Path(supplied)
+        )
+    except GitRepositoryWorktreeError as error:
         raise PreservationInspectionError(str(error)) from error
     top = _git(
-        repository.root,
+        worktree.root,
         "rev-parse",
         "--path-format=absolute",
         "--show-toplevel",
         allowed=(0, 128),
     )
     if top.returncode != 0 or _decode(top.stdout.rstrip(b"\n")) != str(
-        repository.root
+        worktree.root
     ):
         raise PreservationInspectionError(
             "repository path must be a non-bare worktree root"
         )
-    return repository.root
+    return worktree.root
 
 
 def inspect_repository_preservation(

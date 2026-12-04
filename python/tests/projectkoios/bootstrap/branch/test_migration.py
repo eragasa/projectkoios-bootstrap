@@ -12,9 +12,11 @@ from projectkoios.bootstrap.branch.base import (
     GitFeatureBranch,
     GitMainBranch,
     GitReleaseBranch,
-    GitRepository,
 )
 from projectkoios.bootstrap.branch.migration import GitBranchMigrator
+from projectkoios.bootstrap.integrations.git.worktree.base import (
+    GitRepositoryWorktree,
+)
 
 
 class GitBranchTypesTests(unittest.TestCase):
@@ -65,52 +67,55 @@ class GitBranchMigratorTests(unittest.TestCase):
             check=True,
             timeout=10,
         )
-        self.repository = GitRepository(
-            root=root,
-            github_repository="owner/repository",
-            remote="origin",
+        self.worktree = GitRepositoryWorktree.from_canonical_worktree_root(
+            root,
+            remote_url="https://github.com/owner/repository.git",
         )
+        self.repository = self.worktree.repository
         self.source = GitBranch(name="master", commit="a" * 40)
 
-    def test_from_branches_builds_immutable_migration(self) -> None:
-        target = GitMainBranch(self.source.commit)
-
-        migrator = GitBranchMigrator.from_branches(
+    def migrator(self, target: GitBranch) -> GitBranchMigrator:
+        return GitBranchMigrator.from_branches(
             self.repository,
+            self.worktree,
+            "origin",
+            "owner/repository",
             self.source,
             target,
         )
 
+    def test_from_branches_builds_immutable_migration(self) -> None:
+        target = GitMainBranch(self.source.commit)
+
+        migrator = self.migrator(target)
+
         self.assertEqual(migrator.migration.repository, self.repository)
+        self.assertEqual(migrator.migration.worktree, self.worktree)
+        self.assertEqual(
+            migrator.migration.github_repository, "owner/repository"
+        )
+        self.assertEqual(migrator.migration.remote, "origin")
         self.assertEqual(migrator.migration.source, self.source)
         self.assertEqual(migrator.migration.target, target)
         self.assertFalse(migrator.migration.apply)
 
     def test_rejects_same_source_and_target_name(self) -> None:
         with self.assertRaisesRegex(ValueError, "must differ"):
-            GitBranchMigrator.from_branches(
-                self.repository,
-                self.source,
+            self.migrator(
                 GitBranch(
                     name=self.source.name,
                     commit=self.source.commit,
-                ),
+                )
             )
 
     def test_rejects_commit_change_during_branch_migration(self) -> None:
         with self.assertRaisesRegex(ValueError, "commits must match"):
-            GitBranchMigrator.from_branches(
-                self.repository,
-                self.source,
-                GitMainBranch("b" * 40),
-            )
+            self.migrator(GitMainBranch("b" * 40))
 
     def test_rejects_invalid_branch_name(self) -> None:
         with self.assertRaisesRegex(ValueError, "invalid target branch"):
-            GitBranchMigrator.from_branches(
-                self.repository,
-                self.source,
-                GitBranch(name="bad..name", commit=self.source.commit),
+            self.migrator(
+                GitBranch(name="bad..name", commit=self.source.commit)
             )
 
 

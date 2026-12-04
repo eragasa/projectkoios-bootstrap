@@ -13,6 +13,10 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
+from projectkoios.bootstrap.integrations.git.worktree.base import (
+    GitRepositoryWorktree,
+    GitRepositoryWorktreeError,
+)
 from projectkoios.bootstrap.integrations.herdr.session.launch import (
     CommandRunner,
     HerdrExistingSession,
@@ -20,7 +24,6 @@ from projectkoios.bootstrap.integrations.herdr.session.launch import (
     HerdrSessionError,
     HerdrTabPlan,
 )
-from projectkoios.bootstrap.repository.base import Repository, RepositoryError
 
 _TASK_PATTERN = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
 _REPOSITORY_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
@@ -289,10 +292,10 @@ class RepositorySessionLauncher:
         Planning lists Herdr tabs and, when a matching tab exists, its panes.
         It never creates a tab or starts a command in a pane.
         """
-        repository = _validate_repository(request.repository_root)
-        root = repository.root
+        worktree = _validate_repository(request.repository_root)
+        root = worktree.root
         task = _validate_task(request.task)
-        repository_name = repository.name
+        repository_name = worktree.root.name
         if _REPOSITORY_PATTERN.fullmatch(repository_name) is None:
             raise RepositorySessionError(
                 "repository directory name cannot form a safe session name"
@@ -386,15 +389,15 @@ class RepositorySessionLauncher:
         )
 
 
-def _validate_repository(repository_root: Path) -> Repository:
+def _validate_repository(repository_root: Path) -> GitRepositoryWorktree:
     """Apply local repository and coordination-marker validation."""
     try:
-        repository = Repository.from_worktree_root(repository_root)
-    except RepositoryError as error:
+        worktree = GitRepositoryWorktree.from_worktree_root(repository_root)
+    except GitRepositoryWorktreeError as error:
         raise RepositorySessionError(_bounded(str(error))) from error
-    if not (repository.root / "AGENTS.md").is_file():
+    if not (worktree.root / "AGENTS.md").is_file():
         raise RepositorySessionError("repository root is missing AGENTS.md")
-    return repository
+    return worktree
 
 
 def _validate_task(task: str) -> str:

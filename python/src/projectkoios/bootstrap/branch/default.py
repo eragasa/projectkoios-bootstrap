@@ -51,7 +51,7 @@ class DefaultBranchService:
         self._github(
             "repo",
             "edit",
-            change.repository.github_repository,
+            change.github_repository,
             "--default-branch",
             change.target.name,
         )
@@ -75,7 +75,7 @@ class DefaultBranchService:
             "remote",
             "get-url",
             "--all",
-            request.repository.remote,
+            request.remote,
         )
         push_urls = self._git_lines(
             request,
@@ -83,41 +83,41 @@ class DefaultBranchService:
             "get-url",
             "--push",
             "--all",
-            request.repository.remote,
+            request.remote,
         )
         if len(fetch_urls) != 1:
             self._fail(
-                f"{request.repository.remote} must have exactly one fetch URL, "
+                f"{request.remote} must have exactly one fetch URL, "
                 f"found {len(fetch_urls)}"
             )
         if len(push_urls) != 1:
             self._fail(
-                f"{request.repository.remote} must have exactly one push URL, "
+                f"{request.remote} must have exactly one push URL, "
                 f"found {len(push_urls)}"
             )
         accepted = {
-            f"https://github.com/{request.repository.github_repository}.git",
-            f"https://github.com/{request.repository.github_repository}",
-            f"git@github.com:{request.repository.github_repository}.git",
-            f"ssh://git@github.com/{request.repository.github_repository}.git",
+            f"https://github.com/{request.github_repository}.git",
+            f"https://github.com/{request.github_repository}",
+            f"git@github.com:{request.github_repository}.git",
+            f"ssh://git@github.com/{request.github_repository}.git",
         }
         for url in (*fetch_urls, *push_urls):
             if url not in accepted:
                 self._fail(
                     "remote URL does not identify "
-                    f"{request.repository.github_repository}: {url}"
+                    f"{request.github_repository}: {url}"
                 )
         payload = self._github_json(
             "repo",
             "view",
-            request.repository.github_repository,
+            request.github_repository,
             "--json",
             "nameWithOwner",
         )
-        if payload.get("nameWithOwner") != request.repository.github_repository:
+        if payload.get("nameWithOwner") != request.github_repository:
             self._fail(
                 "GitHub identity mismatch: expected "
-                f"{request.repository.github_repository}, got "
+                f"{request.github_repository}, got "
                 f"{payload.get('nameWithOwner')!r}"
             )
 
@@ -126,7 +126,7 @@ class DefaultBranchService:
         request: GitBranchChange,
     ) -> None:
         status = self._inspect.run(
-            request.repository.root,
+            request.worktree.root,
             "-c",
             "status.showUntrackedFiles=all",
             "status",
@@ -144,14 +144,17 @@ class DefaultBranchService:
                 f"{rendered}"
             )
         worktree_payload = self._inspect.run(
-            request.repository.root,
+            request.worktree.root,
             "worktree",
             "list",
             "--porcelain",
             "-z",
         ).stdout
         try:
-            records = GitWorktreePorcelain.from_bytes(worktree_payload)
+            records = GitWorktreePorcelain.from_bytes(
+                worktree_payload,
+                repository=request.repository,
+            )
         except GitWorktreePorcelainError as error:
             self._fail(str(error))
         paths = [worktree.path for worktree in records]
@@ -159,7 +162,7 @@ class DefaultBranchService:
             self._fail(
                 f"expected exactly one registered worktree, found {len(paths)}"
             )
-        if Path(paths[0]).resolve() != request.repository.root:
+        if Path(paths[0]).resolve() != request.worktree.root:
             self._fail(
                 f"sole registered worktree is not --repo-path: {paths[0]}"
             )
@@ -169,7 +172,7 @@ class DefaultBranchService:
         request: GitBranchChange,
     ) -> tuple[str, ...]:
         payload = self._inspect.run(
-            request.repository.root,
+            request.worktree.root,
             "ls-files",
             "-v",
             "-z",
@@ -219,7 +222,7 @@ class DefaultBranchService:
             "local source": self._local_commit(request, expected_ref),
             "source tracking ref": self._local_commit(
                 request,
-                f"refs/remotes/{request.repository.remote}/{request.source.name}",
+                f"refs/remotes/{request.remote}/{request.source.name}",
             ),
             "canonical remote source": self._remote_ref_oid(
                 request,
@@ -233,7 +236,7 @@ class DefaultBranchService:
                     f"got {actual or 'ABSENT'}"
                 )
         self._inspect.run(
-            request.repository.root,
+            request.worktree.root,
             "cat-file",
             "-e",
             f"{request.source.commit}^{{commit}}",
@@ -244,9 +247,7 @@ class DefaultBranchService:
         request: GitBranchChange,
     ) -> None:
         local_ref = f"refs/heads/{request.target.name}"
-        tracking_ref = (
-            f"refs/remotes/{request.repository.remote}/{request.target.name}"
-        )
+        tracking_ref = f"refs/remotes/{request.remote}/{request.target.name}"
         if self._ref_exists(request, local_ref):
             self._fail(f"local target already exists: {local_ref}")
         if self._ref_exists(request, tracking_ref):
@@ -274,9 +275,7 @@ class DefaultBranchService:
                 "canonical remote target mismatch: expected "
                 f"{request.source.commit}, got {remote or 'ABSENT'}"
             )
-        tracking_ref = (
-            f"refs/remotes/{request.repository.remote}/{request.target.name}"
-        )
+        tracking_ref = f"refs/remotes/{request.remote}/{request.target.name}"
         tracking = (
             self._local_commit(request, tracking_ref)
             if self._ref_exists(request, tracking_ref)
@@ -297,7 +296,7 @@ class DefaultBranchService:
             "pr",
             "list",
             "--repo",
-            request.repository.github_repository,
+            request.github_repository,
             "--state",
             "open",
             "--limit",
@@ -318,7 +317,7 @@ class DefaultBranchService:
         payload = self._github_json(
             "repo",
             "view",
-            request.repository.github_repository,
+            request.github_repository,
             "--json",
             "defaultBranchRef",
         )
@@ -338,7 +337,7 @@ class DefaultBranchService:
             request,
             "ls-remote",
             "--symref",
-            request.repository.remote,
+            request.remote,
             "HEAD",
         )
         expected_symbolic = f"ref: refs/heads/{request.target.name}\tHEAD"
@@ -371,7 +370,7 @@ class DefaultBranchService:
             request,
             "ls-remote",
             "--heads",
-            request.repository.remote,
+            request.remote,
             reference,
         )
         if not lines:
@@ -391,7 +390,7 @@ class DefaultBranchService:
         reference: str,
     ) -> bool:
         result = self._inspect.run(
-            request.repository.root,
+            request.worktree.root,
             "show-ref",
             "--verify",
             "--quiet",
@@ -418,7 +417,7 @@ class DefaultBranchService:
         *arguments: str,
     ) -> list[str]:
         payload = self._inspect.run(
-            request.repository.root,
+            request.worktree.root,
             *arguments,
         ).stdout
         text = decode(payload, "Git output")

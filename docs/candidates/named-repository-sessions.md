@@ -57,7 +57,8 @@ both its exact name and canonical cwd.
 
 Project Koios repository policy is implemented in
 `projectkoios.bootstrap.coordination.repository.session`. Canonical local Git
-worktree identity belongs to `projectkoios.bootstrap.repository.base`. Herdr
+worktree identity belongs to
+`projectkoios.bootstrap.integrations.git.worktree.base`. Herdr
 environment selection, version evidence, tab and pane commands, and CLI
 response validation belong to
 `projectkoios.bootstrap.integrations.herdr.session.launch`.

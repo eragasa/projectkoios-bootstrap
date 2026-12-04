@@ -18,23 +18,24 @@ implementation.
 | `coordination.repository` | Repository-session policy, deterministic planning, and live-launch composition. | [Named repository sessions](../../../../../candidates/named-repository-sessions.md) |
 | `coordinators` | Typed Project Koios coordinator implementations that compose external integrations. | [`HerdrCoordinator`](HerdrCoordinator/) |
 | `harness` | Task-context, Python-intake, and offline-artifact candidates. | Corresponding pages under `docs/candidates/`. |
-| `integrations.git` | Bounded execution and parsing at the external Git application boundary. | [`integrations.git.client`](integrations/git/client/) |
+| `integrations.git` | Git repository/worktree identity, bounded execution, and external Git parsing. | [`GitRepository`](integrations/git/repository/base/) |
 | `integrations.herdr.session` | Herdr continuity inspection and explicit tab/pane launch operations. | [Adapter architecture](../../../../adapters.md) |
-| `repository` | Canonical local repository identity, preservation, and worktree summary projections. | Corresponding pages under `docs/candidates/`. |
+| `repository` | Preservation, summaries, and repository behavior not owned by an external integration. | Corresponding pages under `docs/candidates/`. |
 | `repository.git` | Repository behavior defined specifically by the Git index and object model. | [`repository.git.staged_snapshot`](repository/git/staged_snapshot/) |
 | `worktree` | Worktree inventory, preservation, and repository-set behavior. | [Adapter architecture](../../../../adapters.md) |
 
 Detailed source pages:
 
-- [`coordination.repository.session`](coordination/repository/session/)
 - [`HerdrCoordinator`](HerdrCoordinator/)
 - [`HerdrCoordinatorPlan`](HerdrCoordinatorPlan/)
 - [`HerdrIntegration`](HerdrIntegration/)
+- [`Repository`](https://github.com/eragasa/projectkoios/blob/48353c3015fa19d3e4f4c3175fd51b318d0f34c7/docs/architecture/projectkoios/repository/base/Repository/index.md)
+- [`GitRepository`](integrations/git/repository/base/)
+- [`GitRepositoryWorktree`](integrations/git/worktree/base/)
+- [`coordination.repository.session`](coordination/repository/session/)
 - [`integrations.git.client`](integrations/git/client/)
-- [`integrations.git.worktree.base`](integrations/git/worktree/base/)
 - [`integrations.git.worktree.porcelain`](integrations/git/worktree/porcelain/)
 - [`integrations.herdr.session.launch`](integrations/herdr/session/launch/)
-- [`repository.base`](repository/base/)
 - [`repository.git.staged_snapshot`](repository/git/staged_snapshot/)
 - [`repository.git.staged_snapshot_command`](repository/git/staged_snapshot_command/)
 

@@ -24,7 +24,12 @@ from projectkoios.bootstrap.integrations.herdr.session.launch import (
 def _repository(tmp_path: Path, name: str = "projectkoios-example") -> Path:
     root = tmp_path / name
     root.mkdir()
-    (root / ".git").write_text("gitdir: /test/gitdir\n", encoding="utf-8")
+    git_directory = tmp_path / "gitdir"
+    git_directory.mkdir()
+    (root / ".git").write_text(
+        f"gitdir: {git_directory}\n",
+        encoding="utf-8",
+    )
     (root / "AGENTS.md").write_text("# Test\n", encoding="utf-8")
     return root
 

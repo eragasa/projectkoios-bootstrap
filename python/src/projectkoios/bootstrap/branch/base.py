@@ -2,18 +2,15 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from pathlib import Path
+
+from projectkoios.bootstrap.integrations.git.repository.base import (
+    GitRepository,
+)
+from projectkoios.bootstrap.integrations.git.worktree.base import (
+    GitRepositoryWorktree,
+)
 
 _COMMIT_ID = re.compile(r"^[0-9a-f]{40}$")
-
-
-@dataclass(frozen=True)
-class GitRepository:
-    """Canonical local, GitHub, and remote identity for one repository."""
-
-    root: Path
-    github_repository: str
-    remote: str
 
 
 @dataclass(frozen=True)
@@ -71,8 +68,15 @@ class GitFeatureBranch(GitBranch):
 
 @dataclass(frozen=True)
 class GitBranchChange:
-    """Repository plus source and target branch identities."""
+    """Repository, worktree, host identity, and branch change inputs."""
 
     repository: GitRepository
+    worktree: GitRepositoryWorktree
+    remote: str
+    github_repository: str
     source: GitBranch
     target: GitBranch
+
+    def __post_init__(self) -> None:
+        if self.worktree.repository != self.repository:
+            raise ValueError("worktree must belong to repository")

@@ -29,7 +29,7 @@ environment and command rules inside the integration module.
 
 `plan()`:
 
-1. constructs a canonical `Repository` from the absolute Git worktree root;
+1. constructs a canonical `GitRepositoryWorktree` from the absolute root;
 2. requires the Bootstrap coordination marker `AGENTS.md`;
 3. validates the lowercase kebab-case task slug;
 4. validates the repository directory name and derives
@@ -74,5 +74,5 @@ selects `open()`.
 
 - `python/tests/projectkoios/bootstrap/coordination/repository/test__RepositorySessionLauncher__plan.py`
 - `python/tests/projectkoios/bootstrap/coordination/repository/test__RepositorySessionLauncher__open.py`
-- `python/tests/projectkoios/bootstrap/repository/test__Repository.py`
+- `python/tests/projectkoios/bootstrap/integrations/git/worktree/test__GitRepositoryWorktree.py`
 - `python/tests/projectkoios/bootstrap/integrations/herdr/session/test__HerdrSessionClient.py`
