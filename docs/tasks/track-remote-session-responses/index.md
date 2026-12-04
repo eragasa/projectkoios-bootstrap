@@ -2,11 +2,13 @@
 
 ## Priority
 
-**Next coordination-reliability task.** Multi-repository work depends on remote
-Pi sessions, and transport delivery does not prove that a remote session read,
-answered, or completed an assignment. This reliability boundary should be
-resolved before adding lower-impact convenience or lifecycle-documentation
-work.
+**Important later coordination-reliability task; not the immediate next task.**
+Multi-repository work depends on remote Pi sessions, and transport delivery does
+not prove that a remote session read, answered, or completed an assignment.
+However, the implementation and generic-tool ownership boundary require design
+work, while repository-session dry-run is already bounded and directly reduces
+launch risk. Address response tracking after that dry-run capability and before
+lower-impact prompt optimization or lifecycle-documentation work.
 
 ## Outcome
 

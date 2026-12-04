@@ -4,10 +4,11 @@ This directory records bounded improvement asks for the Project Koios
 coordination bootstrap. An unchecked item is a proposed task, not authorization
 to implement, commit, or push it.
 
-## Next priority
+## Next Bootstrap priority
 
-- [ ] **Ask:** [Track response-required remote sessions](track-remote-session-responses/)
-  so delivery is not mistaken for a reply or completed work.
+- [ ] **Ask:** [Add repository-session dry-run output](repository-session-dry-run/)
+  so launch identity and commands can be inspected before creating a remote
+  session.
 
 ## Coordination harness
 
@@ -22,8 +23,8 @@ to implement, commit, or push it.
 - [x] **Ask:** [Verify task context across linked worktrees](task-context-preflight/)
   before next-task claims, missing-task claims, duplicate-task creation, or
   owner rerouting.
-- [ ] **Ask:** [Add repository-session dry-run output](repository-session-dry-run/)
-  without creating a tab or starting Pi.
+- [ ] **Ask:** [Track response-required remote sessions](track-remote-session-responses/)
+  so delivery is not mistaken for a reply or completed work.
 - [ ] **Ask:** [Shorten the coordinator startup prompt](shorten-coordinator-startup-prompt/)
   and leave durable policy in `AGENTS.md` and the repository map.
 - [ ] **Ask:** [Refresh candidate lifecycle labels](refresh-candidate-lifecycle-labels/)
