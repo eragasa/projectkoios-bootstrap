@@ -8,7 +8,7 @@ import os
 import stat
 import subprocess
 import sys
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
@@ -16,6 +16,7 @@ from projectkoios.bootstrap.integrations.git.client import (
     GitClient,
     GitCommandError,
 )
+from projectkoios.bootstrap.integrations.git.worktree.base import GitWorktree
 from projectkoios.bootstrap.integrations.git.worktree.porcelain import (
     GitWorktreePorcelain,
     GitWorktreePorcelainError,
@@ -279,22 +280,17 @@ def upstream_details(worktree: str, head: str) -> dict[str, Any] | None:
 
 
 def inspect_worktree(
-    metadata: Mapping[str, Any], default_ref: dict[str, Any]
+    worktree: GitWorktree,
+    default_ref: dict[str, Any],
 ) -> tuple[dict[str, Any], dict[str, Any]]:
-    path = metadata.get("worktree")
-    if not isinstance(path, str) or not os.path.isabs(path):
+    path = worktree.path
+    if not os.path.isabs(path):
         raise InventoryError("Git reported a non-absolute worktree path")
     exists = os.path.exists(path)
-    branch_ref = (
-        metadata.get("branch")
-        if isinstance(metadata.get("branch"), str)
-        else None
-    )
-    listed_head = (
-        metadata.get("HEAD") if isinstance(metadata.get("HEAD"), str) else None
-    )
-    is_bare = bool(metadata.get("bare", False))
-    is_detached = bool(metadata.get("detached", False))
+    branch_ref = worktree.branch_ref
+    listed_head = worktree.head
+    is_bare = worktree.bare
+    is_detached = worktree.detached
     state = (
         "bare"
         if is_bare
@@ -324,20 +320,18 @@ def inspect_worktree(
             "skip_worktree_paths": None,
         },
         "inspectable": False,
-        "locked": "locked" in metadata,
-        "locked_reason": metadata.get("locked")
-        if isinstance(metadata.get("locked"), str)
-        else None,
+        "locked": worktree.locked,
+        "locked_reason": worktree.locked_reason,
         "missing": not exists,
         "path": path,
-        "prunable": "prunable" in metadata,
-        "prunable_reason": metadata.get("prunable")
-        if isinstance(metadata.get("prunable"), str)
-        else None,
+        "prunable": worktree.prunable,
+        "prunable_reason": worktree.prunable_reason,
         "state": state,
         "upstream": None,
     }
-    witness: dict[str, Any] = {"metadata": metadata}
+    witness: dict[str, Any] = {
+        "metadata": dict(worktree.to_porcelain_mapping())
+    }
     if not exists:
         return item, witness
     probe = git(path, "rev-parse", "--git-dir", allowed=(0, 128))

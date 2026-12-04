@@ -6,10 +6,10 @@
 
 ## Responsibility
 
-`GitWorktreePorcelain` is the immutable object representation of
-NUL-delimited `git worktree list --porcelain -z` output. It owns worktree
-record parsing and representation. It does not invoke Git, inspect the
-filesystem, or decide repository policy.
+`GitWorktreePorcelain` is the decoder object for NUL-delimited
+`git worktree list --porcelain -z` output. It owns record framing and produces
+ordered `GitWorktree` objects. It does not invoke Git, inspect the filesystem,
+or decide repository policy.
 
 ## Construction and parsing
 
@@ -18,17 +18,17 @@ space becomes a text value; a field without one becomes the boolean value
 `True`. Empty NUL fields terminate the current record. A final unterminated
 record is retained.
 
-Construction requires at least one record. Every supplied record is copied
-into an immutable mapping, including records supplied directly rather than
-through `from_bytes()`. The object exposes the ordered `records` tuple and is
-itself iterable and sized.
+Each parsed record is passed to `GitWorktree.from_porcelain_mapping()`, so
+recognized-field validation and serialization remain owned by the worktree
+object. Construction requires at least one worktree. The decoder exposes the
+ordered `worktrees` tuple and is itself iterable and sized.
 
 ## Failures and limits
 
-`GitWorktreePorcelainError` is raised when the payload contains no records or
-repeats a field within one record. Field names and values use the operating
-system's Git path decoding through `os.fsdecode`; consumers remain responsible
-for requiring specific fields and validating their semantics.
+`GitWorktreePorcelainError` is raised when the payload contains no records,
+repeats a field within one record, or cannot construct a valid `GitWorktree`.
+Field names and values use the operating system's Git path decoding through
+`os.fsdecode`.
 
 ## Tests
 

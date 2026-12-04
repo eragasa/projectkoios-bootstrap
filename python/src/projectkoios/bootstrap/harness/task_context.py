@@ -139,10 +139,10 @@ def _worktree_records(repository_root: Path) -> tuple[dict[str, Any], ...]:
         ) from error
     normalized: list[dict[str, Any]] = []
     seen: set[Path] = set()
-    for record in records:
-        raw_path = record.get("worktree")
-        raw_head = record.get("HEAD")
-        if not isinstance(raw_path, str) or not isinstance(raw_head, str):
+    for worktree in records:
+        raw_path = worktree.path
+        raw_head = worktree.head
+        if raw_head is None:
             raise TaskContextError("Git worktree evidence is incomplete")
         path = Path(raw_path)
         if not path.is_absolute():
@@ -151,10 +151,10 @@ def _worktree_records(repository_root: Path) -> tuple[dict[str, Any], ...]:
         if resolved in seen:
             raise TaskContextError("Git reported a duplicate worktree path")
         seen.add(resolved)
-        branch_ref = record.get("branch")
+        branch_ref = worktree.branch_ref
         branch = (
             branch_ref.removeprefix("refs/heads/")
-            if isinstance(branch_ref, str)
+            if branch_ref is not None
             else None
         )
         normalized.append(

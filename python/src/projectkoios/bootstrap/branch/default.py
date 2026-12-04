@@ -154,11 +154,7 @@ class DefaultBranchService:
             records = GitWorktreePorcelain.from_bytes(worktree_payload)
         except GitWorktreePorcelainError as error:
             self._fail(str(error))
-        paths = [
-            value
-            for record in records
-            if isinstance((value := record.get("worktree")), str)
-        ]
+        paths = [worktree.path for worktree in records]
         if len(paths) != 1:
             self._fail(
                 f"expected exactly one registered worktree, found {len(paths)}"

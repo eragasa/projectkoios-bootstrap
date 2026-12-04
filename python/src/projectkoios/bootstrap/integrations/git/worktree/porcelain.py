@@ -1,55 +1,54 @@
-"""Immutable object representation of Git worktree porcelain output."""
+"""Decoder object for Git worktree porcelain output."""
 
 from __future__ import annotations
 
 import os
-from collections.abc import Iterator, Mapping
+from collections.abc import Iterator
 from dataclasses import dataclass
-from types import MappingProxyType
+
+from projectkoios.bootstrap.integrations.git.worktree.base import (
+    GitWorktree,
+    GitWorktreeError,
+)
 
 
 class GitWorktreePorcelainError(ValueError):
-    """Git worktree porcelain bytes could not form valid records."""
+    """Git worktree porcelain bytes could not form valid worktrees."""
 
 
 @dataclass(frozen=True, slots=True)
 class GitWorktreePorcelain:
-    """Immutable records parsed from Git worktree porcelain output.
+    """Hold ordered worktrees decoded from Git porcelain output.
 
     Parameters
     ----------
-    records
-        Nonempty worktree records. Each record is copied into an immutable
-        mapping during construction.
+    worktrees
+        Nonempty ordered worktree objects.
 
     Raises
     ------
     GitWorktreePorcelainError
-        If no worktree records are supplied.
+        If no worktrees are supplied.
     """
 
-    records: tuple[Mapping[str, str | bool], ...]
+    worktrees: tuple[GitWorktree, ...]
 
     def __post_init__(self) -> None:
-        """Copy records into immutable mappings and enforce nonempty input.
+        """Enforce the nonempty decoded-worktree invariant.
 
         Raises
         ------
         GitWorktreePorcelainError
-            If :attr:`records` is empty.
+            If :attr:`worktrees` is empty.
         """
-        if not self.records:
+        if not self.worktrees:
             raise GitWorktreePorcelainError(
                 "Git reported no registered worktrees"
             )
-        immutable = tuple(
-            MappingProxyType(dict(record)) for record in self.records
-        )
-        object.__setattr__(self, "records", immutable)
 
     @classmethod
     def from_bytes(cls, payload: bytes) -> GitWorktreePorcelain:
-        """Parse NUL-delimited ``git worktree`` porcelain bytes.
+        """Decode NUL-delimited Git worktree porcelain bytes.
 
         Parameters
         ----------
@@ -59,13 +58,18 @@ class GitWorktreePorcelain:
         Returns
         -------
         GitWorktreePorcelain
-            Immutable ordered worktree records.
+            Ordered serializable worktree objects.
 
         Raises
         ------
+        TypeError
+            If ``payload`` is not built-in bytes.
         GitWorktreePorcelainError
-            If a record repeats a field or the payload contains no records.
+            If a record repeats a field, contains invalid worktree metadata,
+            or the payload contains no records.
         """
+        if type(payload) is not bytes:
+            raise TypeError("payload must be built-in bytes")
         records: list[dict[str, str | bool]] = []
         current: dict[str, str | bool] = {}
         for field in payload.split(b"\0"):
@@ -84,24 +88,30 @@ class GitWorktreePorcelain:
             current[name] = parsed
         if current:
             records.append(current)
-        return cls(records=tuple(records))
+        try:
+            worktrees = tuple(
+                GitWorktree.from_porcelain_mapping(record) for record in records
+            )
+        except (TypeError, GitWorktreeError) as error:
+            raise GitWorktreePorcelainError(str(error)) from error
+        return cls(worktrees=worktrees)
 
-    def __iter__(self) -> Iterator[Mapping[str, str | bool]]:
-        """Iterate over worktree records in Git output order.
+    def __iter__(self) -> Iterator[GitWorktree]:
+        """Iterate over worktrees in Git output order.
 
         Returns
         -------
-        Iterator[Mapping[str, str | bool]]
-            Iterator over immutable record mappings.
+        Iterator[GitWorktree]
+            Iterator over immutable worktree objects.
         """
-        return iter(self.records)
+        return iter(self.worktrees)
 
     def __len__(self) -> int:
-        """Return the number of parsed worktree records.
+        """Return the number of decoded worktrees.
 
         Returns
         -------
         int
-            Number of records in :attr:`records`.
+            Number of objects in :attr:`worktrees`.
         """
-        return len(self.records)
+        return len(self.worktrees)

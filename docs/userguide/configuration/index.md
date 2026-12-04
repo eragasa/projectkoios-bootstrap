@@ -46,8 +46,14 @@ python3.14 -m mypy --config-file python/pyproject.toml \
   python/src python/tests
 ```
 
+`python/pyproject.toml` pins the shared Project Koios serialization foundation
+to immutable commit `ec3328783d6ce02f597b7a2638306148a3786afc`. Installation
+fetches that exact revision; Bootstrap does not copy the serialization modules.
+
 Repository scripts add `python/src` to their import path explicitly, so they do
-not depend on an editable install to locate `projectkoios.bootstrap`.
+not depend on an editable install to locate `projectkoios.bootstrap`. They must
+still run in the configured Python environment so pinned package dependencies
+are importable.
 
 ## TypeScript
 
