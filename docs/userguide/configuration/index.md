@@ -47,16 +47,17 @@ python/.venv/bin/python -m mypy --config-file python/pyproject.toml \
   python/src python/tests
 ```
 
-`python/pyproject.toml` pins the shared Project Koios serialization foundation
-to immutable commit `48353c3015fa19d3e4f4c3175fd51b318d0f34c7`. Installation
-fetches that exact revision; Bootstrap does not copy the serialization modules.
+`python/pyproject.toml` pins the shared Project Koios repository and
+serialization foundations to immutable commit
+`48353c3015fa19d3e4f4c3175fd51b318d0f34c7`. Installation fetches that exact
+revision; Bootstrap does not copy those generic modules.
 
 Every repository command delegates to `scripts/lib/run-python-module`. The
 launcher adds `python/src` to `PYTHONPATH` and executes
 `PROJECTKOIOS_BOOTSTRAP_PYTHON` when supplied; otherwise it uses
 `python/.venv/bin/python3.14`. It never installs or downloads packages. A
-missing executable or missing pinned serialization dependency produces a
-bounded setup error without a traceback.
+missing executable or missing pinned repository or serialization dependency
+produces a bounded setup error without a traceback.
 
 ## TypeScript
 

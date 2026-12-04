@@ -49,8 +49,8 @@ Detailed source pages:
 The package is discovered from the canonical Python `src` layout. Repository
 scripts are thin shell wrappers around `scripts/lib/run-python-module`. The
 shared launcher selects the configured interpreter, adds `python/src` to
-`PYTHONPATH`, validates the pinned serialization dependency, and executes a
-package module. Command parsing and behavior belong to tested package objects;
+`PYTHONPATH`, validates the pinned repository and serialization foundations,
+and executes a package module. Command parsing and behavior belong to tested package objects;
 wrapper behavior is not duplicated in script-oriented tests. Exact staged
 verification discovers every `#!/bin/sh` file under `scripts/` and validates
 its syntax with `/bin/sh -n`.
