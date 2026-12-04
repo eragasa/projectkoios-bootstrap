@@ -6,11 +6,14 @@
 
 ## Responsibility
 
-`StagedSnapshotVerifier` verifies explicit commands against the exact Git index
-rather than the caller's mixed working tree. The module owns the repository
-behavior and uses `integrations.git.client.GitClient` for Git process execution.
-It does not stage files, modify tracked working-tree content, or include
-unstaged and untracked files in the verification snapshot.
+`StagedSnapshotVerifier` verifies explicit check objects against the exact Git
+index rather than the caller's mixed working tree. The module owns the
+repository behavior and uses `integrations.git.client.GitClient` for Git process
+execution. `VerificationCommand` executes one bounded external command, while
+`ShellSyntaxVerification` discovers every `#!/bin/sh` file under a bounded
+snapshot subtree and validates it with `/bin/sh -n`. The verifier does not stage
+files, modify tracked working-tree content, or include unstaged and untracked
+files in the verification snapshot.
 
 ## Verification algorithm
 
@@ -21,13 +24,13 @@ unstaged and untracked files in the verification snapshot.
 2. confirms Git reports that same worktree root;
 3. materializes the current index tree identifier with `git write-tree`;
 4. checks the index out into a disposable temporary directory;
-5. runs every ordered `VerificationCommand` in that directory;
+5. asks every ordered `SnapshotVerification` object to verify that directory;
 6. recomputes the index tree and rejects concurrent index changes; and
 7. runs `git diff --cached --check` before returning evidence.
 
 The result contains the staged tree identifier and the labels of all completed
-commands. Command labels and environment names must be unique. Commands and
-timeouts must be explicit and nonempty.
+checks. Labels must be unique. Command arguments, environments, bounded search
+roots, and timeouts are validated before execution.
 
 ## Failures, limits, and side effects
 
@@ -45,3 +48,5 @@ does not copy unstaged or untracked repository content into the snapshot.
 
 - `python/tests/projectkoios/bootstrap/repository/git/test__StagedSnapshotVerifier.py`
 - `python/tests/projectkoios/bootstrap/repository/git/test__StagedSnapshotVerification.py`
+- `python/tests/projectkoios/bootstrap/repository/git/test__ShellSyntaxVerification.py`
+- `python/tests/projectkoios/bootstrap/repository/git/test__StagedSnapshotCommand.py`

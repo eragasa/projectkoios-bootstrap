@@ -533,10 +533,11 @@ def build_task_context(
 
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
+        prog="task-context",
         description=(
             "derive a fail-closed task pointer from linked worktrees, "
             "docs/tasks records, and live pi-intercom sessions"
-        )
+        ),
     )
     parser.add_argument("--repository-root", type=Path, required=True)
     parser.add_argument("--worktree", type=Path)
@@ -550,25 +551,46 @@ def _parser() -> argparse.ArgumentParser:
     return parser
 
 
+class TaskContextCommand:
+    """Parse, derive, and render one fail-closed task-context pointer."""
+
+    def run(self, argv: Sequence[str] | None = None) -> int:
+        """Execute the task-context command.
+
+        Parameters
+        ----------
+        argv
+            Command arguments excluding the executable name. ``None`` uses the
+            current process arguments.
+
+        Returns
+        -------
+        int
+            Zero on success or the bounded task-context error status.
+        """
+        arguments = _parser().parse_args(argv)
+        request = TaskContextRequest(
+            repository_root=arguments.repository_root,
+            worktree=arguments.worktree,
+            task_path=arguments.task_path,
+            owner=arguments.owner,
+            session_name=arguments.session,
+            artifact_root=arguments.artifact_root,
+            artifact_root_not_applicable=arguments.no_artifact_root,
+            require_verified=arguments.require_verified,
+        )
+        try:
+            result = build_task_context(request)
+        except TaskContextError as error:
+            print(f"error: {error}", file=sys.stderr)
+            return error.exit_code
+        sys.stdout.buffer.write(_canonical_bytes(result) + b"\n")
+        return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
-    arguments = _parser().parse_args(sys.argv[1:] if argv is None else argv)
-    request = TaskContextRequest(
-        repository_root=arguments.repository_root,
-        worktree=arguments.worktree,
-        task_path=arguments.task_path,
-        owner=arguments.owner,
-        session_name=arguments.session,
-        artifact_root=arguments.artifact_root,
-        artifact_root_not_applicable=arguments.no_artifact_root,
-        require_verified=arguments.require_verified,
-    )
-    try:
-        result = build_task_context(request)
-    except TaskContextError as error:
-        print(f"error: {error}", file=sys.stderr)
-        return error.exit_code
-    sys.stdout.buffer.write(_canonical_bytes(result) + b"\n")
-    return 0
+    """Execute the task-context command."""
+    return TaskContextCommand().run(argv)
 
 
 if __name__ == "__main__":

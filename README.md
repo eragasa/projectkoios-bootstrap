@@ -123,7 +123,7 @@ session-evidence operations:
 ./scripts/migrate-default-branch --help
 ./scripts/verify-staged-snapshot \
   --repository "$PWD" \
-  --python "$PWD/.venv/bin/python"
+  --python "$PWD/python/.venv/bin/python"
 ```
 
 The task-context command derives a bounded canonical registry from every linked

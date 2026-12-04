@@ -32,18 +32,23 @@ Detailed source pages:
 - [`integrations.herdr.session.launch`](integrations/herdr/session/launch/)
 - [`repository.base`](repository/base/)
 - [`repository.git.staged_snapshot`](repository/git/staged_snapshot/)
+- [`repository.git.staged_snapshot_command`](repository/git/staged_snapshot_command/)
 
 ## Source and test mapping
 
 - Source: `python/src/projectkoios/bootstrap/`
-- Mirrored package tests: `python/tests/projectkoios/bootstrap/`
-- Repository-script tests: `python/tests/scripts/`
+- Mirrored package-object tests: `python/tests/projectkoios/bootstrap/`
 - Sanitized fixtures: `python/tests/fixtures/`
 - Package configuration: `python/pyproject.toml`
 
 The package is discovered from the canonical Python `src` layout. Repository
-scripts are thin shell wrappers: they select the configured interpreter, add
-`python/src` to `PYTHONPATH`, and invoke behavior owned by package objects.
+scripts are thin shell wrappers around `scripts/lib/run-python-module`. The
+shared launcher selects the configured interpreter, adds `python/src` to
+`PYTHONPATH`, validates the pinned serialization dependency, and executes a
+package module. Command parsing and behavior belong to tested package objects;
+wrapper behavior is not duplicated in script-oriented tests. Exact staged
+verification discovers every `#!/bin/sh` file under `scripts/` and validates
+its syntax with `/bin/sh -n`.
 
 ## Configuration
 

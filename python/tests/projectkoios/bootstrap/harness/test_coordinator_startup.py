@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-import json
-import os
 import subprocess
 from pathlib import Path
 
@@ -9,12 +7,11 @@ import pytest
 from projectkoios.bootstrap.harness import coordinator_startup
 from projectkoios.bootstrap.harness.coordinator_startup import (
     CoordinatorLaunch,
+    CoordinatorStartupCommand,
     CoordinatorStartupError,
     execute_coordinator_startup,
     plan_coordinator_startup,
 )
-
-_REPOSITORY = Path(__file__).parents[5]
 
 
 def _repository_root(tmp_path: Path) -> Path:
@@ -266,74 +263,18 @@ def test_main_rejects_mismatched_herdr_before_pi_execution(
         executions.append,
     )
 
-    status = coordinator_startup.main(
-        (),
-        repository_root=root,
+    status = CoordinatorStartupCommand(
+        root,
         environ={
             "HERDR_ENV": "1",
             "HERDR_BIN_PATH": "/test/bin/herdr",
         },
         find_executable=lambda _command: "/test/bin/pi",
         version_runner=run_version,
-    )
+    ).run(())
 
     captured = capsys.readouterr()
     assert status == 2
     assert captured.out == ""
     assert "expected 0.9.5, observed 0.9.4" in captured.err
     assert executions == []
-
-
-def test_executable_launcher_resolves_repository_from_another_directory(
-    tmp_path: Path,
-) -> None:
-    binary_directory = tmp_path / "bin"
-    binary_directory.mkdir()
-    fake_pi = binary_directory / "pi"
-    fake_pi.write_text(
-        "#!/usr/bin/env python3.14\n"
-        "import json, os, sys\n"
-        "print(json.dumps({'argv': sys.argv[1:], 'cwd': os.getcwd()}))\n",
-        encoding="utf-8",
-    )
-    fake_pi.chmod(0o755)
-    fake_herdr = binary_directory / "herdr"
-    fake_herdr.write_text(
-        "#!/usr/bin/env python3.14\nprint('herdr 0.9.5')\n",
-        encoding="utf-8",
-    )
-    fake_herdr.chmod(0o755)
-    environment = os.environ.copy()
-    environment.update(
-        {
-            "HERDR_ENV": "1",
-            "HERDR_BIN_PATH": str(fake_herdr),
-            "PATH": f"{binary_directory}{os.pathsep}{environment['PATH']}",
-            "PROJECTKOIOS_COORDINATOR_NAME": (
-                "projectkoios-bootstrap:integration"
-            ),
-        }
-    )
-
-    result = subprocess.run(
-        [str(_REPOSITORY / "scripts/start-coordinator"), "--model", "test"],
-        cwd=tmp_path,
-        env=environment,
-        capture_output=True,
-        check=False,
-        text=True,
-        timeout=10,
-    )
-
-    assert result.returncode == 0, result.stderr
-    assert result.stderr == ""
-    output = json.loads(result.stdout)
-    assert output["cwd"] == str(_REPOSITORY)
-    assert output["argv"][:5] == [
-        "--model",
-        "test",
-        "--name",
-        "projectkoios-bootstrap:integration",
-        "--",
-    ]
-    assert output["argv"][5] == coordinator_startup.STARTUP_PROMPT

@@ -173,6 +173,56 @@ def execute_coordinator_startup(launch: CoordinatorLaunch) -> None:
     os.execv(launch.executable, launch.argv)
 
 
+class CoordinatorStartupCommand:
+    """Validate and execute one repository-bound coordinator launch."""
+
+    def __init__(
+        self,
+        repository_root: str | Path,
+        *,
+        environ: Mapping[str, str] | None = None,
+        find_executable: Callable[[str], str | None] = shutil.which,
+        version_runner: VersionCommandRunner | None = None,
+    ) -> None:
+        self._repository_root = Path(repository_root)
+        self._environ = os.environ if environ is None else environ
+        self._find_executable = find_executable
+        self._version_runner = version_runner
+
+    def run(self, argv: Sequence[str] | None = None) -> int:
+        """Execute the coordinator startup command.
+
+        Parameters
+        ----------
+        argv
+            Pi arguments excluding the executable name. ``None`` uses the
+            current process arguments.
+
+        Returns
+        -------
+        int
+            One of the bounded startup statuses when execution is rejected.
+            Successful execution replaces the current process.
+        """
+        arguments = tuple(sys.argv[1:] if argv is None else argv)
+        try:
+            launch = plan_coordinator_startup(
+                self._repository_root,
+                arguments,
+                environ=self._environ,
+                find_executable=self._find_executable,
+            )
+            require_reviewed_herdr_version(
+                self._environ,
+                runner=self._version_runner,
+            )
+            execute_coordinator_startup(launch)
+        except (CoordinatorStartupError, HerdrVersionError) as error:
+            print(f"error: {error}", file=sys.stderr)
+            return error.exit_code
+        return 0
+
+
 def main(
     argv: Sequence[str] | None = None,
     *,
@@ -181,26 +231,14 @@ def main(
     find_executable: Callable[[str], str | None] = shutil.which,
     version_runner: VersionCommandRunner | None = None,
 ) -> int:
-    """Run the coordinator launcher and return only after a preflight error."""
-    arguments = tuple(sys.argv[1:] if argv is None else argv)
+    """Execute the coordinator startup command."""
     root = Path.cwd() if repository_root is None else Path(repository_root)
-    environment = os.environ if environ is None else environ
-    try:
-        launch = plan_coordinator_startup(
-            root,
-            arguments,
-            environ=environment,
-            find_executable=find_executable,
-        )
-        require_reviewed_herdr_version(
-            environment,
-            runner=version_runner,
-        )
-        execute_coordinator_startup(launch)
-    except (CoordinatorStartupError, HerdrVersionError) as error:
-        print(f"error: {error}", file=sys.stderr)
-        return error.exit_code
-    return 0
+    return CoordinatorStartupCommand(
+        root,
+        environ=environ,
+        find_executable=find_executable,
+        version_runner=version_runner,
+    ).run(argv)
 
 
 if __name__ == "__main__":

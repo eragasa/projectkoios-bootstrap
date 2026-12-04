@@ -2,19 +2,31 @@ from __future__ import annotations
 
 import copy
 import hashlib
+import io
 import json
-import os
 import subprocess
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
 import pytest
 from projectkoios.bootstrap.repository.preservation import (
+    RepositoryPreservationCommand,
     RepositoryPreservationError,
     inspect_repository_set_preservation,
 )
 
-_REPOSITORY = Path(__file__).parents[5]
-_SCRIPT = _REPOSITORY / "scripts/inspect-project-preservation"
+
+def _run_command(*arguments: str) -> subprocess.CompletedProcess[str]:
+    stdout = io.StringIO()
+    stderr = io.StringIO()
+    with redirect_stdout(stdout), redirect_stderr(stderr):
+        returncode = RepositoryPreservationCommand().run(arguments)
+    return subprocess.CompletedProcess(
+        args=arguments,
+        returncode=returncode,
+        stdout=stdout.getvalue(),
+        stderr=stderr.getvalue(),
+    )
 
 
 def _evidence(
@@ -438,22 +450,8 @@ def test_executable_emits_json_and_is_input_order_deterministic(
     first = _init_repository(tmp_path / "a")
     second = _init_repository(tmp_path / "b")
 
-    normal = subprocess.run(
-        [str(_SCRIPT), str(first), str(second)],
-        env=os.environ.copy(),
-        capture_output=True,
-        check=False,
-        text=True,
-        timeout=30,
-    )
-    reversed_result = subprocess.run(
-        [str(_SCRIPT), str(second), str(first)],
-        env=os.environ.copy(),
-        capture_output=True,
-        check=False,
-        text=True,
-        timeout=30,
-    )
+    normal = _run_command(str(first), str(second))
+    reversed_result = _run_command(str(second), str(first))
 
     assert normal.returncode == 0, normal.stderr
     assert reversed_result.returncode == 0, reversed_result.stderr
@@ -469,14 +467,7 @@ def test_executable_emits_json_and_is_input_order_deterministic(
 def test_executable_expected_failure_has_no_partial_json_or_traceback(
     tmp_path: Path,
 ) -> None:
-    result = subprocess.run(
-        [str(_SCRIPT), str(tmp_path / "missing")],
-        env=os.environ.copy(),
-        capture_output=True,
-        check=False,
-        text=True,
-        timeout=10,
-    )
+    result = _run_command(str(tmp_path / "missing"))
 
     assert result.returncode == 1
     assert result.stdout == ""

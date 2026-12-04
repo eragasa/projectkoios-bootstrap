@@ -1,17 +1,20 @@
 from __future__ import annotations
 
+import io
 import json
 import subprocess
 import tempfile
 import unittest
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from typing import Any
 
-_REPOSITORY = Path(__file__).parents[3]
-_SCRIPT = _REPOSITORY / "scripts/inventory-git-worktrees"
+from projectkoios.bootstrap.worktree.inventory import (
+    GitWorktreeInventoryCommand,
+)
 
 
-class InventoryGitWorktreesScriptTests(unittest.TestCase):
+class TestGitWorktreeInventoryCommand(unittest.TestCase):
     def setUp(self) -> None:
         self.temporary_directory = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary_directory.cleanup)
@@ -88,12 +91,17 @@ class InventoryGitWorktreesScriptTests(unittest.TestCase):
         )
 
     def inventory(self) -> subprocess.CompletedProcess[str]:
-        return subprocess.run(
-            [str(_SCRIPT), str(self.repository)],
-            capture_output=True,
-            check=False,
-            text=True,
-            timeout=30,
+        stdout = io.StringIO()
+        stderr = io.StringIO()
+        with redirect_stdout(stdout), redirect_stderr(stderr):
+            returncode = GitWorktreeInventoryCommand().run(
+                (str(self.repository),)
+            )
+        return subprocess.CompletedProcess(
+            args=(str(self.repository),),
+            returncode=returncode,
+            stdout=stdout.getvalue(),
+            stderr=stderr.getvalue(),
         )
 
     def by_branch(self, payload: dict[str, Any]) -> dict[str, dict[str, Any]]:
@@ -136,12 +144,15 @@ class InventoryGitWorktreesScriptTests(unittest.TestCase):
         self.assertEqual(first.stdout, second.stdout)
 
     def test_rejects_relative_path_without_stdout(self) -> None:
-        result = subprocess.run(
-            [str(_SCRIPT), "relative/path"],
-            capture_output=True,
-            check=False,
-            text=True,
-            timeout=10,
+        stdout = io.StringIO()
+        stderr = io.StringIO()
+        with redirect_stdout(stdout), redirect_stderr(stderr):
+            returncode = GitWorktreeInventoryCommand().run(("relative/path",))
+        result = subprocess.CompletedProcess(
+            args=("relative/path",),
+            returncode=returncode,
+            stdout=stdout.getvalue(),
+            stderr=stderr.getvalue(),
         )
 
         self.assertNotEqual(result.returncode, 0)

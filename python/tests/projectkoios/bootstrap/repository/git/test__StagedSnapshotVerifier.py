@@ -40,7 +40,7 @@ class TestStagedSnapshotVerifier(unittest.TestCase):
             )
             verification = StagedSnapshotVerification(
                 repository_root=repository,
-                commands=(
+                checks=(
                     VerificationCommand(
                         label="inspect-index",
                         arguments=(
@@ -59,7 +59,7 @@ class TestStagedSnapshotVerifier(unittest.TestCase):
 
             result = StagedSnapshotVerifier().verify(verification)
 
-            self.assertEqual(result.completed_commands, ("inspect-index",))
+            self.assertEqual(result.completed_checks, ("inspect-index",))
             self.assertEqual(result.staged_tree, _git(repository, "write-tree"))
             self.assertEqual(tracked.read_text(encoding="utf-8"), "unstaged\n")
 
@@ -74,7 +74,7 @@ class TestStagedSnapshotVerifier(unittest.TestCase):
             _git(repository, "add", "tracked.txt")
             verification = StagedSnapshotVerification(
                 repository_root=repository,
-                commands=(
+                checks=(
                     VerificationCommand(
                         label="fails",
                         arguments=(

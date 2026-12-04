@@ -1,16 +1,21 @@
 from __future__ import annotations
 
+import io
 import json
 import os
 import subprocess
 import tempfile
 import textwrap
 import unittest
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from typing import Any
+from unittest.mock import patch
 
-_REPOSITORY = Path(__file__).parents[3]
-_SCRIPT = _REPOSITORY / "scripts/migrate-default-branch"
+from projectkoios.bootstrap.branch.migration import (
+    DefaultBranchMigrationCommand,
+)
+
 _EXPECTED_COMMIT = "a" * 40
 _GITHUB_REPOSITORY = "test-owner/test-repository"
 _SOURCE_BRANCH = "master"
@@ -175,7 +180,7 @@ fail(f"unsupported git command: {command} {rest!r}")
 """
 
 
-class MigrateDefaultBranchScriptTests(unittest.TestCase):
+class TestDefaultBranchMigrationCommand(unittest.TestCase):
     def setUp(self) -> None:
         self.temporary_directory = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary_directory.cleanup)
@@ -229,36 +234,42 @@ class MigrateDefaultBranchScriptTests(unittest.TestCase):
     def read_state(self) -> dict[str, Any]:
         return json.loads(self.state_path.read_text(encoding="utf-8"))
 
-    def run_script(
+    def run_command(
         self,
         *extra_arguments: str,
     ) -> subprocess.CompletedProcess[str]:
-        return subprocess.run(
-            [
-                str(_SCRIPT),
-                "--repo-path",
-                str(self.repository),
-                "--github-repo",
-                _GITHUB_REPOSITORY,
-                "--remote",
-                "origin",
-                "--source",
-                _SOURCE_BRANCH,
-                "--target",
-                _TARGET_BRANCH,
-                "--expected-commit",
-                _EXPECTED_COMMIT,
-                *extra_arguments,
-            ],
-            capture_output=True,
-            check=False,
-            env=self.environment,
-            text=True,
-            timeout=10,
+        arguments = (
+            "--repo-path",
+            str(self.repository),
+            "--github-repo",
+            _GITHUB_REPOSITORY,
+            "--remote",
+            "origin",
+            "--source",
+            _SOURCE_BRANCH,
+            "--target",
+            _TARGET_BRANCH,
+            "--expected-commit",
+            _EXPECTED_COMMIT,
+            *extra_arguments,
+        )
+        stdout = io.StringIO()
+        stderr = io.StringIO()
+        with (
+            patch.dict(os.environ, self.environment, clear=True),
+            redirect_stdout(stdout),
+            redirect_stderr(stderr),
+        ):
+            returncode = DefaultBranchMigrationCommand().run(arguments)
+        return subprocess.CompletedProcess(
+            args=arguments,
+            returncode=returncode,
+            stdout=stdout.getvalue(),
+            stderr=stderr.getvalue(),
         )
 
     def test_dry_run_exercises_absent_target_without_mutation(self) -> None:
-        result = self.run_script()
+        result = self.run_command()
 
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("DRY RUN ONLY", result.stdout)
@@ -268,7 +279,7 @@ class MigrateDefaultBranchScriptTests(unittest.TestCase):
         self.assertEqual(state["default"], _SOURCE_BRANCH)
 
     def test_apply_creates_target_and_changes_only_default(self) -> None:
-        result = self.run_script("--apply")
+        result = self.run_command("--apply")
 
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("SUCCESS", result.stdout)
@@ -281,7 +292,7 @@ class MigrateDefaultBranchScriptTests(unittest.TestCase):
     def test_dirty_checkout_stops_before_mutation(self) -> None:
         self.write_state(dirty=True)
 
-        result = self.run_script("--apply")
+        result = self.run_command("--apply")
 
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("checkout is dirty", result.stderr)
@@ -290,7 +301,7 @@ class MigrateDefaultBranchScriptTests(unittest.TestCase):
     def test_multiple_worktrees_stop_before_mutation(self) -> None:
         self.write_state(extra_worktrees=1)
 
-        result = self.run_script("--apply")
+        result = self.run_command("--apply")
 
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("expected exactly one registered worktree", result.stderr)
@@ -302,7 +313,7 @@ class MigrateDefaultBranchScriptTests(unittest.TestCase):
         hook.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
         hook.chmod(0o755)
 
-        result = self.run_script("--apply")
+        result = self.run_command("--apply")
 
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("executable pre-push hook", result.stderr)
@@ -313,7 +324,7 @@ class MigrateDefaultBranchScriptTests(unittest.TestCase):
     def test_hidden_index_flag_stops_before_mutation(self) -> None:
         self.write_state(index_tag="S")
 
-        result = self.run_script("--apply")
+        result = self.run_command("--apply")
 
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("skip-worktree or assume-unchanged", result.stderr)

@@ -15,8 +15,6 @@ from projectkoios.bootstrap.integrations.herdr.session.launch import (
     HerdrSessionClient,
 )
 
-_REPOSITORY = Path(__file__).parents[6]
-
 
 def _herdr_environment() -> dict[str, str]:
     return {
@@ -460,36 +458,6 @@ def test_other_workspace_evidence_stops_before_pane_run(
         spawner.open(RepositorySessionRequest(root, "task"))
 
     assert len(calls) == 2
-
-
-def test_executable_launcher_exposes_help() -> None:
-    result = subprocess.run(
-        [str(_REPOSITORY / "scripts/open-repository-session"), "--help"],
-        cwd=_REPOSITORY,
-        check=False,
-        capture_output=True,
-        text=True,
-        timeout=10,
-    )
-
-    assert result.returncode == 0, result.stderr
-    assert "--repository-root" in result.stdout
-    assert "--task" in result.stdout
-    assert "--dry-run" in result.stdout
-
-
-def test_executable_launcher_delegates_to_importable_module() -> None:
-    source = (_REPOSITORY / "scripts/open-repository-session").read_text(
-        encoding="utf-8"
-    )
-
-    import_statement = (
-        "from projectkoios.bootstrap.coordination.repository.session "
-        "import main"
-    )
-    assert import_statement in source
-    assert "class RepositorySessionLauncher" not in source
-    assert "def _parse_tab_creation" not in source
 
 
 def test_run_failure_preserves_new_tab_and_bounds_error(

@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import os
 import stat
 import subprocess
 import sys
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -534,24 +535,49 @@ def inventory_repository(supplied: str | Path) -> dict[str, Any]:
     return first_inventory
 
 
-def inventory(argv: list[str]) -> int:
-    if len(argv) != 2:
-        raise InventoryError(
-            "Usage: inventory-git-worktrees /absolute/path/to/repository"
+class GitWorktreeInventoryCommand:
+    """Parse, execute, and render one stable Git worktree inventory."""
+
+    def run(self, argv: Sequence[str] | None = None) -> int:
+        """Execute the worktree-inventory command.
+
+        Parameters
+        ----------
+        argv
+            Command arguments excluding the executable name. ``None`` uses the
+            current process arguments.
+
+        Returns
+        -------
+        int
+            Zero on success and one for a bounded inventory failure.
+        """
+        parser = argparse.ArgumentParser(
+            prog="inventory-git-worktrees",
+            description=__doc__,
         )
-    result = inventory_repository(argv[1])
-    json.dump(result, sys.stdout, ensure_ascii=True, indent=2, sort_keys=True)
-    sys.stdout.write("\n")
-    return 0
+        parser.add_argument(
+            "repository",
+            type=Path,
+            help="absolute canonical repository root",
+        )
+        arguments = parser.parse_args(argv)
+        try:
+            result = inventory_repository(arguments.repository)
+        except InventoryError as error:
+            print(f"error: {error}", file=sys.stderr)
+            return 1
+        json.dump(
+            result, sys.stdout, ensure_ascii=True, indent=2, sort_keys=True
+        )
+        sys.stdout.write("\n")
+        return 0
 
 
-def main(argv: list[str]) -> int:
-    try:
-        return inventory(argv)
-    except InventoryError as error:
-        print(f"error: {error}", file=sys.stderr)
-        return 1
+def main(argv: Sequence[str] | None = None) -> int:
+    """Execute the Git worktree-inventory command."""
+    return GitWorktreeInventoryCommand().run(argv)
 
 
 if __name__ == "__main__":
-    raise SystemExit(main(sys.argv))
+    raise SystemExit(main())

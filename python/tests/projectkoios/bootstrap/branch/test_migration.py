@@ -6,15 +6,15 @@ import unittest
 from pathlib import Path
 from typing import cast
 
-from projectkoios.bootstrap.branch import (
+from projectkoios.bootstrap.branch.base import (
     GitBranch,
-    GitBranchMigrator,
     GitDevBranch,
     GitFeatureBranch,
     GitMainBranch,
     GitReleaseBranch,
     GitRepository,
 )
+from projectkoios.bootstrap.branch.migration import GitBranchMigrator
 
 
 class GitBranchTypesTests(unittest.TestCase):

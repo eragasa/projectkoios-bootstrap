@@ -1,12 +1,16 @@
 from __future__ import annotations
 
+import io
 import json
 import os
 import subprocess
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
+from unittest.mock import patch
 
 import pytest
 from projectkoios.bootstrap.coordination.repository.session import (
+    RepositorySessionCommand,
     RepositorySessionError,
     RepositorySessionLauncher,
     RepositorySessionRequest,
@@ -15,8 +19,6 @@ from projectkoios.bootstrap.integrations.herdr.session.launch import (
     CommandRunner,
     HerdrSessionClient,
 )
-
-_REPOSITORY = Path(__file__).parents[6]
 
 
 def _repository(tmp_path: Path, name: str = "projectkoios-example") -> Path:
@@ -233,32 +235,30 @@ def test_cli_output_is_byte_stable_and_creates_nothing(
         "HERDR_TAB_ID": "w1:t1",
         "HERDR_WORKSPACE_ID": "w1",
     }
-    command = [
-        str(_REPOSITORY / "scripts/open-repository-session"),
+    arguments = (
         "--repository-root",
         str(root),
         "--task",
         "domain-packages",
         "--dry-run",
-    ]
+    )
 
-    results = [
-        subprocess.run(
-            command,
-            cwd=_REPOSITORY,
-            env=environment,
-            check=False,
-            capture_output=True,
-            text=True,
-            timeout=10,
-        )
-        for _ in range(2)
-    ]
+    results: list[tuple[int, str, str]] = []
+    for _ in range(2):
+        stdout = io.StringIO()
+        stderr = io.StringIO()
+        with (
+            patch.dict(os.environ, environment, clear=True),
+            redirect_stdout(stdout),
+            redirect_stderr(stderr),
+        ):
+            returncode = RepositorySessionCommand().run(arguments)
+        results.append((returncode, stdout.getvalue(), stderr.getvalue()))
 
-    assert all(result.returncode == 0 for result in results)
-    assert results[0].stdout == results[1].stdout
-    assert results[0].stderr == results[1].stderr == ""
-    payload = json.loads(results[0].stdout)
+    assert all(returncode == 0 for returncode, _stdout, _stderr in results)
+    assert results[0][1] == results[1][1]
+    assert results[0][2] == results[1][2] == ""
+    payload = json.loads(results[0][1])
     assert payload["kind"] == "plan"
     assert payload["cwd"] == str(root)
     assert payload["tab_create_arguments"][-1] == "--focus"

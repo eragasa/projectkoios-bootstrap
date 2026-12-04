@@ -426,54 +426,64 @@ def _bounded(value: str) -> str:
     return value[:_ERROR_LIMIT]
 
 
-def main(argv: Sequence[str] | None = None) -> int:
-    """Run repository-session planning or launch from command-line arguments.
+class RepositorySessionCommand:
+    """Parse and execute one repository-session plan or launch."""
 
-    Parameters
-    ----------
-    argv
-        Explicit arguments without the executable name. Process arguments are
-        used when omitted.
+    def run(self, argv: Sequence[str] | None = None) -> int:
+        """Execute the repository-session command.
 
-    Returns
-    -------
-    int
-        Zero after emitting deterministic JSON, otherwise the bounded failure
-        exit code after writing one error to stderr.
-    """
-    import argparse
+        Parameters
+        ----------
+        argv
+            Command arguments excluding the executable name. ``None`` uses the
+            current process arguments.
 
-    parser = argparse.ArgumentParser(
-        description="Open one named Project Koios repository session in Herdr."
-    )
-    parser.add_argument("--repository-root", required=True, type=Path)
-    parser.add_argument("--task", required=True)
-    parser.add_argument("--no-focus", action="store_true")
-    parser.add_argument(
-        "--dry-run",
-        action="store_true",
-        help="emit a validated plan without creating a tab or starting Pi",
-    )
-    arguments = parser.parse_args(argv)
+        Returns
+        -------
+        int
+            Zero after deterministic JSON, otherwise the bounded error status.
+        """
+        import argparse
 
-    request = RepositorySessionRequest(
-        repository_root=arguments.repository_root,
-        task=arguments.task,
-        focus=not arguments.no_focus,
-    )
-    try:
-        launcher = RepositorySessionLauncher.from_environment()
-        outcome = (
-            launcher.plan(request)
-            if arguments.dry_run
-            else launcher.open(request)
+        parser = argparse.ArgumentParser(
+            prog="open-repository-session",
+            description=(
+                "Open one named Project Koios repository session in Herdr."
+            ),
         )
-    except RepositorySessionError as error:
-        print(f"error: {error}", file=sys.stderr)
-        return error.exit_code
+        parser.add_argument("--repository-root", required=True, type=Path)
+        parser.add_argument("--task", required=True)
+        parser.add_argument("--no-focus", action="store_true")
+        parser.add_argument(
+            "--dry-run",
+            action="store_true",
+            help="emit a validated plan without creating a tab or starting Pi",
+        )
+        arguments = parser.parse_args(argv)
 
-    print(json.dumps(outcome.to_dict(), sort_keys=True))
-    return 0
+        request = RepositorySessionRequest(
+            repository_root=arguments.repository_root,
+            task=arguments.task,
+            focus=not arguments.no_focus,
+        )
+        try:
+            launcher = RepositorySessionLauncher.from_environment()
+            outcome = (
+                launcher.plan(request)
+                if arguments.dry_run
+                else launcher.open(request)
+            )
+        except RepositorySessionError as error:
+            print(f"error: {error}", file=sys.stderr)
+            return error.exit_code
+
+        print(json.dumps(outcome.to_dict(), sort_keys=True))
+        return 0
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    """Execute the repository-session command."""
+    return RepositorySessionCommand().run(argv)
 
 
 if __name__ == "__main__":

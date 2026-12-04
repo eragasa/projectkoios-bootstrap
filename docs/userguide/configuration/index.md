@@ -27,22 +27,23 @@ stored in them.
 
 ## Python
 
-Install the package and optional development tools from the Python project
-root:
+Create the canonical repository environment and install the package with its
+optional development tools from the repository root:
 
 ```bash
-python3.14 -m pip install -e 'python[dev]'
+python3.14 -m venv python/.venv
+python/.venv/bin/python -m pip install -e 'python[dev]'
 ```
 
 Run the complete Python validation from the repository root:
 
 ```bash
-python3.14 -m pytest -q -c python/pyproject.toml python/tests
-python3.14 -m ruff check --config python/pyproject.toml \
+python/.venv/bin/python -m pytest -q -c python/pyproject.toml python/tests
+python/.venv/bin/python -m ruff check --config python/pyproject.toml \
   python/src python/tests
-python3.14 -m ruff format --check --config python/pyproject.toml \
+python/.venv/bin/python -m ruff format --check --config python/pyproject.toml \
   python/src python/tests
-python3.14 -m mypy --config-file python/pyproject.toml \
+python/.venv/bin/python -m mypy --config-file python/pyproject.toml \
   python/src python/tests
 ```
 
@@ -50,11 +51,12 @@ python3.14 -m mypy --config-file python/pyproject.toml \
 to immutable commit `ec3328783d6ce02f597b7a2638306148a3786afc`. Installation
 fetches that exact revision; Bootstrap does not copy the serialization modules.
 
-Repository wrappers add `python/src` to `PYTHONPATH`, so they do not depend on
-an editable install to locate `projectkoios.bootstrap`. Wrappers that require
-installed dependencies execute `PROJECTKOIOS_BOOTSTRAP_PYTHON` when supplied;
-otherwise they use `python/.venv/bin/python3.14`. They never install or download
-packages. A missing configured executable produces a bounded setup error.
+Every repository command delegates to `scripts/lib/run-python-module`. The
+launcher adds `python/src` to `PYTHONPATH` and executes
+`PROJECTKOIOS_BOOTSTRAP_PYTHON` when supplied; otherwise it uses
+`python/.venv/bin/python3.14`. It never installs or downloads packages. A
+missing executable or missing pinned serialization dependency produces a
+bounded setup error without a traceback.
 
 ## TypeScript
 

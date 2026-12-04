@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import re
@@ -852,25 +853,47 @@ def _encode_json(result: Mapping[str, object]) -> str:
         ) from error
 
 
-def main(argv: Sequence[str] | None = None) -> int:
-    import argparse
+class RepositoryPreservationCommand:
+    """Parse, execute, and render one repository preservation inspection."""
 
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "repositories",
-        nargs="+",
-        type=Path,
-        help="absolute canonical repository roots",
-    )
-    arguments = parser.parse_args(sys.argv[1:] if argv is None else argv)
-    try:
-        result = inspect_repository_set_preservation(arguments.repositories)
-        encoded = _encode_json(result)
-    except RepositoryPreservationError as error:
-        print(f"error: {error}", file=sys.stderr)
-        return 1
-    sys.stdout.write(encoded)
-    return 0
+    def run(self, argv: Sequence[str] | None = None) -> int:
+        """Execute the preservation command.
+
+        Parameters
+        ----------
+        argv
+            Command arguments excluding the executable name. ``None`` uses the
+            current process arguments.
+
+        Returns
+        -------
+        int
+            Zero on success and one for a bounded inspection failure.
+        """
+        parser = argparse.ArgumentParser(
+            prog="inspect-project-preservation",
+            description=__doc__,
+        )
+        parser.add_argument(
+            "repositories",
+            nargs="+",
+            type=Path,
+            help="absolute canonical repository roots",
+        )
+        arguments = parser.parse_args(argv)
+        try:
+            result = inspect_repository_set_preservation(arguments.repositories)
+            encoded = _encode_json(result)
+        except RepositoryPreservationError as error:
+            print(f"error: {error}", file=sys.stderr)
+            return 1
+        sys.stdout.write(encoded)
+        return 0
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    """Execute the repository-preservation command."""
+    return RepositoryPreservationCommand().run(argv)
 
 
 if __name__ == "__main__":

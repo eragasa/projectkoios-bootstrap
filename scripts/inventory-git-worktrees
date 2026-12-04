@@ -1,13 +1,5 @@
 #!/bin/sh
 set -eu
-
-repository_root=$(CDPATH= cd "$(dirname "$0")/.." && pwd)
-python=${PROJECTKOIOS_BOOTSTRAP_PYTHON:-"$repository_root/python/.venv/bin/python3.14"}
-if [ ! -x "$python" ]; then
-    printf 'error: configured Python executable is unavailable: %s\n' "$python" >&2
-    exit 1
-fi
-export PYTHONPATH="$repository_root/python/src${PYTHONPATH:+:$PYTHONPATH}"
-exec "$python" -c \
-    'import sys; from projectkoios.bootstrap.worktree.inventory import main; raise SystemExit(main(sys.argv))' \
-    "$@"
+script_directory=$(CDPATH= cd "$(dirname "$0")" && pwd)
+exec "$script_directory/lib/run-python-module" \
+    projectkoios.bootstrap.worktree.inventory "$@"

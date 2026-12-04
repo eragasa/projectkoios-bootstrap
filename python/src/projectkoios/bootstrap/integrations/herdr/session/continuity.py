@@ -504,27 +504,48 @@ def _bounded(value: str) -> str:
     return normalized[: _ERROR_OUTPUT_LIMIT - 3] + "..."
 
 
-def main(argv: Sequence[str] | None = None) -> int:
-    """Inspect Herdr continuity and write one JSON document to stdout."""
-    import argparse
+class HerdrSessionInspectionCommand:
+    """Parse and execute one read-only Herdr continuity inspection."""
 
-    parser = argparse.ArgumentParser(
-        description="inspect read-only Herdr session-continuity evidence"
-    )
-    parser.add_argument(
-        "--pane-id",
-        help="inspect this live pane instead of the calling pane",
-    )
-    arguments = parser.parse_args(sys.argv[1:] if argv is None else argv)
-    try:
-        evidence = HerdrIntegration.from_environment().inspect_session(
-            pane_id=arguments.pane_id
+    def run(self, argv: Sequence[str] | None = None) -> int:
+        """Execute the Herdr session-inspection command.
+
+        Parameters
+        ----------
+        argv
+            Command arguments excluding the executable name. ``None`` uses the
+            current process arguments.
+
+        Returns
+        -------
+        int
+            Zero on success or the bounded integration error status.
+        """
+        import argparse
+
+        parser = argparse.ArgumentParser(
+            prog="inspect-herdr-session",
+            description="inspect read-only Herdr session-continuity evidence",
         )
-    except HerdrIntegrationError as error:
-        print(f"error: {error}", file=sys.stderr)
-        return error.exit_code
-    print(json.dumps(evidence.to_dict(), indent=2, sort_keys=True))
-    return 0
+        parser.add_argument(
+            "--pane-id",
+            help="inspect this live pane instead of the calling pane",
+        )
+        arguments = parser.parse_args(argv)
+        try:
+            evidence = HerdrIntegration.from_environment().inspect_session(
+                pane_id=arguments.pane_id
+            )
+        except HerdrIntegrationError as error:
+            print(f"error: {error}", file=sys.stderr)
+            return error.exit_code
+        print(json.dumps(evidence.to_dict(), indent=2, sort_keys=True))
+        return 0
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    """Execute the Herdr session-inspection command."""
+    return HerdrSessionInspectionCommand().run(argv)
 
 
 if __name__ == "__main__":

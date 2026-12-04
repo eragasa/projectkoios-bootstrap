@@ -30,6 +30,18 @@ this process for trivial edits or questions with a direct factual answer.
   operator-owned values.
 - State meaningful uncertainty and what evidence would change the
   recommendation.
+- Make every recommended action executable from the current state: name the
+  artifact or boundary to change, the concrete operation, and the validation
+  that demonstrates completion.
+- Do not present an unmonitored future condition as an action. A deferred
+  condition is actionable only when an existing repository record, automated
+  check, scheduled review, or named owner with an explicit checkpoint will
+  surface it. Otherwise state `No current action` and treat any future proposal
+  as new scope.
+- Decide dependency changes in the current recommendation: add and pin the
+  dependency now, reject it, or explicitly take no current action. Never say to
+  add a dependency “if” an event occurs when nothing is responsible for
+  detecting that event.
 - Do not mutate files, priorities, or architecture merely because the operator
   is exploring an idea. Act when implementation is explicitly requested or
   already authorized by applicable instructions.
@@ -45,6 +57,8 @@ When asked what should happen next:
    and safety risks; do not finish low-value work solely because it was started.
 4. Explain why the first choice outranks the strongest alternative.
 5. Keep authorization separate from technical priority.
+6. Reject any proposed next action that depends on an event with no tracked
+   trigger, detection mechanism, or named owner checkpoint.
 
 ## Response shape
 

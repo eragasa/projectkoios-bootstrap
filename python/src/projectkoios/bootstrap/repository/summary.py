@@ -308,20 +308,50 @@ def summarize_repository_set(paths: Sequence[Path]) -> dict[str, Any]:
     }
 
 
+class RepositorySummaryCommand:
+    """Parse, execute, and render one deterministic repository-set summary."""
+
+    def run(self, argv: Sequence[str] | None = None) -> int:
+        """Execute the summary command.
+
+        Parameters
+        ----------
+        argv
+            Command arguments excluding the executable name. ``None`` uses the
+            current process arguments.
+
+        Returns
+        -------
+        int
+            Zero on success and one for a bounded summary failure.
+        """
+        parser = argparse.ArgumentParser(
+            prog="summarize-project-worktrees",
+            description=__doc__,
+        )
+        parser.add_argument(
+            "repositories",
+            nargs="+",
+            type=Path,
+            help="absolute canonical repository roots",
+        )
+        arguments = parser.parse_args(argv)
+        try:
+            result = summarize_repository_set(arguments.repositories)
+        except RepositorySummaryError as error:
+            print(f"error: {error}", file=sys.stderr)
+            return 1
+        json.dump(
+            result, sys.stdout, ensure_ascii=True, indent=2, sort_keys=True
+        )
+        sys.stdout.write("\n")
+        return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "repositories",
-        nargs="+",
-        type=Path,
-        help="absolute canonical repository roots",
-    )
-    arguments = parser.parse_args(argv)
-    try:
-        result = summarize_repository_set(arguments.repositories)
-    except RepositorySummaryError as error:
-        print(f"error: {error}", file=sys.stderr)
-        return 1
-    json.dump(result, sys.stdout, ensure_ascii=True, indent=2, sort_keys=True)
-    sys.stdout.write("\n")
-    return 0
+    """Execute the repository-summary command."""
+    return RepositorySummaryCommand().run(argv)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

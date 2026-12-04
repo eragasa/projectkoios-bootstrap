@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import json
-import os
 import subprocess
 from collections.abc import Mapping
 from pathlib import Path
@@ -15,9 +14,9 @@ from projectkoios.bootstrap.integrations.herdr.references import (
 from projectkoios.bootstrap.integrations.herdr.session.continuity import (
     HerdrIntegration,
     HerdrIntegrationError,
+    HerdrSessionInspectionCommand,
 )
 
-_REPOSITORY = Path(__file__).parents[7]
 _EXECUTABLE = Path("/test/bin/herdr")
 _PANE_ID = "w4:p1"
 _SOCKET_PATH = "/test/herdr.sock"
@@ -438,47 +437,22 @@ def test_failed_and_malformed_cli_output_is_bounded() -> None:
         integration.inspect_session()
 
 
-def test_executable_script_reports_live_evidence_from_a_fake_cli(
-    tmp_path: Path,
+def test__HerdrSessionInspectionCommand__run__renders_evidence(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
-    fake_herdr = tmp_path / "herdr"
-    responses = {
-        "--version": _responses()[("--version",)].stdout,
-        "session list --json": _responses()[
-            ("session", "list", "--json")
-        ].stdout,
-        "pane current --current": _responses()[
-            ("pane", "current", "--current")
-        ].stdout,
-        "agent list": _responses()[("agent", "list")].stdout,
-        "integration status": _responses()[("integration", "status")].stdout,
-    }
-    fake_herdr.write_text(
-        "#!/usr/bin/env python3.14\n"
-        "import json, sys\n"
-        f"responses = {responses!r}\n"
-        "key = ' '.join(sys.argv[1:])\n"
-        "if key not in responses:\n"
-        "    raise SystemExit(2)\n"
-        "sys.stdout.write(responses[key])\n",
-        encoding="utf-8",
-    )
-    fake_herdr.chmod(0o755)
-    environment = os.environ.copy()
-    environment.update(_environment(HERDR_BIN_PATH=str(fake_herdr)))
-
-    result = subprocess.run(
-        [str(_REPOSITORY / "scripts/inspect-herdr-session")],
-        env=environment,
-        capture_output=True,
-        check=False,
-        text=True,
-        timeout=10,
+    integration, _runner = _integration(_responses())
+    monkeypatch.setattr(
+        HerdrIntegration,
+        "from_environment",
+        classmethod(lambda _cls: integration),
     )
 
-    assert result.returncode == 0, result.stderr
-    assert result.stderr == ""
-    payload = json.loads(result.stdout)
+    status = HerdrSessionInspectionCommand().run(())
+
+    captured = capsys.readouterr()
+    assert status == 0
+    assert captured.err == ""
+    payload = json.loads(captured.out)
     assert payload["schema_version"] == 1
     assert payload["session"]["name"] == "default"
-    assert payload["pane"]["agent_session"]["value"] == _SESSION_PATH

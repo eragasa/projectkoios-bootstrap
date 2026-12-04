@@ -238,6 +238,7 @@ def parse_migrator(
     argv: Sequence[str] | None = None,
 ) -> GitBranchMigrator:
     parser = argparse.ArgumentParser(
+        prog="migrate-default-branch",
         description="Fail-closed GitHub default-branch migration",
     )
     parser.add_argument("--repo-path", required=True)
@@ -277,16 +278,41 @@ def _branch(name: str, commit: str) -> GitBranch:
     )
 
 
+class DefaultBranchMigrationCommand:
+    """Parse and execute one fail-closed default-branch migration."""
+
+    def run(self, argv: Sequence[str] | None = None) -> int:
+        """Execute the default-branch migration command.
+
+        Parameters
+        ----------
+        argv
+            Command arguments excluding the executable name. ``None`` uses the
+            current process arguments.
+
+        Returns
+        -------
+        int
+            Zero on success and one for a bounded migration failure.
+        """
+        try:
+            result = parse_migrator(argv).execute()
+        except MigrationError as error:
+            print(f"ERROR [{error.stage}]: {error}", file=sys.stderr)
+            print(
+                "No automatic cleanup or rollback was attempted. "
+                "Inspect live refs before any follow-up.",
+                file=sys.stderr,
+            )
+            return 1
+        print(result.render())
+        return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
-    try:
-        result = parse_migrator(argv).execute()
-    except MigrationError as error:
-        print(f"ERROR [{error.stage}]: {error}", file=sys.stderr)
-        print(
-            "No automatic cleanup or rollback was attempted. "
-            "Inspect live refs before any follow-up.",
-            file=sys.stderr,
-        )
-        return 1
-    print(result.render())
-    return 0
+    """Execute the default-branch migration command."""
+    return DefaultBranchMigrationCommand().run(argv)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

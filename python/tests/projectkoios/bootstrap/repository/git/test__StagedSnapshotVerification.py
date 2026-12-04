@@ -17,7 +17,7 @@ class TestStagedSnapshotVerification(unittest.TestCase):
         ):
             StagedSnapshotVerification(
                 repository_root=Path("/repository"),
-                commands=(),
+                checks=(),
             )
 
 

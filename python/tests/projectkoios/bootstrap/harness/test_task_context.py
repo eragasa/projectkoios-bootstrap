@@ -6,7 +6,9 @@ from collections.abc import Mapping
 from pathlib import Path, PurePosixPath
 
 import pytest
+from projectkoios.bootstrap.harness import task_context
 from projectkoios.bootstrap.harness.task_context import (
+    TaskContextCommand,
     TaskContextError,
     TaskContextRequest,
     build_task_context,
@@ -279,6 +281,29 @@ def test_explicit_no_artifact_root_can_be_verified(tmp_path: Path) -> None:
     assert result["verified"] is True
     assert result["selected"]["artifact_root"] is None
     assert result["selected"]["artifact_root_not_applicable"] is True
+
+
+def test__TaskContextCommand__run__renders_canonical_json(
+    monkeypatch: pytest.MonkeyPatch,
+    capfd: pytest.CaptureFixture[str],
+) -> None:
+    monkeypatch.setattr(
+        task_context,
+        "build_task_context",
+        lambda _request: {"schema_version": 1, "verified": False},
+    )
+
+    status = TaskContextCommand().run(
+        ("--repository-root", "/repository"),
+    )
+
+    captured = capfd.readouterr()
+    assert status == 0
+    assert captured.err == ""
+    assert json.loads(captured.out) == {
+        "schema_version": 1,
+        "verified": False,
+    }
 
 
 def test_rejects_invalid_intercom_payload(tmp_path: Path) -> None:

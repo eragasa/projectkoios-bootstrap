@@ -90,13 +90,13 @@ class InventoryCliTests(unittest.TestCase):
         with (
             patch.object(
                 inventory,
-                "inventory",
+                "inventory_repository",
                 side_effect=inventory.RepositoryChanged("changed"),
             ),
             redirect_stdout(stdout),
             redirect_stderr(stderr),
         ):
-            result = inventory.main(["inventory-git-worktrees", "/repo"])
+            result = inventory.GitWorktreeInventoryCommand().run(("/repo",))
 
         self.assertEqual(result, 1)
         self.assertEqual(stdout.getvalue(), "")

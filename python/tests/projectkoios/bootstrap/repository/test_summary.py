@@ -1,16 +1,28 @@
 from __future__ import annotations
 
+import io
 import json
 import subprocess
 import tempfile
 import unittest
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
 from projectkoios.bootstrap.repository import summary
 
-_REPOSITORY = Path(__file__).parents[5]
-_SCRIPT = _REPOSITORY / "scripts/summarize-project-worktrees"
+
+def _run_command(*arguments: str) -> subprocess.CompletedProcess[str]:
+    stdout = io.StringIO()
+    stderr = io.StringIO()
+    with redirect_stdout(stdout), redirect_stderr(stderr):
+        returncode = summary.RepositorySummaryCommand().run(arguments)
+    return subprocess.CompletedProcess(
+        args=arguments,
+        returncode=returncode,
+        stdout=stdout.getvalue(),
+        stderr=stderr.getvalue(),
+    )
 
 
 def _git(repository: Path, *arguments: str) -> str:
@@ -303,23 +315,12 @@ class RepositorySummaryCliTests(unittest.TestCase):
             first = _create_repository(root / "a")
             second = _create_repository(root / "b")
 
-            forward = subprocess.run(
-                [str(_SCRIPT), str(first), str(second)],
-                capture_output=True,
-                check=False,
-                timeout=30,
-            )
-            reverse = subprocess.run(
-                [str(_SCRIPT), str(second), str(first)],
-                capture_output=True,
-                check=False,
-                timeout=30,
-            )
+            forward = _run_command(str(first), str(second))
+            reverse = _run_command(str(second), str(first))
 
         self.assertEqual(forward.returncode, 0, forward.stderr)
         self.assertEqual(reverse.returncode, 0, reverse.stderr)
         self.assertEqual(forward.stdout, reverse.stdout)
-        self.assertIsInstance(forward.stdout, bytes)
         payload = json.loads(forward.stdout)
         self.assertFalse(payload["contract"]["deletion_safety_assessed"])
         self.assertFalse(payload["contract"]["migration_safety_assessed"])
@@ -333,13 +334,7 @@ class RepositorySummaryCliTests(unittest.TestCase):
             invalid = root / "z-not-git"
             invalid.mkdir()
 
-            result = subprocess.run(
-                [str(_SCRIPT), str(valid), str(invalid)],
-                capture_output=True,
-                check=False,
-                text=True,
-                timeout=30,
-            )
+            result = _run_command(str(valid), str(invalid))
 
         self.assertEqual(result.returncode, 1)
         self.assertEqual(result.stdout, "")
@@ -347,13 +342,7 @@ class RepositorySummaryCliTests(unittest.TestCase):
         self.assertNotIn("Traceback", result.stderr)
 
     def test_script_rejects_relative_repository_without_traceback(self) -> None:
-        result = subprocess.run(
-            [str(_SCRIPT), "relative/repository"],
-            capture_output=True,
-            check=False,
-            text=True,
-            timeout=10,
-        )
+        result = _run_command("relative/repository")
 
         self.assertEqual(result.returncode, 1)
         self.assertEqual(result.stdout, "")
