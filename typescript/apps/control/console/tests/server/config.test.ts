@@ -20,10 +20,10 @@ describe("loadControlConsoleConfig", () => {
         repositoryRoot: ".",
         server: { host: "0.0.0.0", port: 4320 },
         web: { developmentPort: 5174, buildDirectory: "dist/web" },
-        tasks: {
-          slugPattern: "^[a-z0-9-]+$",
+        documents: {
+          configurationPath: "specs/json/document-families/configuration.json",
           maxDocumentBytes: 1024,
-          maxSupportingDocuments: 2,
+          maxDocuments: 2,
         },
         openui: { maxResponseCharacters: 1000, maxRetries: 0 },
       }),

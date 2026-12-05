@@ -1,113 +1,50 @@
-# Task project dashboard
+<!-- Generated from specs/json/architecture/capabilities/task-project-dashboard/index.json. -->
 
-**Status:** Current Bootstrap candidate
+# Task and collaboration dashboard
 
-**Implementation evidence:** Reusable TypeScript source, the control-console
-application, and mapped tests implement the bounded first vertical slice.
+> **GENERATED MARKDOWN.**
+> [`specs/json/architecture/capabilities/task-project-dashboard/index.json`](../../../../specs/json/architecture/capabilities/task-project-dashboard/index.json) is authoritative.
+> Render this file with `python3.14 -m tools.render_documents --family Architecture --source specs/json/architecture/capabilities/task-project-dashboard/index.json --write`; do not edit it independently.
+
+- Architecture ID: `projectkoios.bootstrap.architecture.capability.task-project-dashboard`
+- Architecture version: `0.2.0`
+- Status: **Accepted**
+- Source SHA-256: `11c98ab5ea5debf61293d2787caaf9728829ff74e7b5ececb1d3a0d5c96c0550`
 
 ## Operator outcome
 
-An operator can open a local browser page, inspect the top-level Bootstrap
-project task index, select a task, read its decomposition and linked documents,
-and optionally open an adaptive OpenUI rendering of the same reviewed content.
-The deterministic view remains available when Pi or OpenUI is unavailable.
+An operator can inspect configured authoritative task documents, task nodes, explicit decomposition and dependency assertions, connected Pi sessions for the exact repository cwd, current Git evidence, and deterministic coordination warnings in one loopback browser console.
 
-## Authoritative inputs
+The deterministic dashboard remains available when Pi, OpenUI, or pi-intercom is unavailable. The existing adaptive preview remains an optional user-initiated rendering of one selected typed task snapshot.
 
-- `docs/tasks/index.md` is the top-level project-management page.
-- `docs/tasks/<task-slug>/index.md` is the selected task's decomposition page.
-- Linked Markdown beneath that task directory may provide durable supporting
-  detail.
+## Authoritative and ephemeral inputs
 
-Markdown remains authoritative. The dashboard does not write task state,
-complete checkboxes, infer status, or persist a second registry.
+- `specs/json/document-families/configuration.json` declares document-family ownership and paths.
+- Configured `specs/json/tasks/*.json` files are authoritative task documents.
+- Configured `docs/tasks/*.md` files are deterministic generated review output.
+- Git branch, HEAD, and dirty status are ephemeral repository evidence.
+- The public pi-intercom roster is optional ephemeral Pi session evidence.
+- Human presence is not inferred from Git or session evidence.
 
-## Data flow
+## Dependency semantics
+
+The graph renders only Project Koios dependency edges that directly bind a declared prerequisite output to a declared dependent input. Decomposition remains a distinct parent-to-child contribution relation. Task IDs and array order do not imply execution order.
+
+The console derives deterministic topological order and downstream impact from declared dependencies. It does not derive priority, readiness, completion, dates, durations, milestones, deadlines, resource allocation, or critical path because those facts are not supplied by the current Tasks contract.
+
+## Authority boundary
 
 ```text
-bounded docs/tasks Markdown
-           |
-           v
- deterministic parser
-           |
-           v
- typed task snapshot
-      |            |
-      v            v
-stable browser   no-tool Pi session
-view                  |
-                      v
-              OpenUI Lang stream
-                      |
-                      v
-              sandboxed preview
+authoritative task JSON -> validated typed snapshot -> deterministic React and graph views
+public Pi and Git evidence -> typed collaboration snapshot -> deterministic live-evidence views
+selected typed task snapshot -> no-tool Pi session -> restricted OpenUI Lang -> sandboxed renderer
+-/> task mutation
+-/> workflow execution
+-/> presence inference
+-/> transcript or session database
 ```
-
-## Projection contract
-
-The projection preserves:
-
-- project and task titles;
-- section headings and order;
-- prose blocks required for task meaning;
-- task-list checked state and labels;
-- repository-relative source paths;
-- reviewed Markdown links; and
-- selected supporting documents beneath the task directory.
-
-The projection rejects path traversal, symlink escape, unsupported file types,
-malformed roots, and configured file-count or byte limits. A parse failure is
-visible and does not fall back to model interpretation.
-
-## Pi and provider boundary
-
-The adaptive view receives the typed snapshot, not unrestricted filesystem
-access. The first Pi session has no tools and is disposable and in memory.
-Generation is operator initiated. The UI shows the selected model and provider
-because the snapshot may be transmitted to that configured provider.
-Credentials remain in the server-side Pi runtime.
-
-## OpenUI boundary
-
-OpenUI is a renderer over the typed snapshot. It is not the task parser or task
-authority. The restricted library contains presentation components only and
-has no queries, mutations, external resources, navigation, forms, downloads,
-or custom actions. The renderer receives no tool provider and executes no
-generated JavaScript, HTML, or component imports.
-
-## Runtime and state
-
-The server binds only to loopback and serves a same-origin browser and API. It
-has no OAuth or account subsystem. Sessions, event subscriptions, response
-buffers, and preview identities are disposable in-memory runtime values and are
-lost at shutdown. Prompt and response bodies are not logged or committed.
-
-An installed Bootstrap environment exposes:
-
-```bash
-projectkoios-bootstrap console start
-projectkoios-bootstrap console stop
-```
-
-Start builds the current TypeScript workspace, launches the direct Node server,
-and returns only after the project endpoint is healthy. Stop validates the PID
-against an unpredictable process token before sending `SIGTERM`. The controller
-stores only disposable process identity and one per-run server log under the
-operating-system temporary directory; it creates no service, autostart entry,
-runtime database, or repository state.
 
 ## Source architecture
 
-- [TypeScript control console](../../src/typescript/projectkoios/control/console/)
-
-## Validation evidence
-
-- exact Markdown ordering and checkbox preservation;
-- task-root containment and symlink-escape rejection;
-- deterministic snapshot serialization;
-- no-tool in-memory Pi session construction and disposal;
-- bounded event ordering and output size;
-- loopback and same-origin enforcement;
-- restricted OpenUI component and action behavior;
-- malformed OpenUI diagnostics and deterministic fallback; and
-- TypeScript checking, lint, tests, and production build.
+- [TypeScript control console](../../src/typescript/projectkoios/control/console/index.md)
+- [Structured-document authority](../../_system/document-authority/index.md)

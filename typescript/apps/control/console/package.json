@@ -23,9 +23,9 @@
     "typecheck": "tsc -p tsconfig.server.json --noEmit && tsc -p tsconfig.web.json --noEmit && tsc -p tsconfig.tests.json --noEmit"
   },
   "dependencies": {
-    "@projectkoios/core": "file:../../..",
     "@fastify/static": "11.0.0",
     "@openuidev/react-lang": "1.2.1",
+    "@projectkoios/core": "file:../../..",
     "fastify": "5.12.8",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -33,7 +33,6 @@
   },
   "devDependencies": {
     "@testing-library/react": "16.3.2",
-    "@types/mdast": "4.0.4",
     "@types/node": "26.6.11",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",

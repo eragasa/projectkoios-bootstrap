@@ -1,0 +1,142 @@
+import { execFile } from "node:child_process";
+import { access, realpath } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { promisify } from "node:util";
+import type {
+  CollaborationSnapshot,
+  PiSessionEvidence,
+  RepositoryEvidence,
+} from "../contracts/collaboration.js";
+
+const executeFile = promisify(execFile);
+const OBSERVER_NAME = "projectkoios-control-console-observer";
+
+export interface PublicIntercomSession {
+  id: string;
+  name: string;
+  model: string;
+  status: string;
+  cwd: string;
+}
+
+function isPublicIntercomSession(value: unknown): value is PublicIntercomSession {
+  if (!value || typeof value !== "object") return false;
+  const candidate = value as Partial<PublicIntercomSession>;
+  return (
+    typeof candidate.id === "string" &&
+    typeof candidate.name === "string" &&
+    typeof candidate.model === "string" &&
+    typeof candidate.status === "string" &&
+    typeof candidate.cwd === "string"
+  );
+}
+
+export function parsePublicIntercomRoster(output: string): PublicIntercomSession[] {
+  const parsed = JSON.parse(output) as { ok?: unknown; sessions?: unknown };
+  if (parsed.ok !== true || !Array.isArray(parsed.sessions)) {
+    throw new Error("pi-intercom returned an invalid roster envelope");
+  }
+  if (!parsed.sessions.every(isPublicIntercomSession)) {
+    throw new Error("pi-intercom returned an invalid session record");
+  }
+  return parsed.sessions;
+}
+
+async function commandCandidates(): Promise<string[]> {
+  const configured = process.env.PI_INTERCOM_BIN?.trim();
+  if (configured) return [configured];
+  const managed = path.join(os.homedir(), ".pi", "agent", "npm", "node_modules", ".bin", "pi-intercom");
+  const candidates = ["pi-intercom"];
+  if (await access(managed).then(() => true).catch(() => false)) candidates.push(managed);
+  return candidates;
+}
+
+async function runIntercomList(): Promise<PublicIntercomSession[]> {
+  let finalError: unknown;
+  for (const command of await commandCandidates()) {
+    try {
+      const { stdout } = await executeFile(
+        command,
+        ["list", "--json", "--name", OBSERVER_NAME],
+        { timeout: 3_000, maxBuffer: 512 * 1024, encoding: "utf8" },
+      );
+      return parsePublicIntercomRoster(stdout);
+    } catch (error) {
+      finalError = error;
+    }
+  }
+  throw finalError instanceof Error ? finalError : new Error("pi-intercom is unavailable");
+}
+
+async function repositoryEvidence(repositoryRoot: string): Promise<RepositoryEvidence> {
+  const options = { timeout: 3_000, maxBuffer: 512 * 1024, encoding: "utf8" as const };
+  const [branch, head, status] = await Promise.all([
+    executeFile("git", ["-C", repositoryRoot, "rev-parse", "--abbrev-ref", "HEAD"], options),
+    executeFile("git", ["-C", repositoryRoot, "rev-parse", "HEAD"], options),
+    executeFile("git", ["-C", repositoryRoot, "status", "--porcelain=v1"], options),
+  ]);
+  return {
+    branch: branch.stdout.trim(),
+    head: head.stdout.trim(),
+    dirty: status.stdout.length > 0,
+  };
+}
+
+export class CollaborationRepository {
+  private readonly repositoryRoot: string;
+
+  public constructor(repositoryRoot: string) {
+    this.repositoryRoot = path.resolve(repositoryRoot);
+  }
+
+  public async load(): Promise<CollaborationSnapshot> {
+    const canonicalRoot = await realpath(this.repositoryRoot);
+    let sessions: PiSessionEvidence[] = [];
+    let sessionEvidence: CollaborationSnapshot["sessionEvidence"] = { state: "available" };
+    try {
+      const roster = await runIntercomList();
+      const repositoryName = path.basename(canonicalRoot);
+      const matching: PiSessionEvidence[] = [];
+      for (const session of roster) {
+        if (session.name === OBSERVER_NAME) continue;
+        const canonicalCwd = await realpath(session.cwd).catch(() => undefined);
+        if (canonicalCwd !== canonicalRoot) continue;
+        const taskPrefix = `${repositoryName}:`;
+        matching.push({
+          type: "pi-session",
+          id: session.id,
+          name: session.name,
+          model: session.model,
+          status: session.status,
+          cwd: canonicalCwd,
+          currentTask: session.name.startsWith(taskPrefix)
+            ? session.name.slice(taskPrefix.length)
+            : null,
+        });
+      }
+      sessions = matching.sort((left, right) => left.name.localeCompare(right.name));
+    } catch (error) {
+      sessionEvidence = {
+        state: "unavailable",
+        reason: error instanceof Error ? error.message : "pi-intercom is unavailable",
+      };
+    }
+
+    return {
+      schema: "projectkoios.control.collaboration:1",
+      humans: [
+        {
+          type: "human",
+          id: "projectkoios-operator",
+          name: "Project Koios operator",
+          responsibility: "Authorization, reviewed task records, and final technical decisions",
+          presence: "not-inferred",
+        },
+      ],
+      sessions,
+      sessionEvidence,
+      repository: await repositoryEvidence(canonicalRoot),
+    };
+  }
+}

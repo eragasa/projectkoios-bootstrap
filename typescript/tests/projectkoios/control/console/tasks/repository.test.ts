@@ -1,151 +1,166 @@
-import { mkdir, rm, symlink, unlink, writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { mkdir, readFile, symlink, writeFile } from "node:fs/promises";
+import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { mkdtemp } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
 import {
   TaskRepository,
-  TaskRepositoryError,
   type TaskRepositoryConfig,
 } from "../../../../../src/projectkoios/control/console/tasks/repository.js";
 
 const config: TaskRepositoryConfig = {
-  slugPattern: "^[a-z0-9][a-z0-9-]{0,127}$",
-  maxDocumentBytes: 1024,
-  maxSupportingDocuments: 2,
+  configurationPath: "specs/json/document-families/configuration.json",
+  maxDocumentBytes: 64 * 1024,
+  maxDocuments: 8,
 };
 
 async function fixture(): Promise<string> {
   const root = await mkdtemp(path.join(tmpdir(), "koios-console-"));
-  await mkdir(path.join(root, "docs", "tasks", "example"), { recursive: true });
+  const projectRoot = path.resolve(process.cwd(), "..");
+  await mkdir(path.join(root, "specs/json/document-families/schema/v0"), { recursive: true });
+  await mkdir(path.join(root, "specs/json/tasks/schema/v0"), { recursive: true });
+  await mkdir(path.join(root, "docs/tasks"), { recursive: true });
   await writeFile(
-    path.join(root, "docs", "tasks", "index.md"),
-    "# Tasks\n\n## Active\n\n- [ ] [Example](example/)\n",
+    path.join(root, "specs/json/document-families/schema/v0/schema.json"),
+    await readFile(path.join(projectRoot, "specs/json/document-families/schema/v0/schema.json")),
   );
   await writeFile(
-    path.join(root, "docs", "tasks", "example", "index.md"),
-    "# Example\n\n- [x] Parsed\n- [ ] Rendered\n\n[Details](details.md)\n",
+    path.join(root, "specs/json/tasks/schema/v0/schema.json"),
+    await readFile(path.join(projectRoot, "specs/json/tasks/schema/v0/schema.json")),
   );
   await writeFile(
-    path.join(root, "docs", "tasks", "example", "details.md"),
-    "# Details\n\nSupporting evidence.\n",
+    path.join(root, "specs/json/document-families/configuration.json"),
+    JSON.stringify({
+      $schema: "https://projectkoios.com/specs/json/document-families/schema/v0/schema.json",
+      schema_version: 1,
+      families: [{
+        name: "Tasks",
+        document_type: "tasks",
+        source_root: "specs/json/tasks",
+        output_root: "docs/tasks",
+        schema_path: "specs/json/tasks/schema/v0/schema.json",
+      }],
+    }),
+  );
+  const requirement = Buffer.from("Reviewed requirement.\n");
+  await writeFile(path.join(root, "requirement.txt"), requirement);
+  const output = "Validated output.";
+  const input = "Validated output.";
+  await writeFile(
+    path.join(root, "specs/json/tasks/example.json"),
+    JSON.stringify({
+      $schema: "https://projectkoios.com/specs/json/tasks/schema/v0/schema.json",
+      schema_version: 1,
+      document_id: "projectkoios.tasks.example",
+      document_version: "0.1.0",
+      status: "Draft",
+      title: "Example tasks",
+      purpose: "Exercise deterministic task projection.",
+      source_materials: [{
+        source_id: "requirement-source",
+        role: "requirements_source",
+        repository_path: "requirement.txt",
+        sha256: createHash("sha256").update(requirement).digest("hex"),
+        byte_count: requirement.length,
+      }],
+      tasks: [
+        {
+          task_id: "example-root",
+          title: "Example root",
+          objective: "Deliver the example.",
+          inputs: ["Reviewed input."],
+          outputs: ["Complete example."],
+          changes: ["Compose child results."],
+          acceptance: ["The example is complete."],
+          non_goals: ["Execution authority."],
+          value: "reviewability",
+          estimated_size: "medium",
+          source_bindings: [{ source_id: "requirement-source", source_label: "Example requirement" }],
+        },
+        {
+          task_id: "produce-output",
+          title: "Produce output",
+          objective: "Produce one declared output.",
+          inputs: ["Reviewed input."],
+          outputs: [output],
+          changes: ["Create the output."],
+          acceptance: ["Output exists."],
+          non_goals: ["Scheduling."],
+          value: "integrity",
+          estimated_size: "small",
+          source_bindings: [{ source_id: "requirement-source", source_label: "Output requirement" }],
+        },
+        {
+          task_id: "consume-output",
+          title: "Consume output",
+          objective: "Consume the declared output.",
+          inputs: [input],
+          outputs: ["Consumed result."],
+          changes: ["Use the output."],
+          acceptance: ["Input is consumed."],
+          non_goals: ["Automatic dispatch."],
+          value: "usability",
+          estimated_size: "small",
+          source_bindings: [{ source_id: "requirement-source", source_label: "Input requirement" }],
+        },
+      ],
+      decomposition_edges: [
+        { parent_task_id: "example-root", child_task_id: "produce-output", contribution: "Produces the prerequisite." },
+        { parent_task_id: "example-root", child_task_id: "consume-output", contribution: "Consumes the prerequisite." },
+      ],
+      dependency_edges: [{
+        prerequisite_task_id: "produce-output",
+        prerequisite_output: output,
+        dependent_task_id: "consume-output",
+        dependent_input: input,
+        rationale: "The consumer requires the producer output.",
+      }],
+    }),
   );
   return root;
 }
 
 describe("TaskRepository", () => {
-  it("derives project and task snapshots from Markdown", async () => {
-    const root = await fixture();
-    const repository = new TaskRepository(root, config);
-
-    const project = await repository.loadProject();
-    expect(project.tasks).toEqual([
-      expect.objectContaining({ slug: "example", title: "Example", group: "Active" }),
-    ]);
-
-    const task = await repository.loadTask("example");
-    expect(task.document.title).toBe("Example");
-    expect(task.supportingDocuments.map(document => document.title)).toEqual(["Details"]);
-  });
-
-  it("contains malformed Markdown as inert text", async () => {
-    const root = await fixture();
-    await writeFile(
-      path.join(root, "docs", "tasks", "example", "index.md"),
-      "# Example\n\n[unfinished link and `code\n",
-    );
-    const repository = new TaskRepository(root, config);
-
-    const task = await repository.loadTask("example");
-    expect(task.document.blocks).toEqual(
-      expect.arrayContaining([expect.objectContaining({ type: "paragraph" })]),
-    );
-  });
-
-  it("rejects invalid slugs", async () => {
+  it("derives task and dependency snapshots from configured authoritative JSON", async () => {
     const repository = new TaskRepository(await fixture(), config);
-    await expect(repository.loadTask("../outside")).rejects.toThrow(
-      new TaskRepositoryError("invalid task slug"),
-    );
+    const project = await repository.loadProject();
+    expect(project.documents).toEqual([expect.objectContaining({ documentId: "projectkoios.tasks.example", taskCount: 3 })]);
+    expect(project.dependencyEdges).toEqual([expect.objectContaining({ prerequisiteTaskId: "produce-output", dependentTaskId: "consume-output" })]);
+    expect(project.dependencies.topologicalOrder.indexOf("projectkoios.tasks.example#produce-output"))
+      .toBeLessThan(project.dependencies.topologicalOrder.indexOf("projectkoios.tasks.example#consume-output"));
+
+    const task = await repository.loadTask("projectkoios.tasks.example#consume-output");
+    expect(task.task.title).toBe("Consume output");
+    expect(task.sourceMaterials[0]?.repositoryPath).toBe("requirement.txt");
   });
 
-  it("keeps links outside the task visible without reading them", async () => {
+  it("rejects task sources that do not match the Project Koios schema", async () => {
     const root = await fixture();
-    await writeFile(path.join(root, "docs", "architecture.md"), "# Architecture\n");
-    await writeFile(
-      path.join(root, "docs", "tasks", "example", "index.md"),
-      "# Example\n\n[Architecture](../../architecture.md)\n",
-    );
+    const sourcePath = path.join(root, "specs/json/tasks/example.json");
+    const source = JSON.parse(await readFile(sourcePath, "utf8")) as Record<string, unknown>;
+    delete source.purpose;
+    await writeFile(sourcePath, JSON.stringify(source));
     const repository = new TaskRepository(root, config);
-
-    await expect(repository.loadTask("example")).resolves.toMatchObject({
-      supportingDocuments: [],
-    });
+    await expect(repository.loadProject()).rejects.toThrow("task document is invalid");
   });
 
-  it("rejects a docs/tasks symlink outside the configured repository", async () => {
+  it("rejects source-material digest mismatches", async () => {
     const root = await fixture();
-    const outside = await mkdtemp(path.join(tmpdir(), "koios-console-outside-"));
-    await writeFile(path.join(outside, "index.md"), "# Outside tasks\n");
-    await rm(path.join(root, "docs", "tasks"), { recursive: true });
-    await symlink(outside, path.join(root, "docs", "tasks"));
-    const repository = new TaskRepository(root, config);
-
-    await expect(repository.loadProject()).rejects.toThrow(
-      "docs/tasks escapes repository root",
-    );
+    await writeFile(path.join(root, "requirement.txt"), "Changed.\n");
+    await expect(new TaskRepository(root, config).loadProject()).rejects.toThrow("task source byte count does not match");
   });
 
-  it("rejects supporting-document symlink escapes", async () => {
+  it("rejects symbolic links in the authoritative task tree", async () => {
     const root = await fixture();
-    const outside = path.join(root, "outside.md");
-    await writeFile(outside, "# Outside\n");
-    const details = path.join(root, "docs", "tasks", "example", "details.md");
-    await unlink(details);
-    await symlink(outside, details);
-    const repository = new TaskRepository(root, config);
-
-    await expect(repository.loadTask("example")).rejects.toThrow(
-      "supporting document escapes task directory",
-    );
+    await writeFile(path.join(root, "outside.json"), "{}\n");
+    await symlink(path.join(root, "outside.json"), path.join(root, "specs/json/tasks/linked.json"));
+    await expect(new TaskRepository(root, config).loadProject()).rejects.toThrow("task source tree contains a symbolic link");
   });
 
-  it("rejects unsupported supporting-document types", async () => {
+  it("enforces the configured document count limit", async () => {
     const root = await fixture();
-    await writeFile(path.join(root, "docs", "tasks", "example", "notes.txt"), "notes");
-    await writeFile(
-      path.join(root, "docs", "tasks", "example", "index.md"),
-      "# Example\n\n[Notes](notes.txt)\n",
-    );
-    const repository = new TaskRepository(root, config);
-
-    await expect(repository.loadTask("example")).rejects.toThrow(
-      "unsupported supporting document type",
-    );
-  });
-
-  it("enforces configured supporting-document count limits", async () => {
-    const root = await fixture();
-    const taskRoot = path.join(root, "docs", "tasks", "example");
-    await Promise.all(
-      ["one.md", "two.md", "three.md"].map(name =>
-        writeFile(path.join(taskRoot, name), `# ${name}\n`),
-      ),
-    );
-    await writeFile(
-      path.join(taskRoot, "index.md"),
-      "# Example\n\n[One](one.md) [Two](two.md) [Three](three.md)\n",
-    );
-    const repository = new TaskRepository(root, config);
-
-    await expect(repository.loadTask("example")).rejects.toThrow(
-      "task has too many supporting documents",
-    );
-  });
-
-  it("enforces configured document byte limits", async () => {
-    const root = await fixture();
-    const repository = new TaskRepository(root, { ...config, maxDocumentBytes: 10 });
-    await expect(repository.loadProject()).rejects.toThrow("task document exceeds byte limit");
+    const repository = new TaskRepository(root, { ...config, maxDocuments: 0 });
+    await expect(repository.loadProject()).rejects.toThrow("task catalog exceeds document limit");
   });
 });

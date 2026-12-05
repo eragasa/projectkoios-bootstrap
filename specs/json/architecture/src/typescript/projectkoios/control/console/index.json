@@ -1,0 +1,119 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.bootstrap.architecture.typescript.control-console",
+  "architecture_version": "0.2.0",
+  "status": "Accepted",
+  "title": "TypeScript control console",
+  "sections": [
+    {
+      "title": "Current responsibility",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The TypeScript control console is a private Bootstrap candidate that projects configured Project Koios Tasks JSON, explicit dependency edges, bounded Git evidence, and public pi-intercom session evidence into a loopback read-only browser interface. It retains the existing user-initiated no-tool Pi and sandboxed OpenUI preview."
+        },
+        {
+          "type": "paragraph",
+          "text": "The console does not own task authority, session persistence, transcripts, provider credentials, workflow state, human presence, or execution authorization. Authoritative task JSON remains beneath specs/json/tasks and generated Markdown remains review output beneath docs/tasks."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Configuration",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "typescript/apps/control/console/control-console.config.json owns application runtime settings and points to the single repository document-family configuration. specs/json/document-families/configuration.json owns Architecture and Tasks source roots, output roots, document types, and local schema paths."
+        },
+        {
+          "type": "bullet_list",
+          "items": [
+            "The server host is the literal IPv4 loopback address 127.0.0.1.",
+            "Document count and byte limits bound task projection.",
+            "OpenUI response size and retry limits remain application configuration.",
+            "No runtime path installs dependencies or downloads schemas."
+          ]
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Task projection",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "TaskRepository reads the configured document-family source, validates it and each authoritative task document against the configured exact Project Koios schemas with Ajv draft 2020-12, verifies source-material byte counts and SHA-256 digests, and enforces repository containment, symlink rejection, and configured limits."
+        },
+        {
+          "type": "paragraph",
+          "text": "The repository projects document-scoped task identities, decomposition assertions, and direct output-to-input dependency assertions. It validates one rooted decomposition, resolved source bindings, declared dependency outputs and inputs, and acyclic decomposition and dependency graphs. Array order is not treated as priority or execution order."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Collaboration evidence",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "CollaborationRepository reads the current Git branch, HEAD, and dirty signal and optionally invokes the public pi-intercom list --json CLI with a strict timeout and bounded output. It filters the observer process and retains only sessions whose canonical cwd exactly matches the configured repository root."
+        },
+        {
+          "type": "paragraph",
+          "text": "Human authority and Pi sessions remain different typed records. Human presence is explicitly not inferred. Session names may expose an explicit task label, but presence does not establish task ownership, delivery, response, completion, or mutation authority. Unavailable pi-intercom evidence is a visible bounded state rather than a dashboard failure."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Browser and dependency graph",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The React application provides deterministic Overview, All Tasks, Dependencies, Collaborators, Active Work, Reviews and Handoffs, and Coordination Risks views. Task selection and graph navigation are browser presentation state only. The task inspector renders exact structured fields from the selected authoritative task node."
+        },
+        {
+          "type": "paragraph",
+          "text": "DependencyGraphView uses @xyflow/react for read-only graph interaction and Dagre for deterministic directed layout. Every edge comes from an authoritative Project Koios dependency assertion. The graph exposes downstream impact but does not claim readiness, completion, schedule, duration, milestones, deadlines, or critical path."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Pi and OpenUI boundary",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The existing adaptive preview still requires explicit operator actions, creates a disposable no-tool Pi SDK session, and sends only the selected typed task snapshot. Provider credentials remain server-side. The iframe renderer remains sandboxed and receives the restricted component library with no tool provider."
+        },
+        {
+          "type": "paragraph",
+          "text": "The restricted OpenUI library may render the controlled dependency graph component, but fixed application chrome and deterministic known layouts never require a separate model call. Malformed output remains contained and leaves the deterministic interface available."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Source and test mapping",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "`typescript/src/projectkoios/control/console/contracts/`",
+            "`typescript/src/projectkoios/control/console/tasks/repository.ts`",
+            "`typescript/src/projectkoios/control/console/tasks/dependencies.ts`",
+            "`typescript/src/projectkoios/control/console/collaboration/repository.ts`",
+            "`typescript/src/projectkoios/control/console/openui/`",
+            "`typescript/apps/control/console/src/server/`",
+            "`typescript/apps/control/console/src/web/`",
+            "`typescript/tests/projectkoios/control/console/`",
+            "`typescript/apps/control/console/tests/`"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

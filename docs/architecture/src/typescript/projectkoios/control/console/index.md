@@ -1,174 +1,63 @@
+<!-- Generated from specs/json/architecture/src/typescript/projectkoios/control/console/index.json. -->
+
 # TypeScript control console
 
-**Status:** Current Bootstrap candidate
+> **GENERATED MARKDOWN.**
+> [`specs/json/architecture/src/typescript/projectkoios/control/console/index.json`](../../../../../../../specs/json/architecture/src/typescript/projectkoios/control/console/index.json) is authoritative.
+> Render this file with `python3.14 -m tools.render_documents --family Architecture --source specs/json/architecture/src/typescript/projectkoios/control/console/index.json --write`; do not edit it independently.
 
-**Implementation evidence:** Reusable code under
-`typescript/src/projectkoios/control/console/` and the private application under
-`typescript/apps/control/console/` implement and test the first read-only
-vertical slice. The library is not yet a published or stable product-wide
-package.
+- Architecture ID: `projectkoios.bootstrap.architecture.typescript.control-console`
+- Architecture version: `0.2.0`
+- Status: **Accepted**
+- Source SHA-256: `9c69d4e3f1a02942d9fde8f1aca24d350bc6cb9c4ba408ece13b0dd3a2121025`
 
-## Package and configuration
+## Current responsibility
 
-`typescript/package.json` defines the private reusable `@projectkoios/core`
-package. `typescript/tsconfig.build.json` emits JavaScript and declarations for
-subpath imports rooted at `projectkoios/`; the control-console app remains a
-workspace consumer and composition boundary.
+The TypeScript control console is a private Bootstrap candidate that projects configured Project Koios Tasks JSON, explicit dependency edges, bounded Git evidence, and public pi-intercom session evidence into a loopback read-only browser interface. It retains the existing user-initiated no-tool Pi and sandboxed OpenUI preview.
 
-`typescript/apps/control/console/control-console.config.json` is the single
-operational configuration file. Operator-facing configuration instructions are
-in the [configuration guide](../../../../../../userguide/configuration/). It owns the repository root, loopback host, server and
-development ports, task-slug expression, document byte/count limits, OpenUI
-response limit, and Pi retry count. `server/config.ts` validates that file with
-Zod, resolves the repository root relative to the config file, and rejects a
-non-loopback host.
+The console does not own task authority, session persistence, transcripts, provider credentials, workflow state, human presence, or execution authorization. Authoritative task JSON remains beneath specs/json/tasks and generated Markdown remains review output beneath docs/tasks.
 
-The server accepts an optional `--config <path>` argument. Operational limits
-are not embedded as independently editable constants in parser, server, Pi, or
-Vite code.
+## Configuration
 
-## Typed snapshot contracts
+typescript/apps/control/console/control-console.config.json owns application runtime settings and points to the single repository document-family configuration. specs/json/document-families/configuration.json owns Architecture and Tasks source roots, output roots, document types, and local schema paths.
 
-`contracts/tasks.ts` defines TypeBox schemas and derived TypeScript types for:
+- The server host is the literal IPv4 loopback address 127.0.0.1.
+- Document count and byte limits bound task projection.
+- OpenUI response size and retry limits remain application configuration.
+- No runtime path installs dependencies or downloads schemas.
 
-- `MarkdownLink`;
-- heading, paragraph, list, list-item, and code blocks;
-- `TaskDocument` with a repository-relative source path and ordered blocks;
-- `TaskSummary` with slug, title, source checkbox state, group, and source path;
-- `TaskProjectSnapshot` with schema identifier
-  `projectkoios.control.task-project:1`; and
-- `TaskSnapshot` with schema identifier `projectkoios.control.task:1` and
-  bounded supporting documents.
+## Task projection
 
-`contracts/events.ts` defines the SSE vocabulary: `ready`, `text`, `message`,
-`settled`, and `error`. `text` events are incremental; `message` carries the
-completed assistant text.
+TaskRepository reads the configured document-family source, validates it and each authoritative task document against the configured exact Project Koios schemas with Ajv draft 2020-12, verifies source-material byte counts and SHA-256 digests, and enforces repository containment, symlink rejection, and configured limits.
 
-## Task repository
+The repository projects document-scoped task identities, decomposition assertions, and direct output-to-input dependency assertions. It validates one rooted decomposition, resolved source bindings, declared dependency outputs and inputs, and acyclic decomposition and dependency graphs. Array order is not treated as priority or execution order.
 
-`tasks/repository.ts` uses Unified, Remark, and GFM syntax trees. It does
-not use regular expressions or a model to infer Markdown structure. The parser
-preserves top-level block order, heading depth, prose, code, links, list order,
-and source checkbox state.
+## Collaboration evidence
 
-The top-level project snapshot comes from `docs/tasks/index.md`. A task slug is
-validated against the configured expression and resolves only to
-`docs/tasks/<slug>/index.md`. Markdown links beneath that task directory may be
-loaded as supporting documents. Links outside the task remain display data and
-are not read. A local linked non-Markdown file is rejected.
+CollaborationRepository reads the current Git branch, HEAD, and dirty signal and optionally invokes the public pi-intercom list --json CLI with a strict timeout and bounded output. It filters the observer process and retains only sessions whose canonical cwd exactly matches the configured repository root.
 
-Before every read, the repository resolves canonical paths and enforces these
-boundaries:
+Human authority and Pi sessions remain different typed records. Human presence is explicitly not inferred. Session names may expose an explicit task label, but presence does not establish task ownership, delivery, response, completion, or mutation authority. Unavailable pi-intercom evidence is a visible bounded state rather than a dashboard failure.
 
-1. `docs/tasks` must remain inside the configured repository root;
-2. a task directory must remain inside canonical `docs/tasks`;
-3. each supporting document must be lexically beneath the task and remain
-   there after symlink resolution; and
-4. each document and supporting-document count must remain within configured
-   limits.
+## Browser and dependency graph
 
-Malformed Markdown is contained as inert syntax-tree text. Missing documents,
-unsupported local file types, invalid slugs, canonical escapes, and limit
-violations raise `TaskRepositoryError`; they never trigger model fallback.
+The React application provides deterministic Overview, All Tasks, Dependencies, Collaborators, Active Work, Reviews and Handoffs, and Coordination Risks views. Task selection and graph navigation are browser presentation state only. The task inspector renders exact structured fields from the selected authoritative task node.
 
-## HTTP and event server
+DependencyGraphView uses @xyflow/react for read-only graph interaction and Dagre for deterministic directed layout. Every edge comes from an authoritative Project Koios dependency assertion. The graph exposes downstream impact but does not claim readiness, completion, schedule, duration, milestones, deadlines, or critical path.
 
-`typescript/apps/control/console/src/server/main.ts` creates the Fastify
-server. Development runs it in the foreground; the bounded Python process
-controller may launch the built production module in a detached process session
-until the matching stop command terminates it. It exposes:
+## Pi and OpenUI boundary
 
-- `GET /api/project`;
-- `GET /api/tasks/:slug`; and
-- `GET /api/tasks/:slug/openui` as `text/event-stream`.
+The existing adaptive preview still requires explicit operator actions, creates a disposable no-tool Pi SDK session, and sends only the selected typed task snapshot. Provider credentials remain server-side. The iframe renderer remains sandboxed and receives the restricted component library with no tool provider.
 
-The process listens with the validated loopback host and configured port. API
-responses are same-origin by default. Production browser assets are served
-from `dist/web`; wildcard CORS headers on static assets permit the opaque-origin
-sandboxed renderer to load its compiled script and stylesheet, while API routes
-do not opt into cross-origin access.
+The restricted OpenUI library may render the controlled dependency graph component, but fixed application chrome and deterministic known layouts never require a separate model call. Malformed output remains contained and leaves the deterministic interface available.
 
-The OpenUI route loads the deterministic task snapshot before hijacking the
-response. It forwards typed events in order, aborts the Pi run when the client
-connection closes, converts generation failures to a bounded `error` event,
-and closes the stream without persisting content.
+## Source and test mapping
 
-## Pi session and OpenUI generation
-
-`pi/openui-generator.ts` creates a fresh Pi SDK session for each preview with:
-
-- explicit repository cwd;
-- in-memory settings and session managers;
-- compaction disabled and configured bounded retries;
-- no tools;
-- no extensions, skills, prompt templates, themes, or context files; and
-- the restricted OpenUI system prompt from `openui/library.tsx`.
-
-`appendBoundedResponse()` rejects text beyond the configured character limit
-before forwarding the overflowing delta. `withDisposedSession()` guarantees
-session disposal on success, provider failure, output overflow, or prompt
-failure. The generator also removes abort listeners and unsubscribes from Pi
-events in its inner cleanup boundary.
-
-`openui/library.tsx` defines only `Metric`, `TaskPanel`, and the root
-`TaskDashboard`. Their props are Zod-validated strings and component arrays.
-Prompt generation disables tool calls, bindings, and built-in functions and
-forbids actions, URLs, Markdown, code fences, and facts absent from the typed
-snapshot.
-
-## Browser and sandbox
-
-`web/App.tsx` renders project navigation and selected task documents directly
-from the deterministic snapshot. Pi/OpenUI availability cannot remove this
-view. The adaptive preview is reachable only through the operator's “Open
-adaptive preview” action.
-
-`web/Preview.tsx` requires a second explicit “Generate preview” action before
-opening the SSE generation path. It reports the Pi provider/model from the
-`ready` event, accumulates bounded text events, and sends only OpenUI text and a
-streaming flag to the renderer iframe.
-
-`web/RendererPage.tsx` runs in `renderer.html` inside an iframe with
-`sandbox="allow-scripts"` and no `allow-same-origin`, navigation, form, popup,
-or download capability. Its CSP disables connections, images, fonts, objects,
-base URLs, and form actions. The renderer has the exact restricted library,
-`toolProvider={null}`, no action handler, and visible diagnostics for malformed
-OpenUI. It accepts messages only from its parent browsing context.
-
-No browser component receives Pi credentials, filesystem paths outside the
-derived snapshot, filesystem tools, or task mutation authority.
-
-## Source map
-
-- `typescript/package.json`
-- `typescript/tsconfig.build.json`
-- `typescript/src/projectkoios/control/console/contracts/events.ts`
-- `typescript/src/projectkoios/control/console/contracts/tasks.ts`
-- `typescript/src/projectkoios/control/console/openui/library.tsx`
-- `typescript/src/projectkoios/control/console/pi/openui-generator.ts`
+- `typescript/src/projectkoios/control/console/contracts/`
 - `typescript/src/projectkoios/control/console/tasks/repository.ts`
-- `typescript/apps/control/console/control-console.config.json`
-- `typescript/apps/control/console/src/server/config.ts`
-- `typescript/apps/control/console/src/server/main.ts`
+- `typescript/src/projectkoios/control/console/tasks/dependencies.ts`
+- `typescript/src/projectkoios/control/console/collaboration/repository.ts`
+- `typescript/src/projectkoios/control/console/openui/`
+- `typescript/apps/control/console/src/server/`
 - `typescript/apps/control/console/src/web/`
-
-## Test and build map
-
-- `typescript/tests/projectkoios/control/console/tasks/repository.test.ts` —
-  normal projection, malformed Markdown containment, invalid slugs,
-  external-link non-reading, top-level and supporting-document symlink escapes,
-  unsupported files, and byte limits.
-- `typescript/tests/projectkoios/control/console/pi/openui-generator.test.ts` —
-  response-limit enforcement and disposal on failure.
-- `typescript/apps/control/console/tests/server/config.test.ts` — relative config
-  resolution and loopback-only validation.
-- `typescript/apps/control/console/tests/server/main.test.ts` — SSE ordering and
-  bounded failure events.
-- `typescript/apps/control/console/tests/web/renderer-page.test.tsx` — malformed
-  OpenUI diagnostics and no generated script execution.
-- `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`, and
-  `npm audit --audit-level=high` validate the application.
-
-## Capability
-
-- [Task project dashboard](../../../../../capabilities/task-project-dashboard/)
+- `typescript/tests/projectkoios/control/console/`
+- `typescript/apps/control/console/tests/`

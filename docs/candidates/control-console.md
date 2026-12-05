@@ -16,10 +16,10 @@ context, and actions. OpenUI is an optional adaptive renderer over a bounded
 typed snapshot; it is not an authority, task registry, workflow engine, or
 replacement harness.
 
-The first vertical slice is self-hosting: it reads `docs/tasks/index.md` and
-`docs/tasks/control-console/index.md`, renders them deterministically, and can
-ask an in-memory Pi session with no tools to produce an OpenUI Lang view of the
-same snapshot.
+The current slice is self-hosting: it reads the configured authoritative
+`specs/json/tasks` documents, renders their task and graph semantics
+deterministically, and can ask an in-memory Pi session with no tools to produce
+an OpenUI Lang view of one selected typed task snapshot.
 
 ## Authority and ownership
 
@@ -65,16 +65,18 @@ task-document content.
 
 ## Task document projection
 
-The server reads only a configured bounded task root. It treats
-`docs/tasks/index.md` as the top-level project page and a selected
-`docs/tasks/<task-slug>/index.md` as the task decomposition page. Additional
-Markdown files are readable only when they are beneath the selected task
-directory and linked by the reviewed task documents.
+The server reads the single configured Project Koios document-family source and
+then only the bounded authoritative Tasks JSON root declared there. It validates
+the configuration and task documents against exact local mirrors of the pinned
+Project Koios schemas, verifies source-material hashes and byte counts, and
+projects task nodes, decomposition edges, and direct output-to-input dependency
+edges.
 
-Parsing is deterministic. A model does not decide headings, checkbox state,
-links, ordering, task identity, or completion. The projection preserves source
-paths and original order and rejects traversal, symlink escape, unsupported
-file types, and configured file-count and byte limits.
+Parsing is deterministic. A model does not decide task identity, decomposition,
+dependencies, ordering, value, or estimated size. Task and array order do not
+imply priority or execution order. The projection rejects traversal, symlink
+escape, unresolved evidence, invalid graph references, graph cycles, and
+configured file-count or byte limits.
 
 ## Pi boundary
 

@@ -98,10 +98,10 @@ The reviewed runtime file is
     "developmentPort": 5174,
     "buildDirectory": "dist/web"
   },
-  "tasks": {
-    "slugPattern": "^[a-z0-9][a-z0-9-]{0,127}$",
+  "documents": {
+    "configurationPath": "specs/json/document-families/configuration.json",
     "maxDocumentBytes": 262144,
-    "maxSupportingDocuments": 16
+    "maxDocuments": 512
   },
   "openui": {
     "maxResponseCharacters": 100000,
@@ -117,12 +117,29 @@ All relative paths resolve from the runtime configuration file.
 - `server.port` is the production and API port.
 - `web.developmentPort` is Vite's foreground development port.
 - `web.buildDirectory` is the app-relative production asset directory.
-- `tasks.slugPattern` defines accepted task directory names.
-- `tasks.maxDocumentBytes` limits each Markdown document before reading.
-- `tasks.maxSupportingDocuments` limits task-local linked Markdown documents.
+- `documents.configurationPath` selects the repository-relative Project Koios
+  document-family configuration.
+- `documents.maxDocumentBytes` limits each authoritative task JSON document
+  before reading.
+- `documents.maxDocuments` limits the configured task-document catalog.
 - `openui.maxResponseCharacters` bounds accumulated generated OpenUI text.
 - `openui.maxRetries` controls the Pi SDK retry setting for one disposable
   generation session.
+
+The repository document-family configuration lives at
+`specs/json/document-families/configuration.json`. It is the single owner of
+Architecture and Tasks source roots, output roots, document types, and local
+schema paths. Regenerate or check configured documents with:
+
+```bash
+./scripts/render-documents --family Tasks --all --write
+./scripts/render-documents --family Architecture --all --write
+./scripts/render-documents --family Tasks --all --check
+./scripts/render-documents --family Architecture --all --check
+```
+
+The wrappers use the existing configured Python environment and never install
+or download schemas at runtime.
 
 After installing the Bootstrap Python package, build and start the local
 production console with:

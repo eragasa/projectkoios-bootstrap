@@ -21,7 +21,7 @@ from pathlib import Path
 from typing import Final, TextIO
 
 _RUNTIME_SCHEMA: Final = "projectkoios.bootstrap.control-console-runtime:1"
-_PROJECT_SCHEMA: Final = "projectkoios.control.task-project:1"
+_PROJECT_SCHEMA: Final = "projectkoios.control.task-project:2"
 _DEFAULT_CONFIG = Path(
     "typescript/apps/control/console/control-console.config.json"
 )

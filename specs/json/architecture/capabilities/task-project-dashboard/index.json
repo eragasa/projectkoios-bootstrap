@@ -1,0 +1,79 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.bootstrap.architecture.capability.task-project-dashboard",
+  "architecture_version": "0.2.0",
+  "status": "Accepted",
+  "title": "Task and collaboration dashboard",
+  "sections": [
+    {
+      "title": "Operator outcome",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "An operator can inspect configured authoritative task documents, task nodes, explicit decomposition and dependency assertions, connected Pi sessions for the exact repository cwd, current Git evidence, and deterministic coordination warnings in one loopback browser console."
+        },
+        {
+          "type": "paragraph",
+          "text": "The deterministic dashboard remains available when Pi, OpenUI, or pi-intercom is unavailable. The existing adaptive preview remains an optional user-initiated rendering of one selected typed task snapshot."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Authoritative and ephemeral inputs",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "`specs/json/document-families/configuration.json` declares document-family ownership and paths.",
+            "Configured `specs/json/tasks/*.json` files are authoritative task documents.",
+            "Configured `docs/tasks/*.md` files are deterministic generated review output.",
+            "Git branch, HEAD, and dirty status are ephemeral repository evidence.",
+            "The public pi-intercom roster is optional ephemeral Pi session evidence.",
+            "Human presence is not inferred from Git or session evidence."
+          ]
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Dependency semantics",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The graph renders only Project Koios dependency edges that directly bind a declared prerequisite output to a declared dependent input. Decomposition remains a distinct parent-to-child contribution relation. Task IDs and array order do not imply execution order."
+        },
+        {
+          "type": "paragraph",
+          "text": "The console derives deterministic topological order and downstream impact from declared dependencies. It does not derive priority, readiness, completion, dates, durations, milestones, deadlines, resource allocation, or critical path because those facts are not supplied by the current Tasks contract."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Authority boundary",
+      "blocks": [
+        {
+          "type": "code",
+          "language": "text",
+          "source": "authoritative task JSON -> validated typed snapshot -> deterministic React and graph views\npublic Pi and Git evidence -> typed collaboration snapshot -> deterministic live-evidence views\nselected typed task snapshot -> no-tool Pi session -> restricted OpenUI Lang -> sandboxed renderer\n-/> task mutation\n-/> workflow execution\n-/> presence inference\n-/> transcript or session database"
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Source architecture",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "[TypeScript control console](../../src/typescript/projectkoios/control/console/index.md)",
+            "[Structured-document authority](../../_system/document-authority/index.md)"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

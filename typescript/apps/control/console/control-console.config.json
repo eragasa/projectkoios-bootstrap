@@ -8,10 +8,10 @@
     "developmentPort": 5174,
     "buildDirectory": "dist/web"
   },
-  "tasks": {
-    "slugPattern": "^[a-z0-9][a-z0-9-]{0,127}$",
+  "documents": {
+    "configurationPath": "specs/json/document-families/configuration.json",
     "maxDocumentBytes": 262144,
-    "maxSupportingDocuments": 16
+    "maxDocuments": 512
   },
   "openui": {
     "maxResponseCharacters": 100000,

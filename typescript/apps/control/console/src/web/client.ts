@@ -1,3 +1,4 @@
+import type { CollaborationSnapshot } from "@projectkoios/core/control/console/contracts/collaboration";
 import type {
   TaskProjectSnapshot,
   TaskSnapshot,
@@ -22,8 +23,12 @@ export function getProject(signal?: AbortSignal): Promise<TaskProjectSnapshot> {
   return getJson("/api/project", signal);
 }
 
-export function getTask(slug: string, signal?: AbortSignal): Promise<TaskSnapshot> {
-  return getJson(`/api/tasks/${encodeURIComponent(slug)}`, signal);
+export function getTask(id: string, signal?: AbortSignal): Promise<TaskSnapshot> {
+  return getJson(`/api/task?task=${encodeURIComponent(id)}`, signal);
+}
+
+export function getCollaboration(signal?: AbortSignal): Promise<CollaborationSnapshot> {
+  return getJson("/api/collaboration", signal);
 }
 
 export async function streamOpenUI(
@@ -31,7 +36,7 @@ export async function streamOpenUI(
   onEvent: (event: OpenUIStreamEvent) => void,
   signal?: AbortSignal,
 ): Promise<void> {
-  const response = await fetch(`/api/tasks/${encodeURIComponent(slug)}/openui`, {
+  const response = await fetch(`/api/task/openui?task=${encodeURIComponent(slug)}`, {
     ...(signal ? { signal } : {}),
     credentials: "same-origin",
     headers: { Accept: "text/event-stream" },

@@ -1,35 +1,94 @@
-import { realpath, readFile, stat } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { lstat, readdir, realpath, readFile, stat } from "node:fs/promises";
 import path from "node:path";
+import { Ajv2020, type ValidateFunction } from "ajv/dist/2020.js";
 import type {
-  Code,
-  Heading,
-  Link,
-  List,
-  ListItem,
-  Paragraph,
-  Root,
-  RootContent,
-} from "mdast";
-import { toString } from "mdast-util-to-string";
-import remarkGfm from "remark-gfm";
-import remarkParse from "remark-parse";
-import { unified } from "unified";
-import type {
-  MarkdownLink,
-  TaskBlock,
-  TaskDocument,
+  DevelopmentTask,
+  TaskDecompositionEdge,
+  TaskDependencyEdge,
+  TaskDocumentSummary,
   TaskProjectSnapshot,
   TaskSnapshot,
-  TaskSummary,
+  TaskSourceMaterial,
 } from "../contracts/tasks.js";
+import { analyzeTaskDependencies } from "./dependencies.js";
 
 export interface TaskRepositoryConfig {
-  slugPattern: string;
+  configurationPath: string;
   maxDocumentBytes: number;
-  maxSupportingDocuments: number;
+  maxDocuments: number;
 }
 
-type ParentNode = { children?: readonly unknown[] };
+interface DocumentFamilyConfig {
+  name: string;
+  document_type: string;
+  source_root: string;
+  output_root: string;
+  schema_path: string;
+}
+
+interface RawTaskSourceMaterial {
+  source_id: string;
+  role: "requirements_source";
+  repository_path: string;
+  sha256: string;
+  byte_count: number;
+}
+
+interface RawTaskSourceBinding {
+  source_id: string;
+  source_label: string;
+}
+
+interface RawDevelopmentTask {
+  task_id: string;
+  title: string;
+  objective: string;
+  inputs: string[];
+  outputs: string[];
+  changes: string[];
+  acceptance: string[];
+  non_goals: string[];
+  value: string | null;
+  estimated_size: string | null;
+  source_bindings: RawTaskSourceBinding[];
+}
+
+interface RawDecompositionEdge {
+  parent_task_id: string;
+  child_task_id: string;
+  contribution: string;
+}
+
+interface RawDependencyEdge {
+  prerequisite_task_id: string;
+  prerequisite_output: string;
+  dependent_task_id: string;
+  dependent_input: string;
+  rationale: string;
+}
+
+interface RawTaskDocument {
+  $schema: string;
+  schema_version: number;
+  document_id: string;
+  document_version: string;
+  status: string;
+  title: string;
+  purpose: string;
+  source_materials: RawTaskSourceMaterial[];
+  tasks: RawDevelopmentTask[];
+  decomposition_edges: RawDecompositionEdge[];
+  dependency_edges: RawDependencyEdge[];
+}
+
+interface LoadedDocument {
+  summary: TaskDocumentSummary;
+  sourceMaterials: TaskSourceMaterial[];
+  tasks: DevelopmentTask[];
+  decompositionEdges: TaskDecompositionEdge[];
+  dependencyEdges: TaskDependencyEdge[];
+}
 
 export class TaskRepositoryError extends Error {}
 
@@ -38,226 +97,309 @@ function isInside(parent: string, child: string): boolean {
   return relative === "" || (!relative.startsWith("..") && !path.isAbsolute(relative));
 }
 
-function isExternal(target: string): boolean {
-  return /^[a-z][a-z0-9+.-]*:/i.test(target) || target.startsWith("//");
+function qualified(documentId: string, taskId: string): string {
+  return `${documentId}#${taskId}`;
 }
 
-function linksIn(node: unknown): MarkdownLink[] {
-  const links: MarkdownLink[] = [];
-  const walk = (value: unknown): void => {
-    if (!value || typeof value !== "object") return;
-    const candidate = value as { type?: string; url?: string; children?: readonly unknown[] };
-    if (candidate.type === "link" && typeof candidate.url === "string") {
-      links.push({ label: toString(value as Link), target: candidate.url });
-    }
-    for (const child of candidate.children ?? []) walk(child);
+function validationMessage(label: string, validate: ValidateFunction): string {
+  const detail = validate.errors?.map(error => `${error.instancePath || "/"} ${error.message}`).join("; ");
+  return `${label} is invalid${detail ? `: ${detail}` : ""}`;
+}
+
+function assertUnique(values: readonly string[], label: string): void {
+  if (new Set(values).size !== values.length) throw new TaskRepositoryError(`${label} must be unique`);
+}
+
+function assertAcyclic(nodes: readonly string[], edges: readonly [string, string][], label: string): void {
+  const dependencies = new Map(nodes.map(node => [node, [] as string[]]));
+  for (const [from, to] of edges) dependencies.get(to)?.push(from);
+  const visiting = new Set<string>();
+  const visited = new Set<string>();
+  const visit = (node: string): void => {
+    if (visiting.has(node)) throw new TaskRepositoryError(`${label} contains a cycle`);
+    if (visited.has(node)) return;
+    visiting.add(node);
+    for (const dependency of dependencies.get(node) ?? []) visit(dependency);
+    visiting.delete(node);
+    visited.add(node);
   };
-  walk(node);
-  return links;
-}
-
-function listItems(node: List): TaskBlock {
-  return {
-    type: "list",
-    ordered: node.ordered === true,
-    items: node.children.map((item: ListItem) => ({
-      text: toString(item).trim(),
-      checked: typeof item.checked === "boolean" ? item.checked : null,
-      links: linksIn(item),
-    })),
-  };
-}
-
-function blockFrom(node: RootContent): TaskBlock | undefined {
-  if (node.type === "heading") {
-    const heading = node as Heading;
-    return { type: "heading", depth: heading.depth, text: toString(heading).trim() };
-  }
-  if (node.type === "paragraph") {
-    const paragraph = node as Paragraph;
-    return {
-      type: "paragraph",
-      text: toString(paragraph).trim(),
-      links: linksIn(paragraph),
-    };
-  }
-  if (node.type === "list") return listItems(node as List);
-  if (node.type === "code") {
-    const code = node as Code;
-    return { type: "code", language: code.lang ?? null, value: code.value };
-  }
-  if (node.type === "blockquote") {
-    return {
-      type: "paragraph",
-      text: toString(node).trim(),
-      links: linksIn(node),
-    };
-  }
-  return undefined;
-}
-
-function parseMarkdown(sourcePath: string, markdown: string): { root: Root; document: TaskDocument } {
-  const root = unified().use(remarkParse).use(remarkGfm).parse(markdown) as Root;
-  const titleNode = root.children.find(
-    (node): node is Heading => node.type === "heading" && node.depth === 1,
-  );
-  const blocks = root.children
-    .map(blockFrom)
-    .filter((block): block is TaskBlock => block !== undefined);
-  return {
-    root,
-    document: {
-      sourcePath,
-      title: titleNode ? toString(titleNode).trim() : path.basename(sourcePath),
-      blocks,
-    },
-  };
-}
-
-function localTarget(target: string): string | undefined {
-  if (isExternal(target) || target.startsWith("#") || target.startsWith("/")) return undefined;
-  const withoutFragment = target.split("#", 1)[0]?.split("?", 1)[0] ?? "";
-  if (!withoutFragment) return undefined;
-  try {
-    return decodeURIComponent(withoutFragment);
-  } catch {
-    return undefined;
-  }
-}
-
-function taskSummaries(root: Root, slugPattern: RegExp): TaskSummary[] {
-  const summaries: TaskSummary[] = [];
-  let group = "Tasks";
-  for (const node of root.children) {
-    if (node.type === "heading") {
-      group = toString(node).trim();
-      continue;
-    }
-    if (node.type !== "list") continue;
-    for (const item of node.children) {
-      const link = linksIn(item)[0];
-      if (!link) continue;
-      const target = localTarget(link.target);
-      if (!target) continue;
-      const normalized = path.posix.normalize(target.replaceAll("\\", "/"));
-      const slug = normalized.split("/")[0] ?? "";
-      if (!slugPattern.test(slug) || normalized.startsWith("..")) continue;
-      summaries.push({
-        slug,
-        title: link.label,
-        checked: typeof item.checked === "boolean" ? item.checked : null,
-        group,
-        sourcePath: `docs/tasks/${slug}/index.md`,
-      });
-    }
-  }
-  return summaries;
-}
-
-function allLinks(node: ParentNode): MarkdownLink[] {
-  return linksIn(node);
+  for (const node of nodes) visit(node);
 }
 
 export class TaskRepository {
   private readonly repositoryRoot: string;
-  private readonly tasksRoot: string;
-  private readonly slugPattern: RegExp;
 
   public constructor(
     repositoryRoot: string,
     private readonly config: TaskRepositoryConfig,
   ) {
     this.repositoryRoot = path.resolve(repositoryRoot);
-    this.tasksRoot = path.join(this.repositoryRoot, "docs", "tasks");
-    this.slugPattern = new RegExp(config.slugPattern);
   }
 
   public async loadProject(): Promise<TaskProjectSnapshot> {
-    const tasksRoot = await this.canonicalTasksRoot();
-    const { root, document } = await this.readDocument(
-      path.join(tasksRoot, "index.md"),
-      tasksRoot,
-    );
+    const documents = await this.loadDocuments();
+    const tasks = documents.flatMap(document => document.tasks);
+    const decompositionEdges = documents.flatMap(document => document.decompositionEdges);
+    const dependencyEdges = documents.flatMap(document => document.dependencyEdges);
     return {
-      schema: "projectkoios.control.task-project:1",
-      document,
-      tasks: taskSummaries(root, this.slugPattern),
+      schema: "projectkoios.control.task-project:2",
+      documents: documents.map(document => document.summary),
+      tasks,
+      decompositionEdges,
+      dependencyEdges,
+      dependencies: analyzeTaskDependencies(tasks, dependencyEdges),
     };
   }
 
-  public async loadTask(slug: string): Promise<TaskSnapshot> {
-    if (!this.slugPattern.test(slug)) throw new TaskRepositoryError("invalid task slug");
-    const tasksRoot = await this.canonicalTasksRoot();
-    const taskDirectory = await realpath(path.join(tasksRoot, slug)).catch(() => {
-      throw new TaskRepositoryError("task does not exist");
-    });
-    if (!isInside(tasksRoot, taskDirectory)) {
-      throw new TaskRepositoryError("task directory escapes docs/tasks");
+  public async loadTask(id: string): Promise<TaskSnapshot> {
+    const documents = await this.loadDocuments();
+    for (const document of documents) {
+      const task = document.tasks.find(candidate => candidate.id === id);
+      if (!task) continue;
+      return {
+        schema: "projectkoios.control.task:2",
+        document: document.summary,
+        task,
+        sourceMaterials: document.sourceMaterials,
+        decompositionEdges: document.decompositionEdges.filter(
+          edge => edge.parentId === id || edge.childId === id,
+        ),
+        dependencyEdges: document.dependencyEdges.filter(
+          edge => edge.prerequisiteId === id || edge.dependentId === id,
+        ),
+      };
     }
-    const indexPath = path.join(taskDirectory, "index.md");
-    const { root, document } = await this.readDocument(indexPath, taskDirectory);
-    const supportingDocuments: TaskDocument[] = [];
-    const seen = new Set<string>([await realpath(indexPath)]);
-    for (const link of allLinks(root)) {
-      const target = localTarget(link.target);
-      if (!target) continue;
-      let candidate = path.resolve(path.dirname(indexPath), target);
-      if (!isInside(taskDirectory, candidate)) continue;
-      const candidateStats = await stat(candidate).catch(() => undefined);
-      if (candidateStats?.isDirectory()) candidate = path.join(candidate, "index.md");
-      if (path.extname(candidate) !== ".md") {
-        throw new TaskRepositoryError("unsupported supporting document type");
-      }
-      const canonical = await realpath(candidate).catch(() => {
-        throw new TaskRepositoryError("supporting document does not exist");
-      });
-      if (seen.has(canonical)) continue;
-      if (!isInside(taskDirectory, canonical)) {
-        throw new TaskRepositoryError("supporting document escapes task directory");
-      }
-      if (supportingDocuments.length >= this.config.maxSupportingDocuments) {
-        throw new TaskRepositoryError("task has too many supporting documents");
-      }
-      seen.add(canonical);
-      supportingDocuments.push((await this.readDocument(canonical, taskDirectory)).document);
-    }
-    return {
-      schema: "projectkoios.control.task:1",
-      slug,
-      document,
-      supportingDocuments,
-    };
+    throw new TaskRepositoryError("task does not exist");
   }
 
-  private async canonicalTasksRoot(): Promise<string> {
+  private async loadDocuments(): Promise<LoadedDocument[]> {
     const repositoryRoot = await realpath(this.repositoryRoot);
-    const tasksRoot = await realpath(this.tasksRoot).catch(() => {
-      throw new TaskRepositoryError("docs/tasks does not exist");
-    });
-    if (!isInside(repositoryRoot, tasksRoot)) {
-      throw new TaskRepositoryError("docs/tasks escapes repository root");
+    const configurationPath = await this.containedFile(
+      repositoryRoot,
+      path.resolve(repositoryRoot, this.config.configurationPath),
+      "document-family configuration",
+    );
+    const configuration = JSON.parse(await readFile(configurationPath, "utf8")) as {
+      families?: DocumentFamilyConfig[];
+    };
+    const configurationSchemaPath = path.join(
+      path.dirname(configurationPath),
+      "schema",
+      "v0",
+      "schema.json",
+    );
+    const configurationSchema = JSON.parse(
+      await readFile(
+        await this.containedFile(repositoryRoot, configurationSchemaPath, "configuration schema"),
+        "utf8",
+      ),
+    ) as object;
+    const ajv = new Ajv2020({ allErrors: true, strict: false });
+    const validateConfiguration = ajv.compile(configurationSchema);
+    if (!validateConfiguration(configuration)) {
+      throw new TaskRepositoryError(validationMessage("document-family configuration", validateConfiguration));
     }
-    return tasksRoot;
+    const family = configuration.families?.find(candidate => candidate.name === "Tasks");
+    if (!family || family.document_type !== "tasks") {
+      throw new TaskRepositoryError("Tasks document family is not configured");
+    }
+
+    const sourceRoot = await realpath(path.join(repositoryRoot, family.source_root)).catch(() => {
+      throw new TaskRepositoryError("Tasks source root does not exist");
+    });
+    if (!isInside(repositoryRoot, sourceRoot)) throw new TaskRepositoryError("Tasks source root escapes repository");
+    const schemaPath = await this.containedFile(
+      repositoryRoot,
+      path.join(repositoryRoot, family.schema_path),
+      "Tasks schema",
+    );
+    const taskSchema = JSON.parse(await readFile(schemaPath, "utf8")) as object;
+    const validateTask = new Ajv2020({ allErrors: true, strict: false }).compile(taskSchema);
+    const sourcePaths = await this.jsonSources(sourceRoot, schemaPath);
+    const documents: LoadedDocument[] = [];
+    for (const sourcePath of sourcePaths) {
+      const metadata = await stat(sourcePath);
+      if (metadata.size > this.config.maxDocumentBytes) {
+        throw new TaskRepositoryError("task document exceeds byte limit");
+      }
+      const source = JSON.parse(await readFile(sourcePath, "utf8")) as RawTaskDocument;
+      if (!validateTask(source)) {
+        throw new TaskRepositoryError(validationMessage("task document", validateTask));
+      }
+      documents.push(await this.projectDocument(repositoryRoot, family, sourcePath, source));
+    }
+    return documents.sort((left, right) => left.summary.documentId.localeCompare(right.summary.documentId));
   }
 
-  private async readDocument(
-    requestedPath: string,
-    boundary: string,
-  ): Promise<{ root: Root; document: TaskDocument }> {
-    const canonicalBoundary = await realpath(boundary);
-    const canonical = await realpath(requestedPath).catch(() => {
-      throw new TaskRepositoryError("task document does not exist");
+  private async projectDocument(
+    repositoryRoot: string,
+    family: DocumentFamilyConfig,
+    sourcePath: string,
+    source: RawTaskDocument,
+  ): Promise<LoadedDocument> {
+    const sourceRelative = path.relative(repositoryRoot, sourcePath).split(path.sep).join("/");
+    const familyRelative = path.relative(path.join(repositoryRoot, family.source_root), sourcePath);
+    const outputPath = path
+      .join(family.output_root, familyRelative.replace(/\.json$/u, ".md"))
+      .split(path.sep)
+      .join("/");
+    const documentId = source.document_id;
+    const taskIds = source.tasks.map(task => task.task_id);
+    assertUnique(taskIds, "task IDs");
+    const taskById = new Map(source.tasks.map(task => [task.task_id, task]));
+    const sourceIds = source.source_materials.map(material => material.source_id);
+    assertUnique(sourceIds, "source IDs");
+    const sourceIdSet = new Set(sourceIds);
+
+    const sourceMaterials: TaskSourceMaterial[] = [];
+    for (const material of source.source_materials) {
+      const materialPath = await this.containedFile(
+        repositoryRoot,
+        path.join(repositoryRoot, material.repository_path),
+        "task source material",
+      );
+      const bytes = await readFile(materialPath);
+      if (bytes.length !== material.byte_count) throw new TaskRepositoryError("task source byte count does not match");
+      if (createHash("sha256").update(bytes).digest("hex") !== material.sha256) {
+        throw new TaskRepositoryError("task source digest does not match");
+      }
+      sourceMaterials.push({
+        sourceId: material.source_id,
+        role: material.role,
+        repositoryPath: material.repository_path,
+        sha256: material.sha256,
+        byteCount: material.byte_count,
+      });
+    }
+
+    const tasks: DevelopmentTask[] = source.tasks.map(task => {
+      for (const binding of task.source_bindings) {
+        if (!sourceIdSet.has(binding.source_id)) throw new TaskRepositoryError("task source binding is unresolved");
+      }
+      return {
+        id: qualified(documentId, task.task_id),
+        documentId,
+        taskId: task.task_id,
+        title: task.title,
+        objective: task.objective,
+        inputs: task.inputs,
+        outputs: task.outputs,
+        changes: task.changes,
+        acceptance: task.acceptance,
+        nonGoals: task.non_goals,
+        value: task.value,
+        estimatedSize: task.estimated_size,
+        sourceBindings: task.source_bindings.map(binding => ({
+          sourceId: binding.source_id,
+          sourceLabel: binding.source_label,
+        })),
+        sourcePath: sourceRelative,
+      };
     });
-    if (!isInside(canonicalBoundary, canonical)) {
-      throw new TaskRepositoryError("task document escapes its boundary");
+
+    const decompositionEdges: TaskDecompositionEdge[] = source.decomposition_edges.map(edge => {
+      if (!taskById.has(edge.parent_task_id) || !taskById.has(edge.child_task_id)) {
+        throw new TaskRepositoryError("decomposition edge endpoint is unresolved");
+      }
+      return {
+        documentId,
+        parentTaskId: edge.parent_task_id,
+        childTaskId: edge.child_task_id,
+        parentId: qualified(documentId, edge.parent_task_id),
+        childId: qualified(documentId, edge.child_task_id),
+        contribution: edge.contribution,
+      };
+    });
+    assertAcyclic(
+      taskIds,
+      decompositionEdges.map(edge => [edge.parentTaskId, edge.childTaskId]),
+      "task decomposition",
+    );
+    const childIds = new Set(decompositionEdges.map(edge => edge.childTaskId));
+    const roots = taskIds.filter(taskId => !childIds.has(taskId));
+    if (roots.length !== 1) throw new TaskRepositoryError("task decomposition must have one root");
+    const reachable = new Set<string>();
+    const pending = [roots[0]!];
+    while (pending.length > 0) {
+      const taskId = pending.pop()!;
+      if (reachable.has(taskId)) continue;
+      reachable.add(taskId);
+      pending.push(...decompositionEdges.filter(edge => edge.parentTaskId === taskId).map(edge => edge.childTaskId));
     }
+    if (reachable.size !== taskIds.length) throw new TaskRepositoryError("task decomposition has unreachable tasks");
+
+    const dependencyEdges: TaskDependencyEdge[] = source.dependency_edges.map(edge => {
+      const prerequisite = taskById.get(edge.prerequisite_task_id);
+      const dependent = taskById.get(edge.dependent_task_id);
+      if (!prerequisite || !dependent) throw new TaskRepositoryError("dependency edge endpoint is unresolved");
+      if (!prerequisite.outputs.includes(edge.prerequisite_output)) {
+        throw new TaskRepositoryError("dependency output is not declared by prerequisite");
+      }
+      if (!dependent.inputs.includes(edge.dependent_input)) {
+        throw new TaskRepositoryError("dependency input is not declared by dependent");
+      }
+      return {
+        documentId,
+        prerequisiteTaskId: edge.prerequisite_task_id,
+        prerequisiteId: qualified(documentId, edge.prerequisite_task_id),
+        prerequisiteOutput: edge.prerequisite_output,
+        dependentTaskId: edge.dependent_task_id,
+        dependentId: qualified(documentId, edge.dependent_task_id),
+        dependentInput: edge.dependent_input,
+        rationale: edge.rationale,
+      };
+    });
+    assertAcyclic(
+      taskIds,
+      dependencyEdges.map(edge => [edge.prerequisiteTaskId, edge.dependentTaskId]),
+      "task dependencies",
+    );
+
+    return {
+      summary: {
+        documentId,
+        documentVersion: source.document_version,
+        status: source.status,
+        title: source.title,
+        purpose: source.purpose,
+        sourcePath: sourceRelative,
+        outputPath,
+        taskCount: tasks.length,
+      },
+      sourceMaterials,
+      tasks,
+      decompositionEdges,
+      dependencyEdges,
+    };
+  }
+
+  private async jsonSources(sourceRoot: string, schemaPath: string): Promise<string[]> {
+    const sources: string[] = [];
+    const visit = async (directory: string): Promise<void> => {
+      for (const entry of await readdir(directory, { withFileTypes: true })) {
+        if (entry.name.startsWith(".")) continue;
+        if (entry.isSymbolicLink()) throw new TaskRepositoryError("task source tree contains a symbolic link");
+        const candidate = path.join(directory, entry.name);
+        if (entry.isDirectory()) await visit(candidate);
+        else if (entry.isFile() && entry.name.endsWith(".json") && path.resolve(candidate) !== path.resolve(schemaPath)) {
+          sources.push(candidate);
+          if (sources.length > this.config.maxDocuments) throw new TaskRepositoryError("task catalog exceeds document limit");
+        }
+      }
+    };
+    await visit(sourceRoot);
+    return sources.sort((left, right) => left.localeCompare(right));
+  }
+
+  private async containedFile(repositoryRoot: string, requestedPath: string, label: string): Promise<string> {
+    const requestedMetadata = await lstat(requestedPath).catch(() => {
+      throw new TaskRepositoryError(`${label} does not exist`);
+    });
+    if (requestedMetadata.isSymbolicLink()) throw new TaskRepositoryError(`${label} must not be a symbolic link`);
+    const canonical = await realpath(requestedPath);
+    if (!isInside(repositoryRoot, canonical)) throw new TaskRepositoryError(`${label} escapes repository`);
     const metadata = await stat(canonical);
-    if (!metadata.isFile()) throw new TaskRepositoryError("task document is not a file");
-    if (metadata.size > this.config.maxDocumentBytes) {
-      throw new TaskRepositoryError("task document exceeds byte limit");
-    }
-    const markdown = await readFile(canonical, "utf8");
-    const relative = path.relative(this.repositoryRoot, canonical).split(path.sep).join("/");
-    return parseMarkdown(relative, markdown);
+    if (!metadata.isFile()) throw new TaskRepositoryError(`${label} is not a file`);
+    return canonical;
   }
 }

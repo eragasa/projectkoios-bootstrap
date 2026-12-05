@@ -1,0 +1,93 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.bootstrap.architecture.document-authority",
+  "architecture_version": "0.1.0",
+  "status": "Accepted",
+  "title": "Bootstrap structured-document authority",
+  "sections": [
+    {
+      "title": "Current responsibility",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Bootstrap uses the Project Koios Architecture and Tasks document families for new structured records. Authoritative JSON lives beneath specs/json and deterministic Markdown mirrors it beneath docs. Generated Markdown is review output and must not be edited independently."
+        },
+        {
+          "type": "paragraph",
+          "text": "The single specs/json/document-families/configuration.json source owns family names, document types, source roots, output roots, and local schema paths. Rendering code consumes that configuration instead of embedding independently editable document locations."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Schema provenance",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The local document-family, Architecture, and Tasks schemas are exact mirrors of github.com/eragasa/projectkoios at Bootstrap's pinned Project Koios revision fa9711aad5a336e74fce038b497d5198e17e7d9e. Runtime rendering and validation are offline and use the configured local paths; no script installs or downloads schemas."
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Schema",
+            "Local path",
+            "SHA-256"
+          ],
+          "rows": [
+            [
+              "Document families",
+              "specs/json/document-families/schema/v0/schema.json",
+              "677810fc986581ee2b1f85f6c504d27da5fe3e3221b58a09479a4d14a05bab6d"
+            ],
+            [
+              "Architecture",
+              "specs/json/architecture/schema/v0/schema.json",
+              "c879a1e59833d55999dace0514a09c80981b68b871f38138ba3770cc35573545"
+            ],
+            [
+              "Tasks",
+              "specs/json/tasks/schema/v0/schema.json",
+              "88307415e0b14149c3caa7c9c7ca7e2d92f9cf4a45cd800199c8cc2ae90cb533"
+            ]
+          ]
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Rendering boundary",
+      "blocks": [
+        {
+          "type": "code",
+          "language": "text",
+          "source": "specs/json/document-families/configuration.json\n  -> configured Project Koios validator\n  -> semantic Architecture or Tasks document\n  -> configured Project Koios renderer\n  -> docs/architecture or docs/tasks Markdown\n  -/> runtime download\n  -/> task execution\n  -/> browser mutation"
+        },
+        {
+          "type": "paragraph",
+          "text": "scripts/render-documents is a thin repository wrapper. projectkoios.bootstrap.documents.rendering owns Bootstrap composition and delegates semantic validation and Markdown generation to the pinned Project Koios dependency."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Source and test mapping",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "`specs/json/document-families/configuration.json`",
+            "`specs/json/document-families/schema/v0/schema.json`",
+            "`specs/json/architecture/schema/v0/schema.json`",
+            "`specs/json/tasks/schema/v0/schema.json`",
+            "`python/src/projectkoios/bootstrap/documents/rendering.py`",
+            "`tools/render_documents.py`",
+            "`scripts/render-documents`",
+            "`python/tests/projectkoios/bootstrap/documents/test__BootstrapDocumentRenderingCommand.py`"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

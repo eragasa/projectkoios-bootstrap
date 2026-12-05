@@ -65,7 +65,16 @@ override it only with another `<repository>:<task>` name whose repository
 component matches the bootstrap root. Pane context cannot be added to an
 already-running Pi process.
 
-## Local OpenUI control console
+## Local Pi/OpenUI control console
+
+New Bootstrap task and architecture records use the configured Project Koios
+structured-document families. Authoritative JSON lives under `specs/json` and
+generated Markdown lives under `docs`. Check or regenerate it with:
+
+```bash
+./scripts/render-documents --family Tasks --all --check
+./scripts/render-documents --family Architecture --all --check
+```
 
 After installing the Bootstrap Python package and the reviewed TypeScript
 workspace dependencies, start the loopback console with:
@@ -74,8 +83,10 @@ workspace dependencies, start the loopback console with:
 projectkoios-bootstrap console start
 ```
 
-Open <http://127.0.0.1:4320/> and use **Open adaptive preview**, then **Generate
-preview**, to create the no-tool Pi/OpenUI view. Stop the exact managed process
+Open <http://127.0.0.1:4320/> to inspect authoritative task nodes, explicit
+dependencies, collaborators, current repository evidence, and coordination
+risks. Use **Open adaptive preview**, then **Generate preview**, to create the
+no-tool Pi/OpenUI view. Stop the exact managed process
 with:
 
 ```bash

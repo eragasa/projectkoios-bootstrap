@@ -63,9 +63,11 @@ product architecture or component implementation.
   from reviewed repository records, remain user initiated, and not become a
   persistent orchestration service or independent task authority.
 - Do not store transcripts, work queues, checkpoints, generated handoffs, or
-  live session state in the repository. The durable task registry is the
-  reviewed `docs/tasks` content across linked worktrees; task-context output is
-  a derived snapshot, not a second mutable active-task database.
+  live session state in the repository. Authoritative structured tasks live in
+  reviewed `specs/json/tasks`; matching `docs/tasks` Markdown is generated
+  review output. Task-context may identify the generated Markdown path, and its
+  output remains a derived snapshot rather than a second mutable active-task
+  database.
 - Keep product decisions and implementation in their owner repositories.
 - Keep stable generic Pi tooling in the operator's Pi installation or another
   explicitly accepted owner.

@@ -1,5 +1,6 @@
 import { createLibrary, defineComponent } from "@openuidev/react-lang";
 import { z } from "zod/v4";
+import { DependencyGraphView } from "./dependency-graph.js";
 
 const Metric = defineComponent({
   name: "Metric",
@@ -35,6 +36,30 @@ const TaskPanel = defineComponent({
   ),
 });
 
+const DependencyGraph = defineComponent({
+  name: "DependencyGraph",
+  description:
+    "A read-only directed task dependency graph. Links point from prerequisites to dependent tasks.",
+  props: z.object({
+    tasks: z.array(z.object({
+      id: z.string(),
+      title: z.string(),
+      documentStatus: z.string(),
+      value: z.string(),
+      downstreamImpact: z.number().int().nonnegative(),
+    })),
+    links: z.array(z.object({
+      prerequisiteId: z.string(),
+      dependentId: z.string(),
+    })),
+  }),
+  component: ({ props, bindSource }) => (
+    <section className="openui-dependency-graph" {...bindSource?.()}>
+      <DependencyGraphView tasks={props.tasks} links={props.links} />
+    </section>
+  ),
+});
+
 const TaskDashboard = defineComponent({
   name: "TaskDashboard",
   description:
@@ -44,6 +69,7 @@ const TaskDashboard = defineComponent({
     summary: z.string(),
     metrics: z.array(Metric.ref),
     panels: z.array(TaskPanel.ref),
+    dependencyGraph: z.union([DependencyGraph.ref, z.null()]),
   }),
   component: ({ props, renderNode, bindSource }) => (
     <main className="openui-dashboard" {...bindSource?.()}>
@@ -58,6 +84,7 @@ const TaskDashboard = defineComponent({
       <div className="openui-panels" {...bindSource?.("panels")}>
         {renderNode(props.panels)}
       </div>
+      {props.dependencyGraph && renderNode(props.dependencyGraph)}
     </main>
   ),
 });
@@ -65,7 +92,7 @@ const TaskDashboard = defineComponent({
 export const controlConsoleLibrary = createLibrary({
   id: "projectkoios-control-console-read-only-v1",
   root: "TaskDashboard",
-  components: [Metric, TaskPanel, TaskDashboard],
+  components: [Metric, TaskPanel, DependencyGraph, TaskDashboard],
 });
 
 export const controlConsoleOpenUISystemPrompt = controlConsoleLibrary.prompt({
@@ -73,7 +100,7 @@ export const controlConsoleOpenUISystemPrompt = controlConsoleLibrary.prompt({
     "You render a factual, read-only Project Koios task dashboard from the supplied JSON snapshot. " +
     "Return raw OpenUI Lang only. Never invent tasks, completion state, owners, dates, links, or evidence.",
   additionalRules: [
-    "Use only TaskDashboard, Metric, and TaskPanel.",
+    "Use only TaskDashboard, Metric, TaskPanel, and DependencyGraph.",
     "Represent checked and unchecked task items exactly as supplied.",
     "Do not emit Query, Mutation, actions, URLs, markdown, code fences, or prose outside OpenUI Lang.",
     "Keep every item concise and preserve the source document's meaning.",
@@ -83,6 +110,6 @@ export const controlConsoleOpenUISystemPrompt = controlConsoleLibrary.prompt({
   bindings: false,
   builtinFunctions: false,
   examples: [
-    'root = TaskDashboard("Build the console", "Read-only project view", [m1], [p1])\nm1 = Metric("Open items", "3")\np1 = TaskPanel("Next work", "Current decomposition", ["[ ] Parse tasks", "[x] Document boundary"])',
+    'root = TaskDashboard("Build the console", "Read-only project view", [m1], [p1], null)\nm1 = Metric("Open items", "3")\np1 = TaskPanel("Next work", "Current decomposition", ["[ ] Parse tasks", "[x] Document boundary"])',
   ],
 });

@@ -12,10 +12,10 @@ const ConfigSchema = z.object({
     developmentPort: z.number().int().min(1).max(65_535),
     buildDirectory: z.string().min(1),
   }),
-  tasks: z.object({
-    slugPattern: z.string().min(1),
+  documents: z.object({
+    configurationPath: z.string().min(1),
     maxDocumentBytes: z.number().int().positive(),
-    maxSupportingDocuments: z.number().int().positive(),
+    maxDocuments: z.number().int().positive(),
   }),
   openui: z.object({
     maxResponseCharacters: z.number().int().positive(),
