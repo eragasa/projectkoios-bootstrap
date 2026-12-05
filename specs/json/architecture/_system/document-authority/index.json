@@ -2,7 +2,7 @@
   "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
   "schema_version": 1,
   "architecture_id": "projectkoios.bootstrap.architecture.document-authority",
-  "architecture_version": "0.1.0",
+  "architecture_version": "0.1.1",
   "status": "Accepted",
   "title": "Bootstrap structured-document authority",
   "sections": [
@@ -25,7 +25,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The local document-family, Architecture, and Tasks schemas are exact mirrors of github.com/eragasa/projectkoios at Bootstrap's pinned Project Koios revision b29ca6eeaa71c2678a3eafdf644f7b5886643497. Runtime rendering and validation are offline and use the configured local paths; no script installs or downloads schemas."
+          "text": "The local document-family, Architecture, and Tasks schemas are exact mirrors of github.com/eragasa/projectkoios at Bootstrap's pinned Project Koios revision b551c9101b803e35e9a2c88c77362bc6e2b1e896. Runtime rendering and validation are offline and use the configured local paths; no script installs or downloads schemas."
         },
         {
           "type": "table",
