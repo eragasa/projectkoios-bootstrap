@@ -13,14 +13,13 @@ completed work has no remaining implementation priority.
 
 | Task or collection | Status | Current priority |
 | --- | --- | --- |
-| [Refresh candidate lifecycle labels](refresh-candidate-lifecycle-labels/) | Ready | Next |
+| [Refresh candidate lifecycle labels](refresh-candidate-lifecycle-labels/) | Complete | None |
 | [Coordination tasks](coordination/) | Mixed: complete, blocked, and deferred | No current action |
 | [Build the local read-only Pi/OpenUI control console](control-console/) | Complete | None |
 
 ## Next Bootstrap priority
 
-- [ ] **Ask:** [Refresh candidate lifecycle labels](refresh-candidate-lifecycle-labels/)
-  using existing repeated-use and validation evidence.
+There is currently no selected `Next` Bootstrap task.
 
 ## Task collections
 
@@ -35,5 +34,5 @@ completed work has no remaining implementation priority.
 
 ## Governance
 
-- [ ] **Ask:** [Refresh candidate lifecycle labels](refresh-candidate-lifecycle-labels/)
+- [x] **Ask:** [Refresh candidate lifecycle labels](refresh-candidate-lifecycle-labels/)
   using existing repeated-use and validation evidence.

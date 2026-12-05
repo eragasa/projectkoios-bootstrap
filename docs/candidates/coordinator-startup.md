@@ -2,8 +2,16 @@
 
 ## Lifecycle
 
-**Candidate.** This is the first bounded Project Koios use. It does not yet
-establish independent recurrence or justify extraction as generic Pi tooling.
+**Repeated.** The initial bounded startup was followed by independent
+coordinator work that added the shared [Herdr version
+preflight](../tasks/coordination/herdr-version-preflight/),
+[shortened the startup
+prompt](../tasks/coordination/shorten-coordinator-startup-prompt/), and
+refactored startup behind `HerdrCoordinator` without changing the launch
+boundary. The tracked `test__HerdrCoordinator__*` suites repeatedly exercise
+planning, fail-closed preflight, exact invocation, and process replacement.
+This evidence supports repeated Project Koios use, but not extraction as generic
+Pi tooling or a claim that live Herdr attachment and recovery are validated.
 
 ## Purpose and contract
 

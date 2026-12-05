@@ -2,9 +2,18 @@
 
 ## Lifecycle
 
-**Candidate.** This is the first bounded Project Koios use. It remains local to
-this bootstrap harness until independent reuse establishes a stable generic
-contract.
+**Repeated.** Subsequent bounded work independently exercised the same named
+session mechanics through [exact duplicate
+rejection](../tasks/coordination/prevent-duplicate-session-names/),
+[deterministic dry-run
+planning](../tasks/coordination/repository-session-dry-run/), and
+[consolidation behind one
+implementation](../tasks/coordination/deduplicate-repository-session-launcher/).
+Tracked `test__RepositorySessionLauncher__*` and coordination-guard tests cover
+the normal, duplicate, malformed-evidence, and partial-failure paths. This
+evidence supports repeated Project Koios use, while the tab-creation race and
+the need for separate live Pi and pi-intercom registration evidence keep the
+candidate below `Validated` and local to this bootstrap harness.
 
 ## Purpose
 
