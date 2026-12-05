@@ -11,13 +11,13 @@ until pi-intercom provides an accepted public lifecycle event. See
 
 ## Priority
 
-**Next coordination-reliability capability after its upstream observability
-blocker is resolved.** Multi-repository work depends on remote Pi sessions, and
-transport delivery does not prove that a remote session read, answered, or
-completed an assignment. The repository-session dry-run prerequisite is
-complete. Response tracking still outranks lower-impact prompt optimization or
-lifecycle-documentation work, but Bootstrap must not implement it by polling
-unversioned pi-intercom records or duplicating package internals.
+**Deferred and blocked; no current action.** Multi-repository work still needs
+to distinguish transport delivery from an exact response, but the required
+public pi-intercom lifecycle evidence is unavailable. The operator explicitly
+deprioritized opening an upstream issue and local implementation. Reconsider
+this task only through explicit operator reprioritization; Bootstrap must not
+poll unversioned pi-intercom records, duplicate package internals, or treat the
+passage of time as a trigger.
 
 ## Outcome
 

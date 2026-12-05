@@ -6,8 +6,8 @@ to implement, commit, or push it.
 
 ## Next Bootstrap priority
 
-- [ ] **Ask:** [Track response-required remote sessions](track-remote-session-responses/)
-  so delivery is not mistaken for a reply or completed work.
+- [ ] **Ask:** [Refresh candidate lifecycle labels](refresh-candidate-lifecycle-labels/)
+  using existing repeated-use and validation evidence.
 
 ## Coordination harness
 
@@ -26,7 +26,11 @@ to implement, commit, or push it.
   before next-task claims, missing-task claims, duplicate-task creation, or
   owner rerouting.
 - [ ] **Ask:** [Track response-required remote sessions](track-remote-session-responses/)
-  so delivery is not mistaken for a reply or completed work.
+  so delivery is not mistaken for a reply or completed work. This task is
+  blocked and currently deprioritized.
+- [ ] **Ask:** [Harden the coordination guard for linked worktrees](harden-linked-worktree-coordination-guard/)
+  while retaining one-recipient request scope. This task is deferred and has no
+  current action.
 - [x] **Ask:** [Shorten the coordinator startup prompt](shorten-coordinator-startup-prompt/)
   and leave durable policy in `AGENTS.md` and the repository map.
 - [ ] **Ask:** [Refresh candidate lifecycle labels](refresh-candidate-lifecycle-labels/)
