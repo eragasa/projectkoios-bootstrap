@@ -69,7 +69,7 @@ const TaskDashboard = defineComponent({
     summary: z.string(),
     metrics: z.array(Metric.ref),
     panels: z.array(TaskPanel.ref),
-    dependencyGraph: z.union([DependencyGraph.ref, z.null()]),
+    dependencyGraph: z.optional(DependencyGraph.ref),
   }),
   component: ({ props, renderNode, bindSource }) => (
     <main className="openui-dashboard" {...bindSource?.()}>
@@ -104,12 +104,13 @@ export const controlConsoleOpenUISystemPrompt = controlConsoleLibrary.prompt({
     "Represent checked and unchecked task items exactly as supplied.",
     "Do not emit Query, Mutation, actions, URLs, markdown, code fences, or prose outside OpenUI Lang.",
     "Keep every item concise and preserve the source document's meaning.",
+    "Omit the optional TaskDashboard dependencyGraph argument when the snapshot does not provide enough task data for a complete graph; never pass null.",
     "Write the TaskDashboard root statement first so streaming can render progressively.",
   ],
   toolCalls: false,
   bindings: false,
   builtinFunctions: false,
   examples: [
-    'root = TaskDashboard("Build the console", "Read-only project view", [m1], [p1], null)\nm1 = Metric("Open items", "3")\np1 = TaskPanel("Next work", "Current decomposition", ["[ ] Parse tasks", "[x] Document boundary"])',
+    'root = TaskDashboard("Build the console", "Read-only project view", [m1], [p1])\nm1 = Metric("Open items", "3")\np1 = TaskPanel("Next work", "Current decomposition", ["[ ] Parse tasks", "[x] Document boundary"])',
   ],
 });
