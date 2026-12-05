@@ -142,13 +142,67 @@ describe("TaskRepository", () => {
     delete source.purpose;
     await writeFile(sourcePath, JSON.stringify(source));
     const repository = new TaskRepository(root, config);
-    await expect(repository.loadProject()).rejects.toThrow("task document is invalid");
+    await expect(repository.loadProject()).rejects.toThrow(
+      "task source does not conform to the task schema",
+    );
   });
 
   it("rejects source-material digest mismatches", async () => {
     const root = await fixture();
     await writeFile(path.join(root, "requirement.txt"), "Changed.\n");
-    await expect(new TaskRepository(root, config).loadProject()).rejects.toThrow("task source byte count does not match");
+    await expect(new TaskRepository(root, config).loadProject()).rejects.toThrow(
+      "task source byte_count does not match source",
+    );
+  });
+
+  it("delegates unary decomposition rejection to the owner task domain", async () => {
+    const root = await fixture();
+    const sourcePath = path.join(root, "specs/json/tasks/example.json");
+    const source = JSON.parse(await readFile(sourcePath, "utf8")) as {
+      decomposition_edges: Array<{ parent_task_id: string }>;
+    };
+    const secondEdge = source.decomposition_edges[1];
+    if (!secondEdge) throw new Error("fixture requires a second decomposition edge");
+    secondEdge.parent_task_id = "produce-output";
+    await writeFile(sourcePath, JSON.stringify(source));
+
+    await expect(new TaskRepository(root, config).loadProject()).rejects.toThrow(
+      "each decomposed task must have at least two children",
+    );
+  });
+
+  it("delegates duplicate endpoint rejection to the owner task domain", async () => {
+    const root = await fixture();
+    const sourcePath = path.join(root, "specs/json/tasks/example.json");
+    const source = JSON.parse(await readFile(sourcePath, "utf8")) as {
+      decomposition_edges: Record<string, unknown>[];
+    };
+    source.decomposition_edges.push({
+      ...source.decomposition_edges[0],
+      contribution: "Duplicate endpoints with changed prose.",
+    });
+    await writeFile(sourcePath, JSON.stringify(source));
+
+    await expect(new TaskRepository(root, config).loadProject()).rejects.toThrow(
+      "decomposition endpoint pairs must be unique",
+    );
+  });
+
+  it("delegates duplicate JSON member rejection to the owner validator", async () => {
+    const root = await fixture();
+    const sourcePath = path.join(root, "specs/json/tasks/example.json");
+    const source = await readFile(sourcePath, "utf8");
+    await writeFile(
+      sourcePath,
+      source.replace(
+        '"purpose":"Exercise deterministic task projection."',
+        '"purpose":"Exercise deterministic task projection.","purpose":"Duplicate."',
+      ),
+    );
+
+    await expect(new TaskRepository(root, config).loadProject()).rejects.toThrow(
+      "duplicate JSON member: purpose",
+    );
   });
 
   it("rejects symbolic links in the authoritative task tree", async () => {

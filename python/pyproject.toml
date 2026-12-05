@@ -9,7 +9,7 @@ authors = [
     { name = "Eugene Ragasa", email = "eugene@projectkoios.com" },
 ]
 dependencies = [
-    "projectkoios @ git+https://github.com/eragasa/projectkoios.git@fa9711aad5a336e74fce038b497d5198e17e7d9e",
+    "projectkoios @ git+https://github.com/eragasa/projectkoios.git@b29ca6eeaa71c2678a3eafdf644f7b5886643497",
 ]
 
 [project.scripts]

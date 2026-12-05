@@ -25,7 +25,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The local document-family, Architecture, and Tasks schemas are exact mirrors of github.com/eragasa/projectkoios at Bootstrap's pinned Project Koios revision fa9711aad5a336e74fce038b497d5198e17e7d9e. Runtime rendering and validation are offline and use the configured local paths; no script installs or downloads schemas."
+          "text": "The local document-family, Architecture, and Tasks schemas are exact mirrors of github.com/eragasa/projectkoios at Bootstrap's pinned Project Koios revision b29ca6eeaa71c2678a3eafdf644f7b5886643497. Runtime rendering and validation are offline and use the configured local paths; no script installs or downloads schemas."
         },
         {
           "type": "table",
@@ -48,7 +48,7 @@
             [
               "Tasks",
               "specs/json/tasks/schema/v0/schema.json",
-              "88307415e0b14149c3caa7c9c7ca7e2d92f9cf4a45cd800199c8cc2ae90cb533"
+              "395241e4dcf85f8d8fe1329d38046dddc8c1710991832f1a2f39652e1bf3c2a8"
             ]
           ]
         }

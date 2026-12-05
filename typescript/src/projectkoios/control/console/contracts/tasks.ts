@@ -5,7 +5,7 @@ export const TaskSourceMaterialSchema = Type.Object({
   role: Type.Literal("requirements_source"),
   repositoryPath: Type.String(),
   sha256: Type.String(),
-  byteCount: Type.Integer({ minimum: 0 }),
+  byteCount: Type.Integer({ minimum: 0, maximum: 9_007_199_254_740_991 }),
 });
 
 export const TaskSourceBindingSchema = Type.Object({

@@ -25,7 +25,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "typescript/apps/control/console/control-console.config.json owns application runtime settings and points to the single repository document-family configuration. specs/json/document-families/configuration.json owns Architecture and Tasks source roots, output roots, document types, and local schema paths."
+          "text": "typescript/apps/control/console/control-console.config.json owns application runtime settings and points to the single repository document-family configuration. specs/json/document-families/configuration.json owns Architecture and Tasks source roots, output roots, document types, and local schema paths. The TypeScript root pins @projectkoios/tasks to one exact Project Koios commit and sets allow-git=root so npm may fetch only root-declared Git dependencies."
         },
         {
           "type": "bullet_list",
@@ -33,7 +33,8 @@
             "The server host is the literal IPv4 loopback address 127.0.0.1.",
             "Document count and byte limits bound task projection.",
             "OpenUI response size and retry limits remain application configuration.",
-            "No runtime path installs dependencies or downloads schemas."
+            "No runtime path installs dependencies or downloads schemas.",
+            "The pinned task-domain package contains committed deterministic JavaScript and declarations and requires no dependency lifecycle build script."
           ]
         }
       ],
@@ -44,11 +45,11 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "TaskRepository reads the configured document-family source, validates it and each authoritative task document against the configured exact Project Koios schemas with Ajv draft 2020-12, verifies source-material byte counts and SHA-256 digests, and enforces repository containment, symlink rejection, and configured limits."
+          "text": "TaskRepository reads the configured document-family source, discovers bounded contained task sources, and delegates strict JSON, schema, semantic graph, source-material byte-count, SHA-256, and containment validation to the pinned @projectkoios/tasks TasksDocumentValidator."
         },
         {
           "type": "paragraph",
-          "text": "The repository projects document-scoped task identities, decomposition assertions, and direct output-to-input dependency assertions. It validates one rooted decomposition, resolved source bindings, declared dependency outputs and inputs, and acyclic decomposition and dependency graphs. Array order is not treated as priority or execution order."
+          "text": "After owner validation, the repository projects document-scoped task identities, document summaries, decomposition assertions, and direct output-to-input dependency assertions into console transport records. It retains configured document count and byte limits plus application-specific qualified identifiers and dependency analysis; it does not reimplement owner task invariants. Array order is not treated as priority or execution order."
         }
       ],
       "sections": []
@@ -101,6 +102,9 @@
         {
           "type": "bullet_list",
           "items": [
+            "`typescript/.npmrc`",
+            "`typescript/package.json`",
+            "`typescript/package-lock.json`",
             "`typescript/src/projectkoios/control/console/contracts/`",
             "`typescript/src/projectkoios/control/console/tasks/repository.ts`",
             "`typescript/src/projectkoios/control/console/tasks/dependencies.ts`",

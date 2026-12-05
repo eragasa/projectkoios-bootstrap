@@ -9,7 +9,8 @@ the code they configure.
 | Scope | Location | Responsibility |
 | --- | --- | --- |
 | Python library | `python/pyproject.toml` | Package metadata, Python source discovery, Pytest, Ruff, and Mypy settings. |
-| Shared TypeScript library | `typescript/package.json` | `@projectkoios/core` package metadata, exports, reusable-library dependencies and scripts, and app workspaces. |
+| Shared TypeScript library | `typescript/package.json` | `@projectkoios/core` package metadata, exports, exact dependencies, scripts, and app workspaces. |
+| TypeScript Git dependency policy | `typescript/.npmrc` | Permit only Git dependencies declared by the root TypeScript package. |
 | Shared TypeScript compiler | `typescript/tsconfig.base.json` | Compiler rules shared by the library and applications. |
 | Shared TypeScript library check | `typescript/tsconfig.json` | Reusable `typescript/src/projectkoios/` source and test checking. |
 | Shared TypeScript library build | `typescript/tsconfig.build.json` | Declaration and JavaScript output under `typescript/dist/library/`. |
@@ -49,7 +50,7 @@ python/.venv/bin/python -m mypy --config-file python/pyproject.toml \
 
 `python/pyproject.toml` pins the shared Project Koios repository and
 serialization foundations to immutable commit
-`fa9711aad5a336e74fce038b497d5198e17e7d9e`. Installation fetches that exact
+`b29ca6eeaa71c2678a3eafdf644f7b5886643497`. Installation fetches that exact
 revision and its declared dependencies; Bootstrap does not copy those generic
 modules.
 
@@ -80,7 +81,11 @@ npm audit --audit-level=high
 ```
 
 The reusable library lives under `typescript/src/projectkoios/`; app-specific
-composition lives under `typescript/apps/`.
+composition lives under `typescript/apps/`. `typescript/.npmrc` sets
+`allow-git=root`, so npm may fetch only Git dependencies declared by the root
+TypeScript package. The root package pins `@projectkoios/tasks` to the exact
+Project Koios commit above. That dependency ships committed deterministic
+JavaScript and declarations and runs no dependency lifecycle build script.
 
 ## Control console
 

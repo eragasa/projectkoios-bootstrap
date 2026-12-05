@@ -9,7 +9,7 @@
 - Architecture ID: `projectkoios.bootstrap.architecture.document-authority`
 - Architecture version: `0.1.0`
 - Status: **Accepted**
-- Source SHA-256: `c9899342bdf151a579033c68d007bbdc5e0993a950db255c3b5fb58033d2bb85`
+- Source SHA-256: `a2d1facabeb0b1dc4cc0c5136f6c86bc4a2344eb20de7c52fa73aee7cd517c4a`
 
 ## Current responsibility
 
@@ -19,13 +19,13 @@ The single specs/json/document-families/configuration.json source owns family na
 
 ## Schema provenance
 
-The local document-family, Architecture, and Tasks schemas are exact mirrors of github.com/eragasa/projectkoios at Bootstrap's pinned Project Koios revision fa9711aad5a336e74fce038b497d5198e17e7d9e. Runtime rendering and validation are offline and use the configured local paths; no script installs or downloads schemas.
+The local document-family, Architecture, and Tasks schemas are exact mirrors of github.com/eragasa/projectkoios at Bootstrap's pinned Project Koios revision b29ca6eeaa71c2678a3eafdf644f7b5886643497. Runtime rendering and validation are offline and use the configured local paths; no script installs or downloads schemas.
 
 | Schema | Local path | SHA-256 |
 | --- | --- | --- |
 | Document families | specs/json/document-families/schema/v0/schema.json | 677810fc986581ee2b1f85f6c504d27da5fe3e3221b58a09479a4d14a05bab6d |
 | Architecture | specs/json/architecture/schema/v0/schema.json | c879a1e59833d55999dace0514a09c80981b68b871f38138ba3770cc35573545 |
-| Tasks | specs/json/tasks/schema/v0/schema.json | 88307415e0b14149c3caa7c9c7ca7e2d92f9cf4a45cd800199c8cc2ae90cb533 |
+| Tasks | specs/json/tasks/schema/v0/schema.json | 395241e4dcf85f8d8fe1329d38046dddc8c1710991832f1a2f39652e1bf3c2a8 |
 
 ## Rendering boundary
 

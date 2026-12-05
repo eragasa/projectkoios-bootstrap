@@ -9,7 +9,7 @@
 - Architecture ID: `projectkoios.bootstrap.architecture.typescript.control-console`
 - Architecture version: `0.2.0`
 - Status: **Accepted**
-- Source SHA-256: `9c69d4e3f1a02942d9fde8f1aca24d350bc6cb9c4ba408ece13b0dd3a2121025`
+- Source SHA-256: `05eb085827336b422c35359ef72afb4096d2a68a3a442ec72fc7b9beb8934abf`
 
 ## Current responsibility
 
@@ -19,18 +19,19 @@ The console does not own task authority, session persistence, transcripts, provi
 
 ## Configuration
 
-typescript/apps/control/console/control-console.config.json owns application runtime settings and points to the single repository document-family configuration. specs/json/document-families/configuration.json owns Architecture and Tasks source roots, output roots, document types, and local schema paths.
+typescript/apps/control/console/control-console.config.json owns application runtime settings and points to the single repository document-family configuration. specs/json/document-families/configuration.json owns Architecture and Tasks source roots, output roots, document types, and local schema paths. The TypeScript root pins @projectkoios/tasks to one exact Project Koios commit and sets allow-git=root so npm may fetch only root-declared Git dependencies.
 
 - The server host is the literal IPv4 loopback address 127.0.0.1.
 - Document count and byte limits bound task projection.
 - OpenUI response size and retry limits remain application configuration.
 - No runtime path installs dependencies or downloads schemas.
+- The pinned task-domain package contains committed deterministic JavaScript and declarations and requires no dependency lifecycle build script.
 
 ## Task projection
 
-TaskRepository reads the configured document-family source, validates it and each authoritative task document against the configured exact Project Koios schemas with Ajv draft 2020-12, verifies source-material byte counts and SHA-256 digests, and enforces repository containment, symlink rejection, and configured limits.
+TaskRepository reads the configured document-family source, discovers bounded contained task sources, and delegates strict JSON, schema, semantic graph, source-material byte-count, SHA-256, and containment validation to the pinned @projectkoios/tasks TasksDocumentValidator.
 
-The repository projects document-scoped task identities, decomposition assertions, and direct output-to-input dependency assertions. It validates one rooted decomposition, resolved source bindings, declared dependency outputs and inputs, and acyclic decomposition and dependency graphs. Array order is not treated as priority or execution order.
+After owner validation, the repository projects document-scoped task identities, document summaries, decomposition assertions, and direct output-to-input dependency assertions into console transport records. It retains configured document count and byte limits plus application-specific qualified identifiers and dependency analysis; it does not reimplement owner task invariants. Array order is not treated as priority or execution order.
 
 ## Collaboration evidence
 
@@ -52,6 +53,9 @@ The restricted OpenUI library may render the controlled dependency graph compone
 
 ## Source and test mapping
 
+- `typescript/.npmrc`
+- `typescript/package.json`
+- `typescript/package-lock.json`
 - `typescript/src/projectkoios/control/console/contracts/`
 - `typescript/src/projectkoios/control/console/tasks/repository.ts`
 - `typescript/src/projectkoios/control/console/tasks/dependencies.ts`
