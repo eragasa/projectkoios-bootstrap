@@ -7,7 +7,7 @@ Coding Agent `1.8.0` and pi-intercom `0.19.0` public contracts do not expose a
 blocking ask's message identity and matching successful reply edge atomically,
 or terminal receipt and cancellation transitions. Production tracking stops
 until pi-intercom provides an accepted public lifecycle event. See
-[`docs/candidates/remote-session-response-contract.md`](../../candidates/remote-session-response-contract.md).
+[`docs/candidates/remote-session-response-contract.md`](../../../candidates/remote-session-response-contract.md).
 
 ## Priority
 

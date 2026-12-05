@@ -1,5 +1,14 @@
 # Refresh candidate lifecycle labels
 
+## Status
+
+Ready. No implementation has started.
+
+## Priority
+
+Next Bootstrap priority. This ranking does not authorize documentation changes,
+commit, or push.
+
 ## Ask
 
 Review the coordinator startup, named repository-session, Herdr continuity, and
