@@ -82,6 +82,20 @@ has no OAuth or account subsystem. Sessions, event subscriptions, response
 buffers, and preview identities are disposable in-memory runtime values and are
 lost at shutdown. Prompt and response bodies are not logged or committed.
 
+An installed Bootstrap environment exposes:
+
+```bash
+projectkoios-bootstrap console start
+projectkoios-bootstrap console stop
+```
+
+Start builds the current TypeScript workspace, launches the direct Node server,
+and returns only after the project endpoint is healthy. Stop validates the PID
+against an unpredictable process token before sending `SIGTERM`. The controller
+stores only disposable process identity and one per-run server log under the
+operating-system temporary directory; it creates no service, autostart entry,
+runtime database, or repository state.
+
 ## Source architecture
 
 - [TypeScript control console](../../src/typescript/projectkoios/control/console/)

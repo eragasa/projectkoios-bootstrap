@@ -49,8 +49,9 @@ python/.venv/bin/python -m mypy --config-file python/pyproject.toml \
 
 `python/pyproject.toml` pins the shared Project Koios repository and
 serialization foundations to immutable commit
-`48353c3015fa19d3e4f4c3175fd51b318d0f34c7`. Installation fetches that exact
-revision; Bootstrap does not copy those generic modules.
+`fa9711aad5a336e74fce038b497d5198e17e7d9e`. Installation fetches that exact
+revision and its declared dependencies; Bootstrap does not copy those generic
+modules.
 
 Every repository command delegates to `scripts/lib/run-python-module`. The
 launcher adds `python/src` to `PYTHONPATH` and executes
@@ -122,6 +123,25 @@ All relative paths resolve from the runtime configuration file.
 - `openui.maxResponseCharacters` bounds accumulated generated OpenUI text.
 - `openui.maxRetries` controls the Pi SDK retry setting for one disposable
   generation session.
+
+After installing the Bootstrap Python package, build and start the local
+production console with:
+
+```bash
+projectkoios-bootstrap console start
+```
+
+The command returns after `http://127.0.0.1:4320/api/project` reports the typed
+project snapshot. It writes only disposable process identity and a per-run log
+under the operating-system temporary directory. Stop the exact token-verified
+process with:
+
+```bash
+projectkoios-bootstrap console stop
+```
+
+Neither command installs dependencies, configures autostart, creates a system
+service, or persists task and OpenUI state.
 
 Start development from the app root:
 

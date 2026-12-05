@@ -13,6 +13,7 @@ dependencies = [
 ]
 
 [project.scripts]
+projectkoios-bootstrap = "projectkoios.bootstrap.console.runtime:main"
 projectkoios-open-repository-session = "projectkoios.bootstrap.coordination.repository.session:main"
 projectkoios-task-context = "projectkoios.bootstrap.harness.task_context:main"
 

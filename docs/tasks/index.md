@@ -16,6 +16,7 @@ completed work has no remaining implementation priority.
 | [Refresh candidate lifecycle labels](refresh-candidate-lifecycle-labels/) | Complete | None |
 | [Coordination tasks](coordination/) | Mixed: complete, blocked, and deferred | No current action |
 | [Build the local read-only Pi/OpenUI control console](control-console/) | Complete | None |
+| [Add control-console start and stop commands](control-console-runtime/) | Complete | None |
 
 ## Next Bootstrap priority
 
@@ -31,6 +32,8 @@ There is currently no selected `Next` Bootstrap task.
 
 - [x] **Ask:** [Build the local read-only Pi/OpenUI control console](control-console/)
   as a self-hosting project and task dashboard.
+- [x] **Ask:** [Add control-console start and stop commands](control-console-runtime/)
+  for bounded local process management.
 
 ## Governance
 

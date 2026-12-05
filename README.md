@@ -65,6 +65,27 @@ override it only with another `<repository>:<task>` name whose repository
 component matches the bootstrap root. Pane context cannot be added to an
 already-running Pi process.
 
+## Local OpenUI control console
+
+After installing the Bootstrap Python package and the reviewed TypeScript
+workspace dependencies, start the loopback console with:
+
+```bash
+projectkoios-bootstrap console start
+```
+
+Open <http://127.0.0.1:4320/> and use **Open adaptive preview**, then **Generate
+preview**, to create the no-tool Pi/OpenUI view. Stop the exact managed process
+with:
+
+```bash
+projectkoios-bootstrap console stop
+```
+
+The commands build from tracked source, install nothing, create no autostart or
+system service, and retain only disposable PID identity and a per-run log beneath
+the operating-system temporary directory.
+
 ## Operating model
 
 1. Read the [repository map](maps/repositories.md).
@@ -171,10 +192,11 @@ against exact Git evidence, creates a deterministic external tar bundle, and
 recovers it into a new identity-checked directory. Source-specific selection,
 licensing decisions, uploads, and storage management remain outside that tool.
 
-The tracked harness candidates target Python 3.14 and have no runtime package
-dependencies. Pytest, Ruff, and Mypy are optional development dependencies
-declared in `python/pyproject.toml`; installing them is an explicit local environment
-operation, not part of intake analysis. Run the complete test suite with:
+The tracked harness candidates target Python 3.14. Shared Project Koios
+foundations and their declared dependencies are pinned in
+`python/pyproject.toml`; Pytest, Ruff, and Mypy are optional development
+dependencies. Installing them is an explicit local environment operation, not
+part of intake analysis. Run the complete test suite with:
 
 ```bash
 python3.14 -m pytest -q -c python/pyproject.toml python/tests

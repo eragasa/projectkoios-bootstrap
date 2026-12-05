@@ -74,7 +74,9 @@ violations raise `TaskRepositoryError`; they never trigger model fallback.
 ## HTTP and event server
 
 `typescript/apps/control/console/src/server/main.ts` creates the Fastify
-foreground server. It exposes:
+server. Development runs it in the foreground; the bounded Python process
+controller may launch the built production module in a detached process session
+until the matching stop command terminates it. It exposes:
 
 - `GET /api/project`;
 - `GET /api/tasks/:slug`; and

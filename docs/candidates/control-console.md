@@ -38,9 +38,13 @@ contract outside this bounded implementation.
 
 ## Runtime boundary
 
-The application runs as an operator-started foreground development process and
-binds only to loopback. It has no OAuth, account, remote-access, daemon,
-autostart, installer, or deployment boundary in the candidate stage.
+The application runs as an operator-started local process and binds only to
+loopback. Development remains foreground. The installed
+`projectkoios-bootstrap console start` command may detach the built production
+server until the matching `console stop` command validates and terminates it.
+This is bounded process control, not autostart, an installer, a system service,
+or a persistent orchestration daemon. The candidate has no OAuth, account,
+remote-access, or deployment boundary.
 
 The first slice keeps these values only in process memory:
 
@@ -50,10 +54,14 @@ The first slice keeps these values only in process memory:
 - short-lived preview identities; and
 - parser caches, if later justified and explicitly bounded.
 
-Shutdown disposes sessions and loses those values. The application does not
-persist transcripts, browser task state, previews, queues, checkpoints, or a
-runtime database. Logs must omit prompt bodies, response bodies, provider
-credentials, and raw task-document content.
+Shutdown disposes sessions and loses those values. The process controller
+writes only a disposable PID identity, unpredictable command-line token, and
+bounded server log beneath the operating-system temporary directory. It uses
+the token to reject PID reuse and removes the state on a normal stop or when a
+later start observes a stale PID. The application does not persist transcripts,
+browser task state, previews, queues, checkpoints, or a runtime database. Logs
+must omit prompt bodies, response bodies, provider credentials, and raw
+task-document content.
 
 ## Task document projection
 
