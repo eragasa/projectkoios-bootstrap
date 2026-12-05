@@ -165,7 +165,7 @@ export class TaskRepository {
         schemaPath,
         sourcePath,
       );
-      documents.push(this.projectDocument(repositoryRoot, family, sourcePath, document));
+      documents.push(this.mapDocument(repositoryRoot, family, sourcePath, document));
     }
     return documents.sort((left, right) =>
       left.summary.documentId.localeCompare(right.summary.documentId),
@@ -190,7 +190,7 @@ export class TaskRepository {
     }
   }
 
-  private projectDocument(
+  private mapDocument(
     repositoryRoot: string,
     family: DocumentFamilyConfig,
     sourcePath: string,
@@ -211,7 +211,7 @@ export class TaskRepository {
       byteCount: material.byteCount,
     }));
     const tasks = source.tasks.map(task =>
-      this.projectTask(documentId, sourceRelative, task),
+      this.mapTask(documentId, sourceRelative, task),
     );
     const decompositionEdges: TaskDecompositionEdge[] = source.decompositionEdges.map(edge => ({
       documentId,
@@ -250,7 +250,7 @@ export class TaskRepository {
     };
   }
 
-  private projectTask(
+  private mapTask(
     documentId: string,
     sourcePath: string,
     task: DomainDevelopmentTask,

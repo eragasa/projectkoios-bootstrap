@@ -3,7 +3,7 @@
 ## Lifecycle
 
 **Implemented Bootstrap candidate; retention and extraction remain unresolved.**
-The first read-only vertical slice now provides deterministic task projection,
+The first read-only vertical slice now provides a deterministic task view,
 a loopback Fastify server, no-tool Pi/OpenUI generation, a React control
 surface, and a sandboxed renderer. It remains private and does not establish a
 stable generic owner.
@@ -23,8 +23,8 @@ an OpenUI Lang view of one selected typed task snapshot.
 
 ## Authority and ownership
 
-- Reviewed `docs/tasks` Markdown remains durable task authority.
-- The deterministic parser owns only a derived projection of that Markdown.
+- Authoritative Tasks JSON remains durable task authority; generated Markdown is review output.
+- The deterministic loader owns only a derived task snapshot for the browser.
 - The browser owns no filesystem, provider credential, Git, Pi-tool, or task
   mutation authority.
 - Bootstrap owns this candidate while its Project Koios-specific reuse and
@@ -63,18 +63,18 @@ browser task state, previews, queues, checkpoints, or a runtime database. Logs
 must omit prompt bodies, response bodies, provider credentials, and raw
 task-document content.
 
-## Task document projection
+## Task document mapping
 
 The server reads the single configured Project Koios document-family source and
 then only the bounded authoritative Tasks JSON root declared there. It validates
 the configuration and task documents against exact local mirrors of the pinned
-Project Koios schemas, verifies source-material hashes and byte counts, and
-projects task nodes, decomposition edges, and direct output-to-input dependency
-edges.
+Project Koios schemas, verifies source-material hashes and byte counts, and maps
+task nodes, decomposition edges, and direct output-to-input dependency edges to
+the browser's typed transport records.
 
 Parsing is deterministic. A model does not decide task identity, decomposition,
 dependencies, ordering, value, or estimated size. Task and array order do not
-imply priority or execution order. The projection rejects traversal, symlink
+imply priority or execution order. The task loader rejects traversal, symlink
 escape, unresolved evidence, invalid graph references, graph cycles, and
 configured file-count or byte limits.
 

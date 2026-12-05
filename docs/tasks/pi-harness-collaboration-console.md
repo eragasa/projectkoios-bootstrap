@@ -7,9 +7,9 @@
 > Render this file with `python3.14 -m tools.render_documents --family Tasks --source specs/json/tasks/pi-harness-collaboration-console.json --write`; do not edit it independently.
 
 - Task document ID: `projectkoios.tasks.pi-harness-collaboration-console`
-- Document version: `0.1.0`
+- Document version: `0.1.1`
 - Status: **Draft**
-- Source SHA-256: `f6d64868caf9e32cbee3e50d5333852ab03c99f00e6b0105fba93c6e2b818abe`
+- Source SHA-256: `46d554aab3dd7891809ca4668c9b01f4d04734d2ea29305c8ed1e36267b2112d`
 
 ## Purpose
 
@@ -26,8 +26,8 @@ Decomposition states contribution to a composite outcome. Dependencies are separ
 | Source ID | Repository path | SHA-256 | Bytes |
 | --- | --- | --- | --- |
 | `bootstrap-agent-boundary` | AGENTS.md | `6729951d61ddef6eb14dcfc7fd60adb58f97ebe19df489ba3e13425e12a93d00` | 4239 |
-| `control-console-candidate` | docs/candidates/control-console.md | `819705a9a1a903f58d419e4cf1ca6d4f7c29fddfae0949cb2b283c9737fdba95` | 7480 |
-| `control-console-task` | docs/tasks/control-console/index.md | `a40e7a98e5bd09190d310ece9e9996eb3e6873c4a1e2f53a059bfa2c89241583` | 4210 |
+| `control-console-candidate` | docs/candidates/control-console.md | `aba25feaf5225060d4502e0f41a38a1ce607f99c69afdb7316fa02c8e366d7ea` | 7544 |
+| `control-console-task` | docs/tasks/control-console/index.md | `13252007d23eb39d685b1768ae2bb4ff90e3722e0ca71d075af504da4def2518` | 4269 |
 | `console-runtime-task` | docs/tasks/control-console-runtime/index.md | `c6825fba93b827d37146f8d4b5534bebb5fd1c017842d0a2c2d430319ba1d202` | 1826 |
 
 ## Tasks
@@ -103,13 +103,13 @@ Use the Project Koios document-family configuration, schemas, semantic objects, 
 - A Bootstrap-specific generic task schema.
 - Runtime schema downloads or an independently maintained schema catalog.
 
-### `project-task-dependencies` — Project explicit task dependencies
+### `derive-task-dependencies` — Derive explicit task dependencies
 
 Derive a read-only task graph only from Project Koios dependency edges and expose graph integrity without manufacturing execution order.
 
 - Value: `reviewability`
 - Estimated size: `medium`
-- Requirements bindings: `bootstrap-agent-boundary` (Task-authority and workflow-engine prohibitions), `control-console-candidate` (Read-only deterministic projection boundary)
+- Requirements bindings: `bootstrap-agent-boundary` (Task-authority and workflow-engine prohibitions), `control-console-candidate` (Read-only deterministic task-view boundary)
 
 #### Inputs
 
@@ -137,7 +137,7 @@ Derive a read-only task graph only from Project Koios dependency edges and expos
 - Task readiness or completion inference absent an authoritative contract.
 - A scheduler, workflow runtime, or browser graph editor.
 
-### `project-collaboration-evidence` — Project typed collaborator evidence
+### `collect-collaboration-evidence` — Collect typed collaborator evidence
 
 Keep planned human responsibility and public Pi session evidence distinct while exposing bounded coordination risks.
 
@@ -245,16 +245,16 @@ Create or resume one server-owned Pi session, display its transcript, submit pro
 | Parent task | Child task | Contribution |
 | --- | --- | --- |
 | `evolve-control-console` | `establish-structured-document-authority` | Establishes the authoritative document inputs and deterministic outputs used by the console. |
-| `evolve-control-console` | `project-task-dependencies` | Provides explicit dependency semantics and graph integrity evidence. |
-| `evolve-control-console` | `project-collaboration-evidence` | Provides bounded human, Pi session, and repository evidence without conflating authority. |
-| `evolve-control-console` | `render-collaboration-dashboard` | Composes authoritative and ephemeral projections into the deterministic browser interface. |
+| `evolve-control-console` | `derive-task-dependencies` | Provides explicit dependency semantics and graph integrity evidence. |
+| `evolve-control-console` | `collect-collaboration-evidence` | Provides bounded human, Pi session, and repository evidence without conflating authority. |
+| `evolve-control-console` | `render-collaboration-dashboard` | Composes authoritative and ephemeral views into the deterministic browser interface. |
 | `evolve-control-console` | `add-browser-pi-session` | Extends the console from coordination visibility to one Pi harness interaction slice. |
 
 ## Dependencies
 
 | Prerequisite task | Required output | Dependent task | Consumed input | Rationale |
 | --- | --- | --- | --- | --- |
-| `establish-structured-document-authority` | Authoritative JSON task and architecture documents with deterministic generated Markdown. | `project-task-dependencies` | Authoritative JSON task and architecture documents with deterministic generated Markdown. | Dependency projection must consume reviewed structured task documents rather than reverse-engineered Markdown. |
-| `project-task-dependencies` | A typed dependency analysis containing declared edges, topological order, cycles, and downstream impact. | `render-collaboration-dashboard` | A typed dependency analysis containing declared edges, topological order, cycles, and downstream impact. | The dashboard graph must render validated dependency analysis rather than infer relationships in the browser. |
-| `project-collaboration-evidence` | A typed collaboration snapshot separating humans, Pi sessions, and repository evidence. | `render-collaboration-dashboard` | A typed collaboration snapshot separating humans, Pi sessions, and repository evidence. | Collaborator and active-work views require a typed evidence boundary. |
+| `establish-structured-document-authority` | Authoritative JSON task and architecture documents with deterministic generated Markdown. | `derive-task-dependencies` | Authoritative JSON task and architecture documents with deterministic generated Markdown. | The dependency view must consume reviewed structured task documents rather than reverse-engineered Markdown. |
+| `derive-task-dependencies` | A typed dependency analysis containing declared edges, topological order, cycles, and downstream impact. | `render-collaboration-dashboard` | A typed dependency analysis containing declared edges, topological order, cycles, and downstream impact. | The dashboard graph must render validated dependency analysis rather than infer relationships in the browser. |
+| `collect-collaboration-evidence` | A typed collaboration snapshot separating humans, Pi sessions, and repository evidence. | `render-collaboration-dashboard` | A typed collaboration snapshot separating humans, Pi sessions, and repository evidence. | Collaborator and active-work views require a typed evidence boundary. |
 | `render-collaboration-dashboard` | A validated local Pi collaboration console with deterministic task and live-evidence views. | `add-browser-pi-session` | A validated local Pi collaboration console with deterministic task and live-evidence views. | The first interactive Pi session slice should extend the validated deterministic shell rather than replace it. |

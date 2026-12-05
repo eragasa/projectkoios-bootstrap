@@ -56,7 +56,7 @@ async function fixture(): Promise<string> {
       document_version: "0.1.0",
       status: "Draft",
       title: "Example tasks",
-      purpose: "Exercise deterministic task projection.",
+      purpose: "Exercise deterministic task mapping.",
       source_materials: [{
         source_id: "requirement-source",
         role: "requirements_source",
@@ -195,8 +195,8 @@ describe("TaskRepository", () => {
     await writeFile(
       sourcePath,
       source.replace(
-        '"purpose":"Exercise deterministic task projection."',
-        '"purpose":"Exercise deterministic task projection.","purpose":"Duplicate."',
+        '"purpose":"Exercise deterministic task mapping."',
+        '"purpose":"Exercise deterministic task mapping.","purpose":"Duplicate."',
       ),
     );
 

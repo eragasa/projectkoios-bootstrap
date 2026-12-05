@@ -7,13 +7,13 @@
 > Render this file with `python3.14 -m tools.render_documents --family Architecture --source specs/json/architecture/src/typescript/projectkoios/control/console/index.json --write`; do not edit it independently.
 
 - Architecture ID: `projectkoios.bootstrap.architecture.typescript.control-console`
-- Architecture version: `0.2.0`
+- Architecture version: `0.2.1`
 - Status: **Accepted**
-- Source SHA-256: `05eb085827336b422c35359ef72afb4096d2a68a3a442ec72fc7b9beb8934abf`
+- Source SHA-256: `2215e4ab7b499585beedc132830a429c194be2b1aa97f1977b651e0c45da9d57`
 
 ## Current responsibility
 
-The TypeScript control console is a private Bootstrap candidate that projects configured Project Koios Tasks JSON, explicit dependency edges, bounded Git evidence, and public pi-intercom session evidence into a loopback read-only browser interface. It retains the existing user-initiated no-tool Pi and sandboxed OpenUI preview.
+The TypeScript control console is a private Bootstrap candidate that maps configured Project Koios Tasks JSON, explicit dependency edges, bounded Git evidence, and public pi-intercom session evidence into a loopback read-only browser interface. It retains the existing user-initiated no-tool Pi and sandboxed OpenUI preview.
 
 The console does not own task authority, session persistence, transcripts, provider credentials, workflow state, human presence, or execution authorization. Authoritative task JSON remains beneath specs/json/tasks and generated Markdown remains review output beneath docs/tasks.
 
@@ -22,16 +22,16 @@ The console does not own task authority, session persistence, transcripts, provi
 typescript/apps/control/console/control-console.config.json owns application runtime settings and points to the single repository document-family configuration. specs/json/document-families/configuration.json owns Architecture and Tasks source roots, output roots, document types, and local schema paths. The TypeScript root pins @projectkoios/tasks to one exact Project Koios commit and sets allow-git=root so npm may fetch only root-declared Git dependencies.
 
 - The server host is the literal IPv4 loopback address 127.0.0.1.
-- Document count and byte limits bound task projection.
+- Document count and byte limits bound task loading.
 - OpenUI response size and retry limits remain application configuration.
 - No runtime path installs dependencies or downloads schemas.
 - The pinned task-domain package contains committed deterministic JavaScript and declarations and requires no dependency lifecycle build script.
 
-## Task projection
+## Task transport mapping
 
 TaskRepository reads the configured document-family source, discovers bounded contained task sources, and delegates strict JSON, schema, semantic graph, source-material byte-count, SHA-256, and containment validation to the pinned @projectkoios/tasks TasksDocumentValidator.
 
-After owner validation, the repository projects document-scoped task identities, document summaries, decomposition assertions, and direct output-to-input dependency assertions into console transport records. It retains configured document count and byte limits plus application-specific qualified identifiers and dependency analysis; it does not reimplement owner task invariants. Array order is not treated as priority or execution order.
+After owner validation, the repository maps document-scoped task identities, document summaries, decomposition assertions, and direct output-to-input dependency assertions into console transport records. It retains configured document count and byte limits plus application-specific qualified identifiers and dependency analysis; it does not reimplement owner task invariants. Array order is not treated as priority or execution order.
 
 ## Collaboration evidence
 

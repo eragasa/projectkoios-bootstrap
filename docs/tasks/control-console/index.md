@@ -4,12 +4,13 @@
 
 Provide a self-hosting local project-management view over the reviewed
 `docs/tasks` records. The first running slice reads this task and the top-level
-task index, projects their structure deterministically, and renders both a
+task index, maps their structure deterministically, and renders both a
 stable browser view and an optional adaptive OpenUI view.
 
-The console is a derived view. Markdown in `docs/tasks` remains authoritative.
-The console does not create a second task registry, infer completion, or write
-status back to repositories.
+The console is a derived view. Authoritative task JSON remains under
+`specs/json/tasks`; generated Markdown under `docs/tasks` is review output. The
+console does not create a second task registry, infer completion, or write status
+back to repositories.
 
 ## Architecture
 
@@ -28,7 +29,7 @@ status back to repositories.
 - [x] Establish capability and source-oriented architecture documentation.
 - [x] Record the candidate's authority, privacy, state, and extraction limits.
 
-### Task document projection
+### Task document mapping
 
 - [x] Read the bounded `docs/tasks/index.md` project page.
 - [x] Read one selected `docs/tasks/<task-slug>/index.md` decomposition page and

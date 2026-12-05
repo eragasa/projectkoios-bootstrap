@@ -2,7 +2,7 @@
   "$schema": "https://projectkoios.com/specs/json/tasks/schema/v0/schema.json",
   "schema_version": 1,
   "document_id": "projectkoios.tasks.pi-harness-collaboration-console",
-  "document_version": "0.1.0",
+  "document_version": "0.1.1",
   "status": "Draft",
   "title": "Evolve the control console into a Pi collaboration console",
   "purpose": "Define the bounded work required to align Bootstrap task and architecture authority with Project Koios structured documents, add deterministic dependency and collaborator views, and prepare a browser-owned Pi session slice without creating another task, session, transcript, or workflow database.",
@@ -18,15 +18,15 @@
       "source_id": "control-console-candidate",
       "role": "requirements_source",
       "repository_path": "docs/candidates/control-console.md",
-      "sha256": "819705a9a1a903f58d419e4cf1ca6d4f7c29fddfae0949cb2b283c9737fdba95",
-      "byte_count": 7480
+      "sha256": "aba25feaf5225060d4502e0f41a38a1ce607f99c69afdb7316fa02c8e366d7ea",
+      "byte_count": 7544
     },
     {
       "source_id": "control-console-task",
       "role": "requirements_source",
       "repository_path": "docs/tasks/control-console/index.md",
-      "sha256": "a40e7a98e5bd09190d310ece9e9996eb3e6873c4a1e2f53a059bfa2c89241583",
-      "byte_count": 4210
+      "sha256": "13252007d23eb39d685b1768ae2bb4ff90e3722e0ca71d075af504da4def2518",
+      "byte_count": 4269
     },
     {
       "source_id": "console-runtime-task",
@@ -125,8 +125,8 @@
       ]
     },
     {
-      "task_id": "project-task-dependencies",
-      "title": "Project explicit task dependencies",
+      "task_id": "derive-task-dependencies",
+      "title": "Derive explicit task dependencies",
       "objective": "Derive a read-only task graph only from Project Koios dependency edges and expose graph integrity without manufacturing execution order.",
       "inputs": [
         "Authoritative JSON task and architecture documents with deterministic generated Markdown.",
@@ -158,13 +158,13 @@
         },
         {
           "source_id": "control-console-candidate",
-          "source_label": "Read-only deterministic projection boundary"
+          "source_label": "Read-only deterministic task-view boundary"
         }
       ]
     },
     {
-      "task_id": "project-collaboration-evidence",
-      "title": "Project typed collaborator evidence",
+      "task_id": "collect-collaboration-evidence",
+      "title": "Collect typed collaborator evidence",
       "objective": "Keep planned human responsibility and public Pi session evidence distinct while exposing bounded coordination risks.",
       "inputs": [
         "Public pi-intercom session roster evidence.",
@@ -286,18 +286,18 @@
     },
     {
       "parent_task_id": "evolve-control-console",
-      "child_task_id": "project-task-dependencies",
+      "child_task_id": "derive-task-dependencies",
       "contribution": "Provides explicit dependency semantics and graph integrity evidence."
     },
     {
       "parent_task_id": "evolve-control-console",
-      "child_task_id": "project-collaboration-evidence",
+      "child_task_id": "collect-collaboration-evidence",
       "contribution": "Provides bounded human, Pi session, and repository evidence without conflating authority."
     },
     {
       "parent_task_id": "evolve-control-console",
       "child_task_id": "render-collaboration-dashboard",
-      "contribution": "Composes authoritative and ephemeral projections into the deterministic browser interface."
+      "contribution": "Composes authoritative and ephemeral views into the deterministic browser interface."
     },
     {
       "parent_task_id": "evolve-control-console",
@@ -309,19 +309,19 @@
     {
       "prerequisite_task_id": "establish-structured-document-authority",
       "prerequisite_output": "Authoritative JSON task and architecture documents with deterministic generated Markdown.",
-      "dependent_task_id": "project-task-dependencies",
+      "dependent_task_id": "derive-task-dependencies",
       "dependent_input": "Authoritative JSON task and architecture documents with deterministic generated Markdown.",
-      "rationale": "Dependency projection must consume reviewed structured task documents rather than reverse-engineered Markdown."
+      "rationale": "The dependency view must consume reviewed structured task documents rather than reverse-engineered Markdown."
     },
     {
-      "prerequisite_task_id": "project-task-dependencies",
+      "prerequisite_task_id": "derive-task-dependencies",
       "prerequisite_output": "A typed dependency analysis containing declared edges, topological order, cycles, and downstream impact.",
       "dependent_task_id": "render-collaboration-dashboard",
       "dependent_input": "A typed dependency analysis containing declared edges, topological order, cycles, and downstream impact.",
       "rationale": "The dashboard graph must render validated dependency analysis rather than infer relationships in the browser."
     },
     {
-      "prerequisite_task_id": "project-collaboration-evidence",
+      "prerequisite_task_id": "collect-collaboration-evidence",
       "prerequisite_output": "A typed collaboration snapshot separating humans, Pi sessions, and repository evidence.",
       "dependent_task_id": "render-collaboration-dashboard",
       "dependent_input": "A typed collaboration snapshot separating humans, Pi sessions, and repository evidence.",
