@@ -61,6 +61,16 @@ launcher adds `python/src` to `PYTHONPATH` and executes
 missing executable or missing pinned repository or serialization dependency
 produces a bounded setup error without a traceback.
 
+`task-context` additionally requires the reviewed TypeScript dependencies under
+`typescript/node_modules`. From a repository checkout it resolves the local
+`tsx` executable and the tracked task-context bridge peer automatically. A
+separately installed Python package may set
+`PROJECTKOIOS_TASK_CONTEXT_BRIDGE` to one absolute executable implementing the
+same version-1 framed bridge; relative paths and shell command strings are
+rejected. `PROJECTKOIOS_INTERCOM_EXECUTABLE` may similarly identify an absolute
+pi-intercom executable for the TypeScript peer. Neither setting may be supplied
+by a browser request.
+
 ## TypeScript
 
 Install all TypeScript workspace dependencies from the language root:
@@ -83,12 +93,16 @@ npm audit --audit-level=high
 The reusable library lives under `typescript/src/projectkoios/`; app-specific
 composition lives under `typescript/apps/`. `typescript/.npmrc` sets
 `allow-git=root`, so npm may fetch only Git dependencies declared by the root
-TypeScript package. The root package pins `@projectkoios/tasks` to the exact
-Project Koios commit above. That dependency ships committed deterministic
-JavaScript and declarations and runs no dependency lifecycle build script. The
-console consumes canonical repository and worktree identity values through the
-explicit `@projectkoios/tasks/repository/base` export; it does not define a
-second repository identity model.
+TypeScript package. The root package pins `@projectkoios/tasks` to the exact Project Koios commit
+above and `@projectkoios/pi-git` to
+`362fc89914f42c98421112d01a27083a4e6eca03`. Dependency installation is run
+with lifecycle scripts disabled for the Git integration. The task-context
+bridge uses its bounded read-only Git execution and neutral inventory evidence;
+Project Koios task selection remains in Python. The tasks dependency ships
+committed deterministic JavaScript and declarations and runs no dependency
+lifecycle build script. The console consumes canonical repository and worktree
+identity values through the explicit `@projectkoios/tasks/repository/base`
+export; it does not define a second repository identity model.
 
 ## Control console
 

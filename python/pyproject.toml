@@ -15,7 +15,7 @@ dependencies = [
 [project.scripts]
 projectkoios-bootstrap = "projectkoios.bootstrap.console.runtime:main"
 projectkoios-open-repository-session = "projectkoios.bootstrap.coordination.repository.session:main"
-projectkoios-task-context = "projectkoios.bootstrap.harness.task_context:main"
+projectkoios-task-context = "projectkoios.bootstrap.cli.adapter:main"
 
 [project.optional-dependencies]
 dev = ["mypy>=1.13", "pytest>=8.0", "ruff>=0.8"]

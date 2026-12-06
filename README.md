@@ -160,12 +160,20 @@ session-evidence operations:
   --python "$PWD/python/.venv/bin/python"
 ```
 
-The task-context command derives a bounded canonical registry from every linked
-worktree's `docs/tasks` records and the live pi-intercom roster. With
-`--require-verified`, it fails closed unless the selected repository, worktree,
-branch, HEAD, task path, artifact root, owner, and session/CWD are exact. The
-registry is a read-only derived snapshot, not a persistent task database or
-work queue.
+The task-context command launches a lifecycle-bound TypeScript bridge peer that
+uses the pinned `@projectkoios/pi-git` integration and pi-intercom to collect
+neutral evidence from every linked worktree's `docs/tasks` records and the live
+session roster. A pure Python boundary validates that supplied evidence and
+composes the canonical registry and pointer. The versioned, bounded
+`Content-Length` JSON-RPC channel supports explicit bidirectional operations,
+timeouts, cancellation, and shutdown; it is not browser-accessible or a daemon.
+Task scanning separately bounds each record, total physical reads, distinct
+content, and emitted file count, so repeated content across many linked
+worktrees does not consume the logical-content allowance while physical
+scanning remains bounded. With `--require-verified`, the command fails closed
+unless the selected repository, worktree, branch, HEAD, task path, artifact
+root, owner, and session/CWD are exact. The registry is a read-only derived
+snapshot, not a persistent task database or work queue.
 
 The preservation command emits deterministic path-level status, local remote
 reachability, and preservation signals across an explicit repository set. Its

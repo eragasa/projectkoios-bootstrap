@@ -49,7 +49,8 @@ There is currently no `Next` coordination task.
 
 - [x] **Ask:** [Verify task context across linked worktrees](task-context-preflight/)
   before next-task claims, missing-task claims, duplicate-task creation, or
-  owner rerouting.
+  owner rerouting, with separate bounded physical-scan and unique-content
+  accounting for repositories with many repeated worktrees.
 - [ ] **Ask:** [Track response-required remote sessions](track-remote-session-responses/)
   so delivery is not mistaken for a reply or completed work. This task is
   blocked and currently deprioritized.

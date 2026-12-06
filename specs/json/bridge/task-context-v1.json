@@ -1,0 +1,47 @@
+{
+  "evidence": {
+    "repository_root": "/tmp/projectkoios-bootstrap",
+    "sessions": [
+      {
+        "cwd": "/tmp/projectkoios-bootstrap",
+        "id": "session-1",
+        "name": "projectkoios-bootstrap:task-context-preflight",
+        "status": "idle"
+      }
+    ],
+    "tasks": [
+      {
+        "branch": "master",
+        "head": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "path": "docs/tasks/coordination/task-context-preflight/index.md",
+        "present_at_head": true,
+        "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "tracked": true,
+        "worktree": "/tmp/projectkoios-bootstrap"
+      }
+    ],
+    "worktrees": [
+      {
+        "branch": "master",
+        "exists": true,
+        "head": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "path": "/tmp/projectkoios-bootstrap"
+      }
+    ]
+  },
+  "expected": {
+    "repository": "projectkoios-bootstrap",
+    "verified": true
+  },
+  "protocol_version": 1,
+  "request": {
+    "artifact_root": null,
+    "artifact_root_not_applicable": true,
+    "owner": "projectkoios-bootstrap",
+    "repository_root": "/tmp/projectkoios-bootstrap",
+    "require_verified": true,
+    "session_name": "projectkoios-bootstrap:task-context-preflight",
+    "task_path": "docs/tasks/coordination/task-context-preflight/index.md",
+    "worktree": "/tmp/projectkoios-bootstrap"
+  }
+}
