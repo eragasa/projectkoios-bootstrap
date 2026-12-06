@@ -26,7 +26,7 @@
     "@dagrejs/dagre": "3.1.4",
     "@earendil-works/pi-coding-agent": "1.8.0",
     "@openuidev/react-lang": "1.2.1",
-    "@projectkoios/pi-git": "git+https://github.com/eragasa/projectkoios-pi-git.git#362fc89914f42c98421112d01a27083a4e6eca03",
+    "@projectkoios/pi-git": "git+https://github.com/eragasa/projectkoios-pi-git.git#583e2687f74f7b0abe5ba37733208623cd1602fd",
     "@projectkoios/tasks": "git+https://github.com/eragasa/projectkoios.git#18b3ead9c3bc77f3bd60e29bb1a492c980e5a1e2",
     "@xyflow/react": "13.0.3",
     "ajv": "8.20.0",

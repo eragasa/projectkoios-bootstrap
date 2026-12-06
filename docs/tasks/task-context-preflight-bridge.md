@@ -7,9 +7,9 @@
 > Render this file with `python3.14 -m tools.render_documents --family Tasks --source specs/json/tasks/task-context-preflight-bridge.json --write`; do not edit it independently.
 
 - Task document ID: `projectkoios.tasks.task-context-preflight-bridge`
-- Document version: `0.1.0`
+- Document version: `0.1.1`
 - Status: **Accepted**
-- Source SHA-256: `324e57f4a3d43259154ca227fdeaae100336853305ce4ffb9ebca88082136a65`
+- Source SHA-256: `e1ab4bc4f4c37b84e9187eac1b4ae18f26a0983ddb4c0b3ace299d6fe7ab6b6e`
 
 ## Purpose
 
@@ -51,7 +51,7 @@ Replace direct Python evidence collection with one lifecycle-bound, versioned, b
 
 #### Changes
 
-- Pin @projectkoios/pi-git to commit 362fc89914f42c98421112d01a27083a4e6eca03.
+- Pin @projectkoios/pi-git to commit 583e2687f74f7b0abe5ba37733208623cd1602fd.
 - Move Git and pi-intercom evidence collection to TypeScript.
 - Keep Python task-context logic limited to supplied-evidence validation, selection, and pointer composition.
 - Keep scripts/task-context and projectkoios-task-context as thin process-facing adapters.
@@ -89,7 +89,7 @@ Collect repository, worktree, task-file, HEAD, tracking, and live-session facts 
 
 #### Changes
 
-- Use argv-based Git execution with deterministic environment, disabled prompts and pagers, timeout, cancellation, and bounded output.
+- Use argv-based Git execution with inherited GIT_* control variables stripped, deterministic environment, disabled prompts and pagers, timeout, cancellation, and bounded output.
 - Parse NUL-delimited worktree evidence and inventory literal docs/tasks prefixes.
 - Read regular non-symlink task files with independent per-file, physical-scan, unique-content, and file-count limits.
 - Invoke pi-intercom only in the server-side TypeScript peer.

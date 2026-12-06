@@ -2,7 +2,7 @@
   "$schema": "https://projectkoios.com/specs/json/tasks/schema/v0/schema.json",
   "schema_version": 1,
   "document_id": "projectkoios.tasks.task-context-preflight-bridge",
-  "document_version": "0.1.0",
+  "document_version": "0.1.1",
   "status": "Accepted",
   "title": "Establish the full-duplex task-context bridge",
   "purpose": "Define the bounded bridge-first task-context implementation that collects neutral Git and pi-intercom evidence in TypeScript, composes the exact pointer in pure Python, preserves linked-worktree scaling limits, and creates no second task, workflow, session, or transcript authority.",
@@ -37,7 +37,7 @@
         "A validated full-duplex task-context bridge and exact canonical pointer composition boundary."
       ],
       "changes": [
-        "Pin @projectkoios/pi-git to commit 362fc89914f42c98421112d01a27083a4e6eca03.",
+        "Pin @projectkoios/pi-git to commit 583e2687f74f7b0abe5ba37733208623cd1602fd.",
         "Move Git and pi-intercom evidence collection to TypeScript.",
         "Keep Python task-context logic limited to supplied-evidence validation, selection, and pointer composition.",
         "Keep scripts/task-context and projectkoios-task-context as thin process-facing adapters."
@@ -79,7 +79,7 @@
         "Bounded neutral Git, task-file, and live-session evidence."
       ],
       "changes": [
-        "Use argv-based Git execution with deterministic environment, disabled prompts and pagers, timeout, cancellation, and bounded output.",
+        "Use argv-based Git execution with inherited GIT_* control variables stripped, deterministic environment, disabled prompts and pagers, timeout, cancellation, and bounded output.",
         "Parse NUL-delimited worktree evidence and inventory literal docs/tasks prefixes.",
         "Read regular non-symlink task files with independent per-file, physical-scan, unique-content, and file-count limits.",
         "Invoke pi-intercom only in the server-side TypeScript peer."

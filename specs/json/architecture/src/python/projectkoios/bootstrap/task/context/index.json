@@ -2,7 +2,7 @@
   "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
   "schema_version": 1,
   "architecture_id": "projectkoios.bootstrap.architecture.task-context-bridge",
-  "architecture_version": "0.1.0",
+  "architecture_version": "0.1.1",
   "status": "Accepted",
   "title": "Task-context bridge",
   "sections": [
@@ -45,7 +45,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The TypeScript root pins @projectkoios/pi-git to commit 362fc89914f42c98421112d01a27083a4e6eca03. The peer uses that read-only generic integration for exact repository-root validation, NUL-delimited worktree evidence, and neutral tracked, untracked, and HEAD inventory beneath the literal docs/tasks prefix. Project Koios task selection and owner meaning do not enter the Git package."
+          "text": "The TypeScript root pins @projectkoios/pi-git to commit 583e2687f74f7b0abe5ba37733208623cd1602fd. The peer uses that read-only generic integration for exact repository-root validation, NUL-delimited worktree evidence, and neutral tracked, untracked, and HEAD inventory beneath the literal docs/tasks prefix. The Git executor strips inherited GIT_* control variables before applying its deterministic read-only environment, preventing caller environment from redirecting repository discovery, trace output, or pathspec interpretation. Project Koios task selection and owner meaning do not enter the Git package."
         },
         {
           "type": "paragraph",
@@ -53,7 +53,7 @@
         },
         {
           "type": "paragraph",
-          "text": "The peer invokes pi-intercom list --json with an explicit timeout and bounded stdout and stderr. Git and pi-intercom execution use argv boundaries, deterministic locale, disabled prompts and pagers where applicable, explicit cancellation, and no shell command construction. Credentials, authentication paths, bridge invocation, and session paths remain server-side."
+          "text": "The peer invokes pi-intercom list --json with an explicit timeout and bounded stdout and stderr. Git and pi-intercom execution use argv boundaries, deterministic locale, disabled prompts and pagers where applicable, explicit cancellation, and no shell command construction. Git execution additionally removes inherited GIT_* control variables before applying the reviewed safe values. Credentials, authentication paths, bridge invocation, and session paths remain server-side."
         }
       ],
       "sections": []

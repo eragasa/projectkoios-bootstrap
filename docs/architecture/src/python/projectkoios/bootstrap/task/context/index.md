@@ -7,9 +7,9 @@
 > Render this file with `python3.14 -m tools.render_documents --family Architecture --source specs/json/architecture/src/python/projectkoios/bootstrap/task/context/index.json --write`; do not edit it independently.
 
 - Architecture ID: `projectkoios.bootstrap.architecture.task-context-bridge`
-- Architecture version: `0.1.0`
+- Architecture version: `0.1.1`
 - Status: **Accepted**
-- Source SHA-256: `bea2363334decbac76372010b1444a9cf4f62cbaeeb03382ebddf45e0ec2acba`
+- Source SHA-256: `8546e7a89c1c62a070f076e91d1eaeaf6b77f03eafe4e9cdf45055afda3fe1bc`
 
 ## Current responsibility
 
@@ -29,11 +29,11 @@ Python starts one TypeScript child and exchanges JSON-RPC 2.0 messages with Cont
 
 ## TypeScript evidence collection
 
-The TypeScript root pins @projectkoios/pi-git to commit 362fc89914f42c98421112d01a27083a4e6eca03. The peer uses that read-only generic integration for exact repository-root validation, NUL-delimited worktree evidence, and neutral tracked, untracked, and HEAD inventory beneath the literal docs/tasks prefix. Project Koios task selection and owner meaning do not enter the Git package.
+The TypeScript root pins @projectkoios/pi-git to commit 583e2687f74f7b0abe5ba37733208623cd1602fd. The peer uses that read-only generic integration for exact repository-root validation, NUL-delimited worktree evidence, and neutral tracked, untracked, and HEAD inventory beneath the literal docs/tasks prefix. The Git executor strips inherited GIT_* control variables before applying its deterministic read-only environment, preventing caller environment from redirecting repository discovery, trace output, or pathspec interpretation. Project Koios task selection and owner meaning do not enter the Git package.
 
 Task files must be regular non-symlink files and are read with bounded no-follow handles. Collection independently limits one file to 4 MiB, physical task-file reads to 32 MiB, distinct task content to 4 MiB, and emitted task files to 10,000. Identical content is counted once toward the distinct-content bound while every worktree and path retains its own branch, HEAD, tracking, and dirty-content evidence.
 
-The peer invokes pi-intercom list --json with an explicit timeout and bounded stdout and stderr. Git and pi-intercom execution use argv boundaries, deterministic locale, disabled prompts and pagers where applicable, explicit cancellation, and no shell command construction. Credentials, authentication paths, bridge invocation, and session paths remain server-side.
+The peer invokes pi-intercom list --json with an explicit timeout and bounded stdout and stderr. Git and pi-intercom execution use argv boundaries, deterministic locale, disabled prompts and pagers where applicable, explicit cancellation, and no shell command construction. Git execution additionally removes inherited GIT_* control variables before applying the reviewed safe values. Credentials, authentication paths, bridge invocation, and session paths remain server-side.
 
 ## Pure Python composition
 
