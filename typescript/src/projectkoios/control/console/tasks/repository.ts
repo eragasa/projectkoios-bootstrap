@@ -1,5 +1,6 @@
 import { lstat, readdir, realpath, readFile, stat } from "node:fs/promises";
 import path from "node:path";
+import type { RepositoryWorktree } from "@projectkoios/tasks/repository/base";
 import {
   type DevelopmentTask as DomainDevelopmentTask,
   type TasksDocumentIndex as DomainTasksDocumentIndex,
@@ -58,14 +59,10 @@ function validationMessage(label: string, validate: ValidateFunction): string {
 }
 
 export class TaskRepository {
-  private readonly repositoryRoot: string;
-
   public constructor(
-    repositoryRoot: string,
+    private readonly repositoryWorktree: RepositoryWorktree,
     private readonly config: TaskRepositoryConfig,
-  ) {
-    this.repositoryRoot = path.resolve(repositoryRoot);
-  }
+  ) {}
 
   public async loadProject(): Promise<TaskProjectSnapshot> {
     const documents = await this.loadDocuments();
@@ -104,7 +101,7 @@ export class TaskRepository {
   }
 
   private async loadDocuments(): Promise<LoadedDocument[]> {
-    const repositoryRoot = await realpath(this.repositoryRoot);
+    const repositoryRoot = await realpath(this.repositoryWorktree.root);
     const configurationPath = await this.containedFile(
       repositoryRoot,
       path.resolve(repositoryRoot, this.config.configurationPath),

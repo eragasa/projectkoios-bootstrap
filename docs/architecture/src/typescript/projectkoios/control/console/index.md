@@ -7,9 +7,9 @@
 > Render this file with `python3.14 -m tools.render_documents --family Architecture --source specs/json/architecture/src/typescript/projectkoios/control/console/index.json --write`; do not edit it independently.
 
 - Architecture ID: `projectkoios.bootstrap.architecture.typescript.control-console`
-- Architecture version: `0.2.1`
+- Architecture version: `0.2.2`
 - Status: **Accepted**
-- Source SHA-256: `2215e4ab7b499585beedc132830a429c194be2b1aa97f1977b651e0c45da9d57`
+- Source SHA-256: `e70866f7d732d8aab6ce6337c7afe9de4f68b7b9eed9ab89df60006c2fd530c1`
 
 ## Current responsibility
 
@@ -22,6 +22,7 @@ The console does not own task authority, session persistence, transcripts, provi
 typescript/apps/control/console/control-console.config.json owns application runtime settings and points to the single repository document-family configuration. specs/json/document-families/configuration.json owns Architecture and Tasks source roots, output roots, document types, and local schema paths. The TypeScript root pins @projectkoios/tasks to one exact Project Koios commit and sets allow-git=root so npm may fetch only root-declared Git dependencies.
 
 - The server host is the literal IPv4 loopback address 127.0.0.1.
+- Configured repository identity and worktree roots use the canonical Project Koios Repository and RepositoryWorktree values exported by @projectkoios/tasks/repository/base; the console owns only runtime Git evidence.
 - Document count and byte limits bound task loading.
 - OpenUI response size and retry limits remain application configuration.
 - No runtime path installs dependencies or downloads schemas.

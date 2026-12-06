@@ -3,6 +3,7 @@ import { mkdir, readFile, symlink, writeFile } from "node:fs/promises";
 import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { Repository, RepositoryWorktree } from "@projectkoios/tasks/repository/base";
 import { describe, expect, it } from "vitest";
 import {
   TaskRepository,
@@ -14,6 +15,13 @@ const config: TaskRepositoryConfig = {
   maxDocumentBytes: 64 * 1024,
   maxDocuments: 8,
 };
+
+function repositoryWorktree(root: string): RepositoryWorktree {
+  return new RepositoryWorktree({
+    repository: new Repository({ name: path.basename(root) }),
+    root,
+  });
+}
 
 async function fixture(): Promise<string> {
   const root = await mkdtemp(path.join(tmpdir(), "koios-console-"));
@@ -123,7 +131,8 @@ async function fixture(): Promise<string> {
 
 describe("TaskRepository", () => {
   it("derives task and dependency snapshots from configured authoritative JSON", async () => {
-    const repository = new TaskRepository(await fixture(), config);
+    const root = await fixture();
+    const repository = new TaskRepository(repositoryWorktree(root), config);
     const project = await repository.loadProject();
     expect(project.documents).toEqual([expect.objectContaining({ documentId: "projectkoios.tasks.example", taskCount: 3 })]);
     expect(project.dependencyEdges).toEqual([expect.objectContaining({ prerequisiteTaskId: "produce-output", dependentTaskId: "consume-output" })]);
@@ -141,7 +150,7 @@ describe("TaskRepository", () => {
     const source = JSON.parse(await readFile(sourcePath, "utf8")) as Record<string, unknown>;
     delete source.purpose;
     await writeFile(sourcePath, JSON.stringify(source));
-    const repository = new TaskRepository(root, config);
+    const repository = new TaskRepository(repositoryWorktree(root), config);
     await expect(repository.loadProject()).rejects.toThrow(
       "task source does not conform to the task schema",
     );
@@ -150,7 +159,9 @@ describe("TaskRepository", () => {
   it("rejects source-material digest mismatches", async () => {
     const root = await fixture();
     await writeFile(path.join(root, "requirement.txt"), "Changed.\n");
-    await expect(new TaskRepository(root, config).loadProject()).rejects.toThrow(
+    await expect(
+      new TaskRepository(repositoryWorktree(root), config).loadProject(),
+    ).rejects.toThrow(
       "task source byte_count does not match source",
     );
   });
@@ -166,7 +177,9 @@ describe("TaskRepository", () => {
     secondEdge.parent_task_id = "produce-output";
     await writeFile(sourcePath, JSON.stringify(source));
 
-    await expect(new TaskRepository(root, config).loadProject()).rejects.toThrow(
+    await expect(
+      new TaskRepository(repositoryWorktree(root), config).loadProject(),
+    ).rejects.toThrow(
       "each decomposed task must have at least two children",
     );
   });
@@ -183,7 +196,9 @@ describe("TaskRepository", () => {
     });
     await writeFile(sourcePath, JSON.stringify(source));
 
-    await expect(new TaskRepository(root, config).loadProject()).rejects.toThrow(
+    await expect(
+      new TaskRepository(repositoryWorktree(root), config).loadProject(),
+    ).rejects.toThrow(
       "decomposition endpoint pairs must be unique",
     );
   });
@@ -200,7 +215,9 @@ describe("TaskRepository", () => {
       ),
     );
 
-    await expect(new TaskRepository(root, config).loadProject()).rejects.toThrow(
+    await expect(
+      new TaskRepository(repositoryWorktree(root), config).loadProject(),
+    ).rejects.toThrow(
       "duplicate JSON member: purpose",
     );
   });
@@ -209,12 +226,17 @@ describe("TaskRepository", () => {
     const root = await fixture();
     await writeFile(path.join(root, "outside.json"), "{}\n");
     await symlink(path.join(root, "outside.json"), path.join(root, "specs/json/tasks/linked.json"));
-    await expect(new TaskRepository(root, config).loadProject()).rejects.toThrow("task source tree contains a symbolic link");
+    await expect(
+      new TaskRepository(repositoryWorktree(root), config).loadProject(),
+    ).rejects.toThrow("task source tree contains a symbolic link");
   });
 
   it("enforces the configured document count limit", async () => {
     const root = await fixture();
-    const repository = new TaskRepository(root, { ...config, maxDocuments: 0 });
+    const repository = new TaskRepository(repositoryWorktree(root), {
+      ...config,
+      maxDocuments: 0,
+    });
     await expect(repository.loadProject()).rejects.toThrow("task catalog exceeds document limit");
   });
 });

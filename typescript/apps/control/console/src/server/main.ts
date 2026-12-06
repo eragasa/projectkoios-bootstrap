@@ -23,13 +23,13 @@ function sendSse(raw: NodeJS.WritableStream, event: OpenUIStreamEvent): void {
 export async function buildServer(
   config: ControlConsoleConfig,
   generator: OpenUIGenerator = new PiOpenUIGenerator(
-    config.repositoryRoot,
+    config.repositoryWorktree.root,
     config.openui,
   ),
 ) {
   const server = Fastify({ logger: true });
-  const tasks = new TaskRepository(config.repositoryRoot, config.documents);
-  const collaboration = new CollaborationRepository(config.repositoryRoot);
+  const tasks = new TaskRepository(config.repositoryWorktree, config.documents);
+  const collaboration = new CollaborationRepository(config.repositoryWorktree);
 
   server.get("/api/project", async (_request, reply) => {
     try {

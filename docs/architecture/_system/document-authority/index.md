@@ -7,9 +7,9 @@
 > Render this file with `python3.14 -m tools.render_documents --family Architecture --source specs/json/architecture/_system/document-authority/index.json --write`; do not edit it independently.
 
 - Architecture ID: `projectkoios.bootstrap.architecture.document-authority`
-- Architecture version: `0.1.1`
+- Architecture version: `0.1.2`
 - Status: **Accepted**
-- Source SHA-256: `0955d95722b66fd0ad889d33921194cb4ecd6e416e49a6c7ae85da182222d8c6`
+- Source SHA-256: `3f80d0ce8136e78f766cc0f35d28daef8256fb5b829535ef9d4cf2256c2a9958`
 
 ## Current responsibility
 
@@ -19,7 +19,7 @@ The single specs/json/document-families/configuration.json source owns family na
 
 ## Schema provenance
 
-The local document-family, Architecture, and Tasks schemas are exact mirrors of github.com/eragasa/projectkoios at Bootstrap's pinned Project Koios revision b551c9101b803e35e9a2c88c77362bc6e2b1e896. Runtime rendering and validation are offline and use the configured local paths; no script installs or downloads schemas.
+The local document-family, Architecture, and Tasks schemas are exact mirrors of github.com/eragasa/projectkoios at Bootstrap's pinned Project Koios revision 18b3ead9c3bc77f3bd60e29bb1a492c980e5a1e2. Runtime rendering and validation are offline and use the configured local paths; no script installs or downloads schemas.
 
 | Schema | Local path | SHA-256 |
 | --- | --- | --- |

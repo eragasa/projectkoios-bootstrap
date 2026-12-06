@@ -3,6 +3,7 @@ import { access, realpath } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
+import type { RepositoryWorktree } from "@projectkoios/tasks/repository/base";
 import type {
   CollaborationSnapshot,
   PiSessionEvidence,
@@ -84,19 +85,15 @@ async function repositoryEvidence(repositoryRoot: string): Promise<RepositoryEvi
 }
 
 export class CollaborationRepository {
-  private readonly repositoryRoot: string;
-
-  public constructor(repositoryRoot: string) {
-    this.repositoryRoot = path.resolve(repositoryRoot);
-  }
+  public constructor(private readonly repositoryWorktree: RepositoryWorktree) {}
 
   public async load(): Promise<CollaborationSnapshot> {
-    const canonicalRoot = await realpath(this.repositoryRoot);
+    const canonicalRoot = await realpath(this.repositoryWorktree.root);
     let sessions: PiSessionEvidence[] = [];
     let sessionEvidence: CollaborationSnapshot["sessionEvidence"] = { state: "available" };
     try {
       const roster = await runIntercomList();
-      const repositoryName = path.basename(canonicalRoot);
+      const repositoryName = this.repositoryWorktree.repository.name;
       const matching: PiSessionEvidence[] = [];
       for (const session of roster) {
         if (session.name === OBSERVER_NAME) continue;

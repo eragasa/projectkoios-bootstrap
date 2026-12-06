@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { Repository, RepositoryWorktree } from "@projectkoios/tasks/repository/base";
 import { z } from "zod/v4";
 
 const ConfigSchema = z.object({
@@ -27,7 +28,7 @@ type FileConfig = z.infer<typeof ConfigSchema>;
 
 export interface ControlConsoleConfig extends Omit<FileConfig, "repositoryRoot"> {
   configPath: string;
-  repositoryRoot: string;
+  repositoryWorktree: RepositoryWorktree;
 }
 
 async function findConfig(start: string): Promise<string> {
@@ -55,9 +56,16 @@ export async function loadControlConsoleConfig(
   const source = await readFile(configPath, "utf8");
   const parsed = ConfigSchema.parse(JSON.parse(source));
   const configDirectory = path.dirname(configPath);
+  const repositoryRoot = path.resolve(configDirectory, parsed.repositoryRoot);
+  const repository = new Repository({
+    name: path.basename(repositoryRoot),
+  });
   return {
     ...parsed,
     configPath,
-    repositoryRoot: path.resolve(configDirectory, parsed.repositoryRoot),
+    repositoryWorktree: new RepositoryWorktree({
+      repository,
+      root: repositoryRoot,
+    }),
   };
 }

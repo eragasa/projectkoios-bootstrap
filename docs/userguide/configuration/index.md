@@ -50,7 +50,7 @@ python/.venv/bin/python -m mypy --config-file python/pyproject.toml \
 
 `python/pyproject.toml` pins the shared Project Koios repository and
 serialization foundations to immutable commit
-`b551c9101b803e35e9a2c88c77362bc6e2b1e896`. Installation fetches that exact
+`18b3ead9c3bc77f3bd60e29bb1a492c980e5a1e2`. Installation fetches that exact
 revision and its declared dependencies; Bootstrap does not copy those generic
 modules.
 
@@ -85,7 +85,10 @@ composition lives under `typescript/apps/`. `typescript/.npmrc` sets
 `allow-git=root`, so npm may fetch only Git dependencies declared by the root
 TypeScript package. The root package pins `@projectkoios/tasks` to the exact
 Project Koios commit above. That dependency ships committed deterministic
-JavaScript and declarations and runs no dependency lifecycle build script.
+JavaScript and declarations and runs no dependency lifecycle build script. The
+console consumes canonical repository and worktree identity values through the
+explicit `@projectkoios/tasks/repository/base` export; it does not define a
+second repository identity model.
 
 ## Control console
 

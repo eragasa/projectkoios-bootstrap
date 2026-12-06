@@ -8,7 +8,8 @@ import { loadControlConsoleConfig } from "../../src/server/config.js";
 describe("loadControlConsoleConfig", () => {
   it("resolves repository paths relative to the config file", async () => {
     const config = await loadControlConsoleConfig(process.cwd());
-    expect(config.repositoryRoot).toBe(path.resolve(process.cwd(), "../../../.."));
+    expect(config.repositoryWorktree.root).toBe(path.resolve(process.cwd(), "../../../.."));
+    expect(config.repositoryWorktree.repository.name).toBe("projectkoios-bootstrap");
   });
 
   it("rejects non-loopback server configuration", async () => {
