@@ -1,0 +1,230 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/tasks/schema/v0/schema.json",
+  "schema_version": 1,
+  "document_id": "projectkoios.tasks.task-context-preflight-bridge",
+  "document_version": "0.1.0",
+  "status": "Accepted",
+  "title": "Establish the full-duplex task-context bridge",
+  "purpose": "Define the bounded bridge-first task-context implementation that collects neutral Git and pi-intercom evidence in TypeScript, composes the exact pointer in pure Python, preserves linked-worktree scaling limits, and creates no second task, workflow, session, or transcript authority.",
+  "source_materials": [
+    {
+      "source_id": "bootstrap-agent-boundary",
+      "role": "requirements_source",
+      "repository_path": "AGENTS.md",
+      "sha256": "6729951d61ddef6eb14dcfc7fd60adb58f97ebe19df489ba3e13425e12a93d00",
+      "byte_count": 4239
+    },
+    {
+      "source_id": "legacy-task-context-requirements",
+      "role": "requirements_source",
+      "repository_path": "docs/tasks/coordination/task-context-preflight/index.md",
+      "sha256": "8220cbeffea5e660d1d6c5d1e8dca0a53fe7c94ca8a6393772ebc94ebf8a4b51",
+      "byte_count": 4280
+    }
+  ],
+  "tasks": [
+    {
+      "task_id": "establish-task-context-bridge",
+      "title": "Establish the full-duplex task-context bridge",
+      "objective": "Replace direct Python evidence collection with one lifecycle-bound, versioned, bidirectional Python and TypeScript bridge while retaining a fail-closed exact task-context pointer.",
+      "inputs": [
+        "The linked-worktree task-context requirements and scaling correction.",
+        "The reviewed read-only @projectkoios/pi-git integration.",
+        "The public pi-intercom roster contract.",
+        "The shared Project Koios typed-record serialization foundation."
+      ],
+      "outputs": [
+        "A validated full-duplex task-context bridge and exact canonical pointer composition boundary."
+      ],
+      "changes": [
+        "Pin @projectkoios/pi-git to commit 362fc89914f42c98421112d01a27083a4e6eca03.",
+        "Move Git and pi-intercom evidence collection to TypeScript.",
+        "Keep Python task-context logic limited to supplied-evidence validation, selection, and pointer composition.",
+        "Keep scripts/task-context and projectkoios-task-context as thin process-facing adapters."
+      ],
+      "acceptance": [
+        "The production task-context operation exercises requests in both bridge directions.",
+        "Verified and unverified exit behavior remains fail closed.",
+        "The Workflow preservation probe inventories 26 worktrees and 1,184 task records without modifying Workflow.",
+        "No browser contract exposes the bridge or server-side paths."
+      ],
+      "non_goals": [
+        "A daemon, workflow engine, task database, session registry, transcript store, or arbitrary remote method invocation.",
+        "Workflow feature implementation, reconciliation, reset, merge, rebase, deletion, or release.",
+        "Publication of @projectkoios/pi-git or a new SDK package."
+      ],
+      "value": "coordination",
+      "estimated_size": "large",
+      "source_bindings": [
+        {
+          "source_id": "bootstrap-agent-boundary",
+          "source_label": "Bootstrap authority, persistence, and cross-repository boundaries"
+        },
+        {
+          "source_id": "legacy-task-context-requirements",
+          "source_label": "Existing exact task-context preflight and scaling requirements"
+        }
+      ]
+    },
+    {
+      "task_id": "collect-neutral-evidence",
+      "title": "Collect bounded neutral evidence in TypeScript",
+      "objective": "Collect repository, worktree, task-file, HEAD, tracking, and live-session facts without assigning Project Koios task meaning inside the Git integration.",
+      "inputs": [
+        "The linked-worktree task-context requirements and scaling correction.",
+        "The reviewed read-only @projectkoios/pi-git integration.",
+        "The public pi-intercom roster contract."
+      ],
+      "outputs": [
+        "Bounded neutral Git, task-file, and live-session evidence."
+      ],
+      "changes": [
+        "Use argv-based Git execution with deterministic environment, disabled prompts and pagers, timeout, cancellation, and bounded output.",
+        "Parse NUL-delimited worktree evidence and inventory literal docs/tasks prefixes.",
+        "Read regular non-symlink task files with independent per-file, physical-scan, unique-content, and file-count limits.",
+        "Invoke pi-intercom only in the server-side TypeScript peer."
+      ],
+      "acceptance": [
+        "Newline-bearing paths remain intact.",
+        "Ignored untracked files remain outside the @projectkoios/pi-git inventory contract.",
+        "The four task-registry limits fail independently and repeated bytes count once toward unique content.",
+        "Cancellation terminates active Git or pi-intercom collection."
+      ],
+      "non_goals": [
+        "Project Koios task selection or owner routing inside @projectkoios/pi-git.",
+        "Filesystem mutation, Git ref mutation, task editing, or session creation."
+      ],
+      "value": "integrity",
+      "estimated_size": "large",
+      "source_bindings": [
+        {
+          "source_id": "bootstrap-agent-boundary",
+          "source_label": "Read-only evidence and owner-routing boundaries"
+        },
+        {
+          "source_id": "legacy-task-context-requirements",
+          "source_label": "Cross-worktree discovery and scaling limits"
+        }
+      ]
+    },
+    {
+      "task_id": "compose-pure-task-context",
+      "title": "Compose the task context from supplied evidence",
+      "objective": "Validate the typed evidence and exact request, select the worktree, task, owner, artifact-root disposition, and session, and emit canonical content-addressed records without process or filesystem behavior.",
+      "inputs": [
+        "Bounded neutral Git, task-file, and live-session evidence.",
+        "The shared Project Koios typed-record serialization foundation."
+      ],
+      "outputs": [
+        "A pure canonical task registry and exact task-context pointer."
+      ],
+      "changes": [
+        "Represent requests, evidence, and output with BaseTypedRecord.",
+        "Reject inconsistent worktree, task, HEAD, branch, digest, session, owner, and artifact-root evidence.",
+        "Derive task-registry and task-context SHA-256 identities through canonical Project Koios serialization.",
+        "Return exit code 3 when require-verified is requested and any verification check fails."
+      ],
+      "acceptance": [
+        "The composition module imports no subprocess execution, Git client, filesystem traversal, or pi-intercom invocation.",
+        "Equivalent supplied evidence produces byte-identical output.",
+        "Tracked task selection, live-session uniqueness, existing worktree evidence, and external artifact roots are verified explicitly."
+      ],
+      "non_goals": [
+        "CLI parsing, stdout or stderr rendering, child-process lifecycle, or evidence collection.",
+        "A second mutable registry or stored live-session snapshot."
+      ],
+      "value": "integrity",
+      "estimated_size": "medium",
+      "source_bindings": [
+        {
+          "source_id": "bootstrap-agent-boundary",
+          "source_label": "Task authority and durable-state boundaries"
+        },
+        {
+          "source_id": "legacy-task-context-requirements",
+          "source_label": "Exact pointer verification requirements"
+        }
+      ]
+    },
+    {
+      "task_id": "validate-bridge-and-scale",
+      "title": "Validate bridge conformance and linked-worktree scale",
+      "objective": "Prove strict framed transport behavior, bidirectional named operations, lifecycle shutdown, cancellation, pure composition, deterministic rendering, and the large Workflow read-only probe.",
+      "inputs": [
+        "Bounded neutral Git, task-file, and live-session evidence.",
+        "A pure canonical task registry and exact task-context pointer."
+      ],
+      "outputs": [
+        "Cross-language conformance, repository validation, and read-only Workflow scaling evidence."
+      ],
+      "changes": [
+        "Add a shared version-1 JSON conformance fixture.",
+        "Test Content-Length framing, strict JSON, duplicate-key rejection, frame and header bounds, in-flight and callback-depth limits, cancellation, and shutdown.",
+        "Run Python tests, type checking, lint, formatting, TypeScript tests, type checking, lint, build, document rendering, npm audit, and staged-snapshot verification.",
+        "Probe Workflow without selecting, routing, or modifying its work."
+      ],
+      "acceptance": [
+        "The bridge permits only bridge.initialize, taskContext.resolve, taskContext.compose, bridge.cancel, and bridge.shutdown.",
+        "The Python and TypeScript implementations consume the same shared fixture.",
+        "The Bootstrap task-context pointer verifies after commit and push.",
+        "The Bootstrap repository is clean and synchronized with origin/master."
+      ],
+      "non_goals": [
+        "Treating a successful Workflow inventory as implementation authorization.",
+        "Hiding transitive audit findings or weakening pinned Pi 1.8.0 compatibility."
+      ],
+      "value": "safety",
+      "estimated_size": "large",
+      "source_bindings": [
+        {
+          "source_id": "bootstrap-agent-boundary",
+          "source_label": "Validation, push, and cross-repository mutation boundaries"
+        },
+        {
+          "source_id": "legacy-task-context-requirements",
+          "source_label": "Workflow scaling and fail-closed stop conditions"
+        }
+      ]
+    }
+  ],
+  "decomposition_edges": [
+    {
+      "parent_task_id": "establish-task-context-bridge",
+      "child_task_id": "collect-neutral-evidence",
+      "contribution": "Provides bounded neutral evidence without embedding task semantics in the Git integration."
+    },
+    {
+      "parent_task_id": "establish-task-context-bridge",
+      "child_task_id": "compose-pure-task-context",
+      "contribution": "Provides pure validation, selection, and canonical pointer composition."
+    },
+    {
+      "parent_task_id": "establish-task-context-bridge",
+      "child_task_id": "validate-bridge-and-scale",
+      "contribution": "Proves cross-language conformance, repository correctness, and linked-worktree scaling."
+    }
+  ],
+  "dependency_edges": [
+    {
+      "prerequisite_task_id": "collect-neutral-evidence",
+      "prerequisite_output": "Bounded neutral Git, task-file, and live-session evidence.",
+      "dependent_task_id": "compose-pure-task-context",
+      "dependent_input": "Bounded neutral Git, task-file, and live-session evidence.",
+      "rationale": "Pure composition operates only on supplied evidence from the TypeScript boundary."
+    },
+    {
+      "prerequisite_task_id": "collect-neutral-evidence",
+      "prerequisite_output": "Bounded neutral Git, task-file, and live-session evidence.",
+      "dependent_task_id": "validate-bridge-and-scale",
+      "dependent_input": "Bounded neutral Git, task-file, and live-session evidence.",
+      "rationale": "Scaling and cancellation tests exercise the real evidence collector."
+    },
+    {
+      "prerequisite_task_id": "compose-pure-task-context",
+      "prerequisite_output": "A pure canonical task registry and exact task-context pointer.",
+      "dependent_task_id": "validate-bridge-and-scale",
+      "dependent_input": "A pure canonical task registry and exact task-context pointer.",
+      "rationale": "End-to-end verification requires the Python composition result returned through the TypeScript peer."
+    }
+  ]
+}

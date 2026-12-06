@@ -13,7 +13,7 @@
       {
         "branch": "master",
         "head": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "path": "docs/tasks/coordination/task-context-preflight/index.md",
+        "path": "docs/tasks/task-context-preflight-bridge.md",
         "present_at_head": true,
         "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
         "tracked": true,
@@ -41,7 +41,7 @@
     "repository_root": "/tmp/projectkoios-bootstrap",
     "require_verified": true,
     "session_name": "projectkoios-bootstrap:task-context-preflight",
-    "task_path": "docs/tasks/coordination/task-context-preflight/index.md",
+    "task_path": "docs/tasks/task-context-preflight-bridge.md",
     "worktree": "/tmp/projectkoios-bootstrap"
   }
 }

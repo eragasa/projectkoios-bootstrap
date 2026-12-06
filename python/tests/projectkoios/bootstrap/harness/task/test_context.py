@@ -18,7 +18,7 @@ from projectkoios.bootstrap.harness.task.context import (
 from projectkoios.serialization.records import BaseTypedRecord
 
 _ROOT = "/tmp/projectkoios-bootstrap"
-_TASK = "docs/tasks/coordination/task-context-preflight/index.md"
+_TASK = "docs/tasks/task-context-preflight-bridge.md"
 
 
 def _evidence() -> TaskContextEvidence:
