@@ -86,8 +86,10 @@ projectkoios-bootstrap console start
 Open <http://127.0.0.1:4320/> to inspect authoritative task nodes, explicit
 dependencies, collaborators, current repository evidence, and coordination
 risks. Use **Open adaptive preview**, then **Generate preview**, to create the
-no-tool Pi/OpenUI view. Stop the exact managed process
-with:
+no-tool Pi/OpenUI view. The **Pi session** view creates or resumes one
+browser-owned Pi-native session, projects its active branch, streams bounded
+events, and supports explicit abort without storing a second transcript. Stop
+the exact managed process with:
 
 ```bash
 projectkoios-bootstrap console stop

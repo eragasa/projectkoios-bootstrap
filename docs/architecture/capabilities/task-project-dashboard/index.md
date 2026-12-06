@@ -7,15 +7,15 @@
 > Render this file with `python3.14 -m tools.render_documents --family Architecture --source specs/json/architecture/capabilities/task-project-dashboard/index.json --write`; do not edit it independently.
 
 - Architecture ID: `projectkoios.bootstrap.architecture.capability.task-project-dashboard`
-- Architecture version: `0.2.0`
+- Architecture version: `0.3.0`
 - Status: **Accepted**
-- Source SHA-256: `11c98ab5ea5debf61293d2787caaf9728829ff74e7b5ececb1d3a0d5c96c0550`
+- Source SHA-256: `f51bf343023abc434494266b840bffc44e2144883e37e175d92454fcb10c9fd6`
 
 ## Operator outcome
 
-An operator can inspect configured authoritative task documents, task nodes, explicit decomposition and dependency assertions, connected Pi sessions for the exact repository cwd, current Git evidence, and deterministic coordination warnings in one loopback browser console.
+An operator can inspect configured authoritative task documents, task nodes, explicit decomposition and dependency assertions, connected Pi sessions for the exact repository cwd, current Git evidence, and deterministic coordination warnings in one loopback browser console. The operator can also create or resume one browser-owned Pi-native session, inspect its active-branch transcript, submit prompts, observe ordered events, and abort an active run.
 
-The deterministic dashboard remains available when Pi, OpenUI, or pi-intercom is unavailable. The existing adaptive preview remains an optional user-initiated rendering of one selected typed task snapshot.
+The deterministic dashboard remains available when Pi, OpenUI, or pi-intercom is unavailable. The adaptive task preview remains an optional user-initiated rendering of one selected typed task snapshot. Assistant-produced OpenUI from the browser session is rendered only when already present in the response and never triggers a second model call.
 
 ## Authoritative and ephemeral inputs
 
@@ -24,6 +24,7 @@ The deterministic dashboard remains available when Pi, OpenUI, or pi-intercom is
 - Configured `docs/tasks/*.md` files are deterministic generated review output.
 - Git branch, HEAD, and dirty status are ephemeral repository evidence.
 - The public pi-intercom roster is optional ephemeral Pi session evidence.
+- Pi-native JSONL is the only durable authority for browser-owned sessions and transcripts.
 - Human presence is not inferred from Git or session evidence.
 
 ## Dependency semantics
@@ -37,11 +38,13 @@ The console derives deterministic topological order and downstream impact from d
 ```text
 authoritative task JSON -> validated typed snapshot -> deterministic React and graph views
 public Pi and Git evidence -> typed collaboration snapshot -> deterministic live-evidence views
-selected typed task snapshot -> no-tool Pi session -> restricted OpenUI Lang -> sandboxed renderer
+selected typed task snapshot -> disposable no-tool Pi session -> restricted OpenUI Lang -> sandboxed renderer
+operator prompt -> one marked Pi-native session -> ordered bounded events -> deterministic transcript view
+existing assistant OpenUI only -> sandboxed renderer
 -/> task mutation
 -/> workflow execution
 -/> presence inference
--/> transcript or session database
+-/> second transcript or session database
 ```
 
 ## Source architecture

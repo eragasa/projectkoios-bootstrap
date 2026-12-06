@@ -3,10 +3,11 @@
 ## Lifecycle
 
 **Implemented Bootstrap candidate; retention and extraction remain unresolved.**
-The first read-only vertical slice now provides a deterministic task view,
-a loopback Fastify server, no-tool Pi/OpenUI generation, a React control
-surface, and a sandboxed renderer. It remains private and does not establish a
-stable generic owner.
+The current vertical slices provide a deterministic task and collaboration
+view, a loopback Fastify server, disposable no-tool Pi/OpenUI generation, one
+browser-owned Pi-native session, a React control surface, and a sandboxed
+renderer. The candidate remains private and does not establish a stable generic
+owner.
 
 ## Purpose
 
@@ -18,8 +19,9 @@ replacement harness.
 
 The current slice is self-hosting: it reads the configured authoritative
 `specs/json/tasks` documents, renders their task and graph semantics
-deterministically, and can ask an in-memory Pi session with no tools to produce
-an OpenUI Lang view of one selected typed task snapshot.
+deterministically, can ask an in-memory Pi session with no tools to produce an
+OpenUI Lang view of one selected typed task snapshot, and can create or resume
+one separately marked Pi-native browser session.
 
 ## Authority and ownership
 
@@ -46,22 +48,29 @@ This is bounded process control, not autostart, an installer, a system service,
 or a persistent orchestration daemon. The candidate has no OAuth, account,
 remote-access, or deployment boundary.
 
-The first slice keeps these values only in process memory:
+The application keeps these values only in process memory:
 
-- Pi session handles;
+- the active Pi session handle;
 - active stream subscriptions;
 - accumulated OpenUI response text;
 - short-lived preview identities; and
-- parser caches, if later justified and explicitly bounded.
+- browser presentation state.
 
-Shutdown disposes sessions and loses those values. The process controller
-writes only a disposable PID identity, unpredictable command-line token, and
-bounded server log beneath the operating-system temporary directory. It uses
-the token to reject PID reuse and removes the state on a normal stop or when a
-later start observes a stale PID. The application does not persist transcripts,
-browser task state, previews, queues, checkpoints, or a runtime database. Logs
-must omit prompt bodies, response bodies, provider credentials, and raw
-task-document content.
+The browser-session transcript is not copied into application storage. Pi's
+`SessionManager` remains the only durable session authority and writes its
+native JSONL beneath the operator's configured Pi session directory. New
+browser sessions carry the exact Pi-native name `Project Koios control console`;
+resume accepts an opaque same-cwd session ID and rejects unrelated TUI sessions
+and browser-supplied paths.
+
+Shutdown disposes the active handle and loses application memory. The process
+controller writes only a disposable PID identity, unpredictable command-line
+token, and bounded server log beneath the operating-system temporary directory.
+It uses the token to reject PID reuse and removes the state on a normal stop or
+when a later start observes a stale PID. The application does not persist a
+second transcript, browser task state, previews, queues, checkpoints, or a
+runtime database. Logs must omit prompt bodies, response bodies, provider
+credentials, and raw task-document content.
 
 ## Task document mapping
 
@@ -80,7 +89,7 @@ configured file-count or byte limits.
 
 ## Pi boundary
 
-The first slice creates an explicit-cwd Pi SDK session using:
+The adaptive-preview slice creates an explicit-cwd Pi SDK session using:
 
 - an in-memory session manager;
 - in-memory settings suitable for the bounded host;
@@ -89,11 +98,19 @@ The first slice creates an explicit-cwd Pi SDK session using:
 - only the server-produced typed task snapshot plus the restricted OpenUI
   generation instructions.
 
+The browser-session slice owns exactly one active explicit-cwd `AgentSession`.
+It creates and resumes only Pi-native sessions marked for this console, projects
+the active branch without system messages, provider thinking, image bytes, or
+session paths, rejects concurrent prompts and replacement while busy, streams
+ordered lifecycle and tool evidence, supports explicit abort, and disposes the
+handle on shutdown. New sessions use an empty tool allowlist. A later tool
+boundary requires separate review.
+
 The server may use the operator's existing configured model runtime. That may
-transmit the selected task snapshot to the configured model provider. The UI
-must name the selected provider and model before generation and require a user
-action. Provider credentials, auth paths, and tokens never enter browser
-responses.
+transmit selected task snapshots and explicit browser-session prompts to the
+configured model provider. The UI names the selected provider and model before
+use and requires operator actions. Provider credentials, auth paths, tokens,
+and Pi session-file paths never enter browser responses.
 
 ## OpenUI boundary
 
@@ -108,9 +125,11 @@ file inputs, downloads, and custom actions. The renderer receives no
 `toolProvider`. Model-defined navigation and action events are ignored.
 
 A preview opens only from an operator click and renders inside a constrained
-preview boundary with a restrictive content-security policy. Malformed or
-unsupported output produces inspectable diagnostics and leaves the
-deterministic task view available.
+preview boundary with a restrictive content-security policy. The browser
+session offers the same renderer only when an existing assistant response
+already contains an OpenUI `root =` program; it never makes a second layout
+model call. Malformed or unsupported output produces inspectable diagnostics
+and leaves deterministic transcript and task views available.
 
 ## Architecture and source documentation
 
@@ -133,8 +152,10 @@ class.
 
 Validation must cover bounded parsing, path containment, malformed input,
 checkbox and link preservation, deterministic serialization, loopback binding,
-same-origin transport, session disposal, event ordering, output limits,
-malformed OpenUI, renderer sandboxing, and absence of runtime persistence.
+same-origin transport, Pi-native create and exact-ID resume, unrelated-session
+rejection, active-branch transcript projection, session disposal, event
+ordering, abort, failure recovery, output limits, malformed OpenUI, renderer
+sandboxing, and absence of duplicated runtime persistence.
 
 Stop rather than broaden the candidate when:
 

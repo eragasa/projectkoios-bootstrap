@@ -2,7 +2,7 @@
   "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
   "schema_version": 1,
   "architecture_id": "projectkoios.bootstrap.architecture.typescript.control-console",
-  "architecture_version": "0.2.2",
+  "architecture_version": "0.3.0",
   "status": "Accepted",
   "title": "TypeScript control console",
   "sections": [
@@ -11,11 +11,11 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The TypeScript control console is a private Bootstrap candidate that maps configured Project Koios Tasks JSON, explicit dependency edges, bounded Git evidence, and public pi-intercom session evidence into a loopback read-only browser interface. It retains the existing user-initiated no-tool Pi and sandboxed OpenUI preview."
+          "text": "The TypeScript control console is a private Bootstrap candidate that maps configured Project Koios Tasks JSON, explicit dependency edges, bounded Git evidence, and public pi-intercom session evidence into a loopback browser interface. It retains the user-initiated no-tool Pi and sandboxed OpenUI preview and adds one server-owned browser Pi session backed only by Pi-native session persistence."
         },
         {
           "type": "paragraph",
-          "text": "The console does not own task authority, session persistence, transcripts, provider credentials, workflow state, human presence, or execution authorization. Authoritative task JSON remains beneath specs/json/tasks and generated Markdown remains review output beneath docs/tasks."
+          "text": "The console does not own task authority, a second session or transcript store, provider credentials, workflow state, human presence, or execution authorization. Pi SessionManager remains authoritative for browser-session JSONL and the active branch. Authoritative task JSON remains beneath specs/json/tasks and generated Markdown remains review output beneath docs/tasks."
         }
       ],
       "sections": []
@@ -34,6 +34,7 @@
             "Configured repository identity and worktree roots use the canonical Project Koios Repository and RepositoryWorktree values exported by @projectkoios/tasks/repository/base; the console owns only runtime Git evidence.",
             "Document count and byte limits bound task loading.",
             "OpenUI response size and retry limits remain application configuration.",
+            "Browser Pi prompt, event, transcript-entry, and session-list limits are explicit application configuration.",
             "No runtime path installs dependencies or downloads schemas.",
             "The pinned task-domain package contains committed deterministic JavaScript and declarations and requires no dependency lifecycle build script."
           ]
@@ -74,7 +75,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The React application provides deterministic Overview, All Tasks, Dependencies, Collaborators, Active Work, Reviews and Handoffs, and Coordination Risks views. Task selection and graph navigation are browser presentation state only. The task inspector renders exact structured fields from the selected authoritative task node."
+          "text": "The React application provides deterministic Overview, All Tasks, Dependencies, Collaborators, Active Work, Pi Session, Reviews and Handoffs, and Coordination Risks views. Task selection, graph navigation, prompt drafts, and live stream rendering are browser presentation state only. The task inspector renders exact structured fields from the selected authoritative task node."
         },
         {
           "type": "paragraph",
@@ -88,11 +89,15 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The existing adaptive preview still requires explicit operator actions, creates a disposable no-tool Pi SDK session, and sends only the selected typed task snapshot. Provider credentials remain server-side. The iframe renderer remains sandboxed and receives the restricted component library with no tool provider."
+          "text": "The adaptive preview requires explicit operator actions, creates a disposable no-tool Pi SDK session, and sends only the selected typed task snapshot. The separate browser-session controller owns at most one active AgentSession, creates or resumes only same-cwd Pi-native sessions marked Project Koios control console, accepts opaque session IDs rather than paths, and uses an empty tool allowlist for new sessions. Provider credentials, authentication paths, Pi session-file paths, and tool execution remain server-side."
         },
         {
           "type": "paragraph",
-          "text": "The restricted OpenUI library may render the controlled dependency graph component, but fixed application chrome and deterministic known layouts never require a separate model call. Malformed output remains contained and leaves the deterministic interface available."
+          "text": "The server projects the active Pi branch into bounded user, assistant, tool-result, visible custom, compaction-summary, and branch-summary records while omitting system messages, provider thinking, and image bytes. It streams ordered text, transcript, tool, queue, retry, and settled events, rejects implicit concurrent prompt policy, supports explicit abort, and disposes the active handle on shutdown. Pi JSONL remains the only durable transcript and session store."
+        },
+        {
+          "type": "paragraph",
+          "text": "The restricted OpenUI library may render the controlled dependency graph component. The browser session offers sandboxed rendering only when an existing assistant response already contains an OpenUI root program; it does not make a second model call. Malformed output remains contained and leaves deterministic transcript and task views available."
         }
       ],
       "sections": []
@@ -110,6 +115,7 @@
             "`typescript/src/projectkoios/control/console/tasks/repository.ts`",
             "`typescript/src/projectkoios/control/console/tasks/dependencies.ts`",
             "`typescript/src/projectkoios/control/console/collaboration/repository.ts`",
+            "`typescript/src/projectkoios/control/console/pi/browser-session.ts`",
             "`typescript/src/projectkoios/control/console/openui/`",
             "`typescript/apps/control/console/src/server/`",
             "`typescript/apps/control/console/src/web/`",

@@ -7,9 +7,9 @@
 > Render this file with `python3.14 -m tools.render_documents --family Tasks --source specs/json/tasks/pi-harness-collaboration-console.json --write`; do not edit it independently.
 
 - Task document ID: `projectkoios.tasks.pi-harness-collaboration-console`
-- Document version: `0.1.1`
+- Document version: `0.1.2`
 - Status: **Draft**
-- Source SHA-256: `46d554aab3dd7891809ca4668c9b01f4d04734d2ea29305c8ed1e36267b2112d`
+- Source SHA-256: `aa1cdce748849171df3b094f3f92276df27a7d04fd1b72124ec58b462af146a8`
 
 ## Purpose
 
@@ -26,7 +26,7 @@ Decomposition states contribution to a composite outcome. Dependencies are separ
 | Source ID | Repository path | SHA-256 | Bytes |
 | --- | --- | --- | --- |
 | `bootstrap-agent-boundary` | AGENTS.md | `6729951d61ddef6eb14dcfc7fd60adb58f97ebe19df489ba3e13425e12a93d00` | 4239 |
-| `control-console-candidate` | docs/candidates/control-console.md | `aba25feaf5225060d4502e0f41a38a1ce607f99c69afdb7316fa02c8e366d7ea` | 7544 |
+| `control-console-candidate` | docs/candidates/control-console.md | `3906f23777104e15225b4a0d65de762c21638b9a9646d43f58f95cfccb2c8818` | 8989 |
 | `control-console-task` | docs/tasks/control-console/index.md | `13252007d23eb39d685b1768ae2bb4ff90e3722e0ca71d075af504da4def2518` | 4269 |
 | `console-runtime-task` | docs/tasks/control-console-runtime/index.md | `c6825fba93b827d37146f8d4b5534bebb5fd1c017842d0a2c2d430319ba1d202` | 1826 |
 

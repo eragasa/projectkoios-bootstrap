@@ -10,6 +10,7 @@ describe("loadControlConsoleConfig", () => {
     const config = await loadControlConsoleConfig(process.cwd());
     expect(config.repositoryWorktree.root).toBe(path.resolve(process.cwd(), "../../../.."));
     expect(config.repositoryWorktree.repository.name).toBe("projectkoios-bootstrap");
+    expect(config.piSession.maxPromptCharacters).toBe(20_000);
   });
 
   it("rejects non-loopback server configuration", async () => {

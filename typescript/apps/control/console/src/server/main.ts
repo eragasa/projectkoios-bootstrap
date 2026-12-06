@@ -1,10 +1,18 @@
-import { stat } from "node:fs/promises";
+import { realpath, stat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import fastifyStatic from "@fastify/static";
 import Fastify, { type FastifyReply, type FastifyRequest } from "fastify";
 import { CollaborationRepository } from "@projectkoios/core/control/console/collaboration/repository";
 import type { OpenUIStreamEvent } from "@projectkoios/core/control/console/contracts/events";
+import type { PiBrowserSessionStreamEvent } from "@projectkoios/core/control/console/contracts/pi-session";
+import {
+  PiBrowserSessionBusyError,
+  PiBrowserSessionController,
+  type PiBrowserSessionService,
+  PiBrowserSessionNotFoundError,
+  PiSdkBrowserSessionProvider,
+} from "@projectkoios/core/control/console/pi/browser-session";
 import {
   PiOpenUIGenerator,
   type OpenUIGenerator,
@@ -15,21 +23,51 @@ import {
 } from "@projectkoios/core/control/console/tasks/repository";
 import { loadControlConsoleConfig, type ControlConsoleConfig } from "./config.js";
 
-function sendSse(raw: NodeJS.WritableStream, event: OpenUIStreamEvent): void {
+type SseEvent = OpenUIStreamEvent | PiBrowserSessionStreamEvent;
+
+function sendSse(raw: NodeJS.WritableStream, event: SseEvent): void {
   raw.write(`event: ${event.event}\n`);
   raw.write(`data: ${JSON.stringify(event.data)}\n\n`);
 }
 
+function sessionError(error: unknown, reply: FastifyReply): unknown {
+  if (error instanceof PiBrowserSessionNotFoundError) {
+    return reply.code(404).send({ error: error.message });
+  }
+  if (error instanceof PiBrowserSessionBusyError) {
+    return reply.code(409).send({ error: error.message });
+  }
+  throw error;
+}
+
 export async function buildServer(
   config: ControlConsoleConfig,
-  generator: OpenUIGenerator = new PiOpenUIGenerator(
-    config.repositoryWorktree.root,
-    config.openui,
-  ),
+  generator?: OpenUIGenerator,
+  browserSessions?: PiBrowserSessionService,
 ) {
   const server = Fastify({ logger: true });
+  const allowedOrigins = new Set([
+    `http://${config.server.host}:${config.server.port}`,
+    `http://${config.server.host}:${config.web.developmentPort}`,
+  ]);
+  server.addHook("preHandler", async (request, reply) => {
+    if (request.method !== "POST" || !request.url.startsWith("/api/")) return;
+    const origin = request.headers.origin;
+    if (origin && !allowedOrigins.has(origin)) {
+      return reply.code(403).send({ error: "Cross-origin API mutation is not allowed" });
+    }
+  });
   const tasks = new TaskRepository(config.repositoryWorktree, config.documents);
   const collaboration = new CollaborationRepository(config.repositoryWorktree);
+  const repositoryRoot = await realpath(config.repositoryWorktree.root);
+  const openui = generator ?? new PiOpenUIGenerator(repositoryRoot, config.openui);
+  const piSessions = browserSessions ?? new PiBrowserSessionController(
+    new PiSdkBrowserSessionProvider(repositoryRoot),
+    config.piSession,
+  );
+  server.addHook("onClose", async () => {
+    piSessions.dispose();
+  });
 
   server.get("/api/project", async (_request, reply) => {
     try {
@@ -85,7 +123,7 @@ export async function buildServer(
     const abortController = new AbortController();
     request.raw.once("close", () => abortController.abort());
     try {
-      await generator.generate(
+      await openui.generate(
         snapshot,
         event => {
           if (!raw.destroyed) sendSse(raw, event);
@@ -103,6 +141,69 @@ export async function buildServer(
 
   server.get<{ Querystring: { task?: string } }>("/api/task/openui", async (request, reply) =>
     streamTask(request.query.task ?? "", request, reply),
+  );
+
+  server.get("/api/pi/session", async (request, reply) => {
+    try {
+      return await piSessions.snapshot(request.signal);
+    } catch (error) {
+      return sessionError(error, reply);
+    }
+  });
+
+  server.post<{ Body: { action?: string; sessionId?: string } }>(
+    "/api/pi/session",
+    async (request, reply) => {
+      try {
+        if (request.body.action === "create") return await piSessions.create();
+        if (request.body.action === "resume") {
+          return await piSessions.resume(request.body.sessionId ?? "");
+        }
+        return reply.code(400).send({ error: "Pi session action must be create or resume" });
+      } catch (error) {
+        return sessionError(error, reply);
+      }
+    },
+  );
+
+  server.post("/api/pi/session/abort", async (_request, reply) => {
+    try {
+      return await piSessions.abort();
+    } catch (error) {
+      return sessionError(error, reply);
+    }
+  });
+
+  server.post<{ Body: { text?: string } }>(
+    "/api/pi/session/prompt",
+    async (request, reply) => {
+      if (typeof request.body.text !== "string" || !request.body.text.trim()) {
+        return reply.code(400).send({ error: "Pi session prompt text is required" });
+      }
+      if (request.body.text.length > config.piSession.maxPromptCharacters) {
+        return reply.code(413).send({ error: "Pi session prompt exceeds the configured limit" });
+      }
+
+      reply.hijack();
+      const raw = reply.raw;
+      raw.statusCode = 200;
+      raw.setHeader("Content-Type", "text/event-stream; charset=utf-8");
+      raw.setHeader("Cache-Control", "no-store");
+      raw.setHeader("Connection", "keep-alive");
+      raw.setHeader("X-Content-Type-Options", "nosniff");
+      raw.flushHeaders();
+      try {
+        await piSessions.prompt(request.body.text, event => {
+          if (!raw.destroyed) sendSse(raw, event);
+        });
+      } catch (error) {
+        const message = error instanceof Error ? error.message : "Pi session prompt failed";
+        if (!raw.destroyed) sendSse(raw, { event: "error", data: { message } });
+      } finally {
+        if (!raw.destroyed) raw.end();
+      }
+      return undefined;
+    },
   );
 
   const webRoot = path.resolve(

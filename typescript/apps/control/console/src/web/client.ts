@@ -4,6 +4,10 @@ import type {
   TaskSnapshot,
 } from "@projectkoios/core/control/console/contracts/tasks";
 import type { OpenUIStreamEvent } from "@projectkoios/core/control/console/contracts/events";
+import type {
+  PiBrowserSessionSnapshot,
+  PiBrowserSessionStreamEvent,
+} from "@projectkoios/core/control/console/contracts/pi-session";
 
 async function getJson<T>(url: string, signal?: AbortSignal): Promise<T> {
   const response = await fetch(url, {
@@ -31,15 +35,31 @@ export function getCollaboration(signal?: AbortSignal): Promise<CollaborationSna
   return getJson("/api/collaboration", signal);
 }
 
-export async function streamOpenUI(
-  slug: string,
-  onEvent: (event: OpenUIStreamEvent) => void,
-  signal?: AbortSignal,
-): Promise<void> {
-  const response = await fetch(`/api/task/openui?task=${encodeURIComponent(slug)}`, {
-    ...(signal ? { signal } : {}),
+async function postJson<T>(url: string, body?: unknown): Promise<T> {
+  const response = await fetch(url, {
+    method: "POST",
     credentials: "same-origin",
-    headers: { Accept: "text/event-stream" },
+    headers: { "Content-Type": "application/json" },
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+  });
+  if (!response.ok) {
+    const payload = (await response.json().catch(() => undefined)) as
+      | { error?: string }
+      | undefined;
+    throw new Error(payload?.error ?? `${response.status} ${response.statusText}`);
+  }
+  return response.json() as Promise<T>;
+}
+
+async function streamEvents<T>(
+  url: string,
+  init: RequestInit,
+  onEvent: (event: T) => void,
+): Promise<void> {
+  const response = await fetch(url, {
+    ...init,
+    credentials: "same-origin",
+    headers: { Accept: "text/event-stream", ...init.headers },
   });
   if (!response.ok || !response.body) {
     throw new Error(`${response.status} ${response.statusText}`);
@@ -64,9 +84,54 @@ export async function streamOpenUI(
         .find(line => line.startsWith("data: "))
         ?.slice(6);
       if (eventName && data) {
-        onEvent({ event: eventName, data: JSON.parse(data) } as OpenUIStreamEvent);
+        onEvent({ event: eventName, data: JSON.parse(data) } as T);
       }
       boundary = buffer.indexOf("\n\n");
     }
   }
+}
+
+export function getPiSession(signal?: AbortSignal): Promise<PiBrowserSessionSnapshot> {
+  return getJson("/api/pi/session", signal);
+}
+
+export function createPiSession(): Promise<PiBrowserSessionSnapshot> {
+  return postJson("/api/pi/session", { action: "create" });
+}
+
+export function resumePiSession(sessionId: string): Promise<PiBrowserSessionSnapshot> {
+  return postJson("/api/pi/session", { action: "resume", sessionId });
+}
+
+export function abortPiSession(): Promise<PiBrowserSessionSnapshot> {
+  return postJson("/api/pi/session/abort");
+}
+
+export function streamPiPrompt(
+  text: string,
+  onEvent: (event: PiBrowserSessionStreamEvent) => void,
+  signal?: AbortSignal,
+): Promise<void> {
+  return streamEvents(
+    "/api/pi/session/prompt",
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text }),
+      ...(signal ? { signal } : {}),
+    },
+    onEvent,
+  );
+}
+
+export function streamOpenUI(
+  slug: string,
+  onEvent: (event: OpenUIStreamEvent) => void,
+  signal?: AbortSignal,
+): Promise<void> {
+  return streamEvents(
+    `/api/task/openui?task=${encodeURIComponent(slug)}`,
+    { ...(signal ? { signal } : {}) },
+    onEvent,
+  );
 }

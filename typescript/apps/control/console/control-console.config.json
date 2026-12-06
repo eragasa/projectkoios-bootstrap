@@ -16,5 +16,11 @@
   "openui": {
     "maxResponseCharacters": 100000,
     "maxRetries": 1
+  },
+  "piSession": {
+    "maxPromptCharacters": 20000,
+    "maxEventCharacters": 100000,
+    "maxTranscriptEntries": 500,
+    "maxSessions": 100
   }
 }

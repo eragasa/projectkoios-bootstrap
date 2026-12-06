@@ -2,7 +2,7 @@
   "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
   "schema_version": 1,
   "architecture_id": "projectkoios.bootstrap.architecture.capability.task-project-dashboard",
-  "architecture_version": "0.2.0",
+  "architecture_version": "0.3.0",
   "status": "Accepted",
   "title": "Task and collaboration dashboard",
   "sections": [
@@ -11,11 +11,11 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "An operator can inspect configured authoritative task documents, task nodes, explicit decomposition and dependency assertions, connected Pi sessions for the exact repository cwd, current Git evidence, and deterministic coordination warnings in one loopback browser console."
+          "text": "An operator can inspect configured authoritative task documents, task nodes, explicit decomposition and dependency assertions, connected Pi sessions for the exact repository cwd, current Git evidence, and deterministic coordination warnings in one loopback browser console. The operator can also create or resume one browser-owned Pi-native session, inspect its active-branch transcript, submit prompts, observe ordered events, and abort an active run."
         },
         {
           "type": "paragraph",
-          "text": "The deterministic dashboard remains available when Pi, OpenUI, or pi-intercom is unavailable. The existing adaptive preview remains an optional user-initiated rendering of one selected typed task snapshot."
+          "text": "The deterministic dashboard remains available when Pi, OpenUI, or pi-intercom is unavailable. The adaptive task preview remains an optional user-initiated rendering of one selected typed task snapshot. Assistant-produced OpenUI from the browser session is rendered only when already present in the response and never triggers a second model call."
         }
       ],
       "sections": []
@@ -31,6 +31,7 @@
             "Configured `docs/tasks/*.md` files are deterministic generated review output.",
             "Git branch, HEAD, and dirty status are ephemeral repository evidence.",
             "The public pi-intercom roster is optional ephemeral Pi session evidence.",
+            "Pi-native JSONL is the only durable authority for browser-owned sessions and transcripts.",
             "Human presence is not inferred from Git or session evidence."
           ]
         }
@@ -57,7 +58,7 @@
         {
           "type": "code",
           "language": "text",
-          "source": "authoritative task JSON -> validated typed snapshot -> deterministic React and graph views\npublic Pi and Git evidence -> typed collaboration snapshot -> deterministic live-evidence views\nselected typed task snapshot -> no-tool Pi session -> restricted OpenUI Lang -> sandboxed renderer\n-/> task mutation\n-/> workflow execution\n-/> presence inference\n-/> transcript or session database"
+          "source": "authoritative task JSON -> validated typed snapshot -> deterministic React and graph views\npublic Pi and Git evidence -> typed collaboration snapshot -> deterministic live-evidence views\nselected typed task snapshot -> disposable no-tool Pi session -> restricted OpenUI Lang -> sandboxed renderer\noperator prompt -> one marked Pi-native session -> ordered bounded events -> deterministic transcript view\nexisting assistant OpenUI only -> sandboxed renderer\n-/> task mutation\n-/> workflow execution\n-/> presence inference\n-/> second transcript or session database"
         }
       ],
       "sections": []

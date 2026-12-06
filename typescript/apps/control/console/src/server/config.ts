@@ -22,6 +22,12 @@ const ConfigSchema = z.object({
     maxResponseCharacters: z.number().int().positive(),
     maxRetries: z.number().int().nonnegative(),
   }),
+  piSession: z.object({
+    maxPromptCharacters: z.number().int().positive(),
+    maxEventCharacters: z.number().int().positive(),
+    maxTranscriptEntries: z.number().int().positive(),
+    maxSessions: z.number().int().positive(),
+  }),
 });
 
 type FileConfig = z.infer<typeof ConfigSchema>;

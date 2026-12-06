@@ -114,6 +114,12 @@ The reviewed runtime file is
   "openui": {
     "maxResponseCharacters": 100000,
     "maxRetries": 1
+  },
+  "piSession": {
+    "maxPromptCharacters": 20000,
+    "maxEventCharacters": 100000,
+    "maxTranscriptEntries": 500,
+    "maxSessions": 100
   }
 }
 ```
@@ -133,6 +139,12 @@ All relative paths resolve from the runtime configuration file.
 - `openui.maxResponseCharacters` bounds accumulated generated OpenUI text.
 - `openui.maxRetries` controls the Pi SDK retry setting for one disposable
   generation session.
+- `piSession.maxPromptCharacters` bounds one submitted browser-session prompt.
+- `piSession.maxEventCharacters` bounds projected message, tool, and retry
+  payloads.
+- `piSession.maxTranscriptEntries` bounds the active-branch transcript returned
+  to the browser.
+- `piSession.maxSessions` bounds the browser-owned Pi-native session list.
 
 The repository document-family configuration lives at
 `specs/json/document-families/configuration.json`. It is the single owner of
@@ -192,5 +204,7 @@ npm start -- --config /absolute/path/to/control-console.config.json
 ```
 
 A replacement configuration must pass the same schema. It cannot enable remote
-binding, browser credentials, filesystem tools, persistent state, or additional
-OpenUI components.
+binding, browser credentials, filesystem tools, a second session or transcript
+store, or additional OpenUI components. Browser-owned conversations use Pi's
+native session JSONL persistence and are resumed by opaque session ID; session
+paths never enter browser contracts.

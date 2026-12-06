@@ -2,7 +2,7 @@
   "$schema": "https://projectkoios.com/specs/json/tasks/schema/v0/schema.json",
   "schema_version": 1,
   "document_id": "projectkoios.tasks.pi-harness-collaboration-console",
-  "document_version": "0.1.1",
+  "document_version": "0.1.2",
   "status": "Draft",
   "title": "Evolve the control console into a Pi collaboration console",
   "purpose": "Define the bounded work required to align Bootstrap task and architecture authority with Project Koios structured documents, add deterministic dependency and collaborator views, and prepare a browser-owned Pi session slice without creating another task, session, transcript, or workflow database.",
@@ -18,8 +18,8 @@
       "source_id": "control-console-candidate",
       "role": "requirements_source",
       "repository_path": "docs/candidates/control-console.md",
-      "sha256": "aba25feaf5225060d4502e0f41a38a1ce607f99c69afdb7316fa02c8e366d7ea",
-      "byte_count": 7544
+      "sha256": "3906f23777104e15225b4a0d65de762c21638b9a9646d43f58f95cfccb2c8818",
+      "byte_count": 8989
     },
     {
       "source_id": "control-console-task",
