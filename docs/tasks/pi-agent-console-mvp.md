@@ -9,7 +9,7 @@
 - Task document ID: `projectkoios.tasks.pi-agent-console-mvp`
 - Document version: `0.3.0`
 - Status: **Draft**
-- Source SHA-256: `1fb8c6e594ad2b5ffffc72f091f4d3e5186032e679c8946484175b9b0583beeb`
+- Source SHA-256: `b0d13f37712b7c418b67f237cf78a2941ac81b8443a84fe9436cd4939879ec3f`
 
 ## Purpose
 
@@ -25,8 +25,8 @@ Decomposition states contribution to a composite outcome. Dependencies are separ
 
 | Source ID | Repository path | SHA-256 | Bytes |
 | --- | --- | --- | --- |
-| `bootstrap-agent-boundary` | AGENTS.md | `6729951d61ddef6eb14dcfc7fd60adb58f97ebe19df489ba3e13425e12a93d00` | 4239 |
-| `collaboration-console-baseline` | specs/json/tasks/pi-harness-collaboration-console.json | `fac4ea02fa8b79919a19941cd37741eeffe08b61645162ad50b2309e81c1fcfa` | 16759 |
+| `bootstrap-agent-boundary` | AGENTS.md | `c0504ad100e56082ddd7ca1fab5077bc072ce8080d026a462ac6774d9a6ed97b` | 5002 |
+| `collaboration-console-baseline` | specs/json/tasks/pi-harness-collaboration-console.json | `55b2b2709486bcaf8c5a324392d1f2776954ad5a098f03cefc4162ccf2b4da92` | 16759 |
 | `control-console-architecture` | specs/json/architecture/src/typescript/projectkoios/control/console/index.json | `3bf83ce4ea0efd7639f352738a5a59ea86781cc41fa2f8d5e253a5960e67aa3e` | 10036 |
 | `pi-sdk-notes` | docs/development/pi-sdk/README.md | `97011f475e17ba90ad04018ab674f7cf064e0d58c9a47c428d6ac63663d791ed` | 6999 |
 | `browser-audit-procedure` | docs/developer/control-console-browser-audit.md | `03c4158234f1e20e5c16e348098fe99da2bb1e6d169e078d1ad3d7fd73645b7b` | 5372 |

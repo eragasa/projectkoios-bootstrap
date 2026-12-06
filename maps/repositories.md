@@ -10,7 +10,7 @@ authority.
 | Repository | GitHub identity | Coordination purpose |
 |---|---|---|
 | `projectkoios` | `github.com/eragasa/projectkoios` | Mothership: product architecture and cross-repository decisions |
-| `projectkoios-bootstrap` | `github.com/eragasa/projectkoios-bootstrap` | Multi-repository operational coordination and Project Koios-specific Pi harness incubation |
+| `projectkoios-bootstrap` | `github.com/eragasa/projectkoios-bootstrap` | Multi-repository operational coordination, the complete reusable development Task family and task-management harness, and Project Koios-specific Pi harness incubation |
 | `projectkoios-agent` | `github.com/eragasa/projectkoios-agent` | Deferred reusable agent-domain components |
 | `projectkoios-api` | `github.com/eragasa/projectkoios-api` | HTTP API and runtime boundary |
 | `projectkoios-courses` | `github.com/eragasa/projectkoios-courses` | Course-related functionality and content |
@@ -28,6 +28,17 @@ authority.
 | `projectkoios-workflow` | `github.com/eragasa/projectkoios-workflow` | Reusable workflow execution |
 
 ## Ownership routing
+
+`projectkoios-bootstrap` owns the complete reusable development Task family:
+`Task`, `DevelopmentTask`, `ArchitectureTask`, `ImplementationTask`,
+task-specific schemas, validation, rendering, graph primitives, fixtures, and
+migration contracts. Keep the reusable task package independent of FastAPI,
+Pi, browser, apartment, Git mutation, and control-console runtime modules.
+The `projectkoios` mothership retains general serialization, generic document
+foundations, and product and cross-repository architecture. Its current Python
+and TypeScript task surfaces remain supported compatibility authorities until
+reviewed consumer migration and separately authorized retirement are complete;
+the planned transfer is not yet implemented.
 
 `projectkoios-optimization` owns reusable mathematical numerics in the
 `projectkoios.numerics` namespace. Route reusable linear algebra,
