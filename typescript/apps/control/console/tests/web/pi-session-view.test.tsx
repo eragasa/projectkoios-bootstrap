@@ -58,9 +58,28 @@ describe("PiSessionView", () => {
   });
 
   it("submits one prompt through the ordered SSE client", async () => {
-    client.getPiSession.mockResolvedValue(snapshot);
+    const completed = {
+      ...snapshot,
+      active: {
+        ...snapshot.active,
+        transcript: [
+          ...snapshot.active.transcript,
+          {
+            id: "assistant-2",
+            role: "assistant" as const,
+            timestamp: "2026-01-01T00:01:00.000Z",
+            content: [{ type: "text" as const, text: "Hello" }],
+          },
+        ],
+      },
+    };
+    client.getPiSession.mockResolvedValueOnce(snapshot).mockResolvedValue(completed);
     client.streamPiPrompt.mockImplementation(async (_text, onEvent) => {
       onEvent({ event: "text", data: { delta: "Hello" } });
+      onEvent({
+        event: "transcript",
+        data: { entry: completed.active.transcript.at(-1)! },
+      });
       onEvent({ event: "settled", data: { aborted: false } });
     });
 

@@ -20,6 +20,7 @@
     "build:library": "tsc -p tsconfig.build.json",
     "lint": "eslint src tests apps/control/console/src apps/control/console/tests apps/control/console/*.ts",
     "test": "vitest run --config vitest.config.ts && npm --workspace @projectkoios/control-console run test",
+    "test:e2e": "playwright test --config playwright.config.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit && npm --workspace @projectkoios/control-console run typecheck"
   },
   "dependencies": {
@@ -36,6 +37,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.2",
     "@types/node": "26.6.11",
     "@types/react": "19.3.3",
     "eslint": "10.16.0",

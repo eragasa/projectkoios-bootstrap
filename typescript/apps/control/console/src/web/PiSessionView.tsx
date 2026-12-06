@@ -74,6 +74,7 @@ export function PiSessionView() {
   const [openui, setOpenui] = useState<string>();
   const request = useRef<AbortController | undefined>(undefined);
   const frame = useRef<HTMLIFrameElement>(null);
+  const openuiRef = useRef<string | undefined>(undefined);
 
   const refresh = useCallback(async (signal?: AbortSignal) => {
     setSnapshot(await getPiSession(signal));
@@ -90,6 +91,8 @@ export function PiSessionView() {
     };
   }, [refresh]);
 
+  openuiRef.current = openui;
+
   useEffect(() => {
     if (!openui) return;
     frame.current?.contentWindow?.postMessage(
@@ -97,6 +100,26 @@ export function PiSessionView() {
       "*",
     );
   }, [openui]);
+
+  useEffect(() => {
+    const receive = (event: MessageEvent<unknown>): void => {
+      const response = openuiRef.current;
+      if (
+        response &&
+        event.source === frame.current?.contentWindow &&
+        event.data &&
+        typeof event.data === "object" &&
+        (event.data as { type?: unknown }).type === "renderer-ready"
+      ) {
+        frame.current?.contentWindow?.postMessage(
+          { type: "render", response, streaming: false },
+          "*",
+        );
+      }
+    };
+    window.addEventListener("message", receive);
+    return () => window.removeEventListener("message", receive);
+  }, []);
 
   const replaceSession = async (
     operation: () => Promise<PiBrowserSessionSnapshot>,
@@ -141,6 +164,7 @@ export function PiSessionView() {
         `Retry ${event.data.attempt}/${event.data.maxAttempts}: ${event.data.message}`,
       ].slice(-100));
     } else if (event.event === "settled") {
+      setStreamingText("");
       setActivity(current => [
         ...current,
         event.data.aborted ? "Session aborted" : "Session settled",

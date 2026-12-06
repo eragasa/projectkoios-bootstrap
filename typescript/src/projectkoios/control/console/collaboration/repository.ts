@@ -12,39 +12,34 @@ import type {
 
 const executeFile = promisify(execFile);
 const OBSERVER_NAME = "projectkoios-control-console-observer";
+const NULL_DEVICE = process.platform === "win32" ? "NUL" : "/dev/null";
+const SAFE_GIT_ARGUMENTS = [
+  "--no-pager",
+  "-c",
+  "core.fsmonitor=false",
+  "-c",
+  `core.hooksPath=${NULL_DEVICE}`,
+] as const;
 
-interface GitRunResult {
-  stdout: string;
-  stderr: string;
-  code: number | null;
-  exitSignal: NodeJS.Signals | null;
-  timedOut: boolean;
-  aborted: boolean;
-  outputLimitExceeded: boolean;
-}
-
-interface GitExec {
-  run(
-    command: "git",
-    args: readonly string[],
-    options: Readonly<{
-      cwd: string;
-      timeoutMs: number;
-      maxBuffer: number;
-    }>,
-  ): Promise<GitRunResult>;
-}
-
-interface PiGitModule {
-  LocalGitExec: new () => GitExec;
-  assertGitSucceeded(result: GitRunResult, operation: string): void;
-}
-
-let piGitModule: Promise<PiGitModule> | undefined;
-
-function loadPiGit(): Promise<PiGitModule> {
-  piGitModule ??= import("@projectkoios/" + "pi-git") as Promise<PiGitModule>;
-  return piGitModule;
+function gitEnvironment(): NodeJS.ProcessEnv {
+  const environment = { ...process.env };
+  for (const key of Object.keys(environment)) {
+    if (key.startsWith("GIT_")) delete environment[key];
+  }
+  return {
+    ...environment,
+    LANG: "C",
+    LC_ALL: "C",
+    GIT_CONFIG_GLOBAL: NULL_DEVICE,
+    GIT_CONFIG_NOSYSTEM: "1",
+    GIT_CONFIG_COUNT: "0",
+    GIT_ATTR_NOSYSTEM: "1",
+    GIT_TERMINAL_PROMPT: "0",
+    GCM_INTERACTIVE: "never",
+    GIT_PAGER: "cat",
+    PAGER: "cat",
+    GIT_OPTIONAL_LOCKS: "0",
+  };
 }
 
 export interface PublicIntercomSession {
@@ -105,21 +100,29 @@ async function runIntercomList(): Promise<PublicIntercomSession[]> {
 }
 
 async function repositoryEvidence(repositoryRoot: string): Promise<RepositoryEvidence> {
-  const piGit = await loadPiGit();
-  const git = new piGit.LocalGitExec();
   const options = {
-    cwd: repositoryRoot,
-    timeoutMs: 3_000,
+    timeout: 3_000,
     maxBuffer: 512 * 1024,
-  } as const;
+    encoding: "utf8" as const,
+    env: gitEnvironment(),
+  };
   const [branch, head, status] = await Promise.all([
-    git.run("git", ["rev-parse", "--abbrev-ref", "HEAD"], options),
-    git.run("git", ["rev-parse", "HEAD"], options),
-    git.run("git", ["status", "--porcelain=v1", "-z"], options),
+    executeFile(
+      "git",
+      [...SAFE_GIT_ARGUMENTS, "-C", repositoryRoot, "rev-parse", "--abbrev-ref", "HEAD"],
+      options,
+    ),
+    executeFile(
+      "git",
+      [...SAFE_GIT_ARGUMENTS, "-C", repositoryRoot, "rev-parse", "HEAD"],
+      options,
+    ),
+    executeFile(
+      "git",
+      [...SAFE_GIT_ARGUMENTS, "-C", repositoryRoot, "status", "--porcelain=v1", "-z"],
+      options,
+    ),
   ]);
-  piGit.assertGitSucceeded(branch, "git branch evidence");
-  piGit.assertGitSucceeded(head, "git HEAD evidence");
-  piGit.assertGitSucceeded(status, "git status evidence");
   return {
     branch: branch.stdout.trim(),
     head: head.stdout.trim(),

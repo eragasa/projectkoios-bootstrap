@@ -2,7 +2,7 @@
   "$schema": "https://projectkoios.com/specs/json/tasks/schema/v0/schema.json",
   "schema_version": 1,
   "document_id": "projectkoios.tasks.pi-harness-collaboration-console",
-  "document_version": "0.1.3",
+  "document_version": "0.1.4",
   "status": "Draft",
   "title": "Evolve the control console into a Pi collaboration console",
   "purpose": "Define the bounded work required to align Bootstrap task and architecture authority with Project Koios structured documents, add deterministic dependency and collaborator views, and prepare a browser-owned Pi session slice without creating another task, session, transcript, or workflow database.",
@@ -176,7 +176,7 @@
       ],
       "changes": [
         "Add a bounded optional adapter for the public pi-intercom CLI roster.",
-        "Read branch, HEAD, and dirty evidence through the pinned read-only @projectkoios/pi-git executor with inherited Git control variables removed and bounded argv execution.",
+        "Read branch, HEAD, and dirty evidence through bounded argv-only Git processes with inherited Git control variables removed and deterministic safe environment values.",
         "Represent human presence as not inferred.",
         "Detect duplicate session names and explicit duplicate task claims without assigning authority."
       ],
@@ -217,12 +217,14 @@
       "changes": [
         "Add Overview, Tasks, Dependencies, Collaborators, Active Work, Reviews and Handoffs, and Coordination Risks views.",
         "Keep task selection and authoritative generated documents available in the deterministic interface.",
-        "Expose a controlled dependency-graph component to OpenUI without a separate layout-generation model call."
+        "Expose a controlled dependency-graph component to OpenUI without a separate layout-generation model call.",
+        "Add a tracked real-browser end-to-end audit harness while keeping browser profiles, traces, screenshots, logs, and test results disposable outside Git."
       ],
       "acceptance": [
         "The dashboard remains useful when Pi, OpenUI, or pi-intercom is unavailable.",
         "Read-only browser interactions do not mutate repository or task state.",
-        "Type checking, lint, tests, and production build pass."
+        "Type checking, lint, tests, and production build pass.",
+        "Real Chrome loads and navigates the production bundle without page, console, or server errors; deterministic Pi-session and OpenUI fakes exercise browser contracts without provider calls or session persistence."
       ],
       "non_goals": [
         "Adaptive generation for fixed application chrome.",

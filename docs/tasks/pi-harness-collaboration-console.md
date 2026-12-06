@@ -7,9 +7,9 @@
 > Render this file with `python3.14 -m tools.render_documents --family Tasks --source specs/json/tasks/pi-harness-collaboration-console.json --write`; do not edit it independently.
 
 - Task document ID: `projectkoios.tasks.pi-harness-collaboration-console`
-- Document version: `0.1.3`
+- Document version: `0.1.4`
 - Status: **Draft**
-- Source SHA-256: `9da5ed54dec87ff530169315fc962c6e40a1c4dc5149f11028d473b7ceb5fa04`
+- Source SHA-256: `fac4ea02fa8b79919a19941cd37741eeffe08b61645162ad50b2309e81c1fcfa`
 
 ## Purpose
 
@@ -158,7 +158,7 @@ Keep planned human responsibility and public Pi session evidence distinct while 
 #### Changes
 
 - Add a bounded optional adapter for the public pi-intercom CLI roster.
-- Read branch, HEAD, and dirty evidence through the pinned read-only @projectkoios/pi-git executor with inherited Git control variables removed and bounded argv execution.
+- Read branch, HEAD, and dirty evidence through bounded argv-only Git processes with inherited Git control variables removed and deterministic safe environment values.
 - Represent human presence as not inferred.
 - Detect duplicate session names and explicit duplicate task claims without assigning authority.
 
@@ -196,12 +196,14 @@ Present task documents, dependency graphs, collaborators, live work, reviews, an
 - Add Overview, Tasks, Dependencies, Collaborators, Active Work, Reviews and Handoffs, and Coordination Risks views.
 - Keep task selection and authoritative generated documents available in the deterministic interface.
 - Expose a controlled dependency-graph component to OpenUI without a separate layout-generation model call.
+- Add a tracked real-browser end-to-end audit harness while keeping browser profiles, traces, screenshots, logs, and test results disposable outside Git.
 
 #### Acceptance
 
 - The dashboard remains useful when Pi, OpenUI, or pi-intercom is unavailable.
 - Read-only browser interactions do not mutate repository or task state.
 - Type checking, lint, tests, and production build pass.
+- Real Chrome loads and navigates the production bundle without page, console, or server errors; deterministic Pi-session and OpenUI fakes exercise browser contracts without provider calls or session persistence.
 
 #### Non-goals
 

@@ -33,6 +33,7 @@ export function RendererPage() {
       }
     };
     window.addEventListener("message", receive);
+    window.parent.postMessage({ type: "renderer-ready" }, "*");
     return () => window.removeEventListener("message", receive);
   }, []);
 

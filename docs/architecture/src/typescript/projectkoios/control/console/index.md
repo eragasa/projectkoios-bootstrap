@@ -7,9 +7,9 @@
 > Render this file with `python3.14 -m tools.render_documents --family Architecture --source specs/json/architecture/src/typescript/projectkoios/control/console/index.json --write`; do not edit it independently.
 
 - Architecture ID: `projectkoios.bootstrap.architecture.typescript.control-console`
-- Architecture version: `0.3.1`
+- Architecture version: `0.3.2`
 - Status: **Accepted**
-- Source SHA-256: `aad35cda5082952fabf58d2371567a7bd0598acf9ad3c19c594a5300858195a7`
+- Source SHA-256: `3bf83ce4ea0efd7639f352738a5a59ea86781cc41fa2f8d5e253a5960e67aa3e`
 
 ## Current responsibility
 
@@ -37,7 +37,7 @@ After owner validation, the repository maps document-scoped task identities, doc
 
 ## Collaboration evidence
 
-CollaborationRepository reads the current Git branch, HEAD, and dirty signal through LocalGitExec from the pinned read-only @projectkoios/pi-git integration. Git evidence uses bounded argv execution, deterministic safe environment values, and removal of inherited GIT_* control variables so caller state cannot redirect repository discovery, pathspec interpretation, or trace output. The repository optionally invokes the public pi-intercom list --json CLI with a strict timeout and bounded output, filters the observer process, and retains only sessions whose canonical cwd exactly matches the configured repository root.
+CollaborationRepository reads the current Git branch, HEAD, and dirty signal through direct argv-only Git child processes with explicit timeout and output bounds. The process boundary applies deterministic safe environment values and removes inherited GIT_* control variables so caller state cannot redirect repository discovery, pathspec interpretation, or trace output. The repository optionally invokes the public pi-intercom list --json CLI with a strict timeout and bounded output, filters the observer process, and retains only sessions whose canonical cwd exactly matches the configured repository root.
 
 Human authority and Pi sessions remain different typed records. Human presence is explicitly not inferred. Session names may expose an explicit task label, but presence does not establish task ownership, delivery, response, completion, or mutation authority. Unavailable pi-intercom evidence is a visible bounded state rather than a dashboard failure.
 
@@ -46,6 +46,12 @@ Human authority and Pi sessions remain different typed records. Human presence i
 The React application provides deterministic Overview, All Tasks, Dependencies, Collaborators, Active Work, Pi Session, Reviews and Handoffs, and Coordination Risks views. Task selection, graph navigation, prompt drafts, and live stream rendering are browser presentation state only. The task inspector renders exact structured fields from the selected authoritative task node.
 
 DependencyGraphView uses @xyflow/react for read-only graph interaction and Dagre for deterministic directed layout. Every edge comes from an authoritative Project Koios dependency assertion. The graph exposes downstream impact but does not claim readiness, completion, schedule, duration, milestones, deadlines, or critical path.
+
+## Browser audit boundary
+
+The tracked Playwright harness builds the production application, starts a loopback-only server, launches real Chrome, and exercises deterministic views, task selection, dependency rendering, collaboration evidence, adaptive preview, browser Pi-session create, resume, prompt, refresh recovery, abort, HTTP, and SSE contracts, responsive containment, keyboard reachability, and cross-origin mutation rejection. The E2E server supplies deterministic in-memory Pi-session and OpenUI fakes so repeatable browser validation contacts no model provider and writes no Pi session.
+
+Browser profiles, traces, screenshots, logs, and test results are disposable operating-system temporary artifacts rather than repository state. The durable harness and audit procedure remain tracked. A passing automated run is browser-execution evidence, not visual acceptance, release authority, deployment authority, or a substitute for a visible production smoke audit when platform or real Pi SDK behavior changes.
 
 ## Pi and OpenUI boundary
 
@@ -68,5 +74,7 @@ The restricted OpenUI library may render the controlled dependency graph compone
 - `typescript/src/projectkoios/control/console/openui/`
 - `typescript/apps/control/console/src/server/`
 - `typescript/apps/control/console/src/web/`
+- `typescript/playwright.config.ts`
 - `typescript/tests/projectkoios/control/console/`
 - `typescript/apps/control/console/tests/`
+- `docs/developer/control-console-browser-audit.md`

@@ -11,6 +11,8 @@ export function Preview() {
   const slug = taskSlug();
   const frame = useRef<HTMLIFrameElement>(null);
   const generationAbort = useRef<AbortController | undefined>(undefined);
+  const responseRef = useRef("");
+  const streamingRef = useRef(false);
   const [task, setTask] = useState<TaskSnapshot>();
   const [status, setStatus] = useState("Ready");
   const [response, setResponse] = useState("");
@@ -27,9 +29,34 @@ export function Preview() {
     return () => abort.abort();
   }, [slug]);
 
+  responseRef.current = response;
+  streamingRef.current = streaming;
+
   useEffect(() => {
     frame.current?.contentWindow?.postMessage({ type: "render", response, streaming }, "*");
   }, [response, streaming]);
+
+  useEffect(() => {
+    const receive = (event: MessageEvent<unknown>): void => {
+      if (
+        event.source === frame.current?.contentWindow &&
+        event.data &&
+        typeof event.data === "object" &&
+        (event.data as { type?: unknown }).type === "renderer-ready"
+      ) {
+        frame.current?.contentWindow?.postMessage(
+          {
+            type: "render",
+            response: responseRef.current,
+            streaming: streamingRef.current,
+          },
+          "*",
+        );
+      }
+    };
+    window.addEventListener("message", receive);
+    return () => window.removeEventListener("message", receive);
+  }, []);
 
   useEffect(
     () => () => {

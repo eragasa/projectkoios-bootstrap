@@ -1,0 +1,184 @@
+import { expect, test, type Page } from "@playwright/test";
+
+function captureBrowserFailures(page: Page): {
+  consoleErrors: string[];
+  pageErrors: string[];
+  serverErrors: string[];
+} {
+  const failures = {
+    consoleErrors: [] as string[],
+    pageErrors: [] as string[],
+    serverErrors: [] as string[],
+  };
+  page.on("console", message => {
+    if (message.type() === "error") failures.consoleErrors.push(message.text());
+  });
+  page.on("pageerror", error => failures.pageErrors.push(error.message));
+  page.on("response", response => {
+    if (response.status() >= 500) {
+      failures.serverErrors.push(`${response.status()} ${response.url()}`);
+    }
+  });
+  return failures;
+}
+
+test("renders and navigates every deterministic console view", async ({ page }) => {
+  const failures = captureBrowserFailures(page);
+  await page.goto("/");
+
+  await expect(page.getByRole("heading", { name: "Coordination at a glance" })).toBeVisible();
+  await expect(page.getByText("Error: Internal Server Error")).toHaveCount(0);
+  await expect(page.getByText("Configured task documents")).toBeVisible();
+
+  const navigation = page.getByRole("navigation", { name: "Console views" });
+  const views = [
+    "All tasks",
+    "Dependencies",
+    "Collaborators",
+    "Active work",
+    "Reviews & handoffs",
+    "Coordination risks",
+    "Pi session",
+    "Overview",
+  ];
+  for (const view of views) {
+    await navigation.getByRole("button", { name: view }).click();
+    await expect(
+      page.getByRole("heading", {
+        name: view === "Overview" ? "Coordination at a glance" : view,
+        exact: true,
+      }),
+    ).toBeVisible();
+  }
+
+  await navigation.getByRole("button", { name: "Dependencies" }).click();
+  await expect(page.locator(".react-flow__node").first()).toBeVisible();
+
+  await navigation.getByRole("button", { name: "Reviews & handoffs" }).click();
+  await expect(page.getByText(/does not assert owners, reviewers, handoffs/)).toBeVisible();
+
+  expect(failures).toEqual({ consoleErrors: [], pageErrors: [], serverErrors: [] });
+});
+
+test("filters tasks and renders the controlled adaptive preview", async ({ context, page }) => {
+  const failures = captureBrowserFailures(page);
+  await page.goto("/");
+  await page.getByRole("button", { name: "All tasks" }).click();
+
+  const filter = page.getByLabel("Filter tasks");
+  await filter.fill("task-context");
+  const taskRow = page.getByRole("row").filter({
+    hasText: "establish-task-context-bridge",
+  }).first();
+  await expect(taskRow).toBeVisible();
+  await taskRow.click();
+  await expect(page.locator(".task-inspector h2")).toHaveText(
+    "Establish the full-duplex task-context bridge",
+  );
+
+  const previewPromise = context.waitForEvent("page");
+  await page.getByRole("link", { name: "Open adaptive preview" }).click();
+  const preview = await previewPromise;
+  const previewFailures = captureBrowserFailures(preview);
+  await preview.waitForLoadState("domcontentloaded");
+  await expect(preview.getByRole("button", { name: "Generate preview" })).toBeEnabled();
+  await preview.getByRole("button", { name: "Generate preview" }).click();
+  await expect(preview.getByText("Generation complete")).toBeVisible();
+  const previewFrame = preview.locator('iframe[title="Generated OpenUI preview"]');
+  await expect(previewFrame).toHaveAttribute("sandbox", "allow-scripts");
+  await expect(
+    preview.frameLocator('iframe[title="Generated OpenUI preview"]').getByText("Browser audit"),
+  ).toBeVisible();
+
+  expect(failures).toEqual({ consoleErrors: [], pageErrors: [], serverErrors: [] });
+  expect(previewFailures).toEqual({ consoleErrors: [], pageErrors: [], serverErrors: [] });
+});
+
+test("exercises the browser Pi session without a provider call", async ({ page }) => {
+  const failures = captureBrowserFailures(page);
+  await page.goto("/");
+  const navigation = page.getByRole("navigation", { name: "Console views" });
+  await navigation.getByRole("button", { name: "Pi session" }).click();
+
+  await expect(page.getByText("No browser session selected")).toBeVisible();
+  const persistedSession = page.getByRole("button", { name: /Persisted E2E session/ });
+  await persistedSession.click();
+  await expect(persistedSession).toBeDisabled();
+
+  await page.getByRole("button", { name: "New session" }).click();
+  await expect(page.getByRole("heading", { name: "E2E browser session" })).toBeVisible();
+
+  await page.getByPlaceholder("Prompt the active Pi session").fill("Run the browser audit");
+  await page.getByRole("button", { name: "Send" }).click();
+  await expect(page.getByText("Session settled")).toBeVisible();
+  await expect(
+    page.getByText("Browser audit response.", { exact: false }).last(),
+  ).toBeVisible();
+
+  await page.getByRole("button", { name: "Render contained OpenUI" }).click();
+  await expect(page.locator('iframe[title="Assistant-produced OpenUI"]'))
+    .toHaveAttribute("sandbox", "allow-scripts");
+  await expect(
+    page.frameLocator('iframe[title="Assistant-produced OpenUI"]').getByText("Browser audit"),
+  ).toBeVisible();
+
+  await page.reload();
+  await page.getByRole("navigation", { name: "Console views" })
+    .getByRole("button", { name: "Pi session" }).click();
+  await expect(
+    page.getByText("Browser audit response.", { exact: false }).last(),
+  ).toBeVisible();
+
+  await page.getByPlaceholder("Prompt the active Pi session").fill("Wait for abort");
+  await page.getByRole("button", { name: "Send" }).click();
+  const abort = page.getByRole("button", { name: "Abort" });
+  await expect(abort).toBeEnabled();
+  await abort.click();
+  await expect(page.getByText("Session aborted")).toBeVisible();
+  await expect(abort).toBeDisabled();
+
+  expect(failures).toEqual({ consoleErrors: [], pageErrors: [], serverErrors: [] });
+});
+
+test("keeps the narrow layout bounded and keyboard reachable", async ({ page }) => {
+  const failures = captureBrowserFailures(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Coordination at a glance" })).toBeVisible();
+
+  const horizontalOverflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  );
+  expect(horizontalOverflow).toBeLessThanOrEqual(1);
+
+  await page.keyboard.press("Tab");
+  const focusedTag = await page.evaluate(() => document.activeElement?.tagName ?? "");
+  expect(["A", "BUTTON", "INPUT", "TEXTAREA"]).toContain(focusedTag);
+
+  const unnamedButtons = await page.locator("button").evaluateAll(buttons =>
+    buttons.filter(button => (button.textContent ?? "").trim() === "" && !button.getAttribute("aria-label"))
+      .length,
+  );
+  expect(unnamedButtons).toBe(0);
+  expect(failures).toEqual({ consoleErrors: [], pageErrors: [], serverErrors: [] });
+});
+
+test("serves bounded APIs and rejects cross-origin mutation", async ({ request }) => {
+  const project = await request.get("/api/project");
+  expect(project.ok()).toBe(true);
+  expect((await project.json()).schema).toBe("projectkoios.control.task-project:2");
+
+  const collaboration = await request.get("/api/collaboration");
+  expect(collaboration.ok()).toBe(true);
+  expect((await collaboration.json()).schema).toBe("projectkoios.control.collaboration:1");
+
+  const session = await request.get("/api/pi/session");
+  expect(session.ok()).toBe(true);
+  expect((await session.json()).schema).toBe("projectkoios.control.pi-browser-session:1");
+
+  const rejected = await request.post("/api/pi/session", {
+    headers: { Origin: "https://example.invalid" },
+    data: { action: "create" },
+  });
+  expect(rejected.status()).toBe(403);
+});
