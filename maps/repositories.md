@@ -10,7 +10,7 @@ authority.
 | Repository | GitHub identity | Coordination purpose |
 |---|---|---|
 | `projectkoios` | `github.com/eragasa/projectkoios` | Mothership: product architecture and cross-repository decisions |
-| `projectkoios-bootstrap` | `github.com/eragasa/projectkoios-bootstrap` | Multi-repository operational coordination, the complete reusable development Task family and task-management harness, and Project Koios-specific Pi harness incubation |
+| `projectkoios-bootstrap` | `github.com/eragasa/projectkoios-bootstrap` | Multi-repository operational coordination; incubation of the standalone reusable development Task family and task-management harness for eventual mothership graduation; and Project Koios-specific Pi harness incubation |
 | `projectkoios-agent` | `github.com/eragasa/projectkoios-agent` | Deferred reusable agent-domain components |
 | `projectkoios-api` | `github.com/eragasa/projectkoios-api` | HTTP API and runtime boundary |
 | `projectkoios-courses` | `github.com/eragasa/projectkoios-courses` | Course-related functionality and content |
@@ -49,16 +49,21 @@ Those remain separate downstream follow-ups.
 
 ## Ownership routing
 
-`projectkoios-bootstrap` owns the complete reusable development Task family:
-`Task`, `DevelopmentTask`, `ArchitectureTask`, `ImplementationTask`,
-task-specific schemas, validation, rendering, graph primitives, fixtures, and
-migration contracts. Keep the reusable task package independent of FastAPI,
-Pi, browser, apartment, Git mutation, and control-console runtime modules.
-The `projectkoios` mothership retains general serialization, generic document
-foundations, and product and cross-repository architecture. Its current Python
-and TypeScript task surfaces remain supported compatibility authorities until
-reviewed consumer migration and separately authorized retirement are complete;
-the planned transfer is not yet implemented.
+`projectkoios-bootstrap` is the incubation owner for the complete reusable
+development Task family: `Task`, `DevelopmentTask`, `ArchitectureTask`,
+`ImplementationTask`, task-specific schemas, validation, rendering, graph
+primitives, fixtures, and migration contracts. Incubate it as the standalone
+`projectkoios-tasks` distribution with the stable `projectkoios.tasks` import
+namespace, independent of FastAPI, Pi, browser, apartment, Git mutation, and
+control-console runtime modules. After reviewed stability gates and separate
+cross-repository transfer authorization, move the complete `projectkoios.tasks`
+source, tests, schemas, renderers, and fixtures back into the `projectkoios`
+mothership and retire the temporary incubation distribution. The mothership
+retains general serialization, generic document foundations, and product and
+cross-repository architecture throughout. Its current Python and TypeScript
+task surfaces remain supported compatibility authorities until the versioned
+cutover is separately authorized; incubation and graduation are not yet
+implemented.
 
 `projectkoios-optimization` owns reusable mathematical numerics in the
 `projectkoios.numerics` namespace. Route reusable linear algebra,

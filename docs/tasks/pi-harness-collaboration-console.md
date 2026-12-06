@@ -9,7 +9,7 @@
 - Task document ID: `projectkoios.tasks.pi-harness-collaboration-console`
 - Document version: `0.1.4`
 - Status: **Draft**
-- Source SHA-256: `55b2b2709486bcaf8c5a324392d1f2776954ad5a098f03cefc4162ccf2b4da92`
+- Source SHA-256: `2d0823f49f2ca8be57f7c88254326cec0d26805f2e9efdb967f65808168d9991`
 
 ## Purpose
 
@@ -25,7 +25,7 @@ Decomposition states contribution to a composite outcome. Dependencies are separ
 
 | Source ID | Repository path | SHA-256 | Bytes |
 | --- | --- | --- | --- |
-| `bootstrap-agent-boundary` | AGENTS.md | `c0504ad100e56082ddd7ca1fab5077bc072ce8080d026a462ac6774d9a6ed97b` | 5002 |
+| `bootstrap-agent-boundary` | AGENTS.md | `70aac6fabaae429d343f4ea5e99bcb54788353da337a9a3bbbba1f1cd7d767c6` | 5447 |
 | `control-console-candidate` | docs/candidates/control-console.md | `3906f23777104e15225b4a0d65de762c21638b9a9646d43f58f95cfccb2c8818` | 8989 |
 | `control-console-task` | docs/tasks/control-console/index.md | `13252007d23eb39d685b1768ae2bb4ff90e3722e0ca71d075af504da4def2518` | 4269 |
 | `console-runtime-task` | docs/tasks/control-console-runtime/index.md | `c6825fba93b827d37146f8d4b5534bebb5fd1c017842d0a2c2d430319ba1d202` | 1826 |

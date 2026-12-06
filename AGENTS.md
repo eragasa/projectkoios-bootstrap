@@ -1,9 +1,10 @@
 # Project Koios bootstrap
 
-This repository coordinates work across Project Koios repositories, owns the
-complete reusable Project Koios development Task family and task-management
-harness, and incubates bounded Project Koios-specific Pi harness candidates. It
-does not own product architecture or unrelated component implementation.
+This repository coordinates work across Project Koios repositories, incubates
+the standalone reusable Project Koios development Task family and
+task-management harness for eventual graduation to the mothership, and
+incubates bounded Project Koios-specific Pi harness candidates. It does not own
+product architecture or unrelated component implementation.
 
 ## Start
 
@@ -70,15 +71,21 @@ does not own product architecture or unrelated component implementation.
   output remains a derived snapshot rather than a second mutable active-task
   database.
 - Keep product decisions and implementation in their owner repositories.
-- The complete development Task family—`Task`, `DevelopmentTask`,
+- Incubate the complete development Task family—`Task`, `DevelopmentTask`,
   `ArchitectureTask`, `ImplementationTask`, task-specific schemas, validation,
-  rendering, graph primitives, fixtures, and migration contracts—is owned
-  here. Keep its reusable Python package independent of FastAPI, Pi, browser,
-  apartment, Git mutation, and control-console runtime modules. General
-  serialization, generic document foundations, and product and
-  cross-repository architecture remain mothership-owned. Current mothership
-  task surfaces remain supported compatibility authorities until reviewed
-  consumer migration and separately authorized retirement are complete.
+  rendering, graph primitives, fixtures, and migration contracts—as the
+  standalone `projectkoios-tasks` distribution with the stable
+  `projectkoios.tasks` import namespace. Keep it independent of FastAPI, Pi,
+  browser, apartment, Git mutation, and control-console runtime modules.
+  Bootstrap is the incubation owner; after reviewed stability gates and
+  separate cross-repository transfer authorization, move the complete
+  `projectkoios.tasks` source, tests, schemas, renderers, and fixtures back into
+  the mothership and retire the temporary incubation distribution. Keep the
+  `projectkoios.tasks` import identity unchanged. General serialization,
+  generic document foundations, and product and cross-repository architecture
+  remain mothership-owned. Current mothership
+  task surfaces remain supported compatibility authorities until the versioned
+  cutover is separately authorized.
 - Keep stable generic Pi tooling in the operator's Pi installation or another
   explicitly accepted owner.
 - Treat tracked harness code, sanitized fixtures, tests, and limitations as
