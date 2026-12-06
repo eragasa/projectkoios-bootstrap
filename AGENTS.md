@@ -1,10 +1,9 @@
 # Project Koios bootstrap
 
-This repository coordinates work across Project Koios repositories, incubates
-the standalone reusable Project Koios development Task family and
-task-management harness for eventual graduation to the mothership, and
-incubates bounded Project Koios-specific Pi harness candidates. It does not own
-product architecture or unrelated component implementation.
+This repository coordinates work across Project Koios repositories and
+incubates bounded Project Koios-specific task-management and Pi harness
+candidates. It does not own product architecture, the reusable
+`projectkoios.tasks` semantic family, or unrelated component implementation.
 
 ## Start
 
@@ -71,21 +70,14 @@ product architecture or unrelated component implementation.
   output remains a derived snapshot rather than a second mutable active-task
   database.
 - Keep product decisions and implementation in their owner repositories.
-- Incubate the complete development Task family—`Task`, `DevelopmentTask`,
-  `ArchitectureTask`, `ImplementationTask`, task-specific schemas, validation,
-  rendering, graph primitives, fixtures, and migration contracts—as the
-  standalone `projectkoios-tasks` distribution with the stable
-  `projectkoios.tasks` import namespace. Keep it independent of FastAPI, Pi,
-  browser, apartment, Git mutation, and control-console runtime modules.
-  Bootstrap is the incubation owner; after reviewed stability gates and
-  separate cross-repository transfer authorization, move the complete
-  `projectkoios.tasks` source, tests, schemas, renderers, and fixtures back into
-  the mothership and retire the temporary incubation distribution. Keep the
-  `projectkoios.tasks` import identity unchanged. General serialization,
-  generic document foundations, and product and cross-repository architecture
-  remain mothership-owned. Current mothership
-  task surfaces remain supported compatibility authorities until the versioned
-  cutover is separately authorized.
+- The `projectkoios` mothership owns the complete `projectkoios.tasks` vertical
+  slice: `Task`, `DevelopmentTask`, `ArchitectureTask`, `ImplementationTask`,
+  task-specific schemas, validation, rendering, graph primitives, fixtures,
+  and migration contracts. Bootstrap may consume that API in its Python
+  task-management application but must not create a second semantic package,
+  provider, schema authority, or compatibility implementation. Keep FastAPI,
+  Pi, browser, apartment, Git mutation, and control-console runtime behavior in
+  Bootstrap rather than the reusable mothership task semantics.
 - Keep stable generic Pi tooling in the operator's Pi installation or another
   explicitly accepted owner.
 - Treat tracked harness code, sanitized fixtures, tests, and limitations as

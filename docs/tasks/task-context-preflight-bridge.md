@@ -9,7 +9,7 @@
 - Task document ID: `projectkoios.tasks.task-context-preflight-bridge`
 - Document version: `0.1.1`
 - Status: **Accepted**
-- Source SHA-256: `fdcccba7460b140a9a91f5ba4c6185d26f6226fb5dec00d8ef55b7690346e963`
+- Source SHA-256: `aaad6e916b858d750fe196e7dba16b56deecb7958435a2ac3fe09ae1cc6002a5`
 
 ## Purpose
 
@@ -25,7 +25,7 @@ Decomposition states contribution to a composite outcome. Dependencies are separ
 
 | Source ID | Repository path | SHA-256 | Bytes |
 | --- | --- | --- | --- |
-| `bootstrap-agent-boundary` | AGENTS.md | `70aac6fabaae429d343f4ea5e99bcb54788353da337a9a3bbbba1f1cd7d767c6` | 5447 |
+| `bootstrap-agent-boundary` | AGENTS.md | `9d2eafdf6ca1efb07d1774499573dabf216a68f9f3c5928333a56e125c9d6b8d` | 4925 |
 | `legacy-task-context-requirements` | docs/tasks/coordination/task-context-preflight/index.md | `8220cbeffea5e660d1d6c5d1e8dca0a53fe7c94ca8a6393772ebc94ebf8a4b51` | 4280 |
 
 ## Tasks

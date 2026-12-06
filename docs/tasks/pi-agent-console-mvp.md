@@ -7,13 +7,13 @@
 > Render this file with `python3.14 -m tools.render_documents --family Tasks --source specs/json/tasks/pi-agent-console-mvp.json --write`; do not edit it independently.
 
 - Task document ID: `projectkoios.tasks.pi-agent-console-mvp`
-- Document version: `0.5.0`
+- Document version: `0.6.0`
 - Status: **Draft**
-- Source SHA-256: `21270e79b1535c3efdb1a4968f81200edc6fab4d760385577c8a3421076935e6`
+- Source SHA-256: `5a04dd4b4014b736aa391fac434c5798f9b1d69349f584851c8ca7afa7765048`
 
 ## Purpose
 
-Define the bounded next control-console milestone: incubate the complete canonical projectkoios.tasks package as a standalone projectkoios-tasks Python distribution in Bootstrap, then move the complete stabilized source, tests, schemas, renderers, and fixtures back into the Project Koios mothership without changing the projectkoios.tasks import namespace, while making a loopback Python FastAPI service the primary task-management and Pi control plane, keeping the browser TypeScript application thin, isolating Pi SDK behavior in a deliberately small lifecycle-bound TypeScript peer, spawning or resuming one repository-scoped Pi agent, supporting reviewed repository and task edits through Git-backed Python services, and retaining a server-owned apartment seam for later isolated multi-tenant workspaces.
+Define the bounded next control-console milestone: consume the complete canonical projectkoios.tasks vertical slice implemented directly in the Project Koios mothership, make a loopback Python FastAPI service the primary task-management and Pi control plane, keep the browser TypeScript application thin, isolate Pi SDK behavior in a deliberately small lifecycle-bound TypeScript peer, spawn or resume one repository-scoped Pi agent, support reviewed repository and task edits through Git-backed Python services, and retain a server-owned apartment seam for later isolated multi-tenant workspaces without creating a second task package or semantic authority in Bootstrap.
 
 ## Identity and graph semantics
 
@@ -25,12 +25,12 @@ Decomposition states contribution to a composite outcome. Dependencies are separ
 
 | Source ID | Repository path | SHA-256 | Bytes |
 | --- | --- | --- | --- |
-| `bootstrap-agent-boundary` | AGENTS.md | `70aac6fabaae429d343f4ea5e99bcb54788353da337a9a3bbbba1f1cd7d767c6` | 5447 |
-| `collaboration-console-baseline` | specs/json/tasks/pi-harness-collaboration-console.json | `2d0823f49f2ca8be57f7c88254326cec0d26805f2e9efdb967f65808168d9991` | 16759 |
+| `bootstrap-agent-boundary` | AGENTS.md | `9d2eafdf6ca1efb07d1774499573dabf216a68f9f3c5928333a56e125c9d6b8d` | 4925 |
+| `collaboration-console-baseline` | specs/json/tasks/pi-harness-collaboration-console.json | `8188ca38e77765809b0eaf1cdf9b42680c493dc2b6fe9ed48694a677f074b1e7` | 16759 |
 | `control-console-architecture` | specs/json/architecture/src/typescript/projectkoios/control/console/index.json | `3bf83ce4ea0efd7639f352738a5a59ea86781cc41fa2f8d5e253a5960e67aa3e` | 10036 |
 | `pi-sdk-notes` | docs/development/pi-sdk/README.md | `97011f475e17ba90ad04018ab674f7cf064e0d58c9a47c428d6ac63663d791ed` | 6999 |
 | `browser-audit-procedure` | docs/developer/control-console-browser-audit.md | `03c4158234f1e20e5c16e348098fe99da2bb1e6d169e078d1ad3d7fd73645b7b` | 5372 |
-| `repository-map` | maps/repositories.md | `e49c18acc1429450c228d2368e111b0cd2ebb0bb266aa7c47daf91452f80a0a5` | 6389 |
+| `repository-map` | maps/repositories.md | `9fa071aed32ac5ebf3d8a37a7cc293e527fd6a238dcb9b4a2d2060df7698f547` | 5644 |
 
 ## Tasks
 
@@ -55,7 +55,7 @@ Evolve the validated console into the primary single-user browser Pi harness by 
 #### Changes
 
 - Make the Python FastAPI process the loopback application server and service-composition authority.
-- Incubate the complete canonical Task family, including Task, DevelopmentTask, ArchitectureTask, ImplementationTask, schemas, validators, renderers, fixtures, and graph primitives, as the standalone projectkoios-tasks distribution in Bootstrap, then move the complete stabilized projectkoios.tasks vertical slice back into the mothership after reviewed gates.
+- Consume the complete canonical Task family—Task, DevelopmentTask, ArchitectureTask, ImplementationTask, schemas, validators, renderers, fixtures, and graph primitives—directly from the mothership-owned projectkoios.tasks vertical slice.
 - Move task catalog, graph, validated task editing, repository containment, Git evidence, and tool execution from TypeScript into Python.
 - Keep the React application as a thin typed HTTP and SSE client without task-domain or repository business logic.
 - Keep Pi SDK integration in a small lifecycle-bound TypeScript peer communicating with Python through explicit framed full-duplex methods and callbacks.
@@ -67,9 +67,9 @@ Evolve the validated console into the primary single-user browser Pi harness by 
 - A user can browse and edit validated task documents, inspect repository diffs, spawn or resume the repository agent, exchange conversational comments, inspect the transcript, abort a run, refresh the browser, and recover the Pi-native session without opening a terminal.
 - Python owns application policy, filesystem and Git containment, task-management behavior, HTTP, SSE, and Pi tool callback execution.
 - TypeScript contains no independent task semantics, repository mutation policy, durable state, or application-server authority.
-- Consumers install the standalone projectkoios-tasks distribution and import Task, DevelopmentTask, ArchitectureTask, and ImplementationTask only from the stable projectkoios.tasks namespace rather than importing projectkoios.bootstrap.
-- The task package remains independent of FastAPI, Pi SDK, browser, apartment, and application-runtime imports so repositories can consume one canonical task API.
-- Graduation moves the complete projectkoios.tasks source, tests, schemas, renderers, and fixtures back into the mothership, retires the temporary incubation distribution, and preserves the projectkoios.tasks import namespace.
+- Task, DevelopmentTask, ArchitectureTask, and ImplementationTask are imported from the mothership-owned projectkoios.tasks API; Bootstrap exposes only application transport records and behavior.
+- Mothership task semantics remain independent of FastAPI, Pi SDK, browser, apartment, and Bootstrap application-runtime imports.
+- Bootstrap contains no second projectkoios.tasks provider, standalone task distribution, copied schema authority, or semantic compatibility implementation.
 - Only one writable agent is active for the configured worktree and no second task, worker, transcript, comment, workflow, or tenant database is introduced.
 
 #### Non-goals
@@ -77,8 +77,9 @@ Evolve the validated console into the primary single-user browser Pi harness by 
 - Migrating general-purpose serialization, generic document infrastructure, or unrelated product architecture out of the Project Koios mothership.
 - Multi-tenant authentication, accounts, billing, quotas, apartment databases, or cross-tenant administration.
 - A workflow engine, autonomous scheduler, durable worker queue, terminal emulator, PTY scraper, deployment service, or remote network listener.
-- An exhaustive external consumer inventory or owner-attestation gate before publishing a versioned breaking task-package migration.
-- Immediate removal of the current @projectkoios/tasks TypeScript compatibility surface before reviewed replacement parity and versioned cutover.
+- An exhaustive external consumer inventory or owner-attestation gate before a versioned mothership task-contract change.
+- Creating, incubating, or publishing a projectkoios-tasks distribution from Bootstrap.
+- Immediate removal of the current @projectkoios/tasks TypeScript compatibility surface before reviewed mothership replacement parity and versioned cutover.
 
 ### `establish-repository-apartment-context` — Establish the Python repository-apartment context
 
@@ -152,58 +153,50 @@ Replace the Fastify application server with a Python FastAPI process that owns b
 - Remote binding, OAuth, reverse-proxy deployment, WebSocket infrastructure, background workers, or persistent server state.
 - A generic Python-to-Node package manager or reusable service supervisor.
 
-### `migrate-task-family-to-bootstrap` — Incubate the standalone Task-family distribution
+### `integrate-mothership-task-family` — Integrate the mothership Task family
 
-Incubate the complete canonical Task-family vertical slice as the standalone projectkoios-tasks Python distribution with the stable projectkoios.tasks import namespace, then move the complete stabilized projectkoios.tasks source, tests, schemas, renderers, and fixtures back into the mothership after reviewed gates and separate transfer authorization.
+Integrate the complete canonical projectkoios.tasks vertical slice implemented directly in the mothership into Bootstrap's Python task-management application without copying semantics, schemas, renderers, fixtures, or package ownership.
 
 - Value: `architecture`
-- Estimated size: `large`
-- Requirements bindings: `bootstrap-agent-boundary` (Task-family incubation, graduation, reusable-package, owner-routing, and no-shadow-authority boundaries), `repository-map` (Bootstrap incubation and intended mothership graduation routing), `collaboration-console-baseline` (Current task document and console behavior requiring versioned migration), `control-console-architecture` (Current TypeScript task consumers and application boundary to be migrated)
+- Estimated size: `medium`
+- Requirements bindings: `bootstrap-agent-boundary` (Mothership semantic ownership and Bootstrap application-boundary constraints), `repository-map` (Mothership Task-family ownership and Bootstrap harness routing), `collaboration-console-baseline` (Current task document and console behavior requiring direct mothership integration), `control-console-architecture` (Current TypeScript task consumers and application boundary to be migrated)
 
 #### Inputs
 
-- The current mothership-owned DevelopmentTask document model, task schemas, validators, renderers, graph records, fixtures, and TypeScript compatibility surface.
-- The draft specialization plan for Task, DevelopmentTask, ArchitectureTask, and ImplementationTask.
-- The reviewed repository ownership and package-graduation boundary.
+- The mothership-owned Task, DevelopmentTask, ArchitectureTask, and ImplementationTask contracts.
+- The mothership-owned task schemas, validators, renderers, graph records, fixtures, and versioned migration contract.
+- A reviewed exact mothership revision providing the complete projectkoios.tasks vertical slice.
 
 #### Outputs
 
-- A standalone projectkoios-tasks distribution with one stable projectkoios.tasks API, a versioned cutover contract, and reviewed graduation gates.
+- A pinned mothership projectkoios.tasks integration contract and Bootstrap application adapter.
 
 #### Changes
 
-- Create a standalone Python project in Bootstrap whose source package is projectkoios.tasks, whose incubation distribution name is projectkoios-tasks, and whose consumers never import projectkoios.bootstrap.
-- Implement Task, DevelopmentTask, ArchitectureTask, ImplementationTask, source bindings, decomposition edges, dependency edges, schemas, validation, deterministic rendering, fixtures, and migration support in that standalone package.
-- Keep the package independent of projectkoios.bootstrap, FastAPI, Pi SDK, React, apartment resolution, Git mutation, and control-console runtime modules.
-- Define one-way dependencies on stable lower-level foundations without requiring consumers to import a second task API.
-- Define a reviewed schema revision and deterministic migration for current combined DevelopmentTask documents without reconstructing authoritative JSON from generated Markdown.
-- Publish a versioned breaking cutover contract and migration guide; known first-party consumers migrate as implementation reaches them, while unknown external consumers are expected to follow the documented package revision rather than blocking publication.
-- Coordinate the cutover so no supported environment installs two distributions that both provide projectkoios.tasks: the compatible mothership revision stops shipping that namespace when projectkoios-tasks begins providing it.
-- After stabilization, move the complete projectkoios.tasks source package together with its tests, schemas, renderers, fixtures, and migration evidence back into the mothership's canonical Python source tree and retire the temporary projectkoios-tasks incubation distribution.
-- Require stable API and schema contracts, deterministic rendering and migration, complete fixtures and conformance tests, no Bootstrap runtime dependencies, accepted mothership architecture, and separate transfer authorization before the source move back.
+- Pin the reviewed mothership revision that provides the complete projectkoios.tasks semantic vertical slice.
+- Use direct Python imports from projectkoios.tasks for task records, schema validation, deterministic rendering, graph invariants, fixtures, and migration behavior.
+- Map mothership domain values into bounded FastAPI and browser transport records without reimplementing task semantics in Bootstrap.
+- Keep repository containment, Git-backed editing, HTTP, SSE, apartment resolution, Pi callbacks, and application authorization in Bootstrap.
+- Follow versioned mothership task-contract changes and migration documentation without requiring an exhaustive external consumer inventory.
 
 #### Acceptance
 
-- Consumers install projectkoios-tasks and import the complete family only from projectkoios.tasks; they do not import or install projectkoios.bootstrap to access task semantics.
-- The standalone package imports no FastAPI, Pi SDK, browser, apartment, Git-mutation, or application-server modules.
-- No tested or documented environment contains overlapping mothership and standalone providers for projectkoios.tasks.
-- Existing authoritative task JSON has a deterministic versioned migration and generated Markdown remains derived output.
-- Shared fixtures prove Python semantics, schema behavior, rendering, graph invariants, and cutover compatibility.
-- An exhaustive external consumer inventory is not a publication or migration prerequisite; unknown consumers are an accepted breaking-change risk addressed by versioning and migration documentation.
-- The move back preserves projectkoios.tasks imports, transfers the complete reviewed vertical slice rather than reconstructing it, and retires the temporary projectkoios-tasks incubation distribution without overlapping providers.
-- No second active canonical task implementation or parallel mutable task authority remains after cutover.
+- Bootstrap imports the complete Task family only from the pinned mothership projectkoios.tasks namespace.
+- No projectkoios.tasks source module, schema authority, renderer, fixture family, or semantic compatibility implementation is added to Bootstrap.
+- FastAPI and browser contracts are projections of mothership domain values rather than independent task models.
+- Known first-party integration tests prove the pinned mothership contract; unknown external consumers do not block versioned changes.
+- No second canonical task implementation or package provider is created.
 
 #### Non-goals
 
-- Moving general-purpose serialization, unrelated document families, product architecture, or application-domain models into Bootstrap.
-- Making FastAPI, Pi, React, Git editing, apartment behavior, or projectkoios.bootstrap imports part of the reusable task package.
-- Maintaining permanent Bootstrap ownership after the reviewed projectkoios.tasks vertical slice is stable enough for separately authorized return to the mothership.
-- Building an exhaustive consumer registry or requiring owner attestations before a versioned breaking release.
-- Centralizing owner-repository task records, transcripts, reviews, or status in Bootstrap.
+- Implement Task, DevelopmentTask, ArchitectureTask, or ImplementationTask in Bootstrap.
+- Create or publish a standalone projectkoios-tasks distribution.
+- Move mothership schemas, validators, renderers, graph primitives, fixtures, or migration authority into Bootstrap.
+- Build an exhaustive consumer registry or owner-attestation process.
 
 ### `move-task-management-to-python` — Build the Python task-management application
 
-Build the Bootstrap task-management application as Python services that consume the incubated standalone projectkoios.tasks API, expose bounded browser projections, and apply user-initiated validated edits as ordinary Git working-tree changes.
+Build the Bootstrap task-management application as Python services that consume the pinned mothership projectkoios.tasks API, expose bounded browser projections, and apply user-initiated validated edits as ordinary Git working-tree changes.
 
 - Value: `coordination`
 - Estimated size: `large`
@@ -211,7 +204,7 @@ Build the Bootstrap task-management application as Python services that consume 
 
 #### Inputs
 
-- A standalone projectkoios-tasks distribution with one stable projectkoios.tasks API, a versioned cutover contract, and reviewed graduation gates.
+- A pinned mothership projectkoios.tasks integration contract and Bootstrap application adapter.
 - A Python-owned single-repository apartment context with opaque browser identity.
 - A loopback FastAPI control plane for task management, repository operations, browser events, and Pi-peer lifecycle.
 
@@ -221,7 +214,7 @@ Build the Bootstrap task-management application as Python services that consume 
 
 #### Changes
 
-- Use the standalone projectkoios.tasks family, validators, renderers, records, schemas, fixtures, and graph invariants as the canonical semantic dependency.
+- Use the pinned mothership projectkoios.tasks family, validators, renderers, records, schemas, fixtures, and graph invariants as the canonical semantic dependency.
 - Move task discovery, project projection, task detail, decomposition, dependency analysis, and source-evidence validation out of TypeScript.
 - Add explicit user-initiated task editing with source-digest preconditions, strict schema and semantic validation, atomic contained writes, deterministic rendering, and Git diff review.
 - Keep document status, review, human acceptance, execution authorization, and publication as explicit source fields or protected external decisions rather than inferred runtime state.
@@ -233,7 +226,7 @@ Build the Bootstrap task-management application as Python services that consume 
 - A stale source digest, invalid schema, invalid graph, missing source material, path escape, symlink, special file, or failed deterministic render prevents a task edit.
 - A successful task edit changes only authoritative JSON and its deterministic generated output in the configured repository worktree and appears in Git status and diff.
 - No mutable task database, progress table, review queue, comment table, or alternate task authority is created.
-- Application services consume the standalone projectkoios.tasks API without making FastAPI, Pi, or projectkoios.bootstrap runtime dependencies part of the semantic package.
+- Application services consume mothership projectkoios.tasks semantics without making FastAPI, Pi, or Bootstrap application dependencies part of the reusable semantic package.
 
 #### Non-goals
 
@@ -368,7 +361,7 @@ Prove the complete browser-to-FastAPI-to-Pi-peer-to-Python-tool path, task-edit 
 
 #### Inputs
 
-- A standalone projectkoios-tasks distribution with one stable projectkoios.tasks API, a versioned cutover contract, and reviewed graduation gates.
+- A pinned mothership projectkoios.tasks integration contract and Bootstrap application adapter.
 - A Python-owned single-repository apartment context with opaque browser identity.
 - A Python task-management service with validated Git-backed reads, graph analysis, edits, rendering, status, and diff evidence.
 - A thin browser-first agent and task-management interface backed exclusively by FastAPI HTTP and SSE contracts.
@@ -384,7 +377,7 @@ Prove the complete browser-to-FastAPI-to-Pi-peer-to-Python-tool path, task-edit 
 - Exercise apartment resolution, task reads and edits, rendering, spawn, resume, prompt, comments, Pi tool callbacks, file edits, status, diff, abort, cancellation, peer restart, browser refresh, containment failures, and shutdown cleanup.
 - Run a production smoke audit against a disposable Git fixture and separately verify the real Pi SDK lifecycle without exposing provider credentials.
 - Verify FastAPI OpenAPI and SSE transport compatibility, generated documentation, package builds, Python and TypeScript checks, and staged-snapshot integrity.
-- Collect the operation-level parity, deterministic migration, versioned cutover, and known first-party consumer evidence required before the legacy mothership Python or TypeScript task surfaces are changed.
+- Collect operation-level parity, deterministic migration, and known first-party integration evidence for the pinned mothership projectkoios.tasks contract.
 
 #### Acceptance
 
@@ -393,7 +386,7 @@ Prove the complete browser-to-FastAPI-to-Pi-peer-to-Python-tool path, task-edit 
 - Session recovery uses Pi JSONL, comments remain Pi transcript entries, tasks remain Git-tracked authoritative JSON, and no application worker, task, comment, or tenant database appears.
 - Hostile paths, symlinks, inherited Git controls, stale edit digests, invalid task graphs, concurrent writable-agent attempts, malformed bridge messages, oversized payloads, and cross-origin mutations fail closed.
 - FastAPI is the only production HTTP listener, the TypeScript peer has no independent application authority, and all browser, server, peer, agent, and fixture processes terminate cleanly.
-- Parity, migration, cutover, and known first-party evidence are sufficient for coordinated owner decisions about changing legacy mothership Python and TypeScript task surfaces; exhaustive external consumer discovery is not required.
+- Parity, migration, and known first-party evidence are sufficient for the mothership owner to version its task contract; exhaustive external consumer discovery is not required.
 
 #### Non-goals
 
@@ -407,7 +400,7 @@ Prove the complete browser-to-FastAPI-to-Pi-peer-to-Python-tool path, task-edit 
 | --- | --- | --- |
 | `deliver-python-first-agent-console` | `establish-repository-apartment-context` | Establishes the Python-owned single-user isolation and future apartment-resolution seam. |
 | `deliver-python-first-agent-console` | `establish-fastapi-control-plane` | Makes Python the browser-facing application server and lifecycle authority. |
-| `deliver-python-first-agent-console` | `migrate-task-family-to-bootstrap` | Incubates projectkoios.tasks as a standalone distribution, then returns the complete stabilized vertical slice to the mothership. |
+| `deliver-python-first-agent-console` | `integrate-mothership-task-family` | Integrates the mothership-owned projectkoios.tasks vertical slice without creating a Bootstrap semantic package. |
 | `deliver-python-first-agent-console` | `move-task-management-to-python` | Builds Git-backed task-management application behavior on the migrated canonical Task family. |
 | `deliver-python-first-agent-console` | `extract-minimal-typescript-pi-peer` | Retains only the Pi SDK-specific runtime boundary in TypeScript. |
 | `deliver-python-first-agent-console` | `make-agent-primary-interface` | Provides the thin browser-first task-management and repository-agent experience. |
@@ -418,7 +411,7 @@ Prove the complete browser-to-FastAPI-to-Pi-peer-to-Python-tool path, task-edit 
 
 | Prerequisite task | Required output | Dependent task | Consumed input | Rationale |
 | --- | --- | --- | --- | --- |
-| `migrate-task-family-to-bootstrap` | A standalone projectkoios-tasks distribution with one stable projectkoios.tasks API, a versioned cutover contract, and reviewed graduation gates. | `move-task-management-to-python` | A standalone projectkoios-tasks distribution with one stable projectkoios.tasks API, a versioned cutover contract, and reviewed graduation gates. | Task-management application services must consume the standalone projectkoios.tasks API rather than importing projectkoios.bootstrap or split task APIs. |
+| `integrate-mothership-task-family` | A pinned mothership projectkoios.tasks integration contract and Bootstrap application adapter. | `move-task-management-to-python` | A pinned mothership projectkoios.tasks integration contract and Bootstrap application adapter. | Task-management application services must consume the canonical mothership projectkoios.tasks API rather than a Bootstrap semantic copy. |
 | `establish-repository-apartment-context` | A Python-owned single-repository apartment context with opaque browser identity. | `establish-fastapi-control-plane` | A Python-owned single-repository apartment context with opaque browser identity. | FastAPI service composition must receive one validated apartment context before exposing any browser endpoint. |
 | `establish-repository-apartment-context` | A Python-owned single-repository apartment context with opaque browser identity. | `move-task-management-to-python` | A Python-owned single-repository apartment context with opaque browser identity. | Task discovery, editing, rendering, and Git evidence must be contained by the server-owned apartment. |
 | `establish-fastapi-control-plane` | A loopback FastAPI control plane for task management, repository operations, browser events, and Pi-peer lifecycle. | `move-task-management-to-python` | A loopback FastAPI control plane for task management, repository operations, browser events, and Pi-peer lifecycle. | The Python task-management service is exposed to the browser only through the bounded FastAPI control plane. |
@@ -430,7 +423,7 @@ Prove the complete browser-to-FastAPI-to-Pi-peer-to-Python-tool path, task-edit 
 | `establish-repository-apartment-context` | A Python-owned single-repository apartment context with opaque browser identity. | `enable-python-repository-tools` | A Python-owned single-repository apartment context with opaque browser identity. | Repository tools must derive every path and Git operation from the validated Python apartment. |
 | `establish-fastapi-control-plane` | A loopback FastAPI control plane for task management, repository operations, browser events, and Pi-peer lifecycle. | `enable-python-repository-tools` | A loopback FastAPI control plane for task management, repository operations, browser events, and Pi-peer lifecycle. | Python owns tool execution, cancellation, limits, and full-duplex callback handling. |
 | `extract-minimal-typescript-pi-peer` | A lifecycle-bound TypeScript Pi SDK peer with explicit agent operations and Python-owned tool callbacks. | `enable-python-repository-tools` | A lifecycle-bound TypeScript Pi SDK peer with explicit agent operations and Python-owned tool callbacks. | Pi tool requests arrive through explicit proxy callbacks from the minimal TypeScript peer. |
-| `migrate-task-family-to-bootstrap` | A standalone projectkoios-tasks distribution with one stable projectkoios.tasks API, a versioned cutover contract, and reviewed graduation gates. | `validate-python-first-console` | A standalone projectkoios-tasks distribution with one stable projectkoios.tasks API, a versioned cutover contract, and reviewed graduation gates. | Complete validation must prove the standalone projectkoios.tasks API, schema migration, fixtures, versioned cutover, and return-to-mothership gates. |
+| `integrate-mothership-task-family` | A pinned mothership projectkoios.tasks integration contract and Bootstrap application adapter. | `validate-python-first-console` | A pinned mothership projectkoios.tasks integration contract and Bootstrap application adapter. | Complete validation must prove direct mothership projectkoios.tasks integration without a Bootstrap semantic provider. |
 | `establish-repository-apartment-context` | A Python-owned single-repository apartment context with opaque browser identity. | `validate-python-first-console` | A Python-owned single-repository apartment context with opaque browser identity. | Containment and future isolation seams must be exercised in complete MVP validation. |
 | `move-task-management-to-python` | A Python task-management service with validated Git-backed reads, graph analysis, edits, rendering, status, and diff evidence. | `validate-python-first-console` | A Python task-management service with validated Git-backed reads, graph analysis, edits, rendering, status, and diff evidence. | Validation must prove Python task parity and safe Git-backed editing. |
 | `make-agent-primary-interface` | A thin browser-first agent and task-management interface backed exclusively by FastAPI HTTP and SSE contracts. | `validate-python-first-console` | A thin browser-first agent and task-management interface backed exclusively by FastAPI HTTP and SSE contracts. | Real-browser validation exercises the primary thin interface and FastAPI transport boundary. |
