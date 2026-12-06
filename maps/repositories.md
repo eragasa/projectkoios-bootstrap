@@ -15,17 +15,37 @@ authority.
 | `projectkoios-api` | `github.com/eragasa/projectkoios-api` | HTTP API and runtime boundary |
 | `projectkoios-courses` | `github.com/eragasa/projectkoios-courses` | Course-related functionality and content |
 | `projectkoios-formal` | Not assigned; local-only and remote creation is not authorized | Lean formalization harness, theorem and axiom audits, exact-certificate boundaries, and publication crosswalks |
-| `projectkoios-ingestion` | `github.com/eragasa/projectkoios-ingestion` | Source ingestion and document processing |
+| `projectkoios-ingestion` | `github.com/eragasa/projectkoios-ingestion` | Historical source for existing pins and evidence; no longer the active `projectkoios.ingestion` implementation owner |
 | `projectkoios-laptop` | `github.com/eragasa/projectkoios-laptop` | Private laptop reproducibility and deployment overlay; no live state |
 | `projectkoios-obsidian` | `github.com/eragasa/projectkoios-obsidian` | Obsidian integration and vault management |
 | `projectkoios-optimization` | `github.com/eragasa/projectkoios-optimization` | Reusable mathematical optimization and numerical-method contracts under `projectkoios.numerics` |
 | `projectkoios-pi-git` | `github.com/eragasa/projectkoios-pi-git` | Typed read-only Git integration and Pi extension derived from `@parke.dev/pi-git` |
-| `projectkoios-references` | `github.com/eragasa/projectkoios-references` | References and citations |
+| `projectkoios-references` | `github.com/eragasa/projectkoios-references` | Consolidated implementation owner for references, ingestion, and search package roots |
 | `projectkoios-research` | `github.com/eragasa/projectkoios-research` | Public research-portfolio identity, discovery, and external-project relationships |
 | `projectkoios-research-operations` | `github.com/eragasa/projectkoios-research-operations` | Private CONTROL-side grant, compute-credit, application, budget, and sanitized research-harness operations |
-| `projectkoios-search` | `github.com/eragasa/projectkoios-search` | Search and indexing |
+| `projectkoios-search` | `github.com/eragasa/projectkoios-search` | Historical source for existing pins and evidence; no longer the active `projectkoios.search` implementation owner |
 | `projectkoios-web` | `github.com/eragasa/projectkoios-web` | Browser interface |
 | `projectkoios-workflow` | `github.com/eragasa/projectkoios-workflow` | Reusable workflow execution |
+
+## Consolidated package ownership
+
+The active GitHub default branch for `github.com/eragasa/projectkoios-references`
+is `main`. At verified GitHub HEAD
+`aecd95fe9cc14876e41d2d86fe2af2221a85fa84`, implementation ownership is:
+
+| Python package namespace | Owning repository | Source location |
+|---|---|---|
+| `projectkoios.references` | `github.com/eragasa/projectkoios-references` | repository root |
+| `projectkoios.ingestion` | `github.com/eragasa/projectkoios-references` | `packages/ingestion` |
+| `projectkoios.search` | `github.com/eragasa/projectkoios-references` | `packages/search` |
+
+The former `projectkoios-ingestion` and `projectkoios-search` GitHub identities
+remain trusted historical sources for existing pins and evidence; they are not
+active implementation owners after consolidation. The legacy References
+`master` branch remains an untouched historical line; active routing follows
+GitHub's default `main` branch. This map update does not archive a repository,
+authorize deployment or adoption, or change API or Applications ownership.
+Those remain separate downstream follow-ups.
 
 ## Ownership routing
 

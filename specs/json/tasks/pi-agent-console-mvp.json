@@ -46,8 +46,8 @@
       "source_id": "repository-map",
       "role": "requirements_source",
       "repository_path": "maps/repositories.md",
-      "sha256": "23626880b7997462ce1524e668e56b4030715773430e660b9509b92e959565b6",
-      "byte_count": 4660
+      "sha256": "966a6efd1b99c61db23729e0fbf41e66fe6116063e13b4ea6ef0841d5740dbcd",
+      "byte_count": 5994
     }
   ],
   "tasks": [
