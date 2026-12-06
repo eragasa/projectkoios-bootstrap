@@ -7,9 +7,9 @@
 > Render this file with `python3.14 -m tools.render_documents --family Tasks --source specs/json/tasks/pi-harness-collaboration-console.json --write`; do not edit it independently.
 
 - Task document ID: `projectkoios.tasks.pi-harness-collaboration-console`
-- Document version: `0.1.2`
+- Document version: `0.1.3`
 - Status: **Draft**
-- Source SHA-256: `aa1cdce748849171df3b094f3f92276df27a7d04fd1b72124ec58b462af146a8`
+- Source SHA-256: `9da5ed54dec87ff530169315fc962c6e40a1c4dc5149f11028d473b7ceb5fa04`
 
 ## Purpose
 
@@ -158,12 +158,14 @@ Keep planned human responsibility and public Pi session evidence distinct while 
 #### Changes
 
 - Add a bounded optional adapter for the public pi-intercom CLI roster.
+- Read branch, HEAD, and dirty evidence through the pinned read-only @projectkoios/pi-git executor with inherited Git control variables removed and bounded argv execution.
 - Represent human presence as not inferred.
 - Detect duplicate session names and explicit duplicate task claims without assigning authority.
 
 #### Acceptance
 
 - Unavailable session evidence is visible and does not fail the task dashboard.
+- Inherited Git control variables cannot redirect repository discovery, pathspec interpretation, or trace output while collaboration evidence is collected.
 - No session roster, presence record, or task claim is persisted.
 - Delivery, response, ownership, and completion are not inferred from presence.
 

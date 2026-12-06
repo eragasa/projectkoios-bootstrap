@@ -13,6 +13,40 @@ import type {
 const executeFile = promisify(execFile);
 const OBSERVER_NAME = "projectkoios-control-console-observer";
 
+interface GitRunResult {
+  stdout: string;
+  stderr: string;
+  code: number | null;
+  exitSignal: NodeJS.Signals | null;
+  timedOut: boolean;
+  aborted: boolean;
+  outputLimitExceeded: boolean;
+}
+
+interface GitExec {
+  run(
+    command: "git",
+    args: readonly string[],
+    options: Readonly<{
+      cwd: string;
+      timeoutMs: number;
+      maxBuffer: number;
+    }>,
+  ): Promise<GitRunResult>;
+}
+
+interface PiGitModule {
+  LocalGitExec: new () => GitExec;
+  assertGitSucceeded(result: GitRunResult, operation: string): void;
+}
+
+let piGitModule: Promise<PiGitModule> | undefined;
+
+function loadPiGit(): Promise<PiGitModule> {
+  piGitModule ??= import("@projectkoios/" + "pi-git") as Promise<PiGitModule>;
+  return piGitModule;
+}
+
 export interface PublicIntercomSession {
   id: string;
   name: string;
@@ -71,12 +105,21 @@ async function runIntercomList(): Promise<PublicIntercomSession[]> {
 }
 
 async function repositoryEvidence(repositoryRoot: string): Promise<RepositoryEvidence> {
-  const options = { timeout: 3_000, maxBuffer: 512 * 1024, encoding: "utf8" as const };
+  const piGit = await loadPiGit();
+  const git = new piGit.LocalGitExec();
+  const options = {
+    cwd: repositoryRoot,
+    timeoutMs: 3_000,
+    maxBuffer: 512 * 1024,
+  } as const;
   const [branch, head, status] = await Promise.all([
-    executeFile("git", ["-C", repositoryRoot, "rev-parse", "--abbrev-ref", "HEAD"], options),
-    executeFile("git", ["-C", repositoryRoot, "rev-parse", "HEAD"], options),
-    executeFile("git", ["-C", repositoryRoot, "status", "--porcelain=v1"], options),
+    git.run("git", ["rev-parse", "--abbrev-ref", "HEAD"], options),
+    git.run("git", ["rev-parse", "HEAD"], options),
+    git.run("git", ["status", "--porcelain=v1", "-z"], options),
   ]);
+  piGit.assertGitSucceeded(branch, "git branch evidence");
+  piGit.assertGitSucceeded(head, "git HEAD evidence");
+  piGit.assertGitSucceeded(status, "git status evidence");
   return {
     branch: branch.stdout.trim(),
     head: head.stdout.trim(),

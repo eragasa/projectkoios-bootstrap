@@ -2,7 +2,7 @@
   "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
   "schema_version": 1,
   "architecture_id": "projectkoios.bootstrap.architecture.typescript.control-console",
-  "architecture_version": "0.3.0",
+  "architecture_version": "0.3.1",
   "status": "Accepted",
   "title": "TypeScript control console",
   "sections": [
@@ -25,7 +25,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "typescript/apps/control/console/control-console.config.json owns application runtime settings and points to the single repository document-family configuration. specs/json/document-families/configuration.json owns Architecture and Tasks source roots, output roots, document types, and local schema paths. The TypeScript root pins @projectkoios/tasks to one exact Project Koios commit and sets allow-git=root so npm may fetch only root-declared Git dependencies."
+          "text": "typescript/apps/control/console/control-console.config.json owns application runtime settings and points to the single repository document-family configuration. specs/json/document-families/configuration.json owns Architecture and Tasks source roots, output roots, document types, and local schema paths. The TypeScript root pins @projectkoios/tasks and @projectkoios/pi-git to reviewed exact commits and sets allow-git=root so npm may fetch only root-declared Git dependencies."
         },
         {
           "type": "bullet_list",
@@ -61,7 +61,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "CollaborationRepository reads the current Git branch, HEAD, and dirty signal and optionally invokes the public pi-intercom list --json CLI with a strict timeout and bounded output. It filters the observer process and retains only sessions whose canonical cwd exactly matches the configured repository root."
+          "text": "CollaborationRepository reads the current Git branch, HEAD, and dirty signal through LocalGitExec from the pinned read-only @projectkoios/pi-git integration. Git evidence uses bounded argv execution, deterministic safe environment values, and removal of inherited GIT_* control variables so caller state cannot redirect repository discovery, pathspec interpretation, or trace output. The repository optionally invokes the public pi-intercom list --json CLI with a strict timeout and bounded output, filters the observer process, and retains only sessions whose canonical cwd exactly matches the configured repository root."
         },
         {
           "type": "paragraph",

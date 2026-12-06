@@ -7,9 +7,9 @@
 > Render this file with `python3.14 -m tools.render_documents --family Architecture --source specs/json/architecture/src/typescript/projectkoios/control/console/index.json --write`; do not edit it independently.
 
 - Architecture ID: `projectkoios.bootstrap.architecture.typescript.control-console`
-- Architecture version: `0.3.0`
+- Architecture version: `0.3.1`
 - Status: **Accepted**
-- Source SHA-256: `efd1f983c79408ba5be128fd6f2e8fa67de9e22e4d989092a13df8b6f5bd2438`
+- Source SHA-256: `aad35cda5082952fabf58d2371567a7bd0598acf9ad3c19c594a5300858195a7`
 
 ## Current responsibility
 
@@ -19,7 +19,7 @@ The console does not own task authority, a second session or transcript store, p
 
 ## Configuration
 
-typescript/apps/control/console/control-console.config.json owns application runtime settings and points to the single repository document-family configuration. specs/json/document-families/configuration.json owns Architecture and Tasks source roots, output roots, document types, and local schema paths. The TypeScript root pins @projectkoios/tasks to one exact Project Koios commit and sets allow-git=root so npm may fetch only root-declared Git dependencies.
+typescript/apps/control/console/control-console.config.json owns application runtime settings and points to the single repository document-family configuration. specs/json/document-families/configuration.json owns Architecture and Tasks source roots, output roots, document types, and local schema paths. The TypeScript root pins @projectkoios/tasks and @projectkoios/pi-git to reviewed exact commits and sets allow-git=root so npm may fetch only root-declared Git dependencies.
 
 - The server host is the literal IPv4 loopback address 127.0.0.1.
 - Configured repository identity and worktree roots use the canonical Project Koios Repository and RepositoryWorktree values exported by @projectkoios/tasks/repository/base; the console owns only runtime Git evidence.
@@ -37,7 +37,7 @@ After owner validation, the repository maps document-scoped task identities, doc
 
 ## Collaboration evidence
 
-CollaborationRepository reads the current Git branch, HEAD, and dirty signal and optionally invokes the public pi-intercom list --json CLI with a strict timeout and bounded output. It filters the observer process and retains only sessions whose canonical cwd exactly matches the configured repository root.
+CollaborationRepository reads the current Git branch, HEAD, and dirty signal through LocalGitExec from the pinned read-only @projectkoios/pi-git integration. Git evidence uses bounded argv execution, deterministic safe environment values, and removal of inherited GIT_* control variables so caller state cannot redirect repository discovery, pathspec interpretation, or trace output. The repository optionally invokes the public pi-intercom list --json CLI with a strict timeout and bounded output, filters the observer process, and retains only sessions whose canonical cwd exactly matches the configured repository root.
 
 Human authority and Pi sessions remain different typed records. Human presence is explicitly not inferred. Session names may expose an explicit task label, but presence does not establish task ownership, delivery, response, completion, or mutation authority. Unavailable pi-intercom evidence is a visible bounded state rather than a dashboard failure.
 
