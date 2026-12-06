@@ -2,7 +2,7 @@
   "$schema": "https://projectkoios.com/specs/json/tasks/schema/v0/schema.json",
   "schema_version": 1,
   "document_id": "projectkoios.tasks.pi-agent-console-mvp",
-  "document_version": "0.3.0",
+  "document_version": "0.4.0",
   "status": "Draft",
   "title": "Deliver the Python-first Pi agent and task-management console MVP",
   "purpose": "Define the bounded next control-console milestone: migrate the complete canonical Task family into one harness-independent Python package boundary owned by Bootstrap, make a loopback Python FastAPI service the primary task-management and Pi control plane, keep the browser TypeScript application thin, isolate Pi SDK behavior in a deliberately small lifecycle-bound TypeScript peer, spawn or resume one repository-scoped Pi agent, support reviewed repository and task edits through Git-backed Python services, and retain a server-owned apartment seam for later isolated multi-tenant workspaces without requiring consumers to combine task base types from the Project Koios mothership with specializations from Bootstrap.",
@@ -41,6 +41,13 @@
       "repository_path": "docs/developer/control-console-browser-audit.md",
       "sha256": "03c4158234f1e20e5c16e348098fe99da2bb1e6d169e078d1ad3d7fd73645b7b",
       "byte_count": 5372
+    },
+    {
+      "source_id": "repository-map",
+      "role": "requirements_source",
+      "repository_path": "maps/repositories.md",
+      "sha256": "23626880b7997462ce1524e668e56b4030715773430e660b9509b92e959565b6",
+      "byte_count": 4660
     }
   ],
   "tasks": [
@@ -58,6 +65,7 @@
       ],
       "changes": [
         "Make the Python FastAPI process the loopback application server and service-composition authority.",
+        "Coordinate a revision-specific consumer inventory from mothership producer evidence and per-owner repository attestations without treating central search as proof of absence.",
         "Migrate the complete canonical Task family, including Task, DevelopmentTask, ArchitectureTask, ImplementationTask, schemas, validators, renderers, fixtures, and graph primitives, into one harness-independent Python package boundary owned by Bootstrap.",
         "Move task catalog, graph, validated task editing, repository containment, Git evidence, and tool execution from TypeScript into Python.",
         "Keep the React application as a thin typed HTTP and SSE client without task-domain or repository business logic.",
@@ -69,6 +77,7 @@
         "A user can browse and edit validated task documents, inspect repository diffs, spawn or resume the repository agent, exchange conversational comments, inspect the transcript, abort a run, refresh the browser, and recover the Pi-native session without opening a terminal.",
         "Python owns application policy, filesystem and Git containment, task-management behavior, HTTP, SSE, and Pi tool callback execution.",
         "TypeScript contains no independent task semantics, repository mutation policy, durable state, or application-server authority.",
+        "The migration inventory distinguishes provider-declared surfaces, owner-verified consumers, explicit non-consumer attestations, and unknown or inaccessible stop conditions at exact revisions.",
         "Task, DevelopmentTask, ArchitectureTask, and ImplementationTask are imported from one Bootstrap-owned task package rather than split across mothership and Bootstrap packages.",
         "The task package remains independent of FastAPI, Pi SDK, browser, apartment, and application-runtime imports so repositories can consume one canonical task API.",
         "Only one writable agent is active for the configured worktree and no second task, worker, transcript, comment, workflow, or tenant database is introduced."
@@ -185,13 +194,58 @@
       ]
     },
     {
+      "task_id": "coordinate-task-family-consumer-inventory",
+      "title": "Coordinate the owner-verified Task-family consumer inventory",
+      "objective": "Aggregate the exact mothership producer-surface manifest and revision-specific evidence verified by each mapped repository owner so migration coverage does not rely on a provider repository or central search claiming knowledge of external consumers.",
+      "inputs": [
+        "An exact mothership Task-family producer-surface and self-consumer manifest at a reviewed revision.",
+        "The reviewed Project Koios repository map and registered worktree evidence.",
+        "Per-owner consumer, non-consumer, unknown, or inaccessible attestations bound to exact repository revisions."
+      ],
+      "outputs": [
+        "An owner-verified revision-specific Task-family consumer inventory with explicit unknowns and stop conditions."
+      ],
+      "changes": [
+        "Use bounded deterministic read-only discovery across mapped repositories and registered worktrees to propose candidate imports, pins, schemas, generated types, fixtures, wire formats, scripts, and package consumers.",
+        "Require each repository owner to verify exact file and line evidence, repository identity, branch, forty-character revision, worktree role, dirty-state limitations, used contract, and migration or retention treatment.",
+        "Treat central search results as discovery evidence only and require an owner attestation before recording a repository as a consumer or verified non-consumer.",
+        "Differentiate duplicate worktree evidence from distinct branch consumers and retain inaccessible, private, missing, ambiguous, or unverified repositories as explicit stop conditions.",
+        "Store only reviewed static migration evidence and exact references in Git; do not create a mutable consumer registry, service, queue, or runtime database."
+      ],
+      "acceptance": [
+        "Every producer-declared public import, package subpath, schema path or URL, declaration, generated-type surface, fixture contract, and wire representation has an owner-verified consumer disposition or an explicit unresolved stop condition.",
+        "No repository is declared a non-consumer solely because a coordinator search found no match.",
+        "Every consumer record identifies its owner, canonical repository identity, exact revision, evidence path and line or structured locator, used contract, and migration or retention treatment.",
+        "Dirty worktrees, inaccessible repositories, unassigned remotes, unknown private consumers, and ambiguous dynamic access remain visible and block retirement claims.",
+        "The inventory can be regenerated or checked deterministically from explicit repository inputs without mutating any inspected repository."
+      ],
+      "non_goals": [
+        "Make the mothership provider authoritative for external consumer state.",
+        "Infer absence from package-name search, primary-checkout-only inspection, or generated-file omission.",
+        "Change consumer imports, pins, schemas, lockfiles, source, task status, or package exports during inventory collection.",
+        "Create persistent live session, task, workflow, consumer, or migration state."
+      ],
+      "value": "integrity",
+      "estimated_size": "medium",
+      "source_bindings": [
+        {
+          "source_id": "bootstrap-agent-boundary",
+          "source_label": "Multi-repository coordination, owner routing, task authority, and no-shadow-state requirements"
+        },
+        {
+          "source_id": "repository-map",
+          "source_label": "Canonical mapped repository identities and coordination owners"
+        }
+      ]
+    },
+    {
       "task_id": "migrate-task-family-to-bootstrap",
       "title": "Migrate the complete Task family into Bootstrap",
       "objective": "Move the complete canonical task semantic vertical slice into one harness-independent Python package boundary owned by Bootstrap so repositories consume Task, DevelopmentTask, ArchitectureTask, ImplementationTask, schemas, validation, rendering, and graph primitives through one task API rather than importing coordinated types from two repositories.",
       "inputs": [
         "The current mothership-owned DevelopmentTask document model, task schemas, validators, renderers, graph records, fixtures, and TypeScript compatibility surface.",
         "The draft specialization plan for Task, DevelopmentTask, ArchitectureTask, and ImplementationTask.",
-        "The exact repository and package consumer inventory collected before source-package migration."
+        "An owner-verified revision-specific Task-family consumer inventory with explicit unknowns and stop conditions."
       ],
       "outputs": [
         "A Bootstrap-owned harness-independent Python Task family and staged cross-repository migration contract with one canonical consumer API."
@@ -200,6 +254,7 @@
         "Update the reviewed repository ownership map and Bootstrap boundary before implementation so the complete development-task domain has one explicit owner rather than relying on an exception to the current incubation-only policy.",
         "Create a task-domain package boundary that owns Task, DevelopmentTask, ArchitectureTask, ImplementationTask, source bindings, decomposition edges, dependency edges, schemas, validation, deterministic rendering, fixtures, and compatibility records.",
         "Keep the task-domain package independent of FastAPI, Pi SDK, React, apartment resolution, Git mutation, and control-console runtime modules.",
+        "Use the owner-verified inventory to define explicit migration, compatibility, or stop treatment for every producer surface and repository consumer before changing canonical ownership.",
         "Define a reviewed schema revision and deterministic migration for current combined DevelopmentTask documents without reconstructing authoritative JSON from generated Markdown.",
         "Expose the complete task family through one Bootstrap-owned import surface and avoid a base-type dependency from the mothership combined with specialization imports from Bootstrap.",
         "Keep package dependencies one-way: lower-level stable foundations may be consumed internally, but mothership runtime packages must not import Bootstrap task code and repositories must not need coordinated task imports from both packages.",
@@ -213,6 +268,7 @@
         "The task-domain package imports no FastAPI, Pi SDK, browser, apartment, Git-mutation, or application-server modules.",
         "Existing authoritative task JSON validates and renders identically until an explicit schema migration is applied, and generated Markdown remains derived output.",
         "Shared fixtures prove Python semantics, schema behavior, rendering, graph invariants, and migration compatibility before any existing export is retired.",
+        "Every producer surface and mapped repository has an owner-verified migration, retention, non-consumer, or unresolved stop disposition at an exact revision.",
         "The mothership specialization plan is not marked Superseded until an exact Bootstrap repository, revision, document path, document ID, and replacement task ID exist.",
         "No second active canonical task implementation or parallel mutable task authority remains after the staged migration completes."
       ],
@@ -489,6 +545,11 @@
     },
     {
       "parent_task_id": "deliver-python-first-agent-console",
+      "child_task_id": "coordinate-task-family-consumer-inventory",
+      "contribution": "Coordinates exact producer evidence and per-owner consumer attestations before migration design."
+    },
+    {
+      "parent_task_id": "deliver-python-first-agent-console",
       "child_task_id": "migrate-task-family-to-bootstrap",
       "contribution": "Co-locates the complete canonical Task family in one reusable Bootstrap-owned Python package boundary."
     },
@@ -519,6 +580,13 @@
     }
   ],
   "dependency_edges": [
+    {
+      "prerequisite_task_id": "coordinate-task-family-consumer-inventory",
+      "prerequisite_output": "An owner-verified revision-specific Task-family consumer inventory with explicit unknowns and stop conditions.",
+      "dependent_task_id": "migrate-task-family-to-bootstrap",
+      "dependent_input": "An owner-verified revision-specific Task-family consumer inventory with explicit unknowns and stop conditions.",
+      "rationale": "Task-family migration design must account for provider-declared surfaces and consumer evidence verified by each repository owner rather than inferred by the provider or coordinator."
+    },
     {
       "prerequisite_task_id": "migrate-task-family-to-bootstrap",
       "prerequisite_output": "A Bootstrap-owned harness-independent Python Task family and staged cross-repository migration contract with one canonical consumer API.",

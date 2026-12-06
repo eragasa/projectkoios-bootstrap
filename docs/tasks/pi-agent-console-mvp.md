@@ -7,9 +7,9 @@
 > Render this file with `python3.14 -m tools.render_documents --family Tasks --source specs/json/tasks/pi-agent-console-mvp.json --write`; do not edit it independently.
 
 - Task document ID: `projectkoios.tasks.pi-agent-console-mvp`
-- Document version: `0.3.0`
+- Document version: `0.4.0`
 - Status: **Draft**
-- Source SHA-256: `b0d13f37712b7c418b67f237cf78a2941ac81b8443a84fe9436cd4939879ec3f`
+- Source SHA-256: `54e7a16930787777f30f0fcfe48bf3d373538d1fcc76662ab038038a94f50beb`
 
 ## Purpose
 
@@ -30,6 +30,7 @@ Decomposition states contribution to a composite outcome. Dependencies are separ
 | `control-console-architecture` | specs/json/architecture/src/typescript/projectkoios/control/console/index.json | `3bf83ce4ea0efd7639f352738a5a59ea86781cc41fa2f8d5e253a5960e67aa3e` | 10036 |
 | `pi-sdk-notes` | docs/development/pi-sdk/README.md | `97011f475e17ba90ad04018ab674f7cf064e0d58c9a47c428d6ac63663d791ed` | 6999 |
 | `browser-audit-procedure` | docs/developer/control-console-browser-audit.md | `03c4158234f1e20e5c16e348098fe99da2bb1e6d169e078d1ad3d7fd73645b7b` | 5372 |
+| `repository-map` | maps/repositories.md | `23626880b7997462ce1524e668e56b4030715773430e660b9509b92e959565b6` | 4660 |
 
 ## Tasks
 
@@ -54,6 +55,7 @@ Evolve the validated console into the primary single-user browser Pi harness by 
 #### Changes
 
 - Make the Python FastAPI process the loopback application server and service-composition authority.
+- Coordinate a revision-specific consumer inventory from mothership producer evidence and per-owner repository attestations without treating central search as proof of absence.
 - Migrate the complete canonical Task family, including Task, DevelopmentTask, ArchitectureTask, ImplementationTask, schemas, validators, renderers, fixtures, and graph primitives, into one harness-independent Python package boundary owned by Bootstrap.
 - Move task catalog, graph, validated task editing, repository containment, Git evidence, and tool execution from TypeScript into Python.
 - Keep the React application as a thin typed HTTP and SSE client without task-domain or repository business logic.
@@ -66,6 +68,7 @@ Evolve the validated console into the primary single-user browser Pi harness by 
 - A user can browse and edit validated task documents, inspect repository diffs, spawn or resume the repository agent, exchange conversational comments, inspect the transcript, abort a run, refresh the browser, and recover the Pi-native session without opening a terminal.
 - Python owns application policy, filesystem and Git containment, task-management behavior, HTTP, SSE, and Pi tool callback execution.
 - TypeScript contains no independent task semantics, repository mutation policy, durable state, or application-server authority.
+- The migration inventory distinguishes provider-declared surfaces, owner-verified consumers, explicit non-consumer attestations, and unknown or inaccessible stop conditions at exact revisions.
 - Task, DevelopmentTask, ArchitectureTask, and ImplementationTask are imported from one Bootstrap-owned task package rather than split across mothership and Bootstrap packages.
 - The task package remains independent of FastAPI, Pi SDK, browser, apartment, and application-runtime imports so repositories can consume one canonical task API.
 - Only one writable agent is active for the configured worktree and no second task, worker, transcript, comment, workflow, or tenant database is introduced.
@@ -149,6 +152,47 @@ Replace the Fastify application server with a Python FastAPI process that owns b
 - Remote binding, OAuth, reverse-proxy deployment, WebSocket infrastructure, background workers, or persistent server state.
 - A generic Python-to-Node package manager or reusable service supervisor.
 
+### `coordinate-task-family-consumer-inventory` — Coordinate the owner-verified Task-family consumer inventory
+
+Aggregate the exact mothership producer-surface manifest and revision-specific evidence verified by each mapped repository owner so migration coverage does not rely on a provider repository or central search claiming knowledge of external consumers.
+
+- Value: `integrity`
+- Estimated size: `medium`
+- Requirements bindings: `bootstrap-agent-boundary` (Multi-repository coordination, owner routing, task authority, and no-shadow-state requirements), `repository-map` (Canonical mapped repository identities and coordination owners)
+
+#### Inputs
+
+- An exact mothership Task-family producer-surface and self-consumer manifest at a reviewed revision.
+- The reviewed Project Koios repository map and registered worktree evidence.
+- Per-owner consumer, non-consumer, unknown, or inaccessible attestations bound to exact repository revisions.
+
+#### Outputs
+
+- An owner-verified revision-specific Task-family consumer inventory with explicit unknowns and stop conditions.
+
+#### Changes
+
+- Use bounded deterministic read-only discovery across mapped repositories and registered worktrees to propose candidate imports, pins, schemas, generated types, fixtures, wire formats, scripts, and package consumers.
+- Require each repository owner to verify exact file and line evidence, repository identity, branch, forty-character revision, worktree role, dirty-state limitations, used contract, and migration or retention treatment.
+- Treat central search results as discovery evidence only and require an owner attestation before recording a repository as a consumer or verified non-consumer.
+- Differentiate duplicate worktree evidence from distinct branch consumers and retain inaccessible, private, missing, ambiguous, or unverified repositories as explicit stop conditions.
+- Store only reviewed static migration evidence and exact references in Git; do not create a mutable consumer registry, service, queue, or runtime database.
+
+#### Acceptance
+
+- Every producer-declared public import, package subpath, schema path or URL, declaration, generated-type surface, fixture contract, and wire representation has an owner-verified consumer disposition or an explicit unresolved stop condition.
+- No repository is declared a non-consumer solely because a coordinator search found no match.
+- Every consumer record identifies its owner, canonical repository identity, exact revision, evidence path and line or structured locator, used contract, and migration or retention treatment.
+- Dirty worktrees, inaccessible repositories, unassigned remotes, unknown private consumers, and ambiguous dynamic access remain visible and block retirement claims.
+- The inventory can be regenerated or checked deterministically from explicit repository inputs without mutating any inspected repository.
+
+#### Non-goals
+
+- Make the mothership provider authoritative for external consumer state.
+- Infer absence from package-name search, primary-checkout-only inspection, or generated-file omission.
+- Change consumer imports, pins, schemas, lockfiles, source, task status, or package exports during inventory collection.
+- Create persistent live session, task, workflow, consumer, or migration state.
+
 ### `migrate-task-family-to-bootstrap` — Migrate the complete Task family into Bootstrap
 
 Move the complete canonical task semantic vertical slice into one harness-independent Python package boundary owned by Bootstrap so repositories consume Task, DevelopmentTask, ArchitectureTask, ImplementationTask, schemas, validation, rendering, and graph primitives through one task API rather than importing coordinated types from two repositories.
@@ -161,7 +205,7 @@ Move the complete canonical task semantic vertical slice into one harness-indepe
 
 - The current mothership-owned DevelopmentTask document model, task schemas, validators, renderers, graph records, fixtures, and TypeScript compatibility surface.
 - The draft specialization plan for Task, DevelopmentTask, ArchitectureTask, and ImplementationTask.
-- The exact repository and package consumer inventory collected before source-package migration.
+- An owner-verified revision-specific Task-family consumer inventory with explicit unknowns and stop conditions.
 
 #### Outputs
 
@@ -172,6 +216,7 @@ Move the complete canonical task semantic vertical slice into one harness-indepe
 - Update the reviewed repository ownership map and Bootstrap boundary before implementation so the complete development-task domain has one explicit owner rather than relying on an exception to the current incubation-only policy.
 - Create a task-domain package boundary that owns Task, DevelopmentTask, ArchitectureTask, ImplementationTask, source bindings, decomposition edges, dependency edges, schemas, validation, deterministic rendering, fixtures, and compatibility records.
 - Keep the task-domain package independent of FastAPI, Pi SDK, React, apartment resolution, Git mutation, and control-console runtime modules.
+- Use the owner-verified inventory to define explicit migration, compatibility, or stop treatment for every producer surface and repository consumer before changing canonical ownership.
 - Define a reviewed schema revision and deterministic migration for current combined DevelopmentTask documents without reconstructing authoritative JSON from generated Markdown.
 - Expose the complete task family through one Bootstrap-owned import surface and avoid a base-type dependency from the mothership combined with specialization imports from Bootstrap.
 - Keep package dependencies one-way: lower-level stable foundations may be consumed internally, but mothership runtime packages must not import Bootstrap task code and repositories must not need coordinated task imports from both packages.
@@ -186,6 +231,7 @@ Move the complete canonical task semantic vertical slice into one harness-indepe
 - The task-domain package imports no FastAPI, Pi SDK, browser, apartment, Git-mutation, or application-server modules.
 - Existing authoritative task JSON validates and renders identically until an explicit schema migration is applied, and generated Markdown remains derived output.
 - Shared fixtures prove Python semantics, schema behavior, rendering, graph invariants, and migration compatibility before any existing export is retired.
+- Every producer surface and mapped repository has an owner-verified migration, retention, non-consumer, or unresolved stop disposition at an exact revision.
 - The mothership specialization plan is not marked Superseded until an exact Bootstrap repository, revision, document path, document ID, and replacement task ID exist.
 - No second active canonical task implementation or parallel mutable task authority remains after the staged migration completes.
 
@@ -402,6 +448,7 @@ Prove the complete browser-to-FastAPI-to-Pi-peer-to-Python-tool path, task-edit 
 | --- | --- | --- |
 | `deliver-python-first-agent-console` | `establish-repository-apartment-context` | Establishes the Python-owned single-user isolation and future apartment-resolution seam. |
 | `deliver-python-first-agent-console` | `establish-fastapi-control-plane` | Makes Python the browser-facing application server and lifecycle authority. |
+| `deliver-python-first-agent-console` | `coordinate-task-family-consumer-inventory` | Coordinates exact producer evidence and per-owner consumer attestations before migration design. |
 | `deliver-python-first-agent-console` | `migrate-task-family-to-bootstrap` | Co-locates the complete canonical Task family in one reusable Bootstrap-owned Python package boundary. |
 | `deliver-python-first-agent-console` | `move-task-management-to-python` | Builds Git-backed task-management application behavior on the migrated canonical Task family. |
 | `deliver-python-first-agent-console` | `extract-minimal-typescript-pi-peer` | Retains only the Pi SDK-specific runtime boundary in TypeScript. |
@@ -413,6 +460,7 @@ Prove the complete browser-to-FastAPI-to-Pi-peer-to-Python-tool path, task-edit 
 
 | Prerequisite task | Required output | Dependent task | Consumed input | Rationale |
 | --- | --- | --- | --- | --- |
+| `coordinate-task-family-consumer-inventory` | An owner-verified revision-specific Task-family consumer inventory with explicit unknowns and stop conditions. | `migrate-task-family-to-bootstrap` | An owner-verified revision-specific Task-family consumer inventory with explicit unknowns and stop conditions. | Task-family migration design must account for provider-declared surfaces and consumer evidence verified by each repository owner rather than inferred by the provider or coordinator. |
 | `migrate-task-family-to-bootstrap` | A Bootstrap-owned harness-independent Python Task family and staged cross-repository migration contract with one canonical consumer API. | `move-task-management-to-python` | A Bootstrap-owned harness-independent Python Task family and staged cross-repository migration contract with one canonical consumer API. | Task-management application services must consume one complete Bootstrap-owned task API rather than split base and specialization imports across repositories. |
 | `establish-repository-apartment-context` | A Python-owned single-repository apartment context with opaque browser identity. | `establish-fastapi-control-plane` | A Python-owned single-repository apartment context with opaque browser identity. | FastAPI service composition must receive one validated apartment context before exposing any browser endpoint. |
 | `establish-repository-apartment-context` | A Python-owned single-repository apartment context with opaque browser identity. | `move-task-management-to-python` | A Python-owned single-repository apartment context with opaque browser identity. | Task discovery, editing, rendering, and Git evidence must be contained by the server-owned apartment. |
