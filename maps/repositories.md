@@ -61,6 +61,18 @@ and remains mothership-owned. `projectkoios-bootstrap` owns the task-management
 and Pi harness application that consumes those semantics; it does not own or
 publish a second task package or schema authority.
 
+`projectkoios-bootstrap` also owns repository-apartment application
+composition for its control console: selection of one configured canonical Git
+worktree, the contained task-document scope, bounded Git scope, Pi agent and
+session scope, path-free browser identity, and the initial single-apartment
+resolver. This application context is not reusable workflow execution.
+`projectkoios-workflow` owns workflow definitions, markings, execution,
+retained effects, restart, replay, reconciliation, and completion semantics. A
+future Bootstrap/Pi integration may implement a reviewed Workflow external-
+effect port, but concrete repository paths, task roots, Pi session directories,
+browser projection, authentication, and apartment resolution remain outside
+Workflow.
+
 `projectkoios-optimization` owns reusable mathematical numerics in the
 `projectkoios.numerics` namespace. Route reusable linear algebra,
 finite-periodic numerical geometry, gauge and frame transport numerics,

@@ -2,7 +2,7 @@
   "$schema": "https://projectkoios.com/specs/json/tasks/schema/v0/schema.json",
   "schema_version": 1,
   "document_id": "projectkoios.tasks.pi-agent-console-mvp",
-  "document_version": "0.7.0",
+  "document_version": "0.8.0",
   "status": "Draft",
   "title": "Deliver the Python-first Pi agent and task-management console MVP",
   "purpose": "Define the bounded next control-console milestone: consume the complete canonical projectkoios.tasks vertical slice implemented directly in the Project Koios mothership under the existing schema, combined DevelopmentTask wire contract, and exact-revision compatibility boundary; make a loopback Python FastAPI service the primary task-management and Pi control plane; keep the browser TypeScript application thin; isolate Pi SDK behavior in a deliberately small lifecycle-bound TypeScript peer; spawn or resume one repository-scoped Pi agent; support reviewed repository and task edits through Git-backed Python services; and retain a server-owned apartment seam for later isolated multi-tenant workspaces without creating a second task package or semantic authority in Bootstrap.",
@@ -46,8 +46,8 @@
       "source_id": "repository-map",
       "role": "requirements_source",
       "repository_path": "maps/repositories.md",
-      "sha256": "fa14ba9f840a33f986d746161d34faec6faaf27511020879e5b179fa8828d1ed",
-      "byte_count": 6013
+      "sha256": "0738f7afd1e709c371fd7be83b60add8715a0ea05c2a87c4cf6f109248c4b381",
+      "byte_count": 6778
     }
   ],
   "tasks": [

@@ -7,9 +7,9 @@
 > Render this file with `python3.14 -m tools.render_documents --family Tasks --source specs/json/tasks/pi-agent-console-mvp.json --write`; do not edit it independently.
 
 - Task document ID: `projectkoios.tasks.pi-agent-console-mvp`
-- Document version: `0.7.0`
+- Document version: `0.8.0`
 - Status: **Draft**
-- Source SHA-256: `22396804801856d80dd5cd9c4ade4882cf225fcc15add7df1a215fe6d56e4778`
+- Source SHA-256: `e555c7bbf56fceec0b920c8a9eaa52c76f8b6d82858be5b00225b4b81ad96d5a`
 
 ## Purpose
 
@@ -30,7 +30,7 @@ Decomposition states contribution to a composite outcome. Dependencies are separ
 | `control-console-architecture` | specs/json/architecture/src/typescript/projectkoios/control/console/index.json | `3bf83ce4ea0efd7639f352738a5a59ea86781cc41fa2f8d5e253a5960e67aa3e` | 10036 |
 | `pi-sdk-notes` | docs/development/pi-sdk/README.md | `97011f475e17ba90ad04018ab674f7cf064e0d58c9a47c428d6ac63663d791ed` | 6999 |
 | `browser-audit-procedure` | docs/developer/control-console-browser-audit.md | `03c4158234f1e20e5c16e348098fe99da2bb1e6d169e078d1ad3d7fd73645b7b` | 5372 |
-| `repository-map` | maps/repositories.md | `fa14ba9f840a33f986d746161d34faec6faaf27511020879e5b179fa8828d1ed` | 6013 |
+| `repository-map` | maps/repositories.md | `0738f7afd1e709c371fd7be83b60add8715a0ea05c2a87c4cf6f109248c4b381` | 6778 |
 
 ## Tasks
 
