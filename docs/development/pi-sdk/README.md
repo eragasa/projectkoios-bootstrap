@@ -104,9 +104,12 @@ browser-owned transcript cache.
 - Resume accepts an opaque session ID only. The server resolves it with
   `SessionManager.findById(cwd, id)` and rejects sessions whose stored cwd or
   Pi-native name does not match. Browser callers never submit session paths.
-- The first slice passes an empty tool allowlist. The event contract still
-  projects tool events from a resumed compatible browser-owned session, but a
-  newly created browser session cannot execute filesystem or mutation tools.
+- The extracted peer registers only proxy-tool definitions explicitly enabled
+  by Python. The current `projectkoios_workspace` proxy returns opaque
+  workspace identity through a bounded cancellable Python callback and grants
+  no filesystem or Git authority. The event contract projects ordered tool
+  start, update, and end evidence; repository read, search, and mutation tools
+  remain a later reviewed slice.
 - The transcript is a bounded projection of `SessionManager.getBranch()`.
   System messages and thinking blocks are omitted; image bytes are replaced by
   media-type placeholders; user, assistant, tool-result, visible custom,
@@ -137,7 +140,7 @@ browser-owned transcript cache.
 
 ## Remaining review questions
 
-- Whether a later reviewed slice should enable a repository-contained read-only
-  tool set.
+- The exact bounded read, search, edit, status, and diff tool set to add through
+  the established Python callback boundary.
 - Whether branching, explicit steering/follow-up queues, or model selection
   earn separate browser contracts after this single-session slice is used.

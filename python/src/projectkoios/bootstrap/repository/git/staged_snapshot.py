@@ -351,6 +351,7 @@ class StagedSnapshotVerifier:
                 "--all",
                 f"--prefix={snapshot}{os.sep}",
             )
+            self._initialize_snapshot_repository(snapshot, staged_tree)
             for check in verification.checks:
                 check.verify(snapshot)
 
@@ -369,6 +370,52 @@ class StagedSnapshotVerifier:
                 check.label for check in verification.checks
             ),
         )
+
+    def _initialize_snapshot_repository(
+        self, snapshot: Path, staged_tree: str
+    ) -> None:
+        """Give repository-aware checks an exact staged-only Git HEAD."""
+        git = GitClient(
+            disable_optional_locks=False,
+            preserve_global_config=False,
+            timeout_seconds=self.git_timeout_seconds,
+        )
+        try:
+            with tempfile.TemporaryDirectory() as template_directory:
+                git.run(
+                    None,
+                    "init",
+                    "--quiet",
+                    "--initial-branch=staged-snapshot",
+                    f"--template={template_directory}",
+                    str(snapshot),
+                )
+            git.run(snapshot, "add", "--all", "--force")
+            git.run(
+                snapshot,
+                "commit",
+                "--quiet",
+                "--allow-empty",
+                "--no-gpg-sign",
+                "--no-verify",
+                "-m",
+                "Exact staged snapshot",
+                configuration={
+                    "user.name": "Project Koios staged verifier",
+                    "user.email": "staged-verifier@example.invalid",
+                },
+            )
+            temporary_tree = self._git_line(
+                git, snapshot, "rev-parse", "HEAD^{tree}"
+            )
+            if temporary_tree != staged_tree:
+                raise StagedSnapshotVerificationError(
+                    "temporary staged repository tree does not match the index"
+                )
+        except GitCommandError as error:
+            raise StagedSnapshotVerificationError(
+                "temporary staged repository could not be initialized"
+            ) from error
 
     @staticmethod
     def _git_line(

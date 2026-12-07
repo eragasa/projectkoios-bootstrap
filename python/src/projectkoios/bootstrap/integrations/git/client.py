@@ -7,6 +7,10 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from projectkoios.bootstrap.adapters.base import Integration
+from projectkoios.bootstrap.integrations.process import (
+    BoundedProcessError,
+    run_bounded_process,
+)
 
 _GIT_REDIRECTION_VARIABLES = frozenset(
     {
@@ -17,6 +21,7 @@ _GIT_REDIRECTION_VARIABLES = frozenset(
         "GIT_DIR",
         "GIT_INDEX_FILE",
         "GIT_OBJECT_DIRECTORY",
+        "GIT_TEMPLATE_DIR",
         "GIT_WORK_TREE",
     }
 )
@@ -84,6 +89,8 @@ class GitClient(Integration):
         environment: Mapping[str, str] | None = None,
         configuration: Mapping[str, str] | None = None,
         input_bytes: bytes | None = None,
+        max_stdout_bytes: int | None = None,
+        max_stderr_bytes: int | None = None,
     ) -> subprocess.CompletedProcess[bytes]:
         """Run one Git command with bounded environment and exit statuses.
 
@@ -103,6 +110,11 @@ class GitClient(Integration):
             Per-command Git configuration values supplied with ``-c``.
         input_bytes
             Optional bytes delivered to the command's standard input.
+        max_stdout_bytes
+            Optional execution-time standard-output limit. When supplied,
+            ``max_stderr_bytes`` is also required and input is unsupported.
+        max_stderr_bytes
+            Optional execution-time standard-error limit.
 
         Returns
         -------
@@ -122,17 +134,42 @@ class GitClient(Integration):
             command.extend(("-C", os.fspath(repository)))
         command.extend(arguments)
         accepted = frozenset(allowed)
-        try:
-            result = subprocess.run(
-                command,
-                input=input_bytes,
-                stdin=subprocess.DEVNULL if input_bytes is None else None,
-                capture_output=True,
-                check=False,
-                env=self.environment(environment),
-                timeout=self.timeout_seconds,
+        bounded = max_stdout_bytes is not None or max_stderr_bytes is not None
+        if bounded and (
+            max_stdout_bytes is None
+            or max_stderr_bytes is None
+            or input_bytes is not None
+        ):
+            raise GitCommandError(
+                "bounded Git capture requires both output limits and no input"
             )
-        except (OSError, subprocess.TimeoutExpired) as error:
+        try:
+            if bounded:
+                assert max_stdout_bytes is not None
+                assert max_stderr_bytes is not None
+                result = run_bounded_process(
+                    command,
+                    environment=self.environment(environment),
+                    timeout_seconds=self.timeout_seconds,
+                    max_stdout_bytes=max_stdout_bytes,
+                    max_stderr_bytes=max_stderr_bytes,
+                )
+            else:
+                result = subprocess.run(
+                    command,
+                    input=input_bytes,
+                    stdin=(subprocess.DEVNULL if input_bytes is None else None),
+                    capture_output=True,
+                    check=False,
+                    env=self.environment(environment),
+                    timeout=self.timeout_seconds,
+                )
+        except (
+            BoundedProcessError,
+            OSError,
+            subprocess.TimeoutExpired,
+            ValueError,
+        ) as error:
             raise GitCommandError(
                 f"Git command could not complete: {_operation(arguments)}"
             ) from error

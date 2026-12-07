@@ -137,6 +137,34 @@ write({"jsonrpc":"2.0","id":shutdown["id"],"result":{"accepted":True}})
 """
 
 
+_INBOUND_CANCELLATION_PEER = r"""
+import json, sys
+
+def read():
+    header = b""
+    while not header.endswith(b"\r\n\r\n"):
+        header += sys.stdin.buffer.read(1)
+    length = int(header[:-4].split(b": ", 1)[1])
+    return json.loads(sys.stdin.buffer.read(length))
+
+def write(value):
+    body = json.dumps(value, separators=(",", ":")).encode()
+    header = f"Content-Length: {len(body)}\r\n\r\n".encode()
+    sys.stdout.buffer.write(header + body)
+    sys.stdout.buffer.flush()
+
+first = read()
+write({"jsonrpc":"2.0","id":first["id"],"result":{"protocolVersion":1,"capabilities":["start"]}})
+second = read()
+write({"jsonrpc":"2.0","id":"tool-1","method":"python.tool.invoke","params":{}})
+write({"jsonrpc":"2.0","method":"bridge.cancel","params":{"id":"tool-1"}})
+callback = read()
+write({"jsonrpc":"2.0","id":second["id"],"result":{"callbackError":callback["error"]["code"]}})
+shutdown = read()
+write({"jsonrpc":"2.0","id":shutdown["id"],"result":{"accepted":True}})
+"""
+
+
 _CANCELLATION_PEER = r"""
 import json, pathlib, sys
 
@@ -253,6 +281,31 @@ def test__BridgeProcess__drains_stderr_beyond_retained_excerpt() -> None:
             timeout_seconds=5.0,
         )
         assert 0 < len(bridge.stderr_text()) <= 2_000
+
+
+def test__BridgeProcess__cancels_inbound_callback_without_deadlock() -> None:
+    cancelled = threading.Event()
+
+    def wait_for_cancellation(
+        _params: object, cancellation: threading.Event
+    ) -> object:
+        assert cancellation.wait(timeout=1.0)
+        cancelled.set()
+        return {"late": True}
+
+    with BridgeProcess(
+        BridgeCommand((sys.executable, "-c", _INBOUND_CANCELLATION_PEER)),
+        environment=os.environ,
+        cancellable_handlers={"python.tool.invoke": wait_for_cancellation},
+    ) as bridge:
+        bridge.initialize(
+            local_capabilities=("python.tool.invoke",),
+            required_capabilities=("start",),
+        )
+        result = bridge.request("start", {})
+
+    assert result == {"callbackError": -32002}
+    assert cancelled.is_set()
 
 
 def test__BridgeProcess__sends_cancellation_on_timeout(tmp_path: Path) -> None:

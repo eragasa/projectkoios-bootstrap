@@ -6,6 +6,7 @@ import json
 from importlib.metadata import PackageNotFoundError, distribution
 from typing import Final
 
+from projectkoios.bootstrap.adapters.base import Binding
 from projectkoios.tasks import (
     ArchitectureTask,
     DevelopmentTask,
@@ -13,8 +14,6 @@ from projectkoios.tasks import (
     Task,
 )
 from projectkoios.tasks.docs.index import TasksDocumentIndex
-
-from projectkoios.bootstrap.adapters.base import Binding
 
 MOTHERSHIP_REPOSITORY_URL: Final = "https://github.com/eragasa/projectkoios.git"
 MOTHERSHIP_TASK_FAMILY_REVISION: Final = (

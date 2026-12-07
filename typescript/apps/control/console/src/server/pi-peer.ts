@@ -1,31 +1,29 @@
 #!/usr/bin/env node
 
 import { stdin, stdout } from "node:process";
-import { realpath } from "node:fs/promises";
 import {
   BRIDGE_PROTOCOL_VERSION,
   FramedJsonRpcPeer,
 } from "@projectkoios/core/bootstrap/bridge/protocol";
-import { CollaborationRepository } from "@projectkoios/core/control/console/collaboration/repository";
 import type { TaskSnapshot } from "@projectkoios/core/control/console/contracts/tasks";
 import {
   PiBrowserSessionController,
   PiSdkBrowserSessionProvider,
 } from "@projectkoios/core/control/console/pi/browser-session";
 import { PiOpenUIGenerator } from "@projectkoios/core/control/console/pi/openui-generator";
+import { createPythonProxyTools } from "@projectkoios/core/control/console/pi/tool-proxy";
 import {
-  loadControlConsoleConfig,
-  parseValidatedWorkspaceValue,
-  type ControlConsoleConfig,
+  parsePeerInitialization,
+  type ControlConsolePeerConfig,
 } from "./config.js";
 
 const MAX_ACTIVE_OPERATIONS = 8;
 
 const CAPABILITIES = [
   "console.initialize",
-  "collaboration.get",
   "openui.start",
   "pi.snapshot",
+  "pi.list",
   "pi.create",
   "pi.resume",
   "pi.abort",
@@ -34,8 +32,7 @@ const CAPABILITIES = [
 ] as const;
 
 interface Services {
-  config: ControlConsoleConfig;
-  collaboration: CollaborationRepository;
+  config: ControlConsolePeerConfig;
   openui: PiOpenUIGenerator;
   piSessions: PiBrowserSessionController;
 }
@@ -54,7 +51,8 @@ peer.register("bridge.initialize", (params) => {
     !isRecord(params) ||
     params.protocolVersion !== BRIDGE_PROTOCOL_VERSION ||
     !Array.isArray(params.capabilities) ||
-    !params.capabilities.includes("console.event")
+    !params.capabilities.includes("console.event") ||
+    !params.capabilities.includes("python.tool.invoke")
   ) {
     throw new Error("unsupported bridge protocol or peer capabilities");
   }
@@ -70,37 +68,46 @@ peer.register("console.initialize", async (params) => {
   if (!bridgeInitialized) throw new Error("bridge must be initialized first");
   if (services !== undefined) throw new Error("console peer is already initialized");
   if (
-    !hasExactFields(params, ["configPath", "workspace", "limits"]) ||
-    typeof params.configPath !== "string" ||
-    !isRecord(params.workspace) ||
-    !isRecord(params.limits)
+    !hasExactFields(params, [
+      "workspace",
+      "limits",
+      "tools",
+      "toolCallbackTimeoutMilliseconds",
+    ])
   ) {
     throw new Error("console.initialize parameters are invalid");
   }
-  const config = await loadControlConsoleConfig(
-    process.cwd(),
-    params.configPath,
-    parseValidatedWorkspaceValue(params.workspace),
+  const config = await parsePeerInitialization(
+    params.workspace,
+    params.limits,
+    params.tools,
+    params.toolCallbackTimeoutMilliseconds,
   );
-  requireExactLimits(config, params.limits);
-  const repositoryRoot = await realpath(config.workspace.repositoryWorktree.root);
+  const proxyTools = createPythonProxyTools(
+    config.tools,
+    async (invocation, signal) => await peer.request(
+      "python.tool.invoke",
+      invocation,
+      {
+        ...(signal === undefined ? {} : { signal }),
+        timeoutMs: config.toolCallbackTimeoutMilliseconds,
+      },
+    ),
+  );
   services = {
     config,
-    collaboration: new CollaborationRepository(
-      config.workspace.repositoryWorktree,
-      config.workspace.identity,
-    ),
     openui: new PiOpenUIGenerator(
-      repositoryRoot,
+      config.workspace.cwd,
       config.openui,
       config.workspace.piAgentDirectory,
     ),
     piSessions: new PiBrowserSessionController(
       new PiSdkBrowserSessionProvider(
-        repositoryRoot,
+        config.workspace.cwd,
         config.workspace.piSessionDirectory,
         undefined,
         config.workspace.piAgentDirectory,
+        proxyTools,
       ),
       config.piSession,
     ),
@@ -108,13 +115,16 @@ peer.register("console.initialize", async (params) => {
   return { ready: true };
 });
 
-peer.register("collaboration.get", async (params) => {
-  requireExactFields(params, []);
-  return await required().collaboration.load();
-});
 peer.register("pi.snapshot", async (params, signal) => {
   requireExactFields(params, []);
   return await required().piSessions.snapshot(signal);
+});
+peer.register("pi.list", async (params, signal) => {
+  requireExactFields(params, []);
+  return {
+    schema: "projectkoios.control.pi-browser-session-list:1",
+    available: await required().piSessions.list(signal),
+  };
 });
 peer.register("pi.create", async (params) => {
   requireExactFields(params, []);
@@ -228,16 +238,6 @@ function shutdown(): void {
   operations.clear();
   services?.piSessions.dispose();
   services = undefined;
-}
-
-function requireExactLimits(config: ControlConsoleConfig, limits: Record<string, unknown>): void {
-  const expected = {
-    openui: config.openui,
-    piSession: config.piSession,
-  };
-  if (JSON.stringify(limits) !== JSON.stringify(expected)) {
-    throw new Error("validated control-console limits do not match configuration");
-  }
 }
 
 function hasExactFields(value: unknown, fields: readonly string[]): value is Record<string, unknown> {

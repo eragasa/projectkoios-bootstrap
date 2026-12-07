@@ -13,6 +13,9 @@ from pathlib import Path
 import uvicorn
 from fastapi import FastAPI
 from projectkoios.bootstrap.console.app import create_control_console_app
+from projectkoios.bootstrap.console.collaboration import (
+    PythonCollaborationApplication,
+)
 from projectkoios.bootstrap.console.config import (
     ControlConsoleConfiguration,
     ControlConsoleConfigurationError,
@@ -21,6 +24,7 @@ from projectkoios.bootstrap.console.peer import TypeScriptControlConsolePeer
 from projectkoios.bootstrap.console.task_management import (
     PythonTaskManagementApplication,
 )
+from projectkoios.bootstrap.console.tools import WorkspacePiToolApplication
 from projectkoios.bootstrap.console.workspace import (
     RepositoryWorkspaceConfiguration,
     RepositoryWorkspaceError,
@@ -87,17 +91,27 @@ def create_managed_app(
         max_documents=configuration.tasks.max_documents,
         max_diff_bytes=configuration.tasks.max_diff_bytes,
     )
+    collaboration = PythonCollaborationApplication(
+        workspace=workspace,
+        environment=os.environ,
+    )
+    tools = WorkspacePiToolApplication(
+        workspace=workspace,
+        max_result_characters=configuration.peer.max_event_characters,
+    )
     peer = TypeScriptControlConsolePeer(
         node=Path(node),
         module=peer_module,
         workspace=workspace,
         configuration=configuration,
+        tools=tools,
         environment=os.environ,
     )
     return create_control_console_app(
         workspace=workspace,
         configuration=configuration,
         tasks=tasks,
+        collaboration=collaboration,
         peer=peer,
     ), configuration
 

@@ -9,14 +9,17 @@ import threading
 import time
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
-from typing import Any, BinaryIO
+from typing import Any, BinaryIO, cast
 
 BRIDGE_PROTOCOL_VERSION = 1
 _MAX_FRAME_BYTES = 64 * 1024 * 1024
 _MAX_HEADER_BYTES = 8 * 1024
 _MAX_ERROR_BYTES = 2_000
+_MAX_INBOUND_REQUESTS = 8
 
 BridgeHandler = Callable[[object], object]
+CancellableBridgeHandler = Callable[[object, threading.Event], object]
+BridgeRequestId = int | str
 
 
 class BridgeError(RuntimeError):
@@ -50,6 +53,8 @@ class BridgeProcess:
         *,
         environment: Mapping[str, str],
         handlers: Mapping[str, BridgeHandler] | None = None,
+        cancellable_handlers: Mapping[str, CancellableBridgeHandler]
+        | None = None,
         closed_handler: BridgeCloseHandler | None = None,
     ) -> None:
         self._process = subprocess.Popen(  # noqa: S603
@@ -64,11 +69,16 @@ class BridgeProcess:
         self._stdin = self._process.stdin
         self._messages: queue.Queue[object] = queue.Queue()
         self._handlers = dict(handlers or {})
+        self._cancellable_handlers = dict(cancellable_handlers or {})
+        overlap = set(self._handlers) & set(self._cancellable_handlers)
+        if overlap:
+            raise ValueError("bridge handler methods must be unique")
         self._closed_handler = closed_handler
         self._next_id = 1
         self._write_lock = threading.Lock()
         self._state_lock = threading.Lock()
         self._cancelled_ids: set[int] = set()
+        self._active_inbound: dict[BridgeRequestId, threading.Event] = {}
         self._closed_notified = False
         self._stderr = bytearray()
         self._reader = threading.Thread(
@@ -207,6 +217,10 @@ class BridgeProcess:
 
     def close(self) -> None:
         """Dispose the child without leaving an independent runtime."""
+        with self._state_lock:
+            cancellations = tuple(self._active_inbound.values())
+        for cancellation in cancellations:
+            cancellation.set()
         if self._process.poll() is None:
             try:
                 self.request("bridge.shutdown", {}, timeout_seconds=2.0)
@@ -240,6 +254,19 @@ class BridgeProcess:
         method = message.get("method")
         if type(method) is not str or "params" not in message:
             raise BridgeError("bridge inbound request is malformed")
+        if method == "bridge.cancel" and "id" not in message:
+            params = message["params"]
+            if not isinstance(params, dict):
+                raise BridgeError("bridge cancellation is malformed")
+            request_id = params.get("id")
+            if type(request_id) not in (int, str):
+                raise BridgeError("bridge cancellation is malformed")
+            request_key = cast(BridgeRequestId, request_id)
+            with self._state_lock:
+                cancellation = self._active_inbound.get(request_key)
+            if cancellation is not None:
+                cancellation.set()
+            return
         if "id" not in message:
             handler = self._handlers.get(method)
             if handler is not None:
@@ -249,7 +276,8 @@ class BridgeProcess:
         if type(request_id) not in (int, str):
             raise BridgeError("bridge inbound request id is malformed")
         handler = self._handlers.get(method)
-        if handler is None:
+        cancellable_handler = self._cancellable_handlers.get(method)
+        if handler is None and cancellable_handler is None:
             self._write_message(
                 {
                     "jsonrpc": "2.0",
@@ -261,19 +289,85 @@ class BridgeProcess:
                 }
             )
             return
+        with self._state_lock:
+            if len(self._active_inbound) >= _MAX_INBOUND_REQUESTS:
+                self._write_message(
+                    {
+                        "jsonrpc": "2.0",
+                        "id": request_id,
+                        "error": {
+                            "code": -32003,
+                            "message": (
+                                "bridge inbound in-flight limit exceeded"
+                            ),
+                        },
+                    }
+                )
+                return
+            if request_id in self._active_inbound:
+                raise BridgeError("bridge inbound request id is duplicated")
+            cancellation = threading.Event()
+            self._active_inbound[request_id] = cancellation
+        worker = threading.Thread(
+            target=self._run_inbound_request,
+            args=(
+                request_id,
+                message["params"],
+                handler,
+                cancellable_handler,
+                cancellation,
+            ),
+            daemon=True,
+        )
+        worker.start()
+
+    def _run_inbound_request(
+        self,
+        request_id: BridgeRequestId,
+        params: object,
+        handler: BridgeHandler | None,
+        cancellable_handler: CancellableBridgeHandler | None,
+        cancellation: threading.Event,
+    ) -> None:
         try:
-            result = handler(message["params"])
-            self._write_message(
-                {"jsonrpc": "2.0", "id": request_id, "result": result}
-            )
+            if cancellable_handler is not None:
+                result = cancellable_handler(params, cancellation)
+            else:
+                assert handler is not None
+                result = handler(params)
+            if cancellation.is_set():
+                self._write_message(
+                    {
+                        "jsonrpc": "2.0",
+                        "id": request_id,
+                        "error": {
+                            "code": -32002,
+                            "message": "bridge request cancelled",
+                        },
+                    }
+                )
+            else:
+                self._write_message(
+                    {"jsonrpc": "2.0", "id": request_id, "result": result}
+                )
         except Exception as error:  # boundary converts domain failures
             self._write_message(
                 {
                     "jsonrpc": "2.0",
                     "id": request_id,
-                    "error": {"code": -32000, "message": str(error)},
+                    "error": {
+                        "code": -32002 if cancellation.is_set() else -32000,
+                        "message": (
+                            "bridge request cancelled"
+                            if cancellation.is_set()
+                            else str(error)
+                        ),
+                    },
                 }
             )
+        finally:
+            with self._state_lock:
+                self._active_inbound.pop(request_id, None)
 
     def _cancel_request(self, request_id: int) -> None:
         with self._state_lock:

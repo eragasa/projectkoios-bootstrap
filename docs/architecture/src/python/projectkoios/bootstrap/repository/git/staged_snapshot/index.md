@@ -24,9 +24,13 @@ files in the verification snapshot.
 2. confirms Git reports that same worktree root;
 3. materializes the current index tree identifier with `git write-tree`;
 4. checks the index out into a disposable temporary directory;
-5. asks every ordered `SnapshotVerification` object to verify that directory;
-6. recomputes the index tree and rejects concurrent index changes; and
-7. runs `git diff --cached --check` before returning evidence.
+5. initializes that staged-only content with an explicit empty Git template,
+   force-stages every checked-out index path including force-tracked ignored
+   files, permits an empty initial commit, and requires temporary `HEAD^{tree}`
+   to equal the original staged tree exactly;
+6. asks every ordered `SnapshotVerification` object to verify that directory;
+7. recomputes the original index tree and rejects concurrent index changes; and
+8. runs `git diff --cached --check` before returning evidence.
 
 The result contains the staged tree identifier and the labels of all completed
 checks. Labels must be unique. Command arguments, environments, bounded search
@@ -40,9 +44,15 @@ statuses, and index changes during verification. Temporary checkout content is
 removed when verification exits, including failure paths.
 
 `git write-tree` and `git checkout-index` operate on the existing index and a
-temporary destination. Verification commands may produce arbitrary effects of
-their own; callers are responsible for selecting bounded commands. The verifier
-does not copy unstaged or untracked repository content into the snapshot.
+temporary destination. The verifier creates fresh Git metadata and one local
+commit only inside that disposable destination. An explicit empty template,
+sanitation of inherited Git redirection and template variables, disabled global
+and system configuration, `--no-verify`, and `--no-gpg-sign` prevent inherited
+hooks, signing, prompting, or repository redirects. The temporary commit is
+rejected unless its tree identifier exactly equals the original staged tree.
+Verification commands may produce arbitrary effects of their own; callers are
+responsible for selecting bounded commands. The verifier does not copy
+unstaged or untracked repository content into the snapshot.
 
 ## Tests
 

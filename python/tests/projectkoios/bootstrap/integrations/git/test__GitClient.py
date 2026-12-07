@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import os
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -39,6 +40,7 @@ class TestGitClient(unittest.TestCase):
                 "GIT_CONFIG_VALUE_0": "true",
                 "GIT_DIR": "/redirected",
                 "GIT_OPTIONAL_LOCKS": "1",
+                "GIT_TEMPLATE_DIR": "/untrusted/template",
                 "GIT_TRACE": "1",
                 "GIT_TRACE2_EVENT": "/tmp/trace.json",
                 "PATH": "/test/bin",
@@ -49,6 +51,7 @@ class TestGitClient(unittest.TestCase):
         self.assertNotIn("GIT_CONFIG_KEY_0", environment)
         self.assertNotIn("GIT_CONFIG_VALUE_0", environment)
         self.assertNotIn("GIT_DIR", environment)
+        self.assertNotIn("GIT_TEMPLATE_DIR", environment)
         self.assertNotIn("GIT_TRACE", environment)
         self.assertNotIn("GIT_TRACE2_EVENT", environment)
         self.assertEqual(environment["GIT_CONFIG_GLOBAL"], os.devnull)
@@ -72,6 +75,116 @@ class TestGitClient(unittest.TestCase):
 
         self.assertEqual(result.returncode, 0)
         self.assertEqual(len(result.stdout.strip()), 40)
+
+    def test__run__bounded_capture__terminates_oversized_stdout(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            binary_directory = Path(temporary_directory)
+            executable = binary_directory / "git"
+            executable.write_text(
+                "\n".join(
+                    [
+                        f"#!{sys.executable}",
+                        "import sys, time",
+                        "sys.stdout.buffer.write(b'x' * (128 * 1024))",
+                        "sys.stdout.buffer.flush()",
+                        "time.sleep(10)",
+                    ]
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+            executable.chmod(0o755)
+            client = GitClient(
+                disable_optional_locks=True,
+                preserve_global_config=False,
+                timeout_seconds=5,
+            )
+
+            with self.assertRaises(GitCommandError) as captured:
+                client.run(
+                    None,
+                    "status",
+                    environment={"PATH": str(binary_directory)},
+                    max_stdout_bytes=1_024,
+                    max_stderr_bytes=1_024,
+                )
+
+            self.assertIsNotNone(captured.exception.__cause__)
+            self.assertIn("stdout exceeded", str(captured.exception.__cause__))
+
+    def test__run__bounded_capture__terminates_descendant_process_group(
+        self,
+    ) -> None:
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            root = Path(temporary_directory)
+            binary_directory = root / "bin"
+            binary_directory.mkdir()
+            ready = root / "child-ready"
+            stopped = root / "child-stopped"
+            executable = binary_directory / "git"
+            child = "\n".join(
+                [
+                    "import os, signal, sys, time",
+                    "from pathlib import Path",
+                    "stopped = Path(os.environ['TEST_CHILD_STOPPED'])",
+                    "def stop(*_):",
+                    "    stopped.write_text('stopped')",
+                    "    sys.exit(0)",
+                    "signal.signal(signal.SIGTERM, stop)",
+                    "Path(os.environ['TEST_CHILD_READY']).write_text(str(os.getpid()))",
+                    "while True: time.sleep(1)",
+                ]
+            )
+            executable.write_text(
+                "\n".join(
+                    [
+                        f"#!{sys.executable}",
+                        "import os, subprocess, sys, time",
+                        "from pathlib import Path",
+                        f"child = {child!r}",
+                        (
+                            "subprocess.Popen([sys.executable, '-c', child], "
+                            "stdout=sys.stdout, stderr=sys.stderr, "
+                            "env=os.environ)"
+                        ),
+                        "ready = Path(os.environ['TEST_CHILD_READY'])",
+                        "deadline = time.monotonic() + 2",
+                        (
+                            "while not ready.exists() and "
+                            "time.monotonic() < deadline:"
+                        ),
+                        "    time.sleep(0.01)",
+                    ]
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+            executable.chmod(0o755)
+            client = GitClient(
+                disable_optional_locks=True,
+                preserve_global_config=False,
+                timeout_seconds=5,
+            )
+
+            with self.assertRaises(GitCommandError) as captured:
+                client.run(
+                    None,
+                    "status",
+                    environment={
+                        "PATH": str(binary_directory),
+                        "TEST_CHILD_READY": str(ready),
+                        "TEST_CHILD_STOPPED": str(stopped),
+                    },
+                    max_stdout_bytes=1_024,
+                    max_stderr_bytes=1_024,
+                )
+
+            self.assertIsNotNone(captured.exception.__cause__)
+            self.assertIn(
+                "descendants outlived", str(captured.exception.__cause__)
+            )
+            self.assertTrue(ready.is_file())
+            self.assertTrue(stopped.is_file())
 
     def test__run__promisor_repository__disables_lazy_fetch(self) -> None:
         with tempfile.TemporaryDirectory() as temporary_directory:
