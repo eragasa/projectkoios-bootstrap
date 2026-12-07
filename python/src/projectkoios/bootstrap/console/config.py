@@ -41,11 +41,18 @@ class ControlConsoleWebConfiguration:
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
-class ControlConsolePeerConfiguration:
-    """Hold bounded Pi SDK peer limits transferred by Python."""
+class ControlConsoleTaskConfiguration:
+    """Hold bounded Python task-catalog, edit, and review limits."""
 
     max_document_bytes: int
     max_documents: int
+    max_diff_bytes: int
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class ControlConsolePeerConfiguration:
+    """Hold bounded Pi SDK peer limits transferred by Python."""
+
     max_openui_response_characters: int
     max_openui_retries: int
     max_prompt_characters: int
@@ -56,10 +63,6 @@ class ControlConsolePeerConfiguration:
     def to_mapping(self) -> dict[str, object]:
         """Return the exact TypeScript peer configuration projection."""
         return {
-            "documents": {
-                "maxDocumentBytes": self.max_document_bytes,
-                "maxDocuments": self.max_documents,
-            },
             "openui": {
                 "maxResponseCharacters": self.max_openui_response_characters,
                 "maxRetries": self.max_openui_retries,
@@ -80,6 +83,7 @@ class ControlConsoleConfiguration:
     source_path: Path
     server: ControlConsoleServerConfiguration
     web: ControlConsoleWebConfiguration
+    tasks: ControlConsoleTaskConfiguration
     peer: ControlConsolePeerConfiguration
 
     @classmethod
@@ -130,7 +134,12 @@ class ControlConsoleConfiguration:
         _exact_fields(web, {"developmentPort", "buildDirectory"}, "web")
         _exact_fields(
             documents,
-            {"configurationPath", "maxDocumentBytes", "maxDocuments"},
+            {
+                "configurationPath",
+                "maxDocumentBytes",
+                "maxDocuments",
+                "maxDiffBytes",
+            },
             "documents",
         )
         _exact_fields(openui, {"maxResponseCharacters", "maxRetries"}, "openui")
@@ -190,11 +199,14 @@ class ControlConsoleConfiguration:
                 ),
                 build_directory=build_directory,
             ),
-            peer=ControlConsolePeerConfiguration(
+            tasks=ControlConsoleTaskConfiguration(
                 max_document_bytes=_integer(
                     documents, "maxDocumentBytes", minimum=1
                 ),
                 max_documents=_integer(documents, "maxDocuments", minimum=1),
+                max_diff_bytes=_integer(documents, "maxDiffBytes", minimum=1),
+            ),
+            peer=ControlConsolePeerConfiguration(
                 max_openui_response_characters=_integer(
                     openui, "maxResponseCharacters", minimum=1
                 ),
@@ -334,5 +346,6 @@ __all__ = [
     "ControlConsoleConfigurationError",
     "ControlConsolePeerConfiguration",
     "ControlConsoleServerConfiguration",
+    "ControlConsoleTaskConfiguration",
     "ControlConsoleWebConfiguration",
 ]

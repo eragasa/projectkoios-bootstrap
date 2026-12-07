@@ -90,6 +90,49 @@ export const TaskSnapshotSchema = Type.Object({
   dependencyEdges: Type.Array(TaskDependencyEdgeSchema),
 });
 
+export const EditableDevelopmentTaskSchema = Type.Object({
+  title: Type.String(),
+  objective: Type.String(),
+  inputs: Type.Array(Type.String()),
+  outputs: Type.Array(Type.String()),
+  changes: Type.Array(Type.String()),
+  acceptance: Type.Array(Type.String()),
+  nonGoals: Type.Array(Type.String()),
+  value: Type.Union([Type.String(), Type.Null()]),
+  estimatedSize: Type.Union([Type.String(), Type.Null()]),
+  sourceBindings: Type.Array(TaskSourceBindingSchema),
+});
+
+export const TaskEditSnapshotSchema = Type.Object({
+  schema: Type.Literal("projectkoios.control.task-edit:1"),
+  taskId: Type.String(),
+  sourceDigest: Type.String(),
+  task: EditableDevelopmentTaskSchema,
+});
+
+export const TaskGitStatusSchema = Type.Object({
+  path: Type.String(),
+  code: Type.String(),
+});
+
+export const TaskGitReviewSchema = Type.Object({
+  schema: Type.Literal("projectkoios.control.task-git-review:1"),
+  paths: Type.Array(Type.String()),
+  status: Type.Array(TaskGitStatusSchema),
+  diff: Type.String(),
+  diffTruncated: Type.Boolean(),
+  sourceSha256: Type.String(),
+  outputSha256: Type.String(),
+});
+
+export const TaskEditResultSchema = Type.Object({
+  schema: Type.Literal("projectkoios.control.task-edit-result:1"),
+  changed: Type.Boolean(),
+  sourceDigest: Type.String(),
+  task: TaskSnapshotSchema,
+  git: TaskGitReviewSchema,
+});
+
 export type TaskSourceMaterial = Static<typeof TaskSourceMaterialSchema>;
 export type TaskSourceBinding = Static<typeof TaskSourceBindingSchema>;
 export type DevelopmentTask = Static<typeof DevelopmentTaskSchema>;
@@ -100,3 +143,8 @@ export type TaskGraphState = Static<typeof TaskGraphStateSchema>;
 export type TaskDependencyAnalysis = Static<typeof TaskDependencyAnalysisSchema>;
 export type TaskProjectSnapshot = Static<typeof TaskProjectSnapshotSchema>;
 export type TaskSnapshot = Static<typeof TaskSnapshotSchema>;
+export type EditableDevelopmentTask = Static<typeof EditableDevelopmentTaskSchema>;
+export type TaskEditSnapshot = Static<typeof TaskEditSnapshotSchema>;
+export type TaskGitStatus = Static<typeof TaskGitStatusSchema>;
+export type TaskGitReview = Static<typeof TaskGitReviewSchema>;
+export type TaskEditResult = Static<typeof TaskEditResultSchema>;

@@ -64,9 +64,10 @@ and then shuts down the Python server, peer, and browser. Browser
 artifacts are written beneath the operating-system temporary directory rather
 than the repository.
 
-The browser-audit peer delegates real task and collaboration reads through the
-production framed boundary while supplying deterministic in-memory Pi-session
-and OpenUI behavior. It exercises browser create, prompt, stream, transcript,
+The real Python task-management application supplies task reads and validates a
+stale-digest edit rejection. The browser-audit peer delegates only collaboration
+reads through the production framed boundary while supplying deterministic
+in-memory Pi-session and OpenUI behavior. It exercises browser create, prompt, stream, transcript,
 contained-OpenUI, and preview behavior without contacting a model provider or
 writing a Pi session. The real Pi SDK provider and Pi-native persistence remain
 covered separately by peer, controller, and production command smoke tests.
@@ -80,8 +81,8 @@ The browser audit covers:
 - browser Pi-session creation, resume, prompt streaming, transcript rendering,
   refresh recovery, explicit abort, and contained OpenUI rendering through
   typed HTTP/SSE contracts;
-- the project, collaboration, and Pi-session APIs;
-- rejection of cross-origin API mutation;
+- the project, task-edit precondition, collaboration, and Pi-session APIs;
+- stale-digest and cross-origin mutation rejection without repository changes;
 - narrow-viewport horizontal containment;
 - basic keyboard reachability and button naming; and
 - cleanup of the FastAPI server, TypeScript peer, and browser.
@@ -132,7 +133,7 @@ Stop the audit and report a blocking finding when:
 - the server binds outside literal loopback;
 - any deterministic view returns an internal server error;
 - Chrome reports an uncaught page error or failed application request;
-- browser interactions mutate task or repository records;
+- the deterministic audit produces a successful task or repository mutation;
 - the audit requires a real provider credential for deterministic coverage;
 - test output is written into tracked repository paths; or
 - cleanup cannot prove that the browser and server processes terminated.

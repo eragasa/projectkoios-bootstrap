@@ -4,7 +4,6 @@ import { getAgentDir } from "@earendil-works/pi-coding-agent";
 import { Repository, RepositoryWorktree } from "@projectkoios/tasks/repository/base";
 import type { WorkspaceIdentity } from "@projectkoios/core/control/console/contracts/workspace";
 import { WORKSPACE_ID_PATTERN, WORKSPACE_PUBLIC_SCHEMA } from "@projectkoios/core/control/console/contracts/workspace";
-import type { TaskRepositoryConfig } from "@projectkoios/core/control/console/tasks/repository";
 import { z } from "zod/v4";
 
 const WorkspaceIdentityConfigSchema = z.object({
@@ -30,6 +29,7 @@ const ConfigSchema = z.object({
     configurationPath: z.string().min(1),
     maxDocumentBytes: z.number().int().positive(),
     maxDocuments: z.number().int().positive(),
+    maxDiffBytes: z.number().int().positive(),
   }),
   openui: z.object({
     maxResponseCharacters: z.number().int().positive(),
@@ -78,7 +78,6 @@ export interface ControlConsoleConfig extends Omit<
   "repositoryRoot" | "workspace" | "documents"
 > {
   configPath: string;
-  documents: TaskRepositoryConfig;
   workspace: WorkspaceRuntimeConfig;
 }
 
@@ -217,17 +216,6 @@ export async function loadControlConsoleConfig(
   return {
     server: parsed.server,
     web: parsed.web,
-    documents: {
-      ...parsed.documents,
-      configurationPath: taskConfigurationPath,
-      ...(expectedWorkspace
-        ? {
-            expectedSourceRoot: expectedWorkspace.taskSourceRoot,
-            expectedOutputRoot: expectedWorkspace.taskOutputRoot,
-            expectedSchemaPath: expectedWorkspace.taskSchemaPath,
-          }
-        : {}),
-    },
     openui: parsed.openui,
     piSession: parsed.piSession,
     configPath,

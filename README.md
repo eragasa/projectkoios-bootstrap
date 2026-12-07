@@ -83,9 +83,11 @@ workspace dependencies, start the loopback console with:
 projectkoios-bootstrap console start
 ```
 
-Open <http://127.0.0.1:4320/> to inspect authoritative task nodes, explicit
-dependencies, collaborators, current repository evidence, and coordination
-risks. Use **Open adaptive preview**, then **Generate preview**, to create the
+Open <http://127.0.0.1:4320/> to inspect Python-produced authoritative task
+nodes, explicit dependencies, collaborators, current repository evidence, and
+coordination risks. FastAPI also exposes a digest-guarded task-edit contract
+that validates mothership semantics, renders generated Markdown, and returns
+bounded Git review evidence without staging or committing. Use **Open adaptive preview**, then **Generate preview**, to create the
 no-tool Pi/OpenUI view. The **Pi session** view creates or resumes one
 browser-owned Pi-native session, projects its active branch, streams bounded
 events, and supports explicit abort without storing a second transcript. Stop

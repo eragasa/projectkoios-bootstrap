@@ -7,13 +7,13 @@
 > Render this file with `python3.14 -m tools.render_documents --family Architecture --source specs/json/architecture/src/typescript/projectkoios/control/console/index.json --write`; do not edit it independently.
 
 - Architecture ID: `projectkoios.bootstrap.architecture.typescript.control-console`
-- Architecture version: `0.4.0`
-- Status: **Accepted**
-- Source SHA-256: `1768dc209c9b738734fd86aaf361d89d9f51e56bc091cbf986e42c66ebf281ab`
+- Architecture version: `0.5.0`
+- Status: **Draft**
+- Source SHA-256: `4b068b4a14782bacec4a7e9bcef7ff459082391d08ed463404cc92868e022022`
 
 ## Current responsibility
 
-The TypeScript control-console surface now consists of the React browser client and one lifecycle-bound framed Pi SDK peer started by Python. The peer temporarily retains the validated read-only task and collaboration projections while their separately tracked Python migration remains pending; it also owns Pi SDK AgentSession and SessionManager handles plus disposable OpenUI generation. The Fastify server remains an explicitly unvalidated local-development and legacy route-test composition only and is not in the production path.
+The TypeScript control-console surface consists of the React browser client and one lifecycle-bound framed Pi SDK peer started by Python. The peer owns the still-transitional read-only collaboration projection, Pi SDK AgentSession and SessionManager handles, and disposable OpenUI generation. Task discovery, task detail, graph analysis, edits, rendering, Git review, HTTP serving, and static serving are Python responsibilities. The former Fastify server and TypeScript TaskRepository implementation have been removed.
 
 The console does not own task authority, a second session or transcript store, provider credentials, workflow state, human presence, or execution authorization. Pi SessionManager remains authoritative for browser-session JSONL and the active branch. Authoritative task JSON remains beneath specs/json/tasks and generated Markdown remains review output beneath docs/tasks.
 
@@ -27,15 +27,15 @@ typescript/apps/control/console/control-console.config.json owns application run
 - Document count and byte limits bound task loading.
 - OpenUI response size and retry limits remain application configuration.
 - Browser Pi prompt, event, transcript-entry, and session-list limits are explicit application configuration.
-- Production starts only through the managed Python FastAPI control plane. Only the explicitly named local Fastify development mode may start without the managed Python payload.
+- Production starts only through the managed Python FastAPI control plane. Local Vite development is a browser-only client mode and requires an independently started managed FastAPI service for APIs.
 - No runtime path installs dependencies or downloads schemas.
 - The pinned task-domain package contains committed deterministic JavaScript and declarations and requires no dependency lifecycle build script.
 
-## Task transport mapping
+## Task transport boundary
 
-TaskRepository reads the exact Python-validated document-family path, verifies that the configured Tasks source, output, and schema paths match the transferred workspace scope, discovers bounded contained task sources, and delegates strict JSON, schema, semantic graph, source-material byte-count, SHA-256, and containment validation to the pinned @projectkoios/tasks TasksDocumentValidator.
+React consumes Python-produced projectkoios.control.task-project:2, projectkoios.control.task:2, and explicit task-edit transport records. TypeScript retains transport schemas and browser client functions only; it performs no task discovery, schema validation, source-evidence checking, graph analysis, rendering, filesystem mutation, or Git review.
 
-After owner validation, the repository maps document-scoped task identities, document summaries, decomposition assertions, and direct output-to-input dependency assertions into console transport records. It retains configured document count and byte limits plus application-specific qualified identifiers and dependency analysis; it does not reimplement owner task invariants. Array order is not treated as priority or execution order.
+The editable task contract contains only user-editable development-task fields plus an exact source digest. Repository roots, source paths for mutation, output paths, schemas, document identities, task identities, graph edges, and protected Git operations remain server-controlled.
 
 ## Collaboration evidence
 
@@ -51,7 +51,7 @@ DependencyGraphView uses @xyflow/react for read-only graph interaction and Dagre
 
 ## Browser audit boundary
 
-The tracked Playwright harness builds the production application, starts the real Python FastAPI control plane with a deterministic browser-audit peer, launches real Chrome, and exercises deterministic views, task selection, dependency rendering, collaboration evidence, adaptive preview, browser Pi-session create, resume, prompt, refresh recovery, abort, HTTP, and SSE contracts, responsive containment, keyboard reachability, and cross-origin mutation rejection. The browser-audit peer delegates real read projections through framed stdio but supplies deterministic in-memory Pi-session and OpenUI behavior so repeatable validation contacts no model provider and writes no Pi session.
+The tracked Playwright harness builds the production application, starts the real Python FastAPI control plane with its Python task-management service and a deterministic browser-audit peer, launches real Chrome, and exercises deterministic views, task selection, dependency rendering, collaboration evidence, adaptive preview, browser Pi-session create, resume, prompt, refresh recovery, abort, HTTP, and SSE contracts, responsive containment, keyboard reachability, and cross-origin mutation rejection. The browser-audit peer delegates only collaboration evidence through framed stdio and supplies deterministic in-memory Pi-session and OpenUI behavior so repeatable validation contacts no model provider and writes no Pi session.
 
 Browser profiles, traces, screenshots, logs, and test results are disposable operating-system temporary artifacts rather than repository state. The durable harness and audit procedure remain tracked. A passing automated run is browser-execution evidence, not visual acceptance, release authority, deployment authority, or a substitute for a visible production smoke audit when platform or real Pi SDK behavior changes.
 
@@ -70,13 +70,12 @@ The restricted OpenUI library may render the controlled dependency graph compone
 - `typescript/package-lock.json`
 - `typescript/src/projectkoios/control/console/contracts/`
 - `typescript/src/projectkoios/control/console/contracts/workspace.ts`
-- `typescript/src/projectkoios/control/console/tasks/repository.ts`
-- `typescript/src/projectkoios/control/console/tasks/dependencies.ts`
 - `typescript/src/projectkoios/control/console/collaboration/repository.ts`
 - `typescript/src/projectkoios/control/console/pi/browser-session.ts`
 - `typescript/src/projectkoios/control/console/openui/`
 - `python/src/projectkoios/bootstrap/console/app.py`
 - `python/src/projectkoios/bootstrap/console/peer.py`
+- `python/src/projectkoios/bootstrap/console/task_management.py`
 - `python/tests/projectkoios/bootstrap/console/browser_audit_server.py`
 - `typescript/apps/control/console/src/server/pi-peer.ts`
 - `typescript/apps/control/console/src/server/`

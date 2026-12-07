@@ -2,8 +2,8 @@
   "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
   "schema_version": 1,
   "architecture_id": "projectkoios.bootstrap.architecture.python.console.control-plane",
-  "architecture_version": "0.1.0",
-  "status": "Accepted",
+  "architecture_version": "0.2.0",
+  "status": "Draft",
   "title": "Python FastAPI control plane",
   "sections": [
     {
@@ -15,7 +15,7 @@
         },
         {
           "type": "paragraph",
-          "text": "The current peer still supplies the validated read-only task and collaboration projections while the separately tracked Python task-management migration remains pending. This is a transitional application boundary, not a second Task semantic authority: authoritative Tasks JSON and generated Markdown remain Git files, canonical validation remains mothership-owned, and Pi SessionManager JSONL remains the only durable conversation store."
+          "text": "The server now composes the PythonTaskManagementApplication for validated task catalog, detail, graph, edit, render, Git status, and diff behavior. The TypeScript peer supplies only the still-transitional collaboration projection plus OpenUI and Pi SDK operations. Authoritative Tasks JSON and generated Markdown remain ordinary Git files, canonical validation and rendering remain mothership-owned, and Pi SessionManager JSONL remains the only durable conversation store."
         }
       ],
       "sections": []
@@ -29,7 +29,7 @@
             "The production listener binds only literal IPv4 loopback through pinned FastAPI and Uvicorn dependencies.",
             "Python serves the built React entrypoints and assets, owns all browser JSON and SSE routes, and preserves the static cross-origin header required by sandboxed module rendering.",
             "Mutation middleware checks the bounded same-origin allowlist, request byte limit, and body-receipt deadline before route execution or peer mutation.",
-            "Mutation JSON rejects duplicate keys, nonstandard numbers, non-object bodies, unsupported fields, empty prompts, and configured prompt-size violations.",
+            "Mutation JSON rejects duplicate keys, nonstandard numbers, non-object bodies, unsupported fields, stale task-source digests, invalid editable task fields, empty prompts, and configured request or prompt-size violations.",
             "Unexpected HTTP and SSE failures are logged server-side and projected as bounded path-free public messages.",
             "Repository, task, Git, Pi, shared-space, peer-command, credential, and tool paths are never accepted from browser requests."
           ]
@@ -73,6 +73,7 @@
             "`python/src/projectkoios/bootstrap/console/config.py`",
             "`python/src/projectkoios/bootstrap/console/peer.py`",
             "`python/src/projectkoios/bootstrap/console/runtime.py`",
+            "`python/src/projectkoios/bootstrap/console/task_management.py`",
             "`python/src/projectkoios/bootstrap/console/server.py`",
             "`python/src/projectkoios/bootstrap/console/workspace.py`",
             "`python/tests/projectkoios/bootstrap/bridge/test_stdio.py`",
@@ -80,6 +81,7 @@
             "`python/tests/projectkoios/bootstrap/console/test__ControlConsolePeer.py`",
             "`python/tests/projectkoios/bootstrap/console/test__ControlConsoleRuntime.py`",
             "`python/tests/projectkoios/bootstrap/console/test__ControlConsoleServer.py`",
+            "`python/tests/projectkoios/bootstrap/console/test__TaskManagementApplication.py`",
             "`python/tests/projectkoios/bootstrap/console/browser_audit_server.py`",
             "`typescript/apps/control/console/src/server/pi-peer.ts`",
             "`typescript/apps/control/console/tests/e2e/console.spec.ts`",

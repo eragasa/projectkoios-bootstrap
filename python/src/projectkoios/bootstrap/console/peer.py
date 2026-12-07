@@ -48,14 +48,6 @@ class ControlConsolePeer(ABC):
         """Dispose the child and all active Pi handles."""
 
     @abstractmethod
-    async def project(self) -> JsonObject:
-        """Return the current read-only task project projection."""
-
-    @abstractmethod
-    async def task(self, task_id: str) -> JsonObject:
-        """Return one current read-only task projection."""
-
-    @abstractmethod
     async def collaboration(self) -> JsonObject:
         """Return current bounded collaboration evidence."""
 
@@ -143,8 +135,6 @@ class TypeScriptControlConsolePeer(ControlConsolePeer):
                     local_capabilities=("console.event",),
                     required_capabilities=(
                         "console.initialize",
-                        "project.get",
-                        "task.get",
                         "collaboration.get",
                         "openui.start",
                         "pi.snapshot",
@@ -196,12 +186,6 @@ class TypeScriptControlConsolePeer(ControlConsolePeer):
             )
         if bridge is not None:
             await asyncio.to_thread(bridge.close)
-
-    async def project(self) -> JsonObject:
-        return await self._object_request("project.get", {})
-
-    async def task(self, task_id: str) -> JsonObject:
-        return await self._object_request("task.get", {"taskId": task_id})
 
     async def collaboration(self) -> JsonObject:
         return await self._object_request("collaboration.get", {})

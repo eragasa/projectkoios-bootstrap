@@ -185,6 +185,28 @@ test("serves bounded APIs and rejects cross-origin mutation", async ({ request }
     path.resolve(process.cwd(), ".."),
   );
 
+  const edit = await request.get(
+    "/api/task/edit?task=projectkoios.tasks.pi-agent-console-mvp%23move-task-management-to-python",
+  );
+  expect(edit.ok()).toBe(true);
+  const editBody = await edit.json() as {
+    schema: string;
+    taskId: string;
+    sourceDigest: string;
+    task: Record<string, unknown>;
+  };
+  expect(editBody.schema).toBe("projectkoios.control.task-edit:1");
+  expect(editBody.sourceDigest).toMatch(/^[0-9a-f]{64}$/u);
+  expect(JSON.stringify(editBody)).not.toContain(path.resolve(process.cwd(), ".."));
+  const stale = await request.post("/api/task/edit", {
+    data: {
+      taskId: editBody.taskId,
+      sourceDigest: "0".repeat(64),
+      task: editBody.task,
+    },
+  });
+  expect(stale.status()).toBe(409);
+
   const session = await request.get("/api/pi/session");
   expect(session.ok()).toBe(true);
   expect((await session.json()).schema).toBe("projectkoios.control.pi-browser-session:1");

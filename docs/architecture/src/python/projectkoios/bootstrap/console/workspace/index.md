@@ -7,9 +7,9 @@
 > Render this file with `python3.14 -m tools.render_documents --family Architecture --source specs/json/architecture/src/python/projectkoios/bootstrap/console/workspace/index.json --write`; do not edit it independently.
 
 - Architecture ID: `projectkoios.bootstrap.architecture.python.console.repository-workspace`
-- Architecture version: `0.2.0`
-- Status: **Accepted**
-- Source SHA-256: `49800db81d55953fdf261b0429b2b72e8665bc3006b1fb91d787610395b943a0`
+- Architecture version: `0.2.1`
+- Status: **Draft**
+- Source SHA-256: `91feea13b3b94180e67c02cc8f10181dd0207513207633791f6c8637add5f48e`
 
 ## Current responsibility
 
@@ -34,9 +34,9 @@ RepositoryWorkspaceResolver is a nominal abstract runtime boundary. SingleReposi
 
 ## Control-console integration
 
-ControlConsoleRuntime resolves the repository workspace during construction, revalidates it immediately before startup, and transfers the exact immutable identity, canonical worktree, task-document paths, Pi roots, Pi-native worktree session directory, and shared-space root to the managed FastAPI child. The child independently reloads configuration and requires an exact match before listening, then transfers the same private scope to the lifecycle-bound TypeScript peer over framed stdio. Only the explicitly named Fastify development mode may run without the managed Python payload.
+ControlConsoleRuntime resolves the repository workspace during construction, revalidates it immediately before startup, and transfers the exact immutable identity, canonical worktree, task-document paths, Pi roots, Pi-native worktree session directory, and shared-space root to the managed FastAPI child. The child independently reloads configuration and requires an exact match before listening. It supplies task scope directly to the Python task-management application and transfers only the private workspace values required by the lifecycle-bound TypeScript peer over framed stdio.
 
-The TypeScript peer verifies the Python-resolved workspace payload and supplies its transitional task and collaboration projections plus OpenUI and Pi session scopes from that exact context. Collaboration matching may inspect canonical Pi cwd server-side, but browser transport receives only workspace identity. Pi create, list, and resume receive explicit canonical cwd, agent directory, and Pi's native encoded worktree session directory while Pi SessionManager JSONL remains authoritative.
+The Python task-management application receives the configured source, output, schema, Git, and shared-space scopes directly from RepositoryWorkspaceContext. The TypeScript peer verifies the Python-resolved workspace payload and supplies only its transitional collaboration projection plus OpenUI and Pi session scopes. Collaboration matching may inspect canonical Pi cwd server-side, but browser transport receives only workspace identity. Pi create, list, and resume receive explicit canonical cwd, agent directory, and Pi's native encoded worktree session directory while Pi SessionManager JSONL remains authoritative.
 
 ## Source and test mapping
 
@@ -50,8 +50,8 @@ The TypeScript peer verifies the Python-resolved workspace payload and supplies 
 - `python/src/projectkoios/bootstrap/console/config.py`
 - `python/src/projectkoios/bootstrap/console/peer.py`
 - `python/src/projectkoios/bootstrap/console/server.py`
+- `python/src/projectkoios/bootstrap/console/task_management.py`
 - `typescript/apps/control/console/src/server/pi-peer.ts`
-- `typescript/apps/control/console/src/server/main.ts`
 - `typescript/src/projectkoios/control/console/contracts/workspace.ts`
 - `typescript/src/projectkoios/control/console/collaboration/repository.ts`
 - `typescript/src/projectkoios/control/console/tasks/repository.ts`

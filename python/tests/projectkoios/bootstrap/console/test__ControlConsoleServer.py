@@ -71,4 +71,8 @@ def test__ControlConsoleServer__composes_fastapi_and_peer(
     assert configuration.server.host == "127.0.0.1"
     assert captured["workspace"] == workspace
     assert captured["configuration"] == configuration
+    assert (
+        captured["tasks"].__class__.__name__
+        == "PythonTaskManagementApplication"
+    )
     assert captured["peer"].__class__.__name__ == "TypeScriptControlConsolePeer"

@@ -19,6 +19,14 @@ from projectkoios.bootstrap.console.peer import (
     ControlConsolePeerError,
     JsonObject,
 )
+from projectkoios.bootstrap.console.task_management import (
+    TaskConflictError,
+    TaskManagementApplication,
+    TaskManagementError,
+    TaskMutationError,
+    TaskNotFoundError,
+    TaskValidationError,
+)
 from projectkoios.bootstrap.console.workspace import RepositoryWorkspaceContext
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
@@ -166,15 +174,16 @@ def create_control_console_app(
     *,
     workspace: RepositoryWorkspaceContext,
     configuration: ControlConsoleConfiguration,
+    tasks: TaskManagementApplication,
     peer: ControlConsolePeer,
 ) -> FastAPI:
     """Compose one FastAPI server from the immutable workspace and peer."""
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+        await asyncio.to_thread(tasks.project)
         await peer.start()
         try:
-            await peer.project()
             yield
         finally:
             await peer.close()
@@ -194,6 +203,18 @@ def create_control_console_app(
         request_timeout_seconds=(configuration.server.request_timeout_seconds),
     )
 
+    @app.exception_handler(TaskManagementError)
+    async def task_failure(
+        _request: Request, error: TaskManagementError
+    ) -> JSONResponse:
+        _LOGGER.exception(
+            "control-console task operation failed", exc_info=error
+        )
+        return JSONResponse(
+            status_code=500,
+            content={"error": "Task-management operation failed"},
+        )
+
     @app.exception_handler(ControlConsolePeerError)
     async def peer_failure(
         _request: Request, error: ControlConsolePeerError
@@ -208,7 +229,7 @@ def create_control_console_app(
 
     @app.get("/api/project")
     async def project() -> JsonObject:
-        return await peer.project()
+        return await asyncio.to_thread(tasks.project)
 
     @app.get("/api/task", response_model=None)
     async def task(request: Request) -> JSONResponse | JsonObject:
@@ -218,13 +239,58 @@ def create_control_console_app(
                 status_code=400, content={"error": "task is required"}
             )
         try:
-            return await peer.task(task_id)
-        except ControlConsolePeerError as error:
-            if _is_not_found(error):
-                return JSONResponse(
-                    status_code=404, content={"error": "task does not exist"}
-                )
-            raise
+            return await asyncio.to_thread(tasks.task, task_id)
+        except TaskNotFoundError:
+            return JSONResponse(
+                status_code=404, content={"error": "task does not exist"}
+            )
+
+    @app.get("/api/task/edit", response_model=None)
+    async def editable_task(request: Request) -> JSONResponse | JsonObject:
+        task_id = request.query_params.get("task", "")
+        if not task_id:
+            return _bad_request("task is required")
+        try:
+            return await asyncio.to_thread(tasks.editable_task, task_id)
+        except TaskNotFoundError:
+            return JSONResponse(
+                status_code=404, content={"error": "task does not exist"}
+            )
+
+    @app.post("/api/task/edit", response_model=None)
+    async def edit_task(request: Request) -> JSONResponse | JsonObject:
+        body = await _request_object(request)
+        if body is None or set(body) != {"taskId", "sourceDigest", "task"}:
+            return _bad_request("task edit contains unsupported fields")
+        task_id = body.get("taskId")
+        source_digest = body.get("sourceDigest")
+        task_value = body.get("task")
+        if (
+            type(task_id) is not str
+            or type(source_digest) is not str
+            or type(task_value) is not dict
+        ):
+            return _bad_request("task edit fields are invalid")
+        try:
+            return await asyncio.to_thread(
+                tasks.edit_task,
+                task_id=task_id,
+                source_digest=source_digest,
+                task=cast(JsonObject, task_value),
+            )
+        except TaskNotFoundError:
+            return JSONResponse(
+                status_code=404, content={"error": "task does not exist"}
+            )
+        except TaskConflictError as error:
+            return JSONResponse(status_code=409, content={"error": str(error)})
+        except TaskValidationError as error:
+            return JSONResponse(status_code=400, content={"error": str(error)})
+        except TaskMutationError as error:
+            _LOGGER.exception("task edit failed", exc_info=error)
+            return JSONResponse(
+                status_code=500, content={"error": "Task edit failed"}
+            )
 
     @app.get("/api/collaboration")
     async def collaboration() -> JsonObject:
@@ -292,13 +358,11 @@ def create_control_console_app(
         if not task_id:
             return _bad_request("task is required")
         try:
-            snapshot = await peer.task(task_id)
-        except ControlConsolePeerError as error:
-            if _is_not_found(error):
-                return JSONResponse(
-                    status_code=404, content={"error": "task does not exist"}
-                )
-            raise
+            snapshot = await asyncio.to_thread(tasks.task, task_id)
+        except TaskNotFoundError:
+            return JSONResponse(
+                status_code=404, content={"error": "task does not exist"}
+            )
         return _sse_response(
             peer.openui_stream(snapshot, request.is_disconnected),
             public_error="OpenUI generation failed",

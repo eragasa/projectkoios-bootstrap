@@ -18,6 +18,9 @@ from projectkoios.bootstrap.console.config import (
     ControlConsoleConfigurationError,
 )
 from projectkoios.bootstrap.console.peer import TypeScriptControlConsolePeer
+from projectkoios.bootstrap.console.task_management import (
+    PythonTaskManagementApplication,
+)
 from projectkoios.bootstrap.console.workspace import (
     RepositoryWorkspaceConfiguration,
     RepositoryWorkspaceError,
@@ -78,6 +81,12 @@ def create_managed_app(
     peer_module = workspace.worktree.root / _PEER_MODULE
     if node is None or not peer_module.is_file():
         raise ControlConsoleServerError("TypeScript Pi peer is unavailable")
+    tasks = PythonTaskManagementApplication(
+        workspace=workspace,
+        max_document_bytes=configuration.tasks.max_document_bytes,
+        max_documents=configuration.tasks.max_documents,
+        max_diff_bytes=configuration.tasks.max_diff_bytes,
+    )
     peer = TypeScriptControlConsolePeer(
         node=Path(node),
         module=peer_module,
@@ -88,6 +97,7 @@ def create_managed_app(
     return create_control_console_app(
         workspace=workspace,
         configuration=configuration,
+        tasks=tasks,
         peer=peer,
     ), configuration
 

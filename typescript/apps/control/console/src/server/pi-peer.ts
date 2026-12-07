@@ -13,7 +13,6 @@ import {
   PiSdkBrowserSessionProvider,
 } from "@projectkoios/core/control/console/pi/browser-session";
 import { PiOpenUIGenerator } from "@projectkoios/core/control/console/pi/openui-generator";
-import { TaskRepository } from "@projectkoios/core/control/console/tasks/repository";
 import {
   loadControlConsoleConfig,
   parseValidatedWorkspaceValue,
@@ -24,8 +23,6 @@ const MAX_ACTIVE_OPERATIONS = 8;
 
 const CAPABILITIES = [
   "console.initialize",
-  "project.get",
-  "task.get",
   "collaboration.get",
   "openui.start",
   "pi.snapshot",
@@ -38,7 +35,6 @@ const CAPABILITIES = [
 
 interface Services {
   config: ControlConsoleConfig;
-  tasks: TaskRepository;
   collaboration: CollaborationRepository;
   openui: PiOpenUIGenerator;
   piSessions: PiBrowserSessionController;
@@ -90,7 +86,6 @@ peer.register("console.initialize", async (params) => {
   const repositoryRoot = await realpath(config.workspace.repositoryWorktree.root);
   services = {
     config,
-    tasks: new TaskRepository(config.workspace.repositoryWorktree, config.documents),
     collaboration: new CollaborationRepository(
       config.workspace.repositoryWorktree,
       config.workspace.identity,
@@ -110,19 +105,9 @@ peer.register("console.initialize", async (params) => {
       config.piSession,
     ),
   };
-  await services.tasks.loadProject();
   return { ready: true };
 });
 
-peer.register("project.get", async (params) => {
-  requireExactFields(params, []);
-  return await required().tasks.loadProject();
-});
-peer.register("task.get", async (params) => {
-  requireExactFields(params, ["taskId"]);
-  const taskId = requiredText(params, "taskId");
-  return await required().tasks.loadTask(taskId);
-});
 peer.register("collaboration.get", async (params) => {
   requireExactFields(params, []);
   return await required().collaboration.load();
@@ -247,10 +232,6 @@ function shutdown(): void {
 
 function requireExactLimits(config: ControlConsoleConfig, limits: Record<string, unknown>): void {
   const expected = {
-    documents: {
-      maxDocumentBytes: config.documents.maxDocumentBytes,
-      maxDocuments: config.documents.maxDocuments,
-    },
     openui: config.openui,
     piSession: config.piSession,
   };

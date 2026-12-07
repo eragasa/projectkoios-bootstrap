@@ -17,6 +17,9 @@ from projectkoios.bootstrap.console.peer import (
     JsonObject,
     TypeScriptControlConsolePeer,
 )
+from projectkoios.bootstrap.console.task_management import (
+    PythonTaskManagementApplication,
+)
 from projectkoios.bootstrap.console.workspace import (
     RepositoryWorkspaceConfiguration,
 )
@@ -48,12 +51,6 @@ class BrowserAuditPeer(ControlConsolePeer):
         if self._abort is not None:
             self._abort.set()
         await self._delegate.close()
-
-    async def project(self) -> JsonObject:
-        return await self._delegate.project()
-
-    async def task(self, task_id: str) -> JsonObject:
-        return await self._delegate.task(task_id)
 
     async def collaboration(self) -> JsonObject:
         return await self._delegate.collaboration()
@@ -218,9 +215,16 @@ def main() -> None:
         configuration=configuration,
         environment=os.environ,
     )
+    tasks = PythonTaskManagementApplication(
+        workspace=workspace,
+        max_document_bytes=configuration.tasks.max_document_bytes,
+        max_documents=configuration.tasks.max_documents,
+        max_diff_bytes=configuration.tasks.max_diff_bytes,
+    )
     app = create_control_console_app(
         workspace=workspace,
         configuration=configuration,
+        tasks=tasks,
         peer=BrowserAuditPeer(delegate),
     )
     uvicorn.run(

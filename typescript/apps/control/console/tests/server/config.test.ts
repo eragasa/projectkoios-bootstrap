@@ -63,8 +63,8 @@ describe("loadControlConsoleConfig", () => {
       undefined,
       expected,
     );
-    expect(validated.documents.expectedSourceRoot).toBe(
-      expected.taskSourceRoot,
+    expect(validated.workspace.repositoryWorktree.root).toBe(
+      expected.repositoryRoot,
     );
     await expect(
       loadControlConsoleConfig(process.cwd(), undefined, {
@@ -101,6 +101,7 @@ describe("loadControlConsoleConfig", () => {
           configurationPath: "specs/json/document-families/configuration.json",
           maxDocumentBytes: 1024,
           maxDocuments: 2,
+          maxDiffBytes: 2048,
         },
         openui: { maxResponseCharacters: 1000, maxRetries: 0 },
         piSession: {
@@ -129,6 +130,7 @@ describe("loadControlConsoleConfig", () => {
           configurationPath: "specs/json/document-families/configuration.json",
           maxDocumentBytes: 1024,
           maxDocuments: 2,
+          maxDiffBytes: 2048,
         },
         openui: { maxResponseCharacters: 1000, maxRetries: 0 },
         piSession: {

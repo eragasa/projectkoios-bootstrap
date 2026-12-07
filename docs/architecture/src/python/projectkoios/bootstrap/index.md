@@ -15,7 +15,7 @@ implementation.
 | --- | --- | --- |
 | `adapters` | Thin typed adapter boundaries. | [Adapter architecture](../../../../adapters.md) |
 | `branch` | Default-branch records and explicit migration behavior. | Candidate and task records under `docs/`. |
-| `console` | Python FastAPI authority, immutable workspace composition, managed lifecycle, and framed Pi-peer adapter for the local control console. | [Control plane](console/control-plane/) and [repository workspace](console/workspace/) |
+| `console` | Python FastAPI authority, mothership-backed task management, immutable workspace composition, managed lifecycle, and framed Pi-peer adapter for the local control console. | [Control plane](console/control-plane/), [task management](console/task-management/), and [repository workspace](console/workspace/) |
 | `coordination.repository` | Repository-session policy, deterministic planning, and live-launch composition. | [Named repository sessions](../../../../../candidates/named-repository-sessions.md) |
 | `coordinators` | Typed Project Koios coordinator implementations that compose external integrations. | [`HerdrCoordinator`](HerdrCoordinator/) |
 | `harness` | Task-context, Python-intake, and offline-artifact candidates. | Corresponding pages under `docs/candidates/`. |
@@ -28,6 +28,7 @@ implementation.
 Detailed source pages:
 
 - [Python FastAPI control plane](console/control-plane/)
+- [Python task-management application](console/task-management/)
 - [Python repository workspace](console/workspace/)
 - [`HerdrCoordinator`](HerdrCoordinator/)
 - [`HerdrCoordinatorPlan`](HerdrCoordinatorPlan/)

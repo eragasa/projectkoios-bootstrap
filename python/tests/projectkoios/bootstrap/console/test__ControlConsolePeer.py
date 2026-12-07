@@ -256,7 +256,7 @@ async def test__ControlConsolePeer__bounds_child_failure_and_shutdown() -> None:
     with pytest.raises(
         ControlConsolePeerError, match="Pi peer operation failed"
     ):
-        await peer.project()
+        await peer.collaboration()
 
     await peer.close()
     assert bridge.closed

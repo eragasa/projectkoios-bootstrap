@@ -7,9 +7,9 @@
 > Render this file with `python3.14 -m tools.render_documents --family Tasks --source specs/json/tasks/pi-agent-console-mvp.json --write`; do not edit it independently.
 
 - Task document ID: `projectkoios.tasks.pi-agent-console-mvp`
-- Document version: `0.10.0`
+- Document version: `0.11.1`
 - Status: **Draft**
-- Source SHA-256: `f0903f12ae5d9ad970e13792976fe600812f789bc99c6649ac7afa6f6d5d5869`
+- Source SHA-256: `6b27bbc617575d3a9e03ecfc43502a5415758588bedc4c115cc92088e79268b4`
 
 ## Purpose
 
@@ -26,10 +26,10 @@ Decomposition states contribution to a composite outcome. Dependencies are separ
 | Source ID | Repository path | SHA-256 | Bytes |
 | --- | --- | --- | --- |
 | `bootstrap-agent-boundary` | AGENTS.md | `7696c43c1d448f3faf4044ab750eb4dd5d0bc7a2ec43e839fdf17e480d5fb966` | 5294 |
-| `collaboration-console-baseline` | specs/json/tasks/pi-harness-collaboration-console.json | `cd5a35569bbadfcade0375dc039ac4d804b3701e70659f42aaff962b570f3c1b` | 16759 |
-| `control-console-architecture` | specs/json/architecture/src/typescript/projectkoios/control/console/index.json | `1768dc209c9b738734fd86aaf361d89d9f51e56bc091cbf986e42c66ebf281ab` | 11864 |
+| `collaboration-console-baseline` | specs/json/tasks/pi-harness-collaboration-console.json | `7e44c11ad1123080d97f5b27f35ece23e615a82ec819eeb6235b738ba9e3aae2` | 16760 |
+| `control-console-architecture` | specs/json/architecture/src/typescript/projectkoios/control/console/index.json | `4b068b4a14782bacec4a7e9bcef7ff459082391d08ed463404cc92868e022022` | 11632 |
 | `pi-sdk-notes` | docs/development/pi-sdk/README.md | `97011f475e17ba90ad04018ab674f7cf064e0d58c9a47c428d6ac63663d791ed` | 6999 |
-| `browser-audit-procedure` | docs/developer/control-console-browser-audit.md | `d9c78c9115d981d35914d7f2261601e86b5eb7a0cb0755d8f19e160fd0362984` | 5565 |
+| `browser-audit-procedure` | docs/developer/control-console-browser-audit.md | `af072e74a13ce7186351db06bae1ebb7d187a0e74f79aa301b793e1bfc3b12cf` | 5745 |
 | `repository-map` | maps/repositories.md | `3be2077b07a44f0bec17061dfa3584530da848464df669c79b902a5f26f2567b` | 6778 |
 
 ## Tasks

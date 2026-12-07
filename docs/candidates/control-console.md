@@ -3,9 +3,9 @@
 ## Lifecycle
 
 **Implemented Bootstrap candidate; retention and extraction remain unresolved.**
-The current vertical slices provide a deterministic task and collaboration
-view, a loopback Python FastAPI control plane, a lifecycle-bound framed
-TypeScript Pi peer, disposable no-tool Pi/OpenUI generation, one browser-owned
+The current vertical slices provide a deterministic Python task-management and
+collaboration view, a loopback Python FastAPI control plane, a lifecycle-bound
+framed TypeScript Pi peer, disposable no-tool Pi/OpenUI generation, one browser-owned
 Pi-native session, a React control surface, and a sandboxed renderer. The candidate remains private and does not establish a stable generic
 owner.
 
@@ -17,18 +17,21 @@ context, and actions. OpenUI is an optional adaptive renderer over a bounded
 typed snapshot; it is not an authority, task registry, workflow engine, or
 replacement harness.
 
-The current slice is self-hosting: it reads the configured authoritative
+The current slice is self-hosting: Python reads the configured authoritative
 `specs/json/tasks` documents, renders their task and graph semantics
-deterministically, can ask an in-memory Pi session with no tools to produce an
-OpenUI Lang view of one selected typed task snapshot, and can create or resume
-one separately marked Pi-native browser session.
+deterministically, applies explicit digest-guarded task-field edits to JSON and
+generated Markdown as ordinary Git working-tree changes, and returns bounded
+status and diff review. It can also ask an in-memory Pi session with no tools to
+produce an OpenUI Lang view of one selected typed task snapshot and can create
+or resume one separately marked Pi-native browser session.
 
 ## Authority and ownership
 
 - Authoritative Tasks JSON remains durable task authority; generated Markdown is review output.
-- The deterministic loader owns only a derived task snapshot for the browser.
-- The browser owns no filesystem, provider credential, Git, Pi-tool, or task
-  mutation authority.
+- The Python application owns only derived browser projections and explicit
+  contained edit operations; it creates no alternate task store.
+- The browser owns no filesystem path, provider credential, direct Git,
+  Pi-tool, task-status, acceptance, or publication authority.
 - Bootstrap owns this candidate while its Project Koios-specific reuse and
   extraction boundary remain unresolved.
 - Cross-repository product architecture remains owned by `projectkoios`.
@@ -74,23 +77,35 @@ second transcript, browser task state, previews, queues, checkpoints, or a
 runtime database. Logs must omit prompt bodies, response bodies, provider
 credentials, and raw task-document content.
 
-## Task document mapping
+## Task document mapping and edits
 
-The current transitional TypeScript peer reads the single Python-validated
-Project Koios document-family source and then only the bounded authoritative
-Tasks JSON root declared there. Python owns the browser HTTP and SSE boundary;
-the separately tracked task-management slice will move these read projections
-into Python without changing document authority. It validates
-the configuration and task documents against exact local mirrors of the pinned
-Project Koios schemas, verifies source-material hashes and byte counts, and maps
-task nodes, decomposition edges, and direct output-to-input dependency edges to
-the browser's typed transport records.
+The Python task-management application reads the single validated Project
+Koios document-family source and only the bounded authoritative Tasks JSON root
+declared there. It delegates schema, source-evidence, record, graph, and
+rendering semantics to the exact pinned mothership `projectkoios.tasks` family,
+then maps task nodes, decomposition edges, direct output-to-input dependency
+edges, and graph analysis to the existing browser transport records. The
+TypeScript peer contains no task repository or graph implementation.
 
 Parsing is deterministic. A model does not decide task identity, decomposition,
 dependencies, ordering, value, or estimated size. Task and array order do not
-imply priority or execution order. The task loader rejects traversal, symlink
-escape, unresolved evidence, invalid graph references, graph cycles, and
+imply priority or execution order. Reads reject traversal, symlinks, special
+JSON files, unresolved evidence, invalid graph references, graph cycles, and
 configured file-count or byte limits.
+
+The explicit edit API returns a source digest and accepts only editable fields
+for the selected existing task. After preparing both temporary files it
+rechecks the source digest, file identity, and no-follow parent-directory
+identities; validates the proposed document and complete project evidence;
+renders through the mothership renderer; replaces the JSON and generated
+Markdown relative to verified directory descriptors; and returns
+repository-relative Git status and bounded diff evidence with external diff and
+text conversion disabled. Post-write validation or Git-review failure restores
+both originals only while the exact candidate identities remain current. It
+cannot select paths or mutate document identity, task
+identity, graph edges, source materials, lifecycle status, review outcomes,
+execution authorization, staging, commits, pushes, merges, releases, or
+publication.
 
 ## Pi boundary
 
@@ -148,6 +163,7 @@ Current architecture documentation includes:
 
 - `docs/architecture/capabilities/task-project-dashboard/index.md`;
 - `docs/architecture/src/python/projectkoios/bootstrap/console/control-plane/index.md`;
+- `docs/architecture/src/python/projectkoios/bootstrap/console/task-management/index.md`;
 - `docs/architecture/src/python/projectkoios/bootstrap/console/workspace/index.md`; and
 - `docs/architecture/src/typescript/projectkoios/control/console/index.md`.
 
@@ -169,7 +185,8 @@ Stop rather than broaden the candidate when:
 - authoritative state would need to move out of reviewed repository records;
 - the browser would need provider credentials or unrestricted filesystem
   access;
-- the first slice would require repository mutation or automatic agent action;
+- protected Git operations or automatic agent actions would occur without an
+  explicit reviewed authorization boundary;
 - OpenUI would require generated code execution or a cloud gateway;
 - correct operation would require a daemon, persistent database, or replicated
   work queue; or

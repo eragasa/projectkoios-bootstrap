@@ -2,8 +2,8 @@
   "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
   "schema_version": 1,
   "architecture_id": "projectkoios.bootstrap.architecture.typescript.control-console",
-  "architecture_version": "0.4.0",
-  "status": "Accepted",
+  "architecture_version": "0.5.0",
+  "status": "Draft",
   "title": "TypeScript control console",
   "sections": [
     {
@@ -11,7 +11,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The TypeScript control-console surface now consists of the React browser client and one lifecycle-bound framed Pi SDK peer started by Python. The peer temporarily retains the validated read-only task and collaboration projections while their separately tracked Python migration remains pending; it also owns Pi SDK AgentSession and SessionManager handles plus disposable OpenUI generation. The Fastify server remains an explicitly unvalidated local-development and legacy route-test composition only and is not in the production path."
+          "text": "The TypeScript control-console surface consists of the React browser client and one lifecycle-bound framed Pi SDK peer started by Python. The peer owns the still-transitional read-only collaboration projection, Pi SDK AgentSession and SessionManager handles, and disposable OpenUI generation. Task discovery, task detail, graph analysis, edits, rendering, Git review, HTTP serving, and static serving are Python responsibilities. The former Fastify server and TypeScript TaskRepository implementation have been removed."
         },
         {
           "type": "paragraph",
@@ -36,7 +36,7 @@
             "Document count and byte limits bound task loading.",
             "OpenUI response size and retry limits remain application configuration.",
             "Browser Pi prompt, event, transcript-entry, and session-list limits are explicit application configuration.",
-            "Production starts only through the managed Python FastAPI control plane. Only the explicitly named local Fastify development mode may start without the managed Python payload.",
+            "Production starts only through the managed Python FastAPI control plane. Local Vite development is a browser-only client mode and requires an independently started managed FastAPI service for APIs.",
             "No runtime path installs dependencies or downloads schemas.",
             "The pinned task-domain package contains committed deterministic JavaScript and declarations and requires no dependency lifecycle build script."
           ]
@@ -45,15 +45,15 @@
       "sections": []
     },
     {
-      "title": "Task transport mapping",
+      "title": "Task transport boundary",
       "blocks": [
         {
           "type": "paragraph",
-          "text": "TaskRepository reads the exact Python-validated document-family path, verifies that the configured Tasks source, output, and schema paths match the transferred workspace scope, discovers bounded contained task sources, and delegates strict JSON, schema, semantic graph, source-material byte-count, SHA-256, and containment validation to the pinned @projectkoios/tasks TasksDocumentValidator."
+          "text": "React consumes Python-produced projectkoios.control.task-project:2, projectkoios.control.task:2, and explicit task-edit transport records. TypeScript retains transport schemas and browser client functions only; it performs no task discovery, schema validation, source-evidence checking, graph analysis, rendering, filesystem mutation, or Git review."
         },
         {
           "type": "paragraph",
-          "text": "After owner validation, the repository maps document-scoped task identities, document summaries, decomposition assertions, and direct output-to-input dependency assertions into console transport records. It retains configured document count and byte limits plus application-specific qualified identifiers and dependency analysis; it does not reimplement owner task invariants. Array order is not treated as priority or execution order."
+          "text": "The editable task contract contains only user-editable development-task fields plus an exact source digest. Repository roots, source paths for mutation, output paths, schemas, document identities, task identities, graph edges, and protected Git operations remain server-controlled."
         }
       ],
       "sections": []
@@ -91,7 +91,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The tracked Playwright harness builds the production application, starts the real Python FastAPI control plane with a deterministic browser-audit peer, launches real Chrome, and exercises deterministic views, task selection, dependency rendering, collaboration evidence, adaptive preview, browser Pi-session create, resume, prompt, refresh recovery, abort, HTTP, and SSE contracts, responsive containment, keyboard reachability, and cross-origin mutation rejection. The browser-audit peer delegates real read projections through framed stdio but supplies deterministic in-memory Pi-session and OpenUI behavior so repeatable validation contacts no model provider and writes no Pi session."
+          "text": "The tracked Playwright harness builds the production application, starts the real Python FastAPI control plane with its Python task-management service and a deterministic browser-audit peer, launches real Chrome, and exercises deterministic views, task selection, dependency rendering, collaboration evidence, adaptive preview, browser Pi-session create, resume, prompt, refresh recovery, abort, HTTP, and SSE contracts, responsive containment, keyboard reachability, and cross-origin mutation rejection. The browser-audit peer delegates only collaboration evidence through framed stdio and supplies deterministic in-memory Pi-session and OpenUI behavior so repeatable validation contacts no model provider and writes no Pi session."
         },
         {
           "type": "paragraph",
@@ -129,13 +129,12 @@
             "`typescript/package-lock.json`",
             "`typescript/src/projectkoios/control/console/contracts/`",
             "`typescript/src/projectkoios/control/console/contracts/workspace.ts`",
-            "`typescript/src/projectkoios/control/console/tasks/repository.ts`",
-            "`typescript/src/projectkoios/control/console/tasks/dependencies.ts`",
             "`typescript/src/projectkoios/control/console/collaboration/repository.ts`",
             "`typescript/src/projectkoios/control/console/pi/browser-session.ts`",
             "`typescript/src/projectkoios/control/console/openui/`",
             "`python/src/projectkoios/bootstrap/console/app.py`",
             "`python/src/projectkoios/bootstrap/console/peer.py`",
+            "`python/src/projectkoios/bootstrap/console/task_management.py`",
             "`python/tests/projectkoios/bootstrap/console/browser_audit_server.py`",
             "`typescript/apps/control/console/src/server/pi-peer.ts`",
             "`typescript/apps/control/console/src/server/`",

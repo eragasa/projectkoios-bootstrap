@@ -2,7 +2,7 @@
   "$schema": "https://projectkoios.com/specs/json/tasks/schema/v0/schema.json",
   "schema_version": 1,
   "document_id": "projectkoios.tasks.pi-agent-console-mvp",
-  "document_version": "0.10.0",
+  "document_version": "0.11.1",
   "status": "Draft",
   "title": "Deliver the Python-first Pi agent and task-management console MVP",
   "purpose": "Define the bounded next control-console milestone: consume the complete canonical projectkoios.tasks vertical slice implemented directly in the Project Koios mothership under the existing schema, combined DevelopmentTask wire contract, and exact-revision compatibility boundary; make a loopback Python FastAPI service the primary task-management and Pi control plane; keep the browser TypeScript application thin; isolate Pi SDK behavior in a deliberately small lifecycle-bound TypeScript peer; spawn or resume one repository-scoped Pi agent; support reviewed repository and task edits through Git-backed Python services; and retain a server-owned workspace seam for later isolated multi-tenant workspaces without creating a second task package or semantic authority in Bootstrap.",
@@ -18,15 +18,15 @@
       "source_id": "collaboration-console-baseline",
       "role": "requirements_source",
       "repository_path": "specs/json/tasks/pi-harness-collaboration-console.json",
-      "sha256": "cd5a35569bbadfcade0375dc039ac4d804b3701e70659f42aaff962b570f3c1b",
-      "byte_count": 16759
+      "sha256": "7e44c11ad1123080d97f5b27f35ece23e615a82ec819eeb6235b738ba9e3aae2",
+      "byte_count": 16760
     },
     {
       "source_id": "control-console-architecture",
       "role": "requirements_source",
       "repository_path": "specs/json/architecture/src/typescript/projectkoios/control/console/index.json",
-      "sha256": "1768dc209c9b738734fd86aaf361d89d9f51e56bc091cbf986e42c66ebf281ab",
-      "byte_count": 11864
+      "sha256": "4b068b4a14782bacec4a7e9bcef7ff459082391d08ed463404cc92868e022022",
+      "byte_count": 11632
     },
     {
       "source_id": "pi-sdk-notes",
@@ -39,8 +39,8 @@
       "source_id": "browser-audit-procedure",
       "role": "requirements_source",
       "repository_path": "docs/developer/control-console-browser-audit.md",
-      "sha256": "d9c78c9115d981d35914d7f2261601e86b5eb7a0cb0755d8f19e160fd0362984",
-      "byte_count": 5565
+      "sha256": "af072e74a13ce7186351db06bae1ebb7d187a0e74f79aa301b793e1bfc3b12cf",
+      "byte_count": 5745
     },
     {
       "source_id": "repository-map",

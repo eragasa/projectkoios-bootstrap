@@ -1,5 +1,8 @@
 import type { CollaborationSnapshot } from "@projectkoios/core/control/console/contracts/collaboration";
 import type {
+  EditableDevelopmentTask,
+  TaskEditResult,
+  TaskEditSnapshot,
   TaskProjectSnapshot,
   TaskSnapshot,
 } from "@projectkoios/core/control/console/contracts/tasks";
@@ -29,6 +32,21 @@ export function getProject(signal?: AbortSignal): Promise<TaskProjectSnapshot> {
 
 export function getTask(id: string, signal?: AbortSignal): Promise<TaskSnapshot> {
   return getJson(`/api/task?task=${encodeURIComponent(id)}`, signal);
+}
+
+export function getEditableTask(
+  id: string,
+  signal?: AbortSignal,
+): Promise<TaskEditSnapshot> {
+  return getJson(`/api/task/edit?task=${encodeURIComponent(id)}`, signal);
+}
+
+export function editTask(
+  taskId: string,
+  sourceDigest: string,
+  task: EditableDevelopmentTask,
+): Promise<TaskEditResult> {
+  return postJson("/api/task/edit", { taskId, sourceDigest, task });
 }
 
 export function getCollaboration(signal?: AbortSignal): Promise<CollaborationSnapshot> {

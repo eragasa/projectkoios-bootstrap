@@ -16,11 +16,11 @@ the code they configure.
 | Shared TypeScript library build | `typescript/tsconfig.build.json` | Declaration and JavaScript output under `typescript/dist/library/`. |
 | Shared TypeScript lint | `typescript/eslint.config.js` | Library and application lint rules. |
 | Shared TypeScript tests | `typescript/vitest.config.ts` | Reusable-library tests under `typescript/tests/projectkoios/`. |
-| Control-console package | `typescript/apps/control/console/package.json` | React, Pi-peer, development-server, build, and test dependencies and commands. |
+| Control-console package | `typescript/apps/control/console/package.json` | React, Pi-peer, Vite, build, and test dependencies and commands. |
 | Control-console compiler | `typescript/apps/control/console/tsconfig.*.json` | Server, browser, and app-test compilation boundaries. |
 | Control-console browser build | `typescript/apps/control/console/vite.config.ts` | Browser entrypoints, development proxy, and production asset output. |
-| Control-console app tests | `typescript/apps/control/console/vitest.config.ts` | Development Fastify, Pi integration, and browser-composition tests owned by the app. |
-| FastAPI control plane | `python/src/projectkoios/bootstrap/console/` | Production HTTP, SSE, static serving, process composition, and Pi-peer lifecycle. |
+| Control-console app tests | `typescript/apps/control/console/vitest.config.ts` | Pi integration and browser-composition tests owned by the app. |
+| FastAPI control plane | `python/src/projectkoios/bootstrap/console/` | Production HTTP, SSE, static serving, Python task management, process composition, and Pi-peer lifecycle. |
 | Control-console runtime | `typescript/apps/control/console/control-console.config.json` | Opaque repository-workspace identity, repository root, loopback endpoints, parser limits, and Pi/OpenUI limits. |
 
 Configuration files contain reviewed defaults only. Credentials, provider
@@ -121,7 +121,8 @@ The reviewed runtime file is
   "documents": {
     "configurationPath": "specs/json/document-families/configuration.json",
     "maxDocumentBytes": 262144,
-    "maxDocuments": 512
+    "maxDocuments": 512,
+    "maxDiffBytes": 262144
   },
   "openui": {
     "maxResponseCharacters": 100000,
@@ -153,6 +154,7 @@ All relative paths resolve from the runtime configuration file.
 - `documents.maxDocumentBytes` limits each authoritative task JSON document
   before reading.
 - `documents.maxDocuments` limits the configured task-document catalog.
+- `documents.maxDiffBytes` bounds task-edit Git diff evidence returned to the browser.
 - `openui.maxResponseCharacters` bounds accumulated generated OpenUI text.
 - `openui.maxRetries` controls the Pi SDK retry setting for one disposable
   generation session.
@@ -163,7 +165,7 @@ All relative paths resolve from the runtime configuration file.
   to the browser.
 - `piSession.maxSessions` bounds the browser-owned Pi-native session list.
 
-The Python production preflight resolves and revalidates the repository workspace before starting the managed FastAPI process. That process independently reloads the reviewed configuration, requires an exact workspace match before listening, and transfers the same private scope and limits to the lifecycle-bound TypeScript Pi peer over framed stdio. Pi agent and session roots follow Pi's server-side `PI_CODING_AGENT_DIR` configuration, or the standard `~/.pi/agent` default when it is absent. Session create, list, and resume use Pi's existing encoded worktree directory below the agent `sessions` root, so existing Pi-native JSONL is neither moved nor copied. The browser receives only the workspace ID and label; it cannot submit or override repository, task, Git, Pi-session, shared-space, or peer-command values.
+The Python production preflight resolves and revalidates the repository workspace before starting the managed FastAPI process. That process independently reloads the reviewed configuration, requires an exact workspace match before listening, supplies task-document and Git scope directly to the Python task-management application, and transfers only peer-required private scope and Pi/OpenUI limits to the lifecycle-bound TypeScript peer over framed stdio. Pi agent and session roots follow Pi's server-side `PI_CODING_AGENT_DIR` configuration, or the standard `~/.pi/agent` default when it is absent. Session create, list, and resume use Pi's existing encoded worktree directory below the agent `sessions` root, so existing Pi-native JSONL is neither moved nor copied. The browser receives only the workspace ID and label; it cannot submit or override repository, task, Git, Pi-session, shared-space, or peer-command values.
 
 The repository document-family configuration lives at
 `specs/json/document-families/configuration.json`. It is the single owner of
@@ -199,22 +201,29 @@ projectkoios-bootstrap console stop
 Neither command installs dependencies, configures autostart, creates a system
 service, or persists task and OpenUI state.
 
-Start development from the app root:
+For browser hot reload, start the managed FastAPI service first and then run
+Vite from the app root:
 
 ```bash
+projectkoios-bootstrap console start
 cd typescript/apps/control/console
 npm run dev
 ```
 
 Production startup is available only through `projectkoios-bootstrap console
-start`. FastAPI is the sole production HTTP listener and owns static assets,
-JSON, SSE, request policy, cancellation, shutdown, and the lifecycle of the
-framed TypeScript Pi peer. `npm run dev` uses an explicitly named unvalidated
-Fastify development mode for local foreground iteration; it is not a production
-launch path.
+start`. FastAPI is the sole HTTP application server and owns task reads and
+edits, static production assets, JSON, SSE, request policy, cancellation,
+shutdown, and the lifecycle of the framed TypeScript Pi peer. `npm run dev`
+starts only Vite's browser-development server and proxies API requests to the
+independently managed FastAPI service; it is not another application server.
 
 The reviewed runtime configuration remains fixed at the repository path shown
-above. It cannot enable remote binding, browser credentials, filesystem tools,
-a second session or transcript store, or additional OpenUI components.
+above. The task-edit API requires an exact source digest, validates only the
+editable fields of an existing task, writes authoritative JSON plus its
+deterministic generated Markdown, and returns bounded Git review evidence. It
+does not stage, commit, push, accept, prioritize, schedule, dispatch, complete,
+release, or publish a task. The configuration cannot enable remote binding,
+browser credentials, filesystem tools, a second session or transcript store,
+or additional OpenUI components.
 Browser-owned conversations use Pi's native session JSONL persistence and are
 resumed by opaque session ID; session paths never enter browser contracts.

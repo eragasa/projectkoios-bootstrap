@@ -18,7 +18,8 @@
   "documents": {
     "configurationPath": "specs/json/document-families/configuration.json",
     "maxDocumentBytes": 262144,
-    "maxDocuments": 512
+    "maxDocuments": 512,
+    "maxDiffBytes": 262144
   },
   "openui": {
     "maxResponseCharacters": 100000,
