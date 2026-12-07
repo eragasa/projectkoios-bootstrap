@@ -15,12 +15,30 @@ from projectkoios.bootstrap.integrations.process import (
 _GIT_REDIRECTION_VARIABLES = frozenset(
     {
         "GIT_ALTERNATE_OBJECT_DIRECTORIES",
+        "GIT_CEILING_DIRECTORIES",
         "GIT_COMMON_DIR",
+        "GIT_CONFIG",
         "GIT_CONFIG_COUNT",
         "GIT_CONFIG_PARAMETERS",
+        "GIT_CONFIG_SYSTEM",
+        "GIT_DIFF_OPTS",
+        "GIT_DISCOVERY_ACROSS_FILESYSTEM",
         "GIT_DIR",
+        "GIT_EDITOR",
+        "GIT_EXEC_PATH",
+        "GIT_EXTERNAL_DIFF",
+        "GIT_GLOB_PATHSPECS",
+        "GIT_GRAFT_FILE",
+        "GIT_ICASE_PATHSPECS",
         "GIT_INDEX_FILE",
+        "GIT_LITERAL_PATHSPECS",
+        "GIT_NAMESPACE",
+        "GIT_NOGLOB_PATHSPECS",
         "GIT_OBJECT_DIRECTORY",
+        "GIT_PAGER",
+        "GIT_REPLACE_REF_BASE",
+        "GIT_SEQUENCE_EDITOR",
+        "GIT_SHALLOW_FILE",
         "GIT_TEMPLATE_DIR",
         "GIT_WORK_TREE",
     }
@@ -30,6 +48,8 @@ _GIT_CONFIG = (
     "color.ui=false",
     "-c",
     "core.fsmonitor=false",
+    "-c",
+    "core.pager=cat",
     "-c",
     "core.untrackedCache=false",
     "-c",
@@ -209,10 +229,14 @@ class GitClient(Integration):
         }
         result.update(
             {
+                "GIT_ATTR_NOSYSTEM": "1",
+                "GIT_LITERAL_PATHSPECS": "1",
                 "GIT_NO_LAZY_FETCH": "1",
+                "GIT_PAGER": "cat",
                 "GIT_TERMINAL_PROMPT": "0",
                 "LANG": "C",
                 "LC_ALL": "C",
+                "PAGER": "cat",
             }
         )
         if self.disable_optional_locks:

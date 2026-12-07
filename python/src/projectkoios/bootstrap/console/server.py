@@ -24,7 +24,7 @@ from projectkoios.bootstrap.console.peer import TypeScriptControlConsolePeer
 from projectkoios.bootstrap.console.task_management import (
     PythonTaskManagementApplication,
 )
-from projectkoios.bootstrap.console.tools import WorkspacePiToolApplication
+from projectkoios.bootstrap.console.tools import RepositoryPiToolApplication
 from projectkoios.bootstrap.console.workspace import (
     RepositoryWorkspaceConfiguration,
     RepositoryWorkspaceError,
@@ -95,9 +95,9 @@ def create_managed_app(
         workspace=workspace,
         environment=os.environ,
     )
-    tools = WorkspacePiToolApplication(
+    tools = RepositoryPiToolApplication(
         workspace=workspace,
-        max_result_characters=configuration.peer.max_event_characters,
+        limits=configuration.repository_tools,
     )
     peer = TypeScriptControlConsolePeer(
         node=Path(node),

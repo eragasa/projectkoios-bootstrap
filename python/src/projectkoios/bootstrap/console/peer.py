@@ -199,6 +199,7 @@ class TypeScriptControlConsolePeer(ControlConsolePeer):
             )
         if bridge is not None:
             await asyncio.to_thread(bridge.close)
+        self._tools.close()
 
     async def pi_snapshot(self) -> JsonObject:
         return await self._object_request("pi.snapshot", {})

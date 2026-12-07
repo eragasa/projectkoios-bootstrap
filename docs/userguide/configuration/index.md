@@ -121,6 +121,16 @@ The reviewed runtime file is
     "maxDocuments": 512,
     "maxDiffBytes": 262144
   },
+  "repositoryTools": {
+    "maxPathCharacters": 1024,
+    "maxFileBytes": 1048576,
+    "maxWriteBytes": 1048576,
+    "maxResultCharacters": 100000,
+    "maxSearchFiles": 1000,
+    "maxSearchResults": 100,
+    "maxReadLines": 1000,
+    "maxGitBytes": 262144
+  },
   "openui": {
     "maxResponseCharacters": 100000,
     "maxRetries": 1
@@ -152,6 +162,13 @@ All relative paths resolve from the runtime configuration file.
   before reading.
 - `documents.maxDocuments` limits the configured task-document catalog.
 - `documents.maxDiffBytes` bounds task-edit Git diff evidence returned to the browser.
+- `repositoryTools.maxPathCharacters` bounds each repository-relative tool path.
+- `repositoryTools.maxFileBytes` bounds files admitted by read, search, and edit.
+- `repositoryTools.maxWriteBytes` bounds one atomic create or replacement.
+- `repositoryTools.maxResultCharacters` bounds each structured Pi tool result.
+- `repositoryTools.maxSearchFiles` and `maxSearchResults` bound literal search breadth.
+- `repositoryTools.maxReadLines` bounds one read projection.
+- `repositoryTools.maxGitBytes` bounds Git status and explicit-path diff output.
 - `openui.maxResponseCharacters` bounds accumulated generated OpenUI text.
 - `openui.maxRetries` controls the Pi SDK retry setting for one disposable
   generation session.
@@ -219,11 +236,14 @@ above. The task-edit API requires an exact source digest, validates only the
 editable fields of an existing task, writes authoritative JSON plus its
 deterministic generated Markdown, and returns bounded Git review evidence. It
 does not stage, commit, push, accept, prioritize, schedule, dispatch, complete,
-release, or publish a task. The configuration cannot enable remote binding,
-browser credentials, repository filesystem tools, a second session or transcript
-store, or additional OpenUI components. The current path-free
-`projectkoios_workspace` proxy is enabled by Python and executed as a bounded
-cancellable callback; read, search, and mutation tools require the later
-repository-tools slice.
+release, or publish a task. The configuration cannot enable remote binding, browser credentials, a second
+session or transcript store, arbitrary tools, or additional OpenUI components.
+Python enables the fixed reviewed proxy set for opaque workspace identity,
+bounded text read, literal search, digest-guarded exact edit and create or
+replace, Git status, and explicit-path Git diff. These callbacks reject
+absolute and traversal paths, symlinks, special files, credentials, `.git`, and
+protected authority records; they cannot run shell commands, access the
+network, stage, commit, push, fetch, change branches or remotes, or manage
+worktrees.
 Browser-owned conversations use Pi's native session JSONL persistence and are
 resumed by opaque session ID; session paths never enter browser contracts.

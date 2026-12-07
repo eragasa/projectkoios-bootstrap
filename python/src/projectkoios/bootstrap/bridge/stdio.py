@@ -335,21 +335,13 @@ class BridgeProcess:
             else:
                 assert handler is not None
                 result = handler(params)
-            if cancellation.is_set():
-                self._write_message(
-                    {
-                        "jsonrpc": "2.0",
-                        "id": request_id,
-                        "error": {
-                            "code": -32002,
-                            "message": "bridge request cancelled",
-                        },
-                    }
-                )
-            else:
-                self._write_message(
-                    {"jsonrpc": "2.0", "id": request_id, "result": result}
-                )
+            # The cancellable handler owns its commit point. A handler that
+            # returns has either completed safely or deliberately crossed an
+            # irreversible effect boundary; cancellation is projected only
+            # when the handler raises after observing the event.
+            self._write_message(
+                {"jsonrpc": "2.0", "id": request_id, "result": result}
+            )
         except Exception as error:  # boundary converts domain failures
             self._write_message(
                 {

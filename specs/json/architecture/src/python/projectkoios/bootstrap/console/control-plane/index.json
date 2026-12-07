@@ -2,7 +2,7 @@
   "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
   "schema_version": 1,
   "architecture_id": "projectkoios.bootstrap.architecture.python.console.control-plane",
-  "architecture_version": "0.3.0",
+  "architecture_version": "0.4.0",
   "status": "Draft",
   "title": "Python FastAPI control plane",
   "sections": [
@@ -15,7 +15,7 @@
         },
         {
           "type": "paragraph",
-          "text": "The server composes PythonTaskManagementApplication for validated task catalog, detail, graph, edit, render, Git status, and diff behavior; PythonCollaborationApplication for repository and live-session evidence; and WorkspacePiToolApplication for reviewed Python callback effects. The TypeScript peer owns only Pi SDK AgentSession and SessionManager handles, disposable OpenUI generation, ordered Pi events, and narrow proxy-tool definitions. Authoritative Tasks JSON and generated Markdown remain ordinary Git files, canonical validation and rendering remain mothership-owned, and Pi SessionManager JSONL remains the only durable conversation store."
+          "text": "The server composes PythonTaskManagementApplication for validated task catalog, detail, graph, edit, render, Git status, and diff behavior; PythonCollaborationApplication for repository and live-session evidence; and RepositoryPiToolApplication for bounded repository read, literal search, digest-guarded exact edit and write, Git status, and explicit-path Git diff callback effects. The TypeScript peer owns only Pi SDK AgentSession and SessionManager handles, disposable OpenUI generation, ordered Pi events, and narrow proxy-tool definitions. Authoritative Tasks JSON and generated Markdown remain ordinary Git files, canonical validation and rendering remain mothership-owned, and Pi SessionManager JSONL remains the only durable conversation store."
         }
       ],
       "sections": []
@@ -46,7 +46,21 @@
         },
         {
           "type": "paragraph",
-          "text": "OpenUI and Pi prompt operations use opaque in-memory operation identifiers and an explicit active-operation limit. The peer acknowledges a start request, sends ordered bounded event notifications, and emits one completion or error notification. Python converts those notifications to SSE, applies a configured stream deadline, sends explicit cancellation on browser disconnect, and keeps abort available while a prompt stream is active. Pi proxy-tool calls use the same full-duplex channel to invoke only Python-enabled callback methods; inbound callback work is bounded, cancellable without blocking the reader, and returns structured Pi tool results before ordered tool-completion events."
+          "text": "OpenUI and Pi prompt operations use opaque in-memory operation identifiers and an explicit active-operation limit. The peer acknowledges a start request, sends ordered bounded event notifications, and emits one completion or error notification. Python converts those notifications to SSE, applies a configured stream deadline, sends explicit cancellation on browser disconnect, and keeps abort available while a prompt stream is active. Pi proxy-tool calls use the same full-duplex channel to invoke only Python-enabled callback methods; inbound callback work is bounded and cancellable without blocking the reader. Each handler owns its irreversible commit point so cancellation cannot convert a completed filesystem effect into a false cancelled response."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Repository tool boundary",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "RepositoryPiToolApplication derives every operation from the immutable canonical worktree and accepts only bounded repository-relative POSIX paths. Descriptor-relative no-follow traversal admits regular files and existing directories only, rechecks directory and file identity around reads and writes, rejects credentials and .git, and atomically creates or replaces same-directory files. Replacements require the exact current SHA-256 digest; exact edits also require one unique source match. Generic tools cannot write authoritative Tasks, architecture, document-family configuration, control-console configuration, generated Tasks or architecture Markdown, or AGENTS.md records."
+        },
+        {
+          "type": "paragraph",
+          "text": "A disposable operating-system flock grants one writable agent per canonical worktree, while an in-process nonblocking lock serializes mutations. Search, file, write, result, line, path, Git output, callback, process, and cancellation limits are explicit. Git status and explicit-path diff use bounded argv with NUL-safe status, disabled external diff and textconv, stripped inherited redirection, editor, pager, configuration, prompt, and trace controls, and no mutation or remote subcommands. Tool edits remain ordinary uncommitted working-tree changes."
         }
       ],
       "sections": []

@@ -21,6 +21,16 @@
     "maxDocuments": 512,
     "maxDiffBytes": 262144
   },
+  "repositoryTools": {
+    "maxPathCharacters": 1024,
+    "maxFileBytes": 1048576,
+    "maxWriteBytes": 1048576,
+    "maxResultCharacters": 100000,
+    "maxSearchFiles": 1000,
+    "maxSearchResults": 100,
+    "maxReadLines": 1000,
+    "maxGitBytes": 262144
+  },
   "openui": {
     "maxResponseCharacters": 100000,
     "maxRetries": 1

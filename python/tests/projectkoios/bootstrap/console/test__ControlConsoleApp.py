@@ -16,6 +16,7 @@ from projectkoios.bootstrap.console.collaboration import (
 from projectkoios.bootstrap.console.config import (
     ControlConsoleConfiguration,
     ControlConsolePeerConfiguration,
+    ControlConsoleRepositoryToolConfiguration,
     ControlConsoleServerConfiguration,
     ControlConsoleTaskConfiguration,
     ControlConsoleWebConfiguration,
@@ -167,6 +168,16 @@ def _configuration(tmp_path: Path, *, max_request_bytes: int = 65_536):
             max_document_bytes=262_144,
             max_documents=512,
             max_diff_bytes=262_144,
+        ),
+        repository_tools=ControlConsoleRepositoryToolConfiguration(
+            max_path_characters=1_024,
+            max_file_bytes=1_048_576,
+            max_write_bytes=1_048_576,
+            max_result_characters=100_000,
+            max_search_files=1_000,
+            max_search_results=100,
+            max_read_lines=1_000,
+            max_git_bytes=262_144,
         ),
         peer=ControlConsolePeerConfiguration(
             max_openui_response_characters=100_000,

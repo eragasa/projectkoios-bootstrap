@@ -291,7 +291,7 @@ def test__BridgeProcess__cancels_inbound_callback_without_deadlock() -> None:
     ) -> object:
         assert cancellation.wait(timeout=1.0)
         cancelled.set()
-        return {"late": True}
+        raise RuntimeError("cancelled callback stopped before commit")
 
     with BridgeProcess(
         BridgeCommand((sys.executable, "-c", _INBOUND_CANCELLATION_PEER)),

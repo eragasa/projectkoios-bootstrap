@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import json
 import sys
 from pathlib import Path
@@ -76,3 +77,4 @@ def test__ControlConsoleServer__composes_fastapi_and_peer(
         == "PythonTaskManagementApplication"
     )
     assert captured["peer"].__class__.__name__ == "TypeScriptControlConsolePeer"
+    asyncio.run(captured["peer"].close())

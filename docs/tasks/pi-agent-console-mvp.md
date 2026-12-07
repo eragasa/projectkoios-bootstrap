@@ -7,9 +7,9 @@
 > Render this file with `python3.14 -m tools.render_documents --family Tasks --source specs/json/tasks/pi-agent-console-mvp.json --write`; do not edit it independently.
 
 - Task document ID: `projectkoios.tasks.pi-agent-console-mvp`
-- Document version: `0.12.0`
+- Document version: `0.13.0`
 - Status: **Draft**
-- Source SHA-256: `73b6ace4f53193b83b39ea3423d40ef2f1b8b45fe5a12778475714054757c76a`
+- Source SHA-256: `5b2888476fce0b924b0e5fcb4c12f196a3d959baa43fb5077556a2c4e8a4ab26`
 
 ## Purpose
 
@@ -26,9 +26,9 @@ Decomposition states contribution to a composite outcome. Dependencies are separ
 | Source ID | Repository path | SHA-256 | Bytes |
 | --- | --- | --- | --- |
 | `bootstrap-agent-boundary` | AGENTS.md | `7696c43c1d448f3faf4044ab750eb4dd5d0bc7a2ec43e839fdf17e480d5fb966` | 5294 |
-| `collaboration-console-baseline` | specs/json/tasks/pi-harness-collaboration-console.json | `8964ebf6f297d9841ea81dd32bbc5db22a7b3b7cf7de817eb9b73d2a510df7a0` | 16760 |
-| `control-console-architecture` | specs/json/architecture/src/typescript/projectkoios/control/console/index.json | `93490cb608e0557d3c10a1e4596a5de05346ec86d429d54e78a47e27d025da6a` | 10874 |
-| `pi-sdk-notes` | docs/development/pi-sdk/README.md | `321e28403b56ead20466b93952ec1d8964a7ae2efc154f42cdff2d1575c8140f` | 7216 |
+| `collaboration-console-baseline` | specs/json/tasks/pi-harness-collaboration-console.json | `6cd798c96e813d5c377cd41d80f45970146a204b2a132360f47a946b53c31944` | 16760 |
+| `control-console-architecture` | specs/json/architecture/src/typescript/projectkoios/control/console/index.json | `550b2d1667368fb19a7842b9851d835a5d395296b298e72f6afa2ff76b6ab206` | 11322 |
+| `pi-sdk-notes` | docs/development/pi-sdk/README.md | `17516277a18e3a6fa3cdaa51f598e6021e9b27d286e93fc2b9e8a1c554b13b32` | 7289 |
 | `browser-audit-procedure` | docs/developer/control-console-browser-audit.md | `3003fe1291744038219d054df297e323c7308befb56789431fcc552464039d95` | 5813 |
 | `repository-map` | maps/repositories.md | `3be2077b07a44f0bec17061dfa3584530da848464df669c79b902a5f26f2567b` | 6778 |
 

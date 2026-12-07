@@ -24,7 +24,10 @@ deterministically, applies explicit digest-guarded task-field edits to JSON and
 generated Markdown as ordinary Git working-tree changes, and returns bounded
 status and diff review. It can also ask an in-memory Pi session with no tools to
 produce an OpenUI Lang view of one selected typed task snapshot and can create
-or resume one separately marked Pi-native browser session.
+or resume one separately marked Pi-native browser session. That repository
+agent receives a reviewed Python-owned set of bounded text read, literal
+search, digest-guarded exact edit and create-or-replace, Git status, and
+explicit-path Git diff tools.
 
 ## Authority and ownership
 
@@ -127,11 +130,16 @@ It creates, lists, and resumes only Pi-native sessions marked for this console,
 projects the active branch without system messages, provider thinking, image
 bytes, or session paths, rejects concurrent prompts and replacement while busy,
 streams ordered lifecycle and tool evidence, supports explicit abort, and
-disposes the handle on shutdown. New sessions enable only proxy-tool names
-supplied by Python. The current `projectkoios_workspace` proxy returns opaque
-workspace identity; its effect executes as a bounded cancellable Python
-callback, and it grants no filesystem or Git authority. Repository read, search,
-and mutation tools remain a later reviewed slice.
+disposes the handle on shutdown. New sessions enable only proxy-tool names supplied by Python. The proxies
+provide opaque workspace identity, bounded UTF-8 read, literal search,
+digest-guarded exact edit, digest-guarded create or replace, Git status, and
+explicit-path Git diff. Their effects execute as bounded cancellable Python
+callbacks against the immutable workspace; TypeScript receives no direct
+filesystem or Git authority. Generic writes reject credentials, `.git`,
+symlinks, special files, task and architecture authority records and generated
+Markdown, document-family and control-console configuration, and `AGENTS.md`. A
+disposable operating-system lease permits one writable agent per worktree, and
+all changes remain ordinary uncommitted working-tree changes.
 
 The server may use the operator's existing configured model runtime. That may
 transmit selected task snapshots and explicit browser-session prompts to the

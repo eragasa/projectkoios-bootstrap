@@ -33,6 +33,32 @@ describe("createPythonProxyTools", () => {
     expect(result.content).toEqual([{ type: "text", text: "workspace" }]);
   });
 
+  it("exposes only the seven reviewed sequential repository proxies", () => {
+    const tools = createPythonProxyTools(
+      [
+        "projectkoios_workspace",
+        "projectkoios_read_file",
+        "projectkoios_search",
+        "projectkoios_edit_file",
+        "projectkoios_write_file",
+        "projectkoios_git_status",
+        "projectkoios_git_diff",
+      ],
+      async () => ({ content: [{ type: "text", text: "ok" }] }),
+    );
+
+    expect(tools.map(tool => tool.name)).toEqual([
+      "projectkoios_workspace",
+      "projectkoios_read_file",
+      "projectkoios_search",
+      "projectkoios_edit_file",
+      "projectkoios_write_file",
+      "projectkoios_git_status",
+      "projectkoios_git_diff",
+    ]);
+    expect(tools.every(tool => tool.executionMode === "sequential")).toBe(true);
+  });
+
   it("rejects unsupported tools and malformed Python results", async () => {
     expect(() => createPythonProxyTools(["read"], async () => ({}))).toThrow(
       "unsupported Pi proxy tool",

@@ -2,7 +2,7 @@
   "$schema": "https://projectkoios.com/specs/json/tasks/schema/v0/schema.json",
   "schema_version": 1,
   "document_id": "projectkoios.tasks.pi-agent-console-mvp",
-  "document_version": "0.12.0",
+  "document_version": "0.13.0",
   "status": "Draft",
   "title": "Deliver the Python-first Pi agent and task-management console MVP",
   "purpose": "Define the bounded next control-console milestone: consume the complete canonical projectkoios.tasks vertical slice implemented directly in the Project Koios mothership under the existing schema, combined DevelopmentTask wire contract, and exact-revision compatibility boundary; make a loopback Python FastAPI service the primary task-management and Pi control plane; keep the browser TypeScript application thin; isolate Pi SDK behavior in a deliberately small lifecycle-bound TypeScript peer; spawn or resume one repository-scoped Pi agent; support reviewed repository and task edits through Git-backed Python services; and retain a server-owned workspace seam for later isolated multi-tenant workspaces without creating a second task package or semantic authority in Bootstrap.",
@@ -18,22 +18,22 @@
       "source_id": "collaboration-console-baseline",
       "role": "requirements_source",
       "repository_path": "specs/json/tasks/pi-harness-collaboration-console.json",
-      "sha256": "8964ebf6f297d9841ea81dd32bbc5db22a7b3b7cf7de817eb9b73d2a510df7a0",
+      "sha256": "6cd798c96e813d5c377cd41d80f45970146a204b2a132360f47a946b53c31944",
       "byte_count": 16760
     },
     {
       "source_id": "control-console-architecture",
       "role": "requirements_source",
       "repository_path": "specs/json/architecture/src/typescript/projectkoios/control/console/index.json",
-      "sha256": "93490cb608e0557d3c10a1e4596a5de05346ec86d429d54e78a47e27d025da6a",
-      "byte_count": 10874
+      "sha256": "550b2d1667368fb19a7842b9851d835a5d395296b298e72f6afa2ff76b6ab206",
+      "byte_count": 11322
     },
     {
       "source_id": "pi-sdk-notes",
       "role": "requirements_source",
       "repository_path": "docs/development/pi-sdk/README.md",
-      "sha256": "321e28403b56ead20466b93952ec1d8964a7ae2efc154f42cdff2d1575c8140f",
-      "byte_count": 7216
+      "sha256": "17516277a18e3a6fa3cdaa51f598e6021e9b27d286e93fc2b9e8a1c554b13b32",
+      "byte_count": 7289
     },
     {
       "source_id": "browser-audit-procedure",

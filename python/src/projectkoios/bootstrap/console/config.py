@@ -50,6 +50,20 @@ class ControlConsoleTaskConfiguration:
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
+class ControlConsoleRepositoryToolConfiguration:
+    """Hold Python repository-tool containment and output limits."""
+
+    max_path_characters: int
+    max_file_bytes: int
+    max_write_bytes: int
+    max_result_characters: int
+    max_search_files: int
+    max_search_results: int
+    max_read_lines: int
+    max_git_bytes: int
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
 class ControlConsolePeerConfiguration:
     """Hold bounded Pi SDK peer limits transferred by Python."""
 
@@ -84,6 +98,7 @@ class ControlConsoleConfiguration:
     server: ControlConsoleServerConfiguration
     web: ControlConsoleWebConfiguration
     tasks: ControlConsoleTaskConfiguration
+    repository_tools: ControlConsoleRepositoryToolConfiguration
     peer: ControlConsolePeerConfiguration
 
     @classmethod
@@ -110,6 +125,7 @@ class ControlConsoleConfiguration:
                 "server",
                 "web",
                 "documents",
+                "repositoryTools",
                 "openui",
                 "piSession",
             },
@@ -118,6 +134,7 @@ class ControlConsoleConfiguration:
         server = _mapping(values, "server")
         web = _mapping(values, "web")
         documents = _mapping(values, "documents")
+        repository_tools = _mapping(values, "repositoryTools")
         openui = _mapping(values, "openui")
         pi_session = _mapping(values, "piSession")
         _exact_fields(
@@ -141,6 +158,20 @@ class ControlConsoleConfiguration:
                 "maxDiffBytes",
             },
             "documents",
+        )
+        _exact_fields(
+            repository_tools,
+            {
+                "maxPathCharacters",
+                "maxFileBytes",
+                "maxWriteBytes",
+                "maxResultCharacters",
+                "maxSearchFiles",
+                "maxSearchResults",
+                "maxReadLines",
+                "maxGitBytes",
+            },
+            "repositoryTools",
         )
         _exact_fields(openui, {"maxResponseCharacters", "maxRetries"}, "openui")
         _exact_fields(
@@ -205,6 +236,56 @@ class ControlConsoleConfiguration:
                 ),
                 max_documents=_integer(documents, "maxDocuments", minimum=1),
                 max_diff_bytes=_integer(documents, "maxDiffBytes", minimum=1),
+            ),
+            repository_tools=ControlConsoleRepositoryToolConfiguration(
+                max_path_characters=_integer(
+                    repository_tools,
+                    "maxPathCharacters",
+                    minimum=1,
+                    maximum=4_096,
+                ),
+                max_file_bytes=_integer(
+                    repository_tools,
+                    "maxFileBytes",
+                    minimum=1,
+                    maximum=16 * 1024 * 1024,
+                ),
+                max_write_bytes=_integer(
+                    repository_tools,
+                    "maxWriteBytes",
+                    minimum=1,
+                    maximum=16 * 1024 * 1024,
+                ),
+                max_result_characters=_integer(
+                    repository_tools,
+                    "maxResultCharacters",
+                    minimum=1,
+                    maximum=1024 * 1024,
+                ),
+                max_search_files=_integer(
+                    repository_tools,
+                    "maxSearchFiles",
+                    minimum=1,
+                    maximum=100_000,
+                ),
+                max_search_results=_integer(
+                    repository_tools,
+                    "maxSearchResults",
+                    minimum=1,
+                    maximum=10_000,
+                ),
+                max_read_lines=_integer(
+                    repository_tools,
+                    "maxReadLines",
+                    minimum=1,
+                    maximum=100_000,
+                ),
+                max_git_bytes=_integer(
+                    repository_tools,
+                    "maxGitBytes",
+                    minimum=1,
+                    maximum=16 * 1024 * 1024,
+                ),
             ),
             peer=ControlConsolePeerConfiguration(
                 max_openui_response_characters=_integer(
@@ -345,6 +426,7 @@ __all__ = [
     "ControlConsoleConfiguration",
     "ControlConsoleConfigurationError",
     "ControlConsolePeerConfiguration",
+    "ControlConsoleRepositoryToolConfiguration",
     "ControlConsoleServerConfiguration",
     "ControlConsoleTaskConfiguration",
     "ControlConsoleWebConfiguration",

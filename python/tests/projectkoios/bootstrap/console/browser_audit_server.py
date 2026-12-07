@@ -23,7 +23,7 @@ from projectkoios.bootstrap.console.peer import (
 from projectkoios.bootstrap.console.task_management import (
     PythonTaskManagementApplication,
 )
-from projectkoios.bootstrap.console.tools import WorkspacePiToolApplication
+from projectkoios.bootstrap.console.tools import RepositoryPiToolApplication
 from projectkoios.bootstrap.console.workspace import (
     RepositoryWorkspaceConfiguration,
 )
@@ -216,9 +216,9 @@ def main() -> None:
     node = shutil.which("node")
     if node is None:
         raise RuntimeError("node is unavailable")
-    tools = WorkspacePiToolApplication(
+    tools = RepositoryPiToolApplication(
         workspace=workspace,
-        max_result_characters=configuration.peer.max_event_characters,
+        limits=configuration.repository_tools,
     )
     delegate = TypeScriptControlConsolePeer(
         node=Path(node),

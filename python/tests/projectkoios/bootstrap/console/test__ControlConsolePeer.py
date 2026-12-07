@@ -31,6 +31,7 @@ _CONFIG_PATH = (
 class FakeTools(PiToolApplication):
     def __init__(self) -> None:
         self.invocations: list[tuple[str, str, JsonObject, bool]] = []
+        self.closed = False
 
     def tool_names(self) -> tuple[str, ...]:
         return ("projectkoios_workspace",)
@@ -50,6 +51,9 @@ class FakeTools(PiToolApplication):
             "content": [{"type": "text", "text": "workspace"}],
             "isError": False,
         }
+
+    def close(self) -> None:
+        self.closed = True
 
 
 class FakeBridge:

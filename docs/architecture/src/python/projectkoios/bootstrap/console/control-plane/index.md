@@ -7,15 +7,15 @@
 > Render this file with `python3.14 -m tools.render_documents --family Architecture --source specs/json/architecture/src/python/projectkoios/bootstrap/console/control-plane/index.json --write`; do not edit it independently.
 
 - Architecture ID: `projectkoios.bootstrap.architecture.python.console.control-plane`
-- Architecture version: `0.3.0`
+- Architecture version: `0.4.0`
 - Status: **Draft**
-- Source SHA-256: `bc4ee31851935c85a63f9565e6a6c85131148afc9e231c5b762322b4af57d045`
+- Source SHA-256: `cb95e8c7d8e61251f0eb742883f18fb34563a5f840d56774b334ab326ce02a8e`
 
 ## Current responsibility
 
 projectkoios.bootstrap.console is the production application-server authority for the local control console. ControlConsoleRuntime builds tracked assets and starts one managed Python process; server composes the immutable RepositoryWorkspaceContext, strict runtime configuration, FastAPI application, Uvicorn listener, and one lifecycle-bound TypeScript Pi SDK peer. Production has no Node or TypeScript HTTP listener.
 
-The server composes PythonTaskManagementApplication for validated task catalog, detail, graph, edit, render, Git status, and diff behavior; PythonCollaborationApplication for repository and live-session evidence; and WorkspacePiToolApplication for reviewed Python callback effects. The TypeScript peer owns only Pi SDK AgentSession and SessionManager handles, disposable OpenUI generation, ordered Pi events, and narrow proxy-tool definitions. Authoritative Tasks JSON and generated Markdown remain ordinary Git files, canonical validation and rendering remain mothership-owned, and Pi SessionManager JSONL remains the only durable conversation store.
+The server composes PythonTaskManagementApplication for validated task catalog, detail, graph, edit, render, Git status, and diff behavior; PythonCollaborationApplication for repository and live-session evidence; and RepositoryPiToolApplication for bounded repository read, literal search, digest-guarded exact edit and write, Git status, and explicit-path Git diff callback effects. The TypeScript peer owns only Pi SDK AgentSession and SessionManager handles, disposable OpenUI generation, ordered Pi events, and narrow proxy-tool definitions. Authoritative Tasks JSON and generated Markdown remain ordinary Git files, canonical validation and rendering remain mothership-owned, and Pi SessionManager JSONL remains the only durable conversation store.
 
 ## HTTP and static boundary
 
@@ -30,7 +30,13 @@ The server composes PythonTaskManagementApplication for validated task catalog, 
 
 TypeScriptControlConsolePeer starts the compiled pi-peer module as a direct child over the bounded Content-Length framed JSON-RPC transport. Python negotiates an explicit capability set, transfers the exact revalidated private Pi workspace scope, reviewed limits, enabled proxy-tool names, and callback timeout, serializes commands through one bounded request lock, and disposes the child during FastAPI shutdown. The peer reads no application configuration file and accepts no browser socket, root selector, arbitrary method name, command, credential payload, or durable application state.
 
-OpenUI and Pi prompt operations use opaque in-memory operation identifiers and an explicit active-operation limit. The peer acknowledges a start request, sends ordered bounded event notifications, and emits one completion or error notification. Python converts those notifications to SSE, applies a configured stream deadline, sends explicit cancellation on browser disconnect, and keeps abort available while a prompt stream is active. Pi proxy-tool calls use the same full-duplex channel to invoke only Python-enabled callback methods; inbound callback work is bounded, cancellable without blocking the reader, and returns structured Pi tool results before ordered tool-completion events.
+OpenUI and Pi prompt operations use opaque in-memory operation identifiers and an explicit active-operation limit. The peer acknowledges a start request, sends ordered bounded event notifications, and emits one completion or error notification. Python converts those notifications to SSE, applies a configured stream deadline, sends explicit cancellation on browser disconnect, and keeps abort available while a prompt stream is active. Pi proxy-tool calls use the same full-duplex channel to invoke only Python-enabled callback methods; inbound callback work is bounded and cancellable without blocking the reader. Each handler owns its irreversible commit point so cancellation cannot convert a completed filesystem effect into a false cancelled response.
+
+## Repository tool boundary
+
+RepositoryPiToolApplication derives every operation from the immutable canonical worktree and accepts only bounded repository-relative POSIX paths. Descriptor-relative no-follow traversal admits regular files and existing directories only, rechecks directory and file identity around reads and writes, rejects credentials and .git, and atomically creates or replaces same-directory files. Replacements require the exact current SHA-256 digest; exact edits also require one unique source match. Generic tools cannot write authoritative Tasks, architecture, document-family configuration, control-console configuration, generated Tasks or architecture Markdown, or AGENTS.md records.
+
+A disposable operating-system flock grants one writable agent per canonical worktree, while an in-process nonblocking lock serializes mutations. Search, file, write, result, line, path, Git output, callback, process, and cancellation limits are explicit. Git status and explicit-path diff use bounded argv with NUL-safe status, disabled external diff and textconv, stripped inherited redirection, editor, pager, configuration, prompt, and trace controls, and no mutation or remote subcommands. Tool edits remain ordinary uncommitted working-tree changes.
 
 ## Managed process boundary
 

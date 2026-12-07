@@ -7,9 +7,9 @@
 > Render this file with `python3.14 -m tools.render_documents --family Architecture --source specs/json/architecture/src/typescript/projectkoios/control/console/index.json --write`; do not edit it independently.
 
 - Architecture ID: `projectkoios.bootstrap.architecture.typescript.control-console`
-- Architecture version: `0.6.2`
+- Architecture version: `0.7.0`
 - Status: **Draft**
-- Source SHA-256: `93490cb608e0557d3c10a1e4596a5de05346ec86d429d54e78a47e27d025da6a`
+- Source SHA-256: `550b2d1667368fb19a7842b9851d835a5d395296b298e72f6afa2ff76b6ab206`
 
 ## Current responsibility
 
@@ -24,7 +24,7 @@ typescript/apps/control/console/control-console.config.json remains Python-owned
 - The server host is the literal IPv4 loopback address 127.0.0.1.
 - The peer revalidates only its Python-supplied canonical cwd, Pi agent directory, and Pi-native worktree session directory. Task, Git, shared-space, and document-family paths are not peer configuration.
 - The opaque workspace identity remains in Python and browser projections. The FastAPI process verifies the exact resolved workspace before listening, then transfers a separate strict peer projection containing only canonical cwd, Pi agent directory, and Pi-native worktree session directory; browser requests cannot select or override them.
-- Document count and byte limits bound task loading.
+- Document count and byte limits bound task loading; separate Python-owned repository-tool configuration bounds paths, files, writes, results, search breadth, returned lines, and Git output.
 - OpenUI response size and retry limits remain application configuration.
 - Browser Pi prompt, event, transcript-entry, and session-list limits are explicit application configuration.
 - Production starts only through the managed Python FastAPI control plane. Local Vite development is a browser-only client mode and requires an independently started managed FastAPI service for APIs.
@@ -55,7 +55,7 @@ Browser profiles, traces, screenshots, logs, and test results are disposable ope
 
 ## Pi and OpenUI boundary
 
-The adaptive preview requires explicit operator actions, creates a disposable no-tool Pi SDK session, and sends only the selected typed task snapshot. The separate browser-session controller owns at most one active AgentSession, creates or resumes only same-cwd Pi-native sessions marked Project Koios control console, and accepts opaque session IDs rather than paths. New repository-agent sessions enable only the proxy tools explicitly named by Python; the current projectkoios_workspace proxy returns path-free identity, while all callback effects and authorization remain in Python. Provider credentials, authentication paths, Pi session-file paths, and callback implementation details remain server-side.
+The adaptive preview requires explicit operator actions, creates a disposable no-tool Pi SDK session, and sends only the selected typed task snapshot. The separate browser-session controller owns at most one active AgentSession, creates or resumes only same-cwd Pi-native sessions marked Project Koios control console, and accepts opaque session IDs rather than paths. New repository-agent sessions enable only the proxy tools explicitly named by Python. The reviewed proxy set consists of opaque workspace identity, bounded text read, literal search, digest-guarded exact edit, digest-guarded create or replace, Git status, and explicit-path Git diff. Every definition is sequential and contains only a strict input schema, model-facing description, and full-duplex Python invocation; TypeScript receives no filesystem, Git, shell, environment, network, commit, push, or authorization authority. Provider credentials, authentication paths, Pi session-file paths, and callback implementation details remain server-side.
 
 The server projects the active Pi branch into bounded user, assistant, tool-result, visible custom, compaction-summary, and branch-summary records while omitting system messages, provider thinking, and image bytes. It streams ordered text, transcript, tool, queue, retry, and settled events, rejects implicit concurrent prompt policy, supports explicit abort, and disposes the active handle on shutdown. Expected and unexpected failure transport uses bounded path-free messages while detailed errors remain server-side. Pi JSONL remains the only durable transcript and session store.
 
