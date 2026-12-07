@@ -48,11 +48,12 @@ python/.venv/bin/python -m mypy --config-file python/pyproject.toml \
   python/src python/tests
 ```
 
-`python/pyproject.toml` pins the shared Project Koios repository and
-serialization foundations to immutable commit
-`18b3ead9c3bc77f3bd60e29bb1a492c980e5a1e2`. Installation fetches that exact
-revision and its declared dependencies; Bootstrap does not copy those generic
-modules.
+`python/pyproject.toml` pins the shared Project Koios repository, serialization
+foundations, and canonical Task-family contract to immutable commit
+`bdf34889f26b8b71f4855f1f99c9b281361f855e`. Installation fetches that exact
+revision and its declared dependencies; Bootstrap consumes the canonical
+mothership API through application bindings and does not copy those generic or
+Task-domain modules.
 
 Every repository command delegates to `scripts/lib/run-python-module`. The
 launcher adds `python/src` to `PYTHONPATH` and executes
@@ -85,10 +86,12 @@ composition lives under `typescript/apps/`. `typescript/.npmrc` sets
 `allow-git=root`, so npm may fetch only Git dependencies declared by the root
 TypeScript package. The root package pins `@projectkoios/tasks` to the exact
 Project Koios commit above. That dependency ships committed deterministic
-JavaScript and declarations and runs no dependency lifecycle build script. The
-console consumes canonical repository and worktree identity values through the
-explicit `@projectkoios/tasks/repository/base` export; it does not define a
-second repository identity model.
+JavaScript and declarations and runs no dependency lifecycle build script. Its
+TypeScript surface remains the reviewed combined `DevelopmentTask` compatibility
+mirror and does not add independent Task specialization semantics. The console
+consumes canonical repository and worktree identity values through the explicit
+`@projectkoios/tasks/repository/base` export; it does not define a second
+repository identity model.
 
 ## Control console
 

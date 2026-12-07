@@ -1,0 +1,58 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.bootstrap.architecture.mothership-task-family-binding",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "Mothership Task-family application binding",
+  "sections": [
+    {
+      "title": "Current responsibility",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "projectkoios.bootstrap.adapters.task_family binds Bootstrap to the canonical projectkoios.tasks API at exact reviewed mothership revision bdf34889f26b8b71f4855f1f99c9b281361f855e. It verifies the installed Project Koios distribution through its PEP 610 direct-URL metadata before exposing canonical Task, DevelopmentTask, ArchitectureTask, ImplementationTask, and TasksDocumentIndex behavior to Bootstrap application composition."
+        },
+        {
+          "type": "paragraph",
+          "text": "The binding delegates reconstruction and semantic behavior to the mothership package. Bootstrap defines no Task subclass, schema, validator, renderer, fixture family, mapping compatibility layer, or alternate provider. FastAPI, Pi, browser transport, repository containment, Git-backed editing, and application authorization remain Bootstrap-owned application concerns."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Exact-revision boundary",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "The Python dependency and private TypeScript compatibility package pin the same full mothership Git commit.",
+            "The installed Python distribution must report the reviewed repository URL, requested revision, and commit identity in direct_url.json.",
+            "The compatibility identity is projectkoios.tasks.development-task-wire@0: schema v0 with schema_version 1 and the existing combined DevelopmentTask document wire shape.",
+            "ArchitectureTask and ImplementationTask remain canonical Python semantic identities with zero additional wire fields; TypeScript remains the DevelopmentTask compatibility mirror.",
+            "Any future schema, document, or compatibility change requires a separately reviewed mothership contract and explicit Bootstrap pin update."
+          ]
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Source and test mapping",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "`python/pyproject.toml`",
+            "`typescript/package.json`",
+            "`typescript/package-lock.json`",
+            "`python/src/projectkoios/bootstrap/adapters/task_family.py`",
+            "`python/tests/projectkoios/bootstrap/adapters/test_task_family.py`",
+            "`specs/json/architecture/_system/document-authority/index.json`",
+            "`docs/userguide/configuration/index.md`"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}
