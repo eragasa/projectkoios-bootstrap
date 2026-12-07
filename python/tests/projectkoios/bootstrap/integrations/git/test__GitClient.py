@@ -40,6 +40,7 @@ class TestGitClient(unittest.TestCase):
                 "GIT_CONFIG_VALUE_0": "true",
                 "GIT_DIR": "/redirected",
                 "GIT_OPTIONAL_LOCKS": "1",
+                "GIT_TEMPLATE_DIR": "/untrusted/template",
                 "GIT_TRACE": "1",
                 "GIT_TRACE2_EVENT": "/tmp/trace.json",
                 "PATH": "/test/bin",
@@ -50,6 +51,7 @@ class TestGitClient(unittest.TestCase):
         self.assertNotIn("GIT_CONFIG_KEY_0", environment)
         self.assertNotIn("GIT_CONFIG_VALUE_0", environment)
         self.assertNotIn("GIT_DIR", environment)
+        self.assertNotIn("GIT_TEMPLATE_DIR", environment)
         self.assertNotIn("GIT_TRACE", environment)
         self.assertNotIn("GIT_TRACE2_EVENT", environment)
         self.assertEqual(environment["GIT_CONFIG_GLOBAL"], os.devnull)
@@ -108,9 +110,7 @@ class TestGitClient(unittest.TestCase):
                 )
 
             self.assertIsNotNone(captured.exception.__cause__)
-            self.assertIn(
-                "stdout exceeded", str(captured.exception.__cause__)
-            )
+            self.assertIn("stdout exceeded", str(captured.exception.__cause__))
 
     def test__run__bounded_capture__terminates_descendant_process_group(
         self,

@@ -78,7 +78,7 @@ def run_bounded_process(
                             overflow_stream.append(label)
                     overflow.set()
                     return
-        except (OSError, BoundedProcessError):
+        except OSError, BoundedProcessError:
             return
 
     stdout_reader = threading.Thread(

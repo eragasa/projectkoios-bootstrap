@@ -391,9 +391,7 @@ class TypeScriptControlConsolePeer(ControlConsolePeer):
         except PiToolError as error:
             raise ControlConsolePeerError(str(error)[:2_000]) from error
         except Exception as error:
-            raise ControlConsolePeerError(
-                "Pi tool callback failed"
-            ) from error
+            raise ControlConsolePeerError("Pi tool callback failed") from error
 
     def _handle_bridge_closed(self, error: BridgeError) -> None:
         detail = str(error)[:2_000]

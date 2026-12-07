@@ -152,13 +152,16 @@ def test__RepositoryWorkspaceConfiguration__load__resolves_one_scope(
         "piAgentDirectory": str(workspace.pi_agent_root),
         "piSessionDirectory": str(workspace.pi_session_directory),
     }
-    assert not {
-        "taskConfigurationPath",
-        "taskSourceRoot",
-        "taskOutputRoot",
-        "taskSchemaPath",
-        "sharedSpaceRoot",
-    } & workspace.pi_peer_mapping().keys()
+    assert (
+        not {
+            "taskConfigurationPath",
+            "taskSourceRoot",
+            "taskOutputRoot",
+            "taskSchemaPath",
+            "sharedSpaceRoot",
+        }
+        & workspace.pi_peer_mapping().keys()
+    )
 
 
 def test__SingleRepositoryWorkspaceResolver__returns_exact_context(

@@ -21,6 +21,7 @@ _GIT_REDIRECTION_VARIABLES = frozenset(
         "GIT_DIR",
         "GIT_INDEX_FILE",
         "GIT_OBJECT_DIRECTORY",
+        "GIT_TEMPLATE_DIR",
         "GIT_WORK_TREE",
     }
 )
@@ -157,9 +158,7 @@ class GitClient(Integration):
                 result = subprocess.run(
                     command,
                     input=input_bytes,
-                    stdin=(
-                        subprocess.DEVNULL if input_bytes is None else None
-                    ),
+                    stdin=(subprocess.DEVNULL if input_bytes is None else None),
                     capture_output=True,
                     check=False,
                     env=self.environment(environment),
