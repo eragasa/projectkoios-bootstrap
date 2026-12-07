@@ -6,7 +6,10 @@ import {
 import type { PiBrowserSessionService } from "@projectkoios/core/control/console/pi/browser-session";
 import type { OpenUIGenerator } from "@projectkoios/core/control/console/pi/openui-generator";
 import { loadControlConsoleConfig } from "../../src/server/config.js";
-import { buildServer } from "../../src/server/main.js";
+import {
+  buildServer,
+  entrypointWorkspace,
+} from "../../src/server/main.js";
 
 const servers: Array<Awaited<ReturnType<typeof buildServer>>> = [];
 const taskId = "projectkoios.tasks.pi-harness-collaboration-console#evolve-control-console";
@@ -61,6 +64,22 @@ async function start(
 }
 
 describe("control-console server", () => {
+  it("requires Python-validated scope for production startup", () => {
+    expect(() => entrypointWorkspace([])).toThrow(
+      "production startup requires a validated repository workspace",
+    );
+    expect(
+      entrypointWorkspace(["--allow-unvalidated-development"]),
+    ).toBeUndefined();
+    expect(() =>
+      entrypointWorkspace([
+        "--allow-unvalidated-development",
+        "--runtime-token",
+        "managed",
+      ]),
+    ).toThrow("production startup requires a validated repository workspace");
+  });
+
   it("serves configured authoritative task JSON", async () => {
     const origin = await start({ async generate() {} });
     const response = await fetch(`${origin}/api/project`);
@@ -95,7 +114,9 @@ describe("control-console server", () => {
     });
 
     const response = await fetch(`${origin}/api/task/openui?task=${encodeURIComponent(taskId)}`);
-    await expect(response.text()).resolves.toContain('event: error\ndata: {"message":"fixture failure"}');
+    await expect(response.text()).resolves.toContain(
+      'event: error\ndata: {"message":"OpenUI generation failed"}',
+    );
   });
 
   it("creates and resumes only through the typed Pi session service", async () => {
@@ -135,6 +156,34 @@ describe("control-console server", () => {
     expect(sessions.prompt).toHaveBeenCalledWith("Hello", expect.any(Function));
   });
 
+  it("keeps unexpected Pi failures path-free", async () => {
+    const sessions = browserSessionService({
+      snapshot: vi.fn(async () => {
+        throw new Error("/Users/example/.pi/agent/sessions/private.jsonl");
+      }),
+      prompt: vi.fn(async () => {
+        throw new Error("/Users/example/repository/private.txt");
+      }),
+    });
+    const origin = await start({ async generate() {} }, sessions);
+
+    const snapshotResponse = await fetch(`${origin}/api/pi/session`);
+    const promptResponse = await fetch(`${origin}/api/pi/session/prompt`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: "Hello" }),
+    });
+    const snapshotBody = await snapshotResponse.text();
+    const promptBody = await promptResponse.text();
+
+    expect(snapshotResponse.status).toBe(500);
+    expect(snapshotBody).toContain("Pi session operation failed");
+    expect(promptBody).toContain(
+      'event: error\ndata: {"message":"Pi session prompt failed"}',
+    );
+    expect(`${snapshotBody}${promptBody}`).not.toContain("/Users/");
+  });
+
   it("rejects an oversized prompt before opening an event stream", async () => {
     const sessions = browserSessionService();
     const origin = await start({ async generate() {} }, sessions);
@@ -146,6 +195,27 @@ describe("control-console server", () => {
     });
 
     expect(response.status).toBe(413);
+    expect(sessions.prompt).not.toHaveBeenCalled();
+  });
+
+  it("rejects browser attempts to submit server workspace paths", async () => {
+    const sessions = browserSessionService();
+    const origin = await start({ async generate() {} }, sessions);
+
+    const createResponse = await fetch(`${origin}/api/pi/session`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "create", repositoryRoot: "/tmp/escape" }),
+    });
+    const promptResponse = await fetch(`${origin}/api/pi/session/prompt`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: "Hello", sessionDirectory: "/tmp/sessions" }),
+    });
+
+    expect(createResponse.status).toBe(400);
+    expect(promptResponse.status).toBe(400);
+    expect(sessions.create).not.toHaveBeenCalled();
     expect(sessions.prompt).not.toHaveBeenCalled();
   });
 

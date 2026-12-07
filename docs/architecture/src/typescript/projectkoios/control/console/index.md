@@ -7,9 +7,9 @@
 > Render this file with `python3.14 -m tools.render_documents --family Architecture --source specs/json/architecture/src/typescript/projectkoios/control/console/index.json --write`; do not edit it independently.
 
 - Architecture ID: `projectkoios.bootstrap.architecture.typescript.control-console`
-- Architecture version: `0.3.2`
+- Architecture version: `0.3.4`
 - Status: **Accepted**
-- Source SHA-256: `3bf83ce4ea0efd7639f352738a5a59ea86781cc41fa2f8d5e253a5960e67aa3e`
+- Source SHA-256: `1bddcd9f8cb4bf1f36ae7b0596037719abb660598f64b3c5f54ffa5ac311e5dd`
 
 ## Current responsibility
 
@@ -19,25 +19,27 @@ The console does not own task authority, a second session or transcript store, p
 
 ## Configuration
 
-typescript/apps/control/console/control-console.config.json owns application runtime settings and points to the single repository document-family configuration. specs/json/document-families/configuration.json owns Architecture and Tasks source roots, output roots, document types, and local schema paths. The TypeScript root pins @projectkoios/tasks and @projectkoios/pi-git to reviewed exact commits and sets allow-git=root so npm may fetch only root-declared Git dependencies.
+typescript/apps/control/console/control-console.config.json owns application runtime settings, one opaque repository-workspace identifier and display label, and the pointer to the single repository document-family configuration. specs/json/document-families/configuration.json owns Architecture and Tasks source roots, output roots, document types, and local schema paths. The TypeScript root pins @projectkoios/tasks and @projectkoios/pi-git to reviewed exact commits and sets allow-git=root so npm may fetch only root-declared Git dependencies.
 
 - The server host is the literal IPv4 loopback address 127.0.0.1.
 - Configured repository identity and worktree roots use the canonical Project Koios Repository and RepositoryWorktree values exported by @projectkoios/tasks/repository/base; the console owns only runtime Git evidence.
+- The opaque workspace identity is path-free. Production startup verifies the exact Python-resolved workspace payload against the reviewed configuration, and the server uses its canonical repository, task-document, shared, Pi agent, and Pi-native worktree session scopes; browser requests cannot select or override them.
 - Document count and byte limits bound task loading.
 - OpenUI response size and retry limits remain application configuration.
 - Browser Pi prompt, event, transcript-entry, and session-list limits are explicit application configuration.
+- Production startup requires the Python-validated workspace payload; only the explicitly named local development mode may start without it.
 - No runtime path installs dependencies or downloads schemas.
 - The pinned task-domain package contains committed deterministic JavaScript and declarations and requires no dependency lifecycle build script.
 
 ## Task transport mapping
 
-TaskRepository reads the configured document-family source, discovers bounded contained task sources, and delegates strict JSON, schema, semantic graph, source-material byte-count, SHA-256, and containment validation to the pinned @projectkoios/tasks TasksDocumentValidator.
+TaskRepository reads the exact Python-validated document-family path, verifies that the configured Tasks source, output, and schema paths match the transferred workspace scope, discovers bounded contained task sources, and delegates strict JSON, schema, semantic graph, source-material byte-count, SHA-256, and containment validation to the pinned @projectkoios/tasks TasksDocumentValidator.
 
 After owner validation, the repository maps document-scoped task identities, document summaries, decomposition assertions, and direct output-to-input dependency assertions into console transport records. It retains configured document count and byte limits plus application-specific qualified identifiers and dependency analysis; it does not reimplement owner task invariants. Array order is not treated as priority or execution order.
 
 ## Collaboration evidence
 
-CollaborationRepository reads the current Git branch, HEAD, and dirty signal through direct argv-only Git child processes with explicit timeout and output bounds. The process boundary applies deterministic safe environment values and removes inherited GIT_* control variables so caller state cannot redirect repository discovery, pathspec interpretation, or trace output. The repository optionally invokes the public pi-intercom list --json CLI with a strict timeout and bounded output, filters the observer process, and retains only sessions whose canonical cwd exactly matches the configured repository root.
+CollaborationRepository reads the current Git branch, HEAD, and dirty signal through direct argv-only Git child processes with explicit timeout and output bounds. The process boundary applies deterministic safe environment values and removes inherited GIT_* control variables so caller state cannot redirect repository discovery, pathspec interpretation, or trace output. The repository optionally invokes the public pi-intercom list --json CLI with a strict timeout and bounded output, filters the observer process, and retains only sessions whose canonical cwd exactly matches the configured repository root. Matching is server-side: browser transport receives the opaque workspace identity rather than the absolute session cwd, and unavailable evidence returns a path-free bounded reason.
 
 Human authority and Pi sessions remain different typed records. Human presence is explicitly not inferred. Session names may expose an explicit task label, but presence does not establish task ownership, delivery, response, completion, or mutation authority. Unavailable pi-intercom evidence is a visible bounded state rather than a dashboard failure.
 
@@ -55,9 +57,9 @@ Browser profiles, traces, screenshots, logs, and test results are disposable ope
 
 ## Pi and OpenUI boundary
 
-The adaptive preview requires explicit operator actions, creates a disposable no-tool Pi SDK session, and sends only the selected typed task snapshot. The separate browser-session controller owns at most one active AgentSession, creates or resumes only same-cwd Pi-native sessions marked Project Koios control console, accepts opaque session IDs rather than paths, and uses an empty tool allowlist for new sessions. Provider credentials, authentication paths, Pi session-file paths, and tool execution remain server-side.
+The adaptive preview requires explicit operator actions, creates a disposable no-tool Pi SDK session, and sends only the selected typed task snapshot. The separate browser-session controller owns at most one active AgentSession, creates or resumes only same-cwd Pi-native sessions marked Project Koios control console, accepts opaque session IDs rather than paths, and uses an empty tool allowlist for new sessions. Current TypeScript composition supplies the workspace-derived canonical cwd and explicit Pi agent directory to browser-session and OpenUI SDK construction, plus Pi's native encoded worktree session directory to browser-session create, list, and resume; provider credentials, authentication paths, Pi session-file paths, and tool execution remain server-side.
 
-The server projects the active Pi branch into bounded user, assistant, tool-result, visible custom, compaction-summary, and branch-summary records while omitting system messages, provider thinking, and image bytes. It streams ordered text, transcript, tool, queue, retry, and settled events, rejects implicit concurrent prompt policy, supports explicit abort, and disposes the active handle on shutdown. Pi JSONL remains the only durable transcript and session store.
+The server projects the active Pi branch into bounded user, assistant, tool-result, visible custom, compaction-summary, and branch-summary records while omitting system messages, provider thinking, and image bytes. It streams ordered text, transcript, tool, queue, retry, and settled events, rejects implicit concurrent prompt policy, supports explicit abort, and disposes the active handle on shutdown. Expected and unexpected failure transport uses bounded path-free messages while detailed errors remain server-side. Pi JSONL remains the only durable transcript and session store.
 
 The restricted OpenUI library may render the controlled dependency graph component. The browser session offers sandboxed rendering only when an existing assistant response already contains an OpenUI root program; it does not make a second model call. Malformed output remains contained and leaves deterministic transcript and task views available.
 
@@ -67,6 +69,7 @@ The restricted OpenUI library may render the controlled dependency graph compone
 - `typescript/package.json`
 - `typescript/package-lock.json`
 - `typescript/src/projectkoios/control/console/contracts/`
+- `typescript/src/projectkoios/control/console/contracts/workspace.ts`
 - `typescript/src/projectkoios/control/console/tasks/repository.ts`
 - `typescript/src/projectkoios/control/console/tasks/dependencies.ts`
 - `typescript/src/projectkoios/control/console/collaboration/repository.ts`

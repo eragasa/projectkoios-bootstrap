@@ -313,6 +313,7 @@ export class PiSdkBrowserSessionProvider implements PiBrowserSessionProvider {
     private readonly cwd: string,
     private readonly sessionDirectory?: string,
     private readonly sessionFactory?: (sessionManager: SessionManager) => Promise<SessionHandle>,
+    private readonly agentDirectory: string = getAgentDir(),
   ) {}
 
   public async create(): Promise<SessionHandle> {
@@ -359,11 +360,10 @@ export class PiSdkBrowserSessionProvider implements PiBrowserSessionProvider {
 
   private async createAgent(sessionManager: SessionManager): Promise<SessionHandle> {
     if (this.sessionFactory) return this.sessionFactory(sessionManager);
-    const agentDir = getAgentDir();
-    const settingsManager = SettingsManager.create(this.cwd, agentDir);
+    const settingsManager = SettingsManager.create(this.cwd, this.agentDirectory);
     const resourceLoader = new DefaultResourceLoader({
       cwd: this.cwd,
-      agentDir,
+      agentDir: this.agentDirectory,
       settingsManager,
       noExtensions: true,
       noSkills: true,
@@ -373,7 +373,7 @@ export class PiSdkBrowserSessionProvider implements PiBrowserSessionProvider {
     await resourceLoader.reload();
     const { session } = await createAgentSession({
       cwd: this.cwd,
-      agentDir,
+      agentDir: this.agentDirectory,
       resourceLoader,
       sessionManager,
       settingsManager,

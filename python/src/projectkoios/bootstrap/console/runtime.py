@@ -20,6 +20,13 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Final, TextIO
 
+from projectkoios.bootstrap.console.workspace import (
+    RepositoryWorkspaceConfiguration,
+    RepositoryWorkspaceContext,
+    RepositoryWorkspaceError,
+    SingleRepositoryWorkspaceResolver,
+)
+
 _RUNTIME_SCHEMA: Final = "projectkoios.bootstrap.control-console-runtime:1"
 _PROJECT_SCHEMA: Final = "projectkoios.control.task-project:2"
 _DEFAULT_CONFIG = Path(
@@ -167,6 +174,25 @@ class ControlConsoleRuntime:
             )
         self.repository_root = root
         self.environ = dict(os.environ if environ is None else environ)
+        try:
+            configured_workspace = RepositoryWorkspaceConfiguration.load(
+                config_path=root / _DEFAULT_CONFIG,
+                environ=self.environ,
+            )
+            self.workspace_resolver = SingleRepositoryWorkspaceResolver(
+                configured_workspace
+            )
+            self.workspace: RepositoryWorkspaceContext = (
+                self.workspace_resolver.resolve()
+            )
+        except RepositoryWorkspaceError as error:
+            raise ControlConsoleRuntimeError(
+                "repository workspace configuration is invalid"
+            ) from error
+        if self.workspace.worktree.root != root:
+            raise ControlConsoleRuntimeError(
+                "repository workspace does not match the owning checkout"
+            )
         self.stdout = stdout
         identity = hashlib.sha256(str(root).encode()).hexdigest()[:16]
         self.runtime_directory = (
@@ -244,6 +270,7 @@ class ControlConsoleRuntime:
             self.state_path.unlink(missing_ok=True)
 
         config_path = self.repository_root / _DEFAULT_CONFIG
+        validated_workspace = self._validated_workspace_payload(config_path)
         host, port = _read_loopback_address(config_path)
         url = f"http://{host}:{port}"
         if _project_endpoint_ready(url):
@@ -289,6 +316,8 @@ class ControlConsoleRuntime:
                     str(server_module),
                     "--config",
                     str(config_path),
+                    "--validated-workspace",
+                    validated_workspace,
                     "--runtime-token",
                     token,
                 ],
@@ -315,6 +344,38 @@ class ControlConsoleRuntime:
         self.stdout.write(f"control console started at {url}\n")
         self.stdout.write(f"log: {self.log_path}\n")
         return identity
+
+    def _validated_workspace_payload(self, config_path: Path) -> str:
+        """Revalidate and serialize the exact scope transferred to Node."""
+        try:
+            current = RepositoryWorkspaceConfiguration.load(
+                config_path=config_path,
+                environ=self.environ,
+            )
+        except RepositoryWorkspaceError as error:
+            raise ControlConsoleRuntimeError(
+                "repository workspace changed after preflight"
+            ) from error
+        if current != self.workspace:
+            raise ControlConsoleRuntimeError(
+                "repository workspace changed after preflight"
+            )
+        payload = {
+            "schema": "projectkoios.bootstrap.validated-workspace:1",
+            "identity": self.workspace.public_mapping(),
+            "repositoryRoot": str(self.workspace.worktree.root),
+            "taskConfigurationPath": str(
+                self.workspace.task_configuration_path
+            ),
+            "taskSourceRoot": str(self.workspace.task_source_root),
+            "taskOutputRoot": str(self.workspace.task_output_root),
+            "taskSchemaPath": str(self.workspace.task_schema_path),
+            "piAgentDirectory": str(self.workspace.pi_agent_root),
+            "piSessionRoot": str(self.workspace.pi_session_root),
+            "piSessionDirectory": str(self.workspace.pi_session_directory),
+            "sharedSpaceRoot": str(self.workspace.shared_space_root),
+        }
+        return json.dumps(payload, sort_keys=True, separators=(",", ":"))
 
     def stop(self) -> None:
         """Stop the managed console without killing an unrelated process.

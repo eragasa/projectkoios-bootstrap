@@ -80,7 +80,7 @@ candidates. It does not own product architecture, the reusable
   migration requires separate reviewed authorization and remains mothership-owned.
   Bootstrap may consume that API in its Python task-management application but
   must not create a second semantic package, provider, schema authority, or
-  compatibility implementation. Keep FastAPI, Pi, browser, apartment, Git
+  compatibility implementation. Keep FastAPI, Pi, browser, workspace, Git
   mutation, and control-console runtime behavior in Bootstrap rather than the
   reusable mothership task semantics.
 - Keep stable generic Pi tooling in the operator's Pi installation or another

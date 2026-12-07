@@ -22,6 +22,9 @@ export interface TaskRepositoryConfig {
   configurationPath: string;
   maxDocumentBytes: number;
   maxDocuments: number;
+  expectedSourceRoot?: string;
+  expectedOutputRoot?: string;
+  expectedSchemaPath?: string;
 }
 
 interface DocumentFamilyConfig {
@@ -145,11 +148,43 @@ export class TaskRepository {
     if (!isInside(repositoryRoot, sourceRoot)) {
       throw new TaskRepositoryError("Tasks source root escapes repository");
     }
+    if (
+      this.config.expectedSourceRoot !== undefined &&
+      sourceRoot !== this.config.expectedSourceRoot
+    ) {
+      throw new TaskRepositoryError(
+        "Tasks source root does not match the validated workspace",
+      );
+    }
+    const outputRoot = await realpath(
+      path.join(repositoryRoot, family.output_root),
+    ).catch(() => {
+      throw new TaskRepositoryError("Tasks output root does not exist");
+    });
+    if (!isInside(repositoryRoot, outputRoot)) {
+      throw new TaskRepositoryError("Tasks output root escapes repository");
+    }
+    if (
+      this.config.expectedOutputRoot !== undefined &&
+      outputRoot !== this.config.expectedOutputRoot
+    ) {
+      throw new TaskRepositoryError(
+        "Tasks output root does not match the validated workspace",
+      );
+    }
     const schemaPath = await this.containedFile(
       repositoryRoot,
       path.join(repositoryRoot, family.schema_path),
       "Tasks schema",
     );
+    if (
+      this.config.expectedSchemaPath !== undefined &&
+      schemaPath !== this.config.expectedSchemaPath
+    ) {
+      throw new TaskRepositoryError(
+        "Tasks schema does not match the validated workspace",
+      );
+    }
     const sourcePaths = await this.jsonSources(sourceRoot, schemaPath);
     const documents: LoadedDocument[] = [];
     for (const sourcePath of sourcePaths) {

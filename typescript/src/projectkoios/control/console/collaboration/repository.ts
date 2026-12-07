@@ -4,6 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
 import type { RepositoryWorktree } from "@projectkoios/tasks/repository/base";
+import type { WorkspaceIdentity } from "../contracts/workspace.js";
 import type {
   CollaborationSnapshot,
   PiSessionEvidence,
@@ -131,7 +132,10 @@ async function repositoryEvidence(repositoryRoot: string): Promise<RepositoryEvi
 }
 
 export class CollaborationRepository {
-  public constructor(private readonly repositoryWorktree: RepositoryWorktree) {}
+  public constructor(
+    private readonly repositoryWorktree: RepositoryWorktree,
+    private readonly workspace: WorkspaceIdentity,
+  ) {}
 
   public async load(): Promise<CollaborationSnapshot> {
     const canonicalRoot = await realpath(this.repositoryWorktree.root);
@@ -152,22 +156,23 @@ export class CollaborationRepository {
           name: session.name,
           model: session.model,
           status: session.status,
-          cwd: canonicalCwd,
+          workspaceId: this.workspace.id,
           currentTask: session.name.startsWith(taskPrefix)
             ? session.name.slice(taskPrefix.length)
             : null,
         });
       }
       sessions = matching.sort((left, right) => left.name.localeCompare(right.name));
-    } catch (error) {
+    } catch {
       sessionEvidence = {
         state: "unavailable",
-        reason: error instanceof Error ? error.message : "pi-intercom is unavailable",
+        reason: "pi-intercom is unavailable",
       };
     }
 
     return {
-      schema: "projectkoios.control.collaboration:1",
+      schema: "projectkoios.control.collaboration:2",
+      workspace: this.workspace,
       humans: [
         {
           type: "human",

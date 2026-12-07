@@ -1,4 +1,5 @@
 import { type Static, Type } from "typebox";
+import { WorkspaceIdentitySchema } from "./workspace.js";
 
 export const HumanCollaboratorSchema = Type.Object({
   type: Type.Literal("human"),
@@ -14,7 +15,7 @@ export const PiSessionEvidenceSchema = Type.Object({
   name: Type.String(),
   model: Type.String(),
   status: Type.String(),
-  cwd: Type.String(),
+  workspaceId: Type.String(),
   currentTask: Type.Union([Type.String(), Type.Null()]),
 });
 
@@ -30,7 +31,8 @@ export const RepositoryEvidenceSchema = Type.Object({
 });
 
 export const CollaborationSnapshotSchema = Type.Object({
-  schema: Type.Literal("projectkoios.control.collaboration:1"),
+  schema: Type.Literal("projectkoios.control.collaboration:2"),
+  workspace: WorkspaceIdentitySchema,
   humans: Type.Array(HumanCollaboratorSchema),
   sessions: Type.Array(PiSessionEvidenceSchema),
   sessionEvidence: EvidenceAvailabilitySchema,

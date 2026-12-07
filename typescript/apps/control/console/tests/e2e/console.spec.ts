@@ -1,3 +1,4 @@
+import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 
 function captureBrowserFailures(page: Page): {
@@ -170,7 +171,19 @@ test("serves bounded APIs and rejects cross-origin mutation", async ({ request }
 
   const collaboration = await request.get("/api/collaboration");
   expect(collaboration.ok()).toBe(true);
-  expect((await collaboration.json()).schema).toBe("projectkoios.control.collaboration:1");
+  const collaborationBody = await collaboration.json() as {
+    schema: string;
+    workspace: { id: string; label: string };
+  };
+  expect(collaborationBody.schema).toBe("projectkoios.control.collaboration:2");
+  expect(collaborationBody.workspace).toEqual({
+    schema: "projectkoios.control.workspace:1",
+    id: "ws_10db79a1fac9422da4c192e5d87954a5",
+    label: "Project Koios Bootstrap",
+  });
+  expect(JSON.stringify(collaborationBody)).not.toContain(
+    path.resolve(process.cwd(), ".."),
+  );
 
   const session = await request.get("/api/pi/session");
   expect(session.ok()).toBe(true);

@@ -1,4 +1,8 @@
 {
+  "workspace": {
+    "id": "ws_10db79a1fac9422da4c192e5d87954a5",
+    "label": "Project Koios Bootstrap"
+  },
   "repositoryRoot": "../../../..",
   "server": {
     "host": "127.0.0.1",

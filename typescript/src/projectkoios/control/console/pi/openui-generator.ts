@@ -32,6 +32,23 @@ export function appendBoundedResponse(
   return next;
 }
 
+export interface OpenUISessionScope {
+  cwd: string;
+  agentDir: string;
+  sessionManager: SessionManager;
+}
+
+export function openUISessionScope(
+  cwd: string,
+  agentDirectory: string,
+): OpenUISessionScope {
+  return {
+    cwd,
+    agentDir: agentDirectory,
+    sessionManager: SessionManager.inMemory(cwd),
+  };
+}
+
 export async function withDisposedSession<T extends { dispose(): void }>(
   session: T,
   operation: (session: T) => Promise<void>,
@@ -47,6 +64,7 @@ export class PiOpenUIGenerator implements OpenUIGenerator {
   public constructor(
     private readonly cwd: string,
     private readonly config: PiOpenUIConfig,
+    private readonly agentDirectory: string = getAgentDir(),
   ) {}
 
   public async generate(
@@ -60,7 +78,7 @@ export class PiOpenUIGenerator implements OpenUIGenerator {
     });
     const resourceLoader = new DefaultResourceLoader({
       cwd: this.cwd,
-      agentDir: getAgentDir(),
+      agentDir: this.agentDirectory,
       settingsManager,
       noExtensions: true,
       noSkills: true,
@@ -71,10 +89,9 @@ export class PiOpenUIGenerator implements OpenUIGenerator {
     });
     await resourceLoader.reload();
     const { session } = await createAgentSession({
-      cwd: this.cwd,
+      ...openUISessionScope(this.cwd, this.agentDirectory),
       resourceLoader,
       settingsManager,
-      sessionManager: SessionManager.inMemory(this.cwd),
       tools: [],
     });
 

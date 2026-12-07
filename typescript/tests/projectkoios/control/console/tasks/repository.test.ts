@@ -144,6 +144,23 @@ describe("TaskRepository", () => {
     expect(task.sourceMaterials[0]?.repositoryPath).toBe("requirement.txt");
   });
 
+  it("rejects document roots that differ from the validated workspace", async () => {
+    const root = await fixture();
+    const repository = new TaskRepository(repositoryWorktree(root), {
+      ...config,
+      expectedSourceRoot: path.join(root, "different/tasks"),
+      expectedOutputRoot: path.join(root, "docs/tasks"),
+      expectedSchemaPath: path.join(
+        root,
+        "specs/json/tasks/schema/v0/schema.json",
+      ),
+    });
+
+    await expect(repository.loadProject()).rejects.toThrow(
+      "Tasks source root does not match the validated workspace",
+    );
+  });
+
   it("rejects task sources that do not match the Project Koios schema", async () => {
     const root = await fixture();
     const sourcePath = path.join(root, "specs/json/tasks/example.json");

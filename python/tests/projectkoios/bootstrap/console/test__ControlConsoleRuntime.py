@@ -14,6 +14,9 @@ from projectkoios.bootstrap.console.runtime import (
     ControlConsoleRuntimeError,
 )
 
+_REPOSITORY_ROOT = Path(__file__).resolve().parents[5]
+_WORKSPACE_ID = "ws_10db79a1fac9422da4c192e5d87954a5"
+
 
 def _repository(tmp_path: Path) -> Path:
     root = tmp_path / "projectkoios-bootstrap"
@@ -22,8 +25,63 @@ def _repository(tmp_path: Path) -> Path:
     )
     config.parent.mkdir(parents=True)
     config.write_text(
-        json.dumps({"server": {"host": "127.0.0.1", "port": 4320}})
+        json.dumps(
+            {
+                "workspace": {
+                    "id": _WORKSPACE_ID,
+                    "label": "Project Koios Bootstrap",
+                },
+                "repositoryRoot": "../../../..",
+                "server": {"host": "127.0.0.1", "port": 4320},
+                "documents": {
+                    "configurationPath": (
+                        "specs/json/document-families/configuration.json"
+                    )
+                },
+            }
+        )
     )
+    (root / ".git").mkdir()
+    family_schema = root / "specs/json/document-families/schema/v0/schema.json"
+    family_schema.parent.mkdir(parents=True)
+    family_schema.write_bytes(
+        (
+            _REPOSITORY_ROOT
+            / "specs/json/document-families/schema/v0/schema.json"
+        ).read_bytes()
+    )
+    family_config = root / "specs/json/document-families/configuration.json"
+    family_config.write_text(
+        json.dumps(
+            {
+                "$schema": (
+                    "https://projectkoios.com/specs/json/"
+                    "document-families/schema/v0/schema.json"
+                ),
+                "schema_version": 1,
+                "families": [
+                    {
+                        "name": "Tasks",
+                        "document_type": "tasks",
+                        "source_root": "specs/json/tasks",
+                        "output_root": "docs/tasks",
+                        "schema_path": "specs/json/tasks/schema/v0/schema.json",
+                    }
+                ],
+            }
+        )
+    )
+    task_schema = root / "specs/json/tasks/schema/v0/schema.json"
+    task_schema.parent.mkdir(parents=True)
+    task_schema.write_bytes(
+        (
+            _REPOSITORY_ROOT / "specs/json/tasks/schema/v0/schema.json"
+        ).read_bytes()
+    )
+    (root / "specs/json/tasks/example.json").write_text("{}\n")
+    output = root / "docs/tasks/example.md"
+    output.parent.mkdir(parents=True)
+    output.write_text("# fixture\n")
     (root / "AGENTS.md").write_text("# test\n")
     (root / "typescript/node_modules").mkdir(parents=True)
     server = root / "typescript/apps/control/console/dist/server/server/main.js"
@@ -51,6 +109,46 @@ def test__ControlConsoleRuntime__from_cwd__finds_owner(tmp_path: Path) -> None:
     runtime = ControlConsoleRuntime.from_cwd(nested)
 
     assert runtime.repository_root == root.resolve()
+    assert runtime.workspace.worktree.root == root.resolve()
+    assert runtime.workspace.identity.workspace_id == _WORKSPACE_ID
+    assert runtime.workspace_resolver.resolve() is runtime.workspace
+
+
+def test__ControlConsoleRuntime__rejects_invalid_workspace_before_start(
+    tmp_path: Path,
+) -> None:
+    root = _repository(tmp_path)
+    config = (
+        root / "typescript/apps/control/console/control-console.config.json"
+    )
+    values = json.loads(config.read_text())
+    values["repositoryRoot"] = "../../../specs"
+    config.write_text(json.dumps(values))
+
+    with pytest.raises(
+        ControlConsoleRuntimeError,
+        match="repository workspace configuration is invalid",
+    ):
+        ControlConsoleRuntime(root)
+
+
+def test__ControlConsoleRuntime__start__rejects_changed_workspace(
+    tmp_path: Path,
+) -> None:
+    root = _repository(tmp_path)
+    runtime = ControlConsoleRuntime(root)
+    config = (
+        root / "typescript/apps/control/console/control-console.config.json"
+    )
+    values = json.loads(config.read_text())
+    values["workspace"]["label"] = "Changed after preflight"
+    config.write_text(json.dumps(values))
+
+    with pytest.raises(
+        ControlConsoleRuntimeError,
+        match="repository workspace changed after preflight",
+    ):
+        runtime.start()
 
 
 def test__ControlConsoleRuntime__start__uses_direct_node_process(
@@ -114,7 +212,23 @@ def test__ControlConsoleRuntime__start__uses_direct_node_process(
             root / "typescript/apps/control/console/control-console.config.json"
         ),
     ]
-    assert popen_calls[0]["arguments"][-2] == "--runtime-token"
+    arguments = popen_calls[0]["arguments"]
+    workspace_index = arguments.index("--validated-workspace")
+    validated_workspace = json.loads(arguments[workspace_index + 1])
+    assert validated_workspace == {
+        "schema": "projectkoios.bootstrap.validated-workspace:1",
+        "identity": runtime.workspace.public_mapping(),
+        "repositoryRoot": str(runtime.workspace.worktree.root),
+        "taskConfigurationPath": str(runtime.workspace.task_configuration_path),
+        "taskSourceRoot": str(runtime.workspace.task_source_root),
+        "taskOutputRoot": str(runtime.workspace.task_output_root),
+        "taskSchemaPath": str(runtime.workspace.task_schema_path),
+        "piAgentDirectory": str(runtime.workspace.pi_agent_root),
+        "piSessionRoot": str(runtime.workspace.pi_session_root),
+        "piSessionDirectory": str(runtime.workspace.pi_session_directory),
+        "sharedSpaceRoot": str(runtime.workspace.shared_space_root),
+    }
+    assert arguments[-2] == "--runtime-token"
     assert popen_calls[0]["start_new_session"] is True
     assert (
         ControlConsoleProcess.from_json(runtime.state_path.read_text())

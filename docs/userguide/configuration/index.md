@@ -20,7 +20,7 @@ the code they configure.
 | Control-console compiler | `typescript/apps/control/console/tsconfig.*.json` | Server, browser, and app-test compilation boundaries. |
 | Control-console browser build | `typescript/apps/control/console/vite.config.ts` | Browser entrypoints, development proxy, and production asset output. |
 | Control-console app tests | `typescript/apps/control/console/vitest.config.ts` | Fastify and browser-composition tests owned by the app. |
-| Control-console runtime | `typescript/apps/control/console/control-console.config.json` | Repository root, loopback endpoints, parser limits, and Pi/OpenUI limits. |
+| Control-console runtime | `typescript/apps/control/console/control-console.config.json` | Opaque repository-workspace identity, repository root, loopback endpoints, parser limits, and Pi/OpenUI limits. |
 
 Configuration files contain reviewed defaults only. Credentials, provider
 tokens, transcripts, generated previews, and live session state must not be
@@ -100,6 +100,10 @@ The reviewed runtime file is
 
 ```json
 {
+  "workspace": {
+    "id": "ws_10db79a1fac9422da4c192e5d87954a5",
+    "label": "Project Koios Bootstrap"
+  },
   "repositoryRoot": "../../../..",
   "server": {
     "host": "127.0.0.1",
@@ -129,7 +133,9 @@ The reviewed runtime file is
 
 All relative paths resolve from the runtime configuration file.
 
-- `repositoryRoot` bounds every task-document read.
+- `workspace.id` is a stable opaque server-configured identity; it does not encode a path or tenant.
+- `workspace.label` is the bounded display name exposed with that identity.
+- `repositoryRoot` selects the one canonical Git worktree and bounds every task-document read, Git operation, agent cwd, and initial shared-space scope.
 - `server.host` is schema-restricted to `127.0.0.1`; remote binding is invalid.
 - `server.port` is the production and API port.
 - `web.developmentPort` is Vite's foreground development port.
@@ -148,6 +154,8 @@ All relative paths resolve from the runtime configuration file.
 - `piSession.maxTranscriptEntries` bounds the active-branch transcript returned
   to the browser.
 - `piSession.maxSessions` bounds the browser-owned Pi-native session list.
+
+The Python production preflight resolves and revalidates the same repository workspace before starting the application, then transfers an exact validated scope that Node must verify against the reviewed configuration. Pi agent and session roots follow Pi's server-side `PI_CODING_AGENT_DIR` configuration, or the standard `~/.pi/agent` default when it is absent. Session create, list, and resume use Pi's existing encoded worktree directory below the agent `sessions` root, so existing Pi-native JSONL is neither moved nor copied. The browser receives only the workspace ID and label; it cannot submit or override repository, task, Git, Pi-session, or shared-space roots.
 
 The repository document-family configuration lives at
 `specs/json/document-families/configuration.json`. It is the single owner of
@@ -190,24 +198,14 @@ cd typescript/apps/control/console
 npm run dev
 ```
 
-Build at the TypeScript root, then start the foreground production server from
-the app root:
+Production startup is available only through `projectkoios-bootstrap console
+start`, which supplies the Python-validated repository workspace to Node. The
+standalone Node entrypoint rejects startup without that payload. `npm run dev`
+uses an explicitly named unvalidated development mode for local foreground
+iteration; it is not a production launch path.
 
-```bash
-cd typescript
-npm run build
-cd apps/control/console
-npm start
-```
-
-The server also accepts an explicit runtime configuration path:
-
-```bash
-npm start -- --config /absolute/path/to/control-console.config.json
-```
-
-A replacement configuration must pass the same schema. It cannot enable remote
-binding, browser credentials, filesystem tools, a second session or transcript
-store, or additional OpenUI components. Browser-owned conversations use Pi's
-native session JSONL persistence and are resumed by opaque session ID; session
-paths never enter browser contracts.
+The reviewed runtime configuration remains fixed at the repository path shown
+above. It cannot enable remote binding, browser credentials, filesystem tools,
+a second session or transcript store, or additional OpenUI components.
+Browser-owned conversations use Pi's native session JSONL persistence and are
+resumed by opaque session ID; session paths never enter browser contracts.

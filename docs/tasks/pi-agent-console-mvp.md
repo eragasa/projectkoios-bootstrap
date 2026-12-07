@@ -7,13 +7,13 @@
 > Render this file with `python3.14 -m tools.render_documents --family Tasks --source specs/json/tasks/pi-agent-console-mvp.json --write`; do not edit it independently.
 
 - Task document ID: `projectkoios.tasks.pi-agent-console-mvp`
-- Document version: `0.8.0`
+- Document version: `0.9.0`
 - Status: **Draft**
-- Source SHA-256: `e555c7bbf56fceec0b920c8a9eaa52c76f8b6d82858be5b00225b4b81ad96d5a`
+- Source SHA-256: `94f7325b786389cb64b82c2011d7896886a01272e2a9b999581fc02d2fd0808b`
 
 ## Purpose
 
-Define the bounded next control-console milestone: consume the complete canonical projectkoios.tasks vertical slice implemented directly in the Project Koios mothership under the existing schema, combined DevelopmentTask wire contract, and exact-revision compatibility boundary; make a loopback Python FastAPI service the primary task-management and Pi control plane; keep the browser TypeScript application thin; isolate Pi SDK behavior in a deliberately small lifecycle-bound TypeScript peer; spawn or resume one repository-scoped Pi agent; support reviewed repository and task edits through Git-backed Python services; and retain a server-owned apartment seam for later isolated multi-tenant workspaces without creating a second task package or semantic authority in Bootstrap.
+Define the bounded next control-console milestone: consume the complete canonical projectkoios.tasks vertical slice implemented directly in the Project Koios mothership under the existing schema, combined DevelopmentTask wire contract, and exact-revision compatibility boundary; make a loopback Python FastAPI service the primary task-management and Pi control plane; keep the browser TypeScript application thin; isolate Pi SDK behavior in a deliberately small lifecycle-bound TypeScript peer; spawn or resume one repository-scoped Pi agent; support reviewed repository and task edits through Git-backed Python services; and retain a server-owned workspace seam for later isolated multi-tenant workspaces without creating a second task package or semantic authority in Bootstrap.
 
 ## Identity and graph semantics
 
@@ -25,18 +25,18 @@ Decomposition states contribution to a composite outcome. Dependencies are separ
 
 | Source ID | Repository path | SHA-256 | Bytes |
 | --- | --- | --- | --- |
-| `bootstrap-agent-boundary` | AGENTS.md | `029b57c1041aa53d083e31e782ce911e4d2f71ee39390a71a64be919bcdf5cc0` | 5294 |
-| `collaboration-console-baseline` | specs/json/tasks/pi-harness-collaboration-console.json | `3321e7ac82a409ace8b5064ec90fc3fc57f0982e9d4401cef1bd394b7885acbe` | 16759 |
-| `control-console-architecture` | specs/json/architecture/src/typescript/projectkoios/control/console/index.json | `3bf83ce4ea0efd7639f352738a5a59ea86781cc41fa2f8d5e253a5960e67aa3e` | 10036 |
+| `bootstrap-agent-boundary` | AGENTS.md | `7696c43c1d448f3faf4044ab750eb4dd5d0bc7a2ec43e839fdf17e480d5fb966` | 5294 |
+| `collaboration-console-baseline` | specs/json/tasks/pi-harness-collaboration-console.json | `a693312050849c015fab337e0355c5052e3a694c4b7cc673318d1b71e1f7fb18` | 16759 |
+| `control-console-architecture` | specs/json/architecture/src/typescript/projectkoios/control/console/index.json | `1bddcd9f8cb4bf1f36ae7b0596037719abb660598f64b3c5f54ffa5ac311e5dd` | 11343 |
 | `pi-sdk-notes` | docs/development/pi-sdk/README.md | `97011f475e17ba90ad04018ab674f7cf064e0d58c9a47c428d6ac63663d791ed` | 6999 |
 | `browser-audit-procedure` | docs/developer/control-console-browser-audit.md | `03c4158234f1e20e5c16e348098fe99da2bb1e6d169e078d1ad3d7fd73645b7b` | 5372 |
-| `repository-map` | maps/repositories.md | `0738f7afd1e709c371fd7be83b60add8715a0ea05c2a87c4cf6f109248c4b381` | 6778 |
+| `repository-map` | maps/repositories.md | `3be2077b07a44f0bec17061dfa3584530da848464df669c79b902a5f26f2567b` | 6778 |
 
 ## Tasks
 
 ### `deliver-python-first-agent-console` — Deliver the Python-first Pi agent and task-management console MVP
 
-Evolve the validated console into the primary single-user browser Pi harness by placing task management, repository containment, Git-backed editing, apartment resolution, HTTP, and SSE in Python FastAPI while retaining only the React interface and a small Pi SDK peer in TypeScript.
+Evolve the validated console into the primary single-user browser Pi harness by placing task management, repository containment, Git-backed editing, workspace resolution, HTTP, and SSE in Python FastAPI while retaining only the React interface and a small Pi SDK peer in TypeScript.
 
 - Value: `capability`
 - Estimated size: `large`
@@ -68,20 +68,20 @@ Evolve the validated console into the primary single-user browser Pi harness by 
 - Python owns application policy, filesystem and Git containment, task-management behavior, HTTP, SSE, and Pi tool callback execution.
 - TypeScript contains no independent task semantics, repository mutation policy, durable state, or application-server authority.
 - Task, DevelopmentTask, ArchitectureTask, and ImplementationTask are imported from the mothership-owned projectkoios.tasks API; Bootstrap exposes only application transport records and behavior.
-- Mothership task semantics remain independent of FastAPI, Pi SDK, browser, apartment, and Bootstrap application-runtime imports.
+- Mothership task semantics remain independent of FastAPI, Pi SDK, browser, workspace, and Bootstrap application-runtime imports.
 - Bootstrap contains no second projectkoios.tasks provider, standalone task distribution, copied schema authority, or semantic compatibility implementation.
 - Only one writable agent is active for the configured worktree and no second task, worker, transcript, comment, workflow, or tenant database is introduced.
 
 #### Non-goals
 
 - Migrating general-purpose serialization, generic document infrastructure, or unrelated product architecture out of the Project Koios mothership.
-- Multi-tenant authentication, accounts, billing, quotas, apartment databases, or cross-tenant administration.
+- Multi-tenant authentication, accounts, billing, quotas, workspace databases, or cross-tenant administration.
 - A workflow engine, autonomous scheduler, durable worker queue, terminal emulator, PTY scraper, deployment service, or remote network listener.
 - An exhaustive external consumer inventory or owner-attestation gate before a versioned mothership task-contract change.
 - Creating, incubating, or publishing a projectkoios-tasks distribution from Bootstrap.
 - Immediate removal of the current @projectkoios/tasks TypeScript compatibility surface before reviewed mothership replacement parity and versioned cutover.
 
-### `establish-repository-apartment-context` — Establish the Python repository-apartment context
+### `establish-repository-workspace-context` — Establish the Python repository-workspace context
 
 Introduce one immutable Python-owned context that identifies the configured repository worktree, task source, Git scope, Pi session scope, and future shared persistent spaces without implementing multi-tenant selection or exposing server paths to the browser.
 
@@ -96,25 +96,25 @@ Introduce one immutable Python-owned context that identifies the configured repo
 
 #### Outputs
 
-- A Python-owned single-repository apartment context with opaque browser identity.
+- A Python-owned single-repository workspace context with opaque browser identity.
 
 #### Changes
 
-- Add a stable configured apartment identifier and display label alongside the canonical repository worktree.
+- Add a stable configured workspace identifier and display label alongside the canonical repository worktree.
 - Resolve and validate canonical repository, task-source, Pi-session, and future shared-space roots in Python service composition.
-- Pass the apartment context explicitly to task, Git, repository-tool, FastAPI, and Pi-peer adapter boundaries.
-- Expose only bounded apartment identity metadata to the browser and define a resolver interface whose initial implementation always returns the single configured apartment.
+- Pass the workspace context explicitly to task, Git, repository-tool, FastAPI, and Pi-peer adapter boundaries.
+- Expose only bounded workspace identity metadata to the browser and define a resolver interface whose initial implementation always returns the single configured workspace.
 
 #### Acceptance
 
-- Every task, repository, Git, tool, HTTP, and agent operation receives the same canonical Python apartment context.
+- Every task, repository, Git, tool, HTTP, and agent operation receives the same canonical Python workspace context.
 - The browser cannot submit or override repository roots, worktree paths, Pi session directories, task roots, or shared-space paths.
-- A future authenticated resolver can replace the single-apartment resolver without changing Git, task, or Pi persistence authority.
+- A future authenticated resolver can replace the single-workspace resolver without changing Git, task, or Pi persistence authority.
 - Configuration remains loopback-only and contains no credential, account, tenant-database, or hidden runtime state.
 
 #### Non-goals
 
-- Multiple apartments, tenant discovery, authentication, authorization policy, invitation flows, or tenant persistence.
+- Multiple workspaces, tenant discovery, authentication, authorization policy, invitation flows, or tenant persistence.
 - A generic shared-filesystem service or browser-selected mount mechanism.
 
 ### `establish-fastapi-control-plane` — Establish the loopback FastAPI control plane
@@ -127,7 +127,7 @@ Replace the Fastify application server with a Python FastAPI process that owns b
 
 #### Inputs
 
-- A Python-owned single-repository apartment context with opaque browser identity.
+- A Python-owned single-repository workspace context with opaque browser identity.
 
 #### Outputs
 
@@ -176,7 +176,7 @@ Integrate the complete canonical projectkoios.tasks vertical slice implemented d
 - Pin the reviewed mothership revision that provides the complete projectkoios.tasks semantic vertical slice and unchanged-wire compatibility contract.
 - Use direct Python imports from projectkoios.tasks for task records, schema validation, deterministic rendering, graph invariants, fixtures, and compatibility behavior.
 - Map mothership domain values into bounded FastAPI and browser transport records without reimplementing task semantics in Bootstrap.
-- Keep repository containment, Git-backed editing, HTTP, SSE, apartment resolution, Pi callbacks, and application authorization in Bootstrap.
+- Keep repository containment, Git-backed editing, HTTP, SSE, workspace resolution, Pi callbacks, and application authorization in Bootstrap.
 - Follow the reviewed exact-revision mothership compatibility contract without requiring Task-family data migration or an exhaustive external consumer inventory; any future schema, document, or compatibility change requires a separately authorized mothership contract and explicit Bootstrap pin update.
 
 #### Acceptance
@@ -207,7 +207,7 @@ Build the Bootstrap task-management application as Python services that consume 
 #### Inputs
 
 - A pinned mothership projectkoios.tasks integration contract and Bootstrap application adapter.
-- A Python-owned single-repository apartment context with opaque browser identity.
+- A Python-owned single-repository workspace context with opaque browser identity.
 - A loopback FastAPI control plane for task management, repository operations, browser events, and Pi-peer lifecycle.
 
 #### Outputs
@@ -245,7 +245,7 @@ Reduce TypeScript Pi integration to one lifecycle-bound framed peer that owns on
 
 #### Inputs
 
-- A Python-owned single-repository apartment context with opaque browser identity.
+- A Python-owned single-repository workspace context with opaque browser identity.
 - A loopback FastAPI control plane for task management, repository operations, browser events, and Pi-peer lifecycle.
 - The reviewed Pi SDK session, event, and tool integration notes.
 
@@ -257,7 +257,7 @@ Reduce TypeScript Pi integration to one lifecycle-bound framed peer that owns on
 
 - Define a versioned strict framed protocol with explicit initialization, capability negotiation, create, list, resume, snapshot, prompt, abort, cancellation, event, tool-callback, and shutdown behavior.
 - Reuse reviewed framing, duplicate-key, frame-size, header-size, concurrency, callback-depth, cancellation, and lifecycle limits without turning the peer into arbitrary remote method invocation.
-- Create and resume repository-agent sessions through Pi SDK APIs using server-supplied apartment context and opaque browser session IDs.
+- Create and resume repository-agent sessions through Pi SDK APIs using server-supplied workspace context and opaque browser session IDs.
 - Expose Pi tools only as narrow proxies whose path containment, filesystem mutation, Git behavior, and authorization decisions are performed in Python.
 - Remove task loading, graph analysis, Git execution, HTTP serving, origin policy, static serving, and repository mutation from the TypeScript runtime.
 
@@ -315,7 +315,7 @@ Prioritize browser conversation with the repository agent while making React a t
 
 ### `enable-python-repository-tools` — Enable bounded Python repository tools for the agent
 
-Give the repository agent the minimum reviewed capabilities needed to inspect and edit files inside its apartment while keeping containment, filesystem mutation, Git execution, and protected-operation policy in Python and keeping shell, network, commit, and push unavailable.
+Give the repository agent the minimum reviewed capabilities needed to inspect and edit files inside its workspace while keeping containment, filesystem mutation, Git execution, and protected-operation policy in Python and keeping shell, network, commit, and push unavailable.
 
 - Value: `safety`
 - Estimated size: `large`
@@ -323,7 +323,7 @@ Give the repository agent the minimum reviewed capabilities needed to inspect an
 
 #### Inputs
 
-- A Python-owned single-repository apartment context with opaque browser identity.
+- A Python-owned single-repository workspace context with opaque browser identity.
 - A loopback FastAPI control plane for task management, repository operations, browser events, and Pi-peer lifecycle.
 - A lifecycle-bound TypeScript Pi SDK peer with explicit agent operations and Python-owned tool callbacks.
 
@@ -333,7 +333,7 @@ Give the repository agent the minimum reviewed capabilities needed to inspect an
 
 #### Changes
 
-- Implement reviewed Python read, search, exact edit, file-write, Git status, and Git diff actions against the canonical apartment context.
+- Implement reviewed Python read, search, exact edit, file-write, Git status, and Git diff actions against the canonical workspace context.
 - Confine operations to canonical contained regular files with explicit path, symlink, file-type, size, result, concurrency, cancellation, and operation limits.
 - Use bounded argv Git execution with deterministic environment and inherited GIT_* controls removed.
 - Expose the actions to Pi only through explicit full-duplex callbacks initiated by the TypeScript proxy tools.
@@ -342,7 +342,7 @@ Give the repository agent the minimum reviewed capabilities needed to inspect an
 #### Acceptance
 
 - The agent can read, search, edit, and inspect resulting Git status and diff without terminal access or direct TypeScript filesystem authority.
-- Traversal, absolute paths, symlink escapes, special files, oversized input, oversized output, stale exact edits, cancellation, and writes outside the apartment fail closed.
+- Traversal, absolute paths, symlink escapes, special files, oversized input, oversized output, stale exact edits, cancellation, and writes outside the workspace fail closed.
 - Inherited Git controls cannot redirect repository discovery, pathspec interpretation, hooks, pagers, prompts, configuration, or trace output.
 - No tool can commit, push, fetch, create worktrees, change remotes, access arbitrary environment variables, call the network, or execute arbitrary subprocesses.
 - Browser and Pi-peer payloads contain bounded results but no credentials, unrestricted filesystem paths, or hidden authorization state.
@@ -355,7 +355,7 @@ Give the repository agent the minimum reviewed capabilities needed to inspect an
 
 ### `validate-python-first-console` — Validate the Python-first agent-console MVP
 
-Prove the complete browser-to-FastAPI-to-Pi-peer-to-Python-tool path, task-edit safety, strict apartment containment, Pi-native recovery, Git-visible changes, and disposable runtime cleanup without provider-dependent deterministic tests or a second persistence layer.
+Prove the complete browser-to-FastAPI-to-Pi-peer-to-Python-tool path, task-edit safety, strict workspace containment, Pi-native recovery, Git-visible changes, and disposable runtime cleanup without provider-dependent deterministic tests or a second persistence layer.
 
 - Value: `integrity`
 - Estimated size: `large`
@@ -364,7 +364,7 @@ Prove the complete browser-to-FastAPI-to-Pi-peer-to-Python-tool path, task-edit 
 #### Inputs
 
 - A pinned mothership projectkoios.tasks integration contract and Bootstrap application adapter.
-- A Python-owned single-repository apartment context with opaque browser identity.
+- A Python-owned single-repository workspace context with opaque browser identity.
 - A Python task-management service with validated Git-backed reads, graph analysis, edits, rendering, status, and diff evidence.
 - A thin browser-first agent and task-management interface backed exclusively by FastAPI HTTP and SSE contracts.
 - A reviewed Python repository-tool service for bounded read, search, edit, status, diff, and Pi tool callbacks.
@@ -376,7 +376,7 @@ Prove the complete browser-to-FastAPI-to-Pi-peer-to-Python-tool path, task-edit 
 #### Changes
 
 - Add Python unit and ASGI integration tests, cross-language peer conformance tests, TypeScript peer tests, React tests, and real-Chrome end-to-end tests with deterministic agent and repository fixtures.
-- Exercise apartment resolution, task reads and edits, rendering, spawn, resume, prompt, comments, Pi tool callbacks, file edits, status, diff, abort, cancellation, peer restart, browser refresh, containment failures, and shutdown cleanup.
+- Exercise workspace resolution, task reads and edits, rendering, spawn, resume, prompt, comments, Pi tool callbacks, file edits, status, diff, abort, cancellation, peer restart, browser refresh, containment failures, and shutdown cleanup.
 - Run a production smoke audit against a disposable Git fixture and separately verify the real Pi SDK lifecycle without exposing provider credentials.
 - Verify FastAPI OpenAPI and SSE transport compatibility, generated documentation, package builds, Python and TypeScript checks, and staged-snapshot integrity.
 - Collect operation-level parity, unchanged-wire compatibility, and known first-party integration evidence for the pinned mothership projectkoios.tasks contract.
@@ -400,7 +400,7 @@ Prove the complete browser-to-FastAPI-to-Pi-peer-to-Python-tool path, task-edit 
 
 | Parent task | Child task | Contribution |
 | --- | --- | --- |
-| `deliver-python-first-agent-console` | `establish-repository-apartment-context` | Establishes the Python-owned single-user isolation and future apartment-resolution seam. |
+| `deliver-python-first-agent-console` | `establish-repository-workspace-context` | Establishes the Python-owned single-user isolation and future workspace-resolution seam. |
 | `deliver-python-first-agent-console` | `establish-fastapi-control-plane` | Makes Python the browser-facing application server and lifecycle authority. |
 | `deliver-python-first-agent-console` | `integrate-mothership-task-family` | Integrates the mothership-owned projectkoios.tasks vertical slice without creating a Bootstrap semantic package. |
 | `deliver-python-first-agent-console` | `move-task-management-to-python` | Builds Git-backed task-management application behavior on the pinned canonical Task family. |
@@ -414,19 +414,19 @@ Prove the complete browser-to-FastAPI-to-Pi-peer-to-Python-tool path, task-edit 
 | Prerequisite task | Required output | Dependent task | Consumed input | Rationale |
 | --- | --- | --- | --- | --- |
 | `integrate-mothership-task-family` | A pinned mothership projectkoios.tasks integration contract and Bootstrap application adapter. | `move-task-management-to-python` | A pinned mothership projectkoios.tasks integration contract and Bootstrap application adapter. | Task-management application services must consume the canonical mothership projectkoios.tasks API rather than a Bootstrap semantic copy. |
-| `establish-repository-apartment-context` | A Python-owned single-repository apartment context with opaque browser identity. | `establish-fastapi-control-plane` | A Python-owned single-repository apartment context with opaque browser identity. | FastAPI service composition must receive one validated apartment context before exposing any browser endpoint. |
-| `establish-repository-apartment-context` | A Python-owned single-repository apartment context with opaque browser identity. | `move-task-management-to-python` | A Python-owned single-repository apartment context with opaque browser identity. | Task discovery, editing, rendering, and Git evidence must be contained by the server-owned apartment. |
+| `establish-repository-workspace-context` | A Python-owned single-repository workspace context with opaque browser identity. | `establish-fastapi-control-plane` | A Python-owned single-repository workspace context with opaque browser identity. | FastAPI service composition must receive one validated workspace context before exposing any browser endpoint. |
+| `establish-repository-workspace-context` | A Python-owned single-repository workspace context with opaque browser identity. | `move-task-management-to-python` | A Python-owned single-repository workspace context with opaque browser identity. | Task discovery, editing, rendering, and Git evidence must be contained by the server-owned workspace. |
 | `establish-fastapi-control-plane` | A loopback FastAPI control plane for task management, repository operations, browser events, and Pi-peer lifecycle. | `move-task-management-to-python` | A loopback FastAPI control plane for task management, repository operations, browser events, and Pi-peer lifecycle. | The Python task-management service is exposed to the browser only through the bounded FastAPI control plane. |
-| `establish-repository-apartment-context` | A Python-owned single-repository apartment context with opaque browser identity. | `extract-minimal-typescript-pi-peer` | A Python-owned single-repository apartment context with opaque browser identity. | The Pi peer must receive its cwd and session scope from the Python-owned apartment rather than browser input. |
+| `establish-repository-workspace-context` | A Python-owned single-repository workspace context with opaque browser identity. | `extract-minimal-typescript-pi-peer` | A Python-owned single-repository workspace context with opaque browser identity. | The Pi peer must receive its cwd and session scope from the Python-owned workspace rather than browser input. |
 | `establish-fastapi-control-plane` | A loopback FastAPI control plane for task management, repository operations, browser events, and Pi-peer lifecycle. | `extract-minimal-typescript-pi-peer` | A loopback FastAPI control plane for task management, repository operations, browser events, and Pi-peer lifecycle. | FastAPI owns peer startup, callbacks, cancellation, shutdown, and browser event projection. |
 | `establish-fastapi-control-plane` | A loopback FastAPI control plane for task management, repository operations, browser events, and Pi-peer lifecycle. | `make-agent-primary-interface` | A loopback FastAPI control plane for task management, repository operations, browser events, and Pi-peer lifecycle. | The thin browser application communicates only with FastAPI HTTP and SSE contracts. |
 | `move-task-management-to-python` | A Python task-management service with validated Git-backed reads, graph analysis, edits, rendering, status, and diff evidence. | `make-agent-primary-interface` | A Python task-management service with validated Git-backed reads, graph analysis, edits, rendering, status, and diff evidence. | Task catalog, graph, editing, rendering, status, and diff views must be projected from Python values. |
 | `extract-minimal-typescript-pi-peer` | A lifecycle-bound TypeScript Pi SDK peer with explicit agent operations and Python-owned tool callbacks. | `make-agent-primary-interface` | A lifecycle-bound TypeScript Pi SDK peer with explicit agent operations and Python-owned tool callbacks. | The browser agent experience depends on the Python-controlled Pi peer lifecycle and ordered event stream. |
-| `establish-repository-apartment-context` | A Python-owned single-repository apartment context with opaque browser identity. | `enable-python-repository-tools` | A Python-owned single-repository apartment context with opaque browser identity. | Repository tools must derive every path and Git operation from the validated Python apartment. |
+| `establish-repository-workspace-context` | A Python-owned single-repository workspace context with opaque browser identity. | `enable-python-repository-tools` | A Python-owned single-repository workspace context with opaque browser identity. | Repository tools must derive every path and Git operation from the validated Python workspace. |
 | `establish-fastapi-control-plane` | A loopback FastAPI control plane for task management, repository operations, browser events, and Pi-peer lifecycle. | `enable-python-repository-tools` | A loopback FastAPI control plane for task management, repository operations, browser events, and Pi-peer lifecycle. | Python owns tool execution, cancellation, limits, and full-duplex callback handling. |
 | `extract-minimal-typescript-pi-peer` | A lifecycle-bound TypeScript Pi SDK peer with explicit agent operations and Python-owned tool callbacks. | `enable-python-repository-tools` | A lifecycle-bound TypeScript Pi SDK peer with explicit agent operations and Python-owned tool callbacks. | Pi tool requests arrive through explicit proxy callbacks from the minimal TypeScript peer. |
 | `integrate-mothership-task-family` | A pinned mothership projectkoios.tasks integration contract and Bootstrap application adapter. | `validate-python-first-console` | A pinned mothership projectkoios.tasks integration contract and Bootstrap application adapter. | Complete validation must prove direct mothership projectkoios.tasks integration without a Bootstrap semantic provider. |
-| `establish-repository-apartment-context` | A Python-owned single-repository apartment context with opaque browser identity. | `validate-python-first-console` | A Python-owned single-repository apartment context with opaque browser identity. | Containment and future isolation seams must be exercised in complete MVP validation. |
+| `establish-repository-workspace-context` | A Python-owned single-repository workspace context with opaque browser identity. | `validate-python-first-console` | A Python-owned single-repository workspace context with opaque browser identity. | Containment and future isolation seams must be exercised in complete MVP validation. |
 | `move-task-management-to-python` | A Python task-management service with validated Git-backed reads, graph analysis, edits, rendering, status, and diff evidence. | `validate-python-first-console` | A Python task-management service with validated Git-backed reads, graph analysis, edits, rendering, status, and diff evidence. | Validation must prove Python task parity and safe Git-backed editing. |
 | `make-agent-primary-interface` | A thin browser-first agent and task-management interface backed exclusively by FastAPI HTTP and SSE contracts. | `validate-python-first-console` | A thin browser-first agent and task-management interface backed exclusively by FastAPI HTTP and SSE contracts. | Real-browser validation exercises the primary thin interface and FastAPI transport boundary. |
 | `enable-python-repository-tools` | A reviewed Python repository-tool service for bounded read, search, edit, status, diff, and Pi tool callbacks. | `validate-python-first-console` | A reviewed Python repository-tool service for bounded read, search, edit, status, diff, and Pi tool callbacks. | End-to-end validation must prove Python-owned repository edits and full-duplex Pi tool containment. |
