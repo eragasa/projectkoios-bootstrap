@@ -16,10 +16,11 @@ the code they configure.
 | Shared TypeScript library build | `typescript/tsconfig.build.json` | Declaration and JavaScript output under `typescript/dist/library/`. |
 | Shared TypeScript lint | `typescript/eslint.config.js` | Library and application lint rules. |
 | Shared TypeScript tests | `typescript/vitest.config.ts` | Reusable-library tests under `typescript/tests/projectkoios/`. |
-| Control-console package | `typescript/apps/control/console/package.json` | App dependencies and development, build, test, and start commands. |
+| Control-console package | `typescript/apps/control/console/package.json` | React, Pi-peer, development-server, build, and test dependencies and commands. |
 | Control-console compiler | `typescript/apps/control/console/tsconfig.*.json` | Server, browser, and app-test compilation boundaries. |
 | Control-console browser build | `typescript/apps/control/console/vite.config.ts` | Browser entrypoints, development proxy, and production asset output. |
-| Control-console app tests | `typescript/apps/control/console/vitest.config.ts` | Fastify and browser-composition tests owned by the app. |
+| Control-console app tests | `typescript/apps/control/console/vitest.config.ts` | Development Fastify, Pi integration, and browser-composition tests owned by the app. |
+| FastAPI control plane | `python/src/projectkoios/bootstrap/console/` | Production HTTP, SSE, static serving, process composition, and Pi-peer lifecycle. |
 | Control-console runtime | `typescript/apps/control/console/control-console.config.json` | Opaque repository-workspace identity, repository root, loopback endpoints, parser limits, and Pi/OpenUI limits. |
 
 Configuration files contain reviewed defaults only. Credentials, provider
@@ -48,8 +49,9 @@ python/.venv/bin/python -m mypy --config-file python/pyproject.toml \
   python/src python/tests
 ```
 
-`python/pyproject.toml` pins the shared Project Koios repository, serialization
-foundations, and canonical Task-family contract to immutable commit
+`python/pyproject.toml` pins FastAPI and Uvicorn for the production control
+plane and pins the shared Project Koios repository, serialization foundations,
+and canonical Task-family contract to immutable commit
 `bdf34889f26b8b71f4855f1f99c9b281361f855e`. Installation fetches that exact
 revision and its declared dependencies; Bootstrap consumes the canonical
 mothership API through application bindings and does not copy those generic or
@@ -107,7 +109,10 @@ The reviewed runtime file is
   "repositoryRoot": "../../../..",
   "server": {
     "host": "127.0.0.1",
-    "port": 4320
+    "port": 4320,
+    "maxRequestBytes": 65536,
+    "requestTimeoutSeconds": 30,
+    "streamTimeoutSeconds": 600
   },
   "web": {
     "developmentPort": 5174,
@@ -138,6 +143,9 @@ All relative paths resolve from the runtime configuration file.
 - `repositoryRoot` selects the one canonical Git worktree and bounds every task-document read, Git operation, agent cwd, and initial shared-space scope.
 - `server.host` is schema-restricted to `127.0.0.1`; remote binding is invalid.
 - `server.port` is the production and API port.
+- `server.maxRequestBytes` bounds each browser mutation body before route or peer execution.
+- `server.requestTimeoutSeconds` bounds mutation-body receipt and one framed peer command.
+- `server.streamTimeoutSeconds` bounds one OpenUI or Pi prompt stream.
 - `web.developmentPort` is Vite's foreground development port.
 - `web.buildDirectory` is the app-relative production asset directory.
 - `documents.configurationPath` selects the repository-relative Project Koios
@@ -155,7 +163,7 @@ All relative paths resolve from the runtime configuration file.
   to the browser.
 - `piSession.maxSessions` bounds the browser-owned Pi-native session list.
 
-The Python production preflight resolves and revalidates the same repository workspace before starting the application, then transfers an exact validated scope that Node must verify against the reviewed configuration. Pi agent and session roots follow Pi's server-side `PI_CODING_AGENT_DIR` configuration, or the standard `~/.pi/agent` default when it is absent. Session create, list, and resume use Pi's existing encoded worktree directory below the agent `sessions` root, so existing Pi-native JSONL is neither moved nor copied. The browser receives only the workspace ID and label; it cannot submit or override repository, task, Git, Pi-session, or shared-space roots.
+The Python production preflight resolves and revalidates the repository workspace before starting the managed FastAPI process. That process independently reloads the reviewed configuration, requires an exact workspace match before listening, and transfers the same private scope and limits to the lifecycle-bound TypeScript Pi peer over framed stdio. Pi agent and session roots follow Pi's server-side `PI_CODING_AGENT_DIR` configuration, or the standard `~/.pi/agent` default when it is absent. Session create, list, and resume use Pi's existing encoded worktree directory below the agent `sessions` root, so existing Pi-native JSONL is neither moved nor copied. The browser receives only the workspace ID and label; it cannot submit or override repository, task, Git, Pi-session, shared-space, or peer-command values.
 
 The repository document-family configuration lives at
 `specs/json/document-families/configuration.json`. It is the single owner of
@@ -199,10 +207,11 @@ npm run dev
 ```
 
 Production startup is available only through `projectkoios-bootstrap console
-start`, which supplies the Python-validated repository workspace to Node. The
-standalone Node entrypoint rejects startup without that payload. `npm run dev`
-uses an explicitly named unvalidated development mode for local foreground
-iteration; it is not a production launch path.
+start`. FastAPI is the sole production HTTP listener and owns static assets,
+JSON, SSE, request policy, cancellation, shutdown, and the lifecycle of the
+framed TypeScript Pi peer. `npm run dev` uses an explicitly named unvalidated
+Fastify development mode for local foreground iteration; it is not a production
+launch path.
 
 The reviewed runtime configuration remains fixed at the repository path shown
 above. It cannot enable remote binding, browser credentials, filesystem tools,

@@ -23,6 +23,9 @@ class BridgeError(RuntimeError):
     """The bridge transport or remote peer failed."""
 
 
+BridgeCloseHandler = Callable[[BridgeError], None]
+
+
 @dataclass(frozen=True, slots=True)
 class BridgeCommand:
     """One explicit bridge child-process command."""
@@ -47,6 +50,7 @@ class BridgeProcess:
         *,
         environment: Mapping[str, str],
         handlers: Mapping[str, BridgeHandler] | None = None,
+        closed_handler: BridgeCloseHandler | None = None,
     ) -> None:
         self._process = subprocess.Popen(  # noqa: S603
             command.arguments,
@@ -60,7 +64,12 @@ class BridgeProcess:
         self._stdin = self._process.stdin
         self._messages: queue.Queue[object] = queue.Queue()
         self._handlers = dict(handlers or {})
+        self._closed_handler = closed_handler
         self._next_id = 1
+        self._write_lock = threading.Lock()
+        self._state_lock = threading.Lock()
+        self._cancelled_ids: set[int] = set()
+        self._closed_notified = False
         self._stderr = bytearray()
         self._reader = threading.Thread(
             target=self._read_messages,
@@ -169,7 +178,12 @@ class BridgeProcess:
             if "method" in message:
                 self._handle_inbound_request(message)
                 continue
-            if message.get("id") != request_id:
+            response_id = message.get("id")
+            if response_id != request_id:
+                if type(response_id) is int and self._take_cancelled(
+                    response_id
+                ):
+                    continue
                 raise BridgeError("bridge returned an unexpected response id")
             remote_error = message.get("error")
             if remote_error is not None:
@@ -182,6 +196,14 @@ class BridgeProcess:
             if "result" not in message:
                 raise BridgeError("bridge response is missing its result")
             return message["result"]
+
+    def notify(self, method: str, params: object) -> None:
+        """Send one bounded notification without waiting for a response."""
+        if type(method) is not str or not method:
+            raise ValueError("bridge method must be a nonempty string")
+        self._write_message(
+            {"jsonrpc": "2.0", "method": method, "params": params}
+        )
 
     def close(self) -> None:
         """Dispose the child without leaving an independent runtime."""
@@ -204,7 +226,9 @@ class BridgeProcess:
 
     def stderr_text(self) -> str:
         """Return a bounded diagnostic excerpt from the child."""
-        return bytes(self._stderr).decode("utf-8", errors="replace").strip()
+        with self._state_lock:
+            value = bytes(self._stderr)
+        return value.decode("utf-8", errors="replace").strip()
 
     def __enter__(self) -> BridgeProcess:
         return self
@@ -252,6 +276,10 @@ class BridgeProcess:
             )
 
     def _cancel_request(self, request_id: int) -> None:
+        with self._state_lock:
+            self._cancelled_ids.add(request_id)
+            while len(self._cancelled_ids) > 1_024:
+                self._cancelled_ids.remove(min(self._cancelled_ids))
         try:
             self._write_message(
                 {
@@ -273,30 +301,65 @@ class BridgeProcess:
         if len(body) > _MAX_FRAME_BYTES:
             raise BridgeError("bridge frame exceeds its byte limit")
         header = f"Content-Length: {len(body)}\r\n\r\n".encode("ascii")
-        self._stdin.write(header + body)
-        self._stdin.flush()
+        with self._write_lock:
+            self._stdin.write(header + body)
+            self._stdin.flush()
 
     def _read_messages(self, stream: BinaryIO) -> None:
         try:
             while True:
                 header = _read_header(stream)
                 if header is None:
+                    error = BridgeError("bridge input closed")
                     self._messages.put(None)
+                    self._notify_closed(error)
                     return
                 length = _content_length(header)
                 body = _read_exact(stream, length)
-                self._messages.put(_decode_message(body))
+                message = _decode_message(body)
+                if "method" in message:
+                    self._handle_inbound_request(message)
+                elif type(message.get("id")) is int and self._take_cancelled(
+                    message["id"]
+                ):
+                    continue
+                else:
+                    self._messages.put(message)
         except BaseException as error:
-            self._messages.put(error)
+            bridge_error = (
+                error
+                if isinstance(error, BridgeError)
+                else BridgeError(str(error))
+            )
+            self._messages.put(bridge_error)
+            self._notify_closed(bridge_error)
 
     def _read_errors(self, stream: BinaryIO | None) -> None:
         if stream is None:
             return
-        while len(self._stderr) < _MAX_ERROR_BYTES:
-            chunk = stream.read(min(512, _MAX_ERROR_BYTES - len(self._stderr)))
+        while True:
+            chunk = stream.read(512)
             if not chunk:
                 return
-            self._stderr.extend(chunk)
+            with self._state_lock:
+                remaining = _MAX_ERROR_BYTES - len(self._stderr)
+                if remaining > 0:
+                    self._stderr.extend(chunk[:remaining])
+
+    def _take_cancelled(self, request_id: int) -> bool:
+        with self._state_lock:
+            if request_id not in self._cancelled_ids:
+                return False
+            self._cancelled_ids.remove(request_id)
+            return True
+
+    def _notify_closed(self, error: BridgeError) -> None:
+        with self._state_lock:
+            if self._closed_notified:
+                return
+            self._closed_notified = True
+        if self._closed_handler is not None:
+            self._closed_handler(error)
 
 
 def _read_header(stream: BinaryIO) -> bytes | None:

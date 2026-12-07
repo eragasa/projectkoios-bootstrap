@@ -6,7 +6,10 @@
   "repositoryRoot": "../../../..",
   "server": {
     "host": "127.0.0.1",
-    "port": 4320
+    "port": 4320,
+    "maxRequestBytes": 65536,
+    "requestTimeoutSeconds": 30,
+    "streamTimeoutSeconds": 600
   },
   "web": {
     "developmentPort": 5174,

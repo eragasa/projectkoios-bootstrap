@@ -7,9 +7,9 @@
 > Render this file with `python3.14 -m tools.render_documents --family Architecture --source specs/json/architecture/src/python/projectkoios/bootstrap/console/workspace/index.json --write`; do not edit it independently.
 
 - Architecture ID: `projectkoios.bootstrap.architecture.python.console.repository-workspace`
-- Architecture version: `0.1.0`
+- Architecture version: `0.2.0`
 - Status: **Accepted**
-- Source SHA-256: `7e8845429b7cd752fcc5ad1ae7ead7aa21e2bbb97a09dade42a775ef9076e47b`
+- Source SHA-256: `49800db81d55953fdf261b0429b2b72e8665bc3006b1fb91d787610395b943a0`
 
 ## Current responsibility
 
@@ -28,15 +28,15 @@ The module owns application composition and containment only. It imports canonic
 
 ## Context and resolver
 
-RepositoryWorkspaceContext is a frozen slotted value. Its Git scope is the selected worktree root; its task and shared paths must remain inside that root. It deliberately exposes no general server-side serialization method. public_mapping returns only the workspace transport schema, opaque identifier, and display label.
+RepositoryWorkspaceContext is a frozen slotted value. Its Git scope is the selected worktree root; its task and shared paths must remain inside that root. public_mapping returns only the workspace transport schema, opaque identifier, and display label. validated_mapping is the explicit private managed-process and peer transfer contract; it remains server-side and is never a browser projection.
 
 RepositoryWorkspaceResolver is a nominal abstract runtime boundary. SingleRepositoryWorkspaceResolver returns the exact configured context and accepts no browser identity, path, principal, or tenant selector. A future authenticated request-scoped resolver may replace it without changing the services that consume RepositoryWorkspaceContext.
 
 ## Control-console integration
 
-ControlConsoleRuntime resolves the repository workspace during construction, revalidates it immediately before startup, and transfers the exact immutable identity, canonical worktree, task-document paths, Pi roots, Pi-native worktree session directory, and shared-space root to Node as a bounded validated payload. The production Node entrypoint requires and verifies that payload against the reviewed configuration before serving requests; only the explicitly named development mode may run without it. The planned FastAPI control plane will later replace this transitional TypeScript application composition.
+ControlConsoleRuntime resolves the repository workspace during construction, revalidates it immediately before startup, and transfers the exact immutable identity, canonical worktree, task-document paths, Pi roots, Pi-native worktree session directory, and shared-space root to the managed FastAPI child. The child independently reloads configuration and requires an exact match before listening, then transfers the same private scope to the lifecycle-bound TypeScript peer over framed stdio. Only the explicitly named Fastify development mode may run without the managed Python payload.
 
-The TypeScript adapter verifies the Python-resolved workspace payload and supplies its task, collaboration, OpenUI, and Pi session scopes from that exact context. Collaboration matching may inspect canonical Pi cwd server-side, but browser transport receives only workspace identity. Pi create, list, and resume receive explicit canonical cwd, agent directory, and Pi's native encoded worktree session directory while Pi SessionManager JSONL remains authoritative.
+The TypeScript peer verifies the Python-resolved workspace payload and supplies its transitional task and collaboration projections plus OpenUI and Pi session scopes from that exact context. Collaboration matching may inspect canonical Pi cwd server-side, but browser transport receives only workspace identity. Pi create, list, and resume receive explicit canonical cwd, agent directory, and Pi's native encoded worktree session directory while Pi SessionManager JSONL remains authoritative.
 
 ## Source and test mapping
 
@@ -46,6 +46,11 @@ The TypeScript adapter verifies the Python-resolved workspace payload and suppli
 - `python/tests/projectkoios/bootstrap/console/test__ControlConsoleRuntime.py`
 - `typescript/apps/control/console/control-console.config.json`
 - `typescript/apps/control/console/src/server/config.ts`
+- `python/src/projectkoios/bootstrap/console/app.py`
+- `python/src/projectkoios/bootstrap/console/config.py`
+- `python/src/projectkoios/bootstrap/console/peer.py`
+- `python/src/projectkoios/bootstrap/console/server.py`
+- `typescript/apps/control/console/src/server/pi-peer.ts`
 - `typescript/apps/control/console/src/server/main.ts`
 - `typescript/src/projectkoios/control/console/contracts/workspace.ts`
 - `typescript/src/projectkoios/control/console/collaboration/repository.ts`

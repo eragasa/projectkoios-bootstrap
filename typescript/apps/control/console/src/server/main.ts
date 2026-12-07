@@ -23,9 +23,7 @@ import {
 } from "@projectkoios/core/control/console/tasks/repository";
 import {
   loadControlConsoleConfig,
-  parseValidatedWorkspace,
   type ControlConsoleConfig,
-  type ValidatedWorkspace,
 } from "./config.js";
 
 type SseEvent = OpenUIStreamEvent | PiBrowserSessionStreamEvent;
@@ -282,27 +280,23 @@ function argument(arguments_: string[], name: string): string | undefined {
   return value;
 }
 
-export function entrypointWorkspace(
-  arguments_: string[],
-): ValidatedWorkspace | undefined {
-  const source = argument(arguments_, "--validated-workspace");
-  if (source !== undefined) return parseValidatedWorkspace(source);
+export function requireDevelopmentEntrypoint(arguments_: string[]): void {
   if (
     arguments_.includes("--allow-unvalidated-development") &&
-    argument(arguments_, "--runtime-token") === undefined
+    argument(arguments_, "--runtime-token") === undefined &&
+    argument(arguments_, "--validated-workspace") === undefined
   ) {
-    return undefined;
+    return;
   }
-  throw new Error("production startup requires a validated repository workspace");
+  throw new Error("Fastify startup is available only in development mode");
 }
 
 async function main(): Promise<void> {
   const arguments_ = process.argv.slice(2);
-  const validatedWorkspace = entrypointWorkspace(arguments_);
+  requireDevelopmentEntrypoint(arguments_);
   const config = await loadControlConsoleConfig(
     process.cwd(),
     argument(arguments_, "--config"),
-    validatedWorkspace,
   );
   const server = await buildServer(config);
   await server.listen(config.server);

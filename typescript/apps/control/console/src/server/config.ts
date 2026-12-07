@@ -130,8 +130,12 @@ async function findConfig(start: string): Promise<string> {
   }
 }
 
+export function parseValidatedWorkspaceValue(source: unknown): ValidatedWorkspace {
+  return ValidatedWorkspaceSchema.parse(source);
+}
+
 export function parseValidatedWorkspace(source: string): ValidatedWorkspace {
-  return ValidatedWorkspaceSchema.parse(JSON.parse(source));
+  return parseValidatedWorkspaceValue(JSON.parse(source));
 }
 
 function requireExactWorkspace(

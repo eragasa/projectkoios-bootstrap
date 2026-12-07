@@ -7,9 +7,9 @@
 > Render this file with `python3.14 -m tools.render_documents --family Architecture --source specs/json/architecture/_system/repository-workspace-context/index.json --write`; do not edit it independently.
 
 - Architecture ID: `projectkoios.bootstrap.architecture.repository-workspace-context`
-- Architecture version: `0.1.0`
+- Architecture version: `0.1.1`
 - Status: **Accepted**
-- Source SHA-256: `f7290952844be7f0df845dc1570146e59c87c9f91669d4fa656f8ecb8d24e4b4`
+- Source SHA-256: `4df7202bdba3a1fca60bf7892a40065cb51ca25325c6ac1c6b95cb66fcaaf7f7`
 
 ## Ownership and implementation status
 
@@ -23,7 +23,7 @@ The Project Koios mothership continues to own generic Repository and RepositoryW
 - One canonical existing Git worktree supplies repository identity, Git containment, agent cwd, and the initial Git-backed shared persistent scope.
 - The Tasks document-family configuration supplies contained canonical source, schema, and generated-output roots while projectkoios.tasks retains semantic authority.
 - The official Pi agent-directory configuration supplies the canonical Pi agent and session roots; Pi SessionManager and native JSONL remain the only durable conversation authority.
-- All task, Git, repository-tool, HTTP, and Pi-peer application services receive the resolved context explicitly rather than accepting roots from browser requests; the transitional production Node server verifies the exact Python-resolved payload before serving requests, while an explicitly named unvalidated mode remains development-only.
+- All task, Git, repository-tool, HTTP, and Pi-peer application services receive the resolved context explicitly rather than accepting roots from browser requests. The managed FastAPI child independently revalidates the exact workspace payload before listening, then transfers that same private scope to the lifecycle-bound TypeScript peer. An explicitly named Fastify mode remains development-only.
 - The initial shared-space scope creates no directory, database, mount service, or alternate persistence authority.
 
 ## Browser and resolver boundary

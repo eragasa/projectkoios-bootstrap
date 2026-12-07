@@ -29,11 +29,14 @@ from projectkoios.bootstrap.console.workspace import (
 
 _RUNTIME_SCHEMA: Final = "projectkoios.bootstrap.control-console-runtime:1"
 _PROJECT_SCHEMA: Final = "projectkoios.control.task-project:2"
+_GRACEFUL_STOP_SECONDS: Final = 10.0
+_FORCE_STOP_SECONDS: Final = 2.0
+_STOP_POLL_SECONDS: Final = 0.1
 _DEFAULT_CONFIG = Path(
     "typescript/apps/control/console/control-console.config.json"
 )
-_SERVER_MODULE = Path(
-    "typescript/apps/control/console/dist/server/server/main.js"
+_PEER_MODULE = Path(
+    "typescript/apps/control/console/dist/server/server/pi-peer.js"
 )
 
 
@@ -48,7 +51,7 @@ class ControlConsoleProcess:
     Parameters
     ----------
     pid
-        Operating-system process identifier for the direct Node server.
+        Operating-system process identifier for the FastAPI server.
     token
         Unpredictable command-line identity used to reject a reused PID.
     repository_root
@@ -302,18 +305,19 @@ class ControlConsoleRuntime:
         if build.returncode != 0:
             raise ControlConsoleRuntimeError("control-console build failed")
 
-        server_module = self.repository_root / _SERVER_MODULE
-        if not server_module.is_file():
+        peer_module = self.repository_root / _PEER_MODULE
+        if not peer_module.is_file():
             raise ControlConsoleRuntimeError(
-                "control-console build did not produce the server module"
+                "control-console build did not produce the Pi peer module"
             )
         self.runtime_directory.mkdir(mode=0o700, parents=True, exist_ok=True)
         token = uuid.uuid4().hex
         with self.log_path.open("wb", buffering=0) as log:
             process = subprocess.Popen(
                 [
-                    node,
-                    str(server_module),
+                    sys.executable,
+                    "-m",
+                    "projectkoios.bootstrap.console.server",
                     "--config",
                     str(config_path),
                     "--validated-workspace",
@@ -321,7 +325,7 @@ class ControlConsoleRuntime:
                     "--runtime-token",
                     token,
                 ],
-                cwd=self.repository_root / "typescript/apps/control/console",
+                cwd=self.repository_root,
                 env=self.environ,
                 stdin=subprocess.DEVNULL,
                 stdout=log,
@@ -336,7 +340,13 @@ class ControlConsoleRuntime:
         )
         self._write_state(identity)
         if not self._wait_until_ready(identity):
-            self._terminate(identity)
+            if process.poll() is None:
+                self._terminate(identity)
+            try:
+                process.wait(timeout=5.0)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                process.wait(timeout=5.0)
             self.state_path.unlink(missing_ok=True)
             raise ControlConsoleRuntimeError(
                 f"control console did not become ready; inspect {self.log_path}"
@@ -360,22 +370,11 @@ class ControlConsoleRuntime:
             raise ControlConsoleRuntimeError(
                 "repository workspace changed after preflight"
             )
-        payload = {
-            "schema": "projectkoios.bootstrap.validated-workspace:1",
-            "identity": self.workspace.public_mapping(),
-            "repositoryRoot": str(self.workspace.worktree.root),
-            "taskConfigurationPath": str(
-                self.workspace.task_configuration_path
-            ),
-            "taskSourceRoot": str(self.workspace.task_source_root),
-            "taskOutputRoot": str(self.workspace.task_output_root),
-            "taskSchemaPath": str(self.workspace.task_schema_path),
-            "piAgentDirectory": str(self.workspace.pi_agent_root),
-            "piSessionRoot": str(self.workspace.pi_session_root),
-            "piSessionDirectory": str(self.workspace.pi_session_directory),
-            "sharedSpaceRoot": str(self.workspace.shared_space_root),
-        }
-        return json.dumps(payload, sort_keys=True, separators=(",", ":"))
+        return json.dumps(
+            self.workspace.validated_mapping(),
+            sort_keys=True,
+            separators=(",", ":"),
+        )
 
     def stop(self) -> None:
         """Stop the managed console without killing an unrelated process.
@@ -441,13 +440,48 @@ class ControlConsoleRuntime:
 
     def _terminate(self, identity: ControlConsoleProcess) -> None:
         try:
-            os.killpg(identity.pid, signal.SIGTERM)
+            os.kill(identity.pid, signal.SIGTERM)
         except ProcessLookupError:
             return
-        for _ in range(50):
-            if not self._process_exists(identity.pid):
-                return
-            time.sleep(0.1)
+        except PermissionError as error:
+            raise ControlConsoleRuntimeError(
+                "control console could not receive graceful shutdown"
+            ) from error
+        if self._wait_for_process_exit(identity.pid, _GRACEFUL_STOP_SECONDS):
+            return
+        if not self._process_matches(identity):
+            raise ControlConsoleRuntimeError(
+                "refusing to force-stop a process that changed identity"
+            )
+        try:
+            process_group = os.getpgid(identity.pid)
+        except ProcessLookupError:
+            return
+        if process_group != identity.pid:
+            raise ControlConsoleRuntimeError(
+                "managed process does not own its isolated process group"
+            )
+        try:
+            os.killpg(process_group, signal.SIGKILL)
+        except ProcessLookupError:
+            return
+        except PermissionError as error:
+            raise ControlConsoleRuntimeError(
+                "control console could not receive forced shutdown"
+            ) from error
+        if not self._wait_for_process_exit(identity.pid, _FORCE_STOP_SECONDS):
+            raise ControlConsoleRuntimeError(
+                "control console survived forced shutdown"
+            )
+
+    def _wait_for_process_exit(self, pid: int, timeout_seconds: float) -> bool:
+        deadline = time.monotonic() + timeout_seconds
+        while self._process_exists(pid):
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                return False
+            time.sleep(min(_STOP_POLL_SECONDS, remaining))
+        return True
 
     def _process_matches(self, identity: ControlConsoleProcess) -> bool:
         if not self._process_exists(identity.pid):

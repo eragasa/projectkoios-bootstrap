@@ -4,9 +4,9 @@
 
 **Implemented Bootstrap candidate; retention and extraction remain unresolved.**
 The current vertical slices provide a deterministic task and collaboration
-view, a loopback Fastify server, disposable no-tool Pi/OpenUI generation, one
-browser-owned Pi-native session, a React control surface, and a sandboxed
-renderer. The candidate remains private and does not establish a stable generic
+view, a loopback Python FastAPI control plane, a lifecycle-bound framed
+TypeScript Pi peer, disposable no-tool Pi/OpenUI generation, one browser-owned
+Pi-native session, a React control surface, and a sandboxed renderer. The candidate remains private and does not establish a stable generic
 owner.
 
 ## Purpose
@@ -42,8 +42,10 @@ contract outside this bounded implementation.
 
 The application runs as an operator-started local process and binds only to
 loopback. Development remains foreground. The installed
-`projectkoios-bootstrap console start` command may detach the built production
-server until the matching `console stop` command validates and terminates it.
+`projectkoios-bootstrap console start` command detaches the managed Python
+FastAPI server until the matching `console stop` command validates and
+terminates it. FastAPI is the sole production HTTP listener; its direct
+TypeScript child communicates only through bounded framed stdio.
 This is bounded process control, not autostart, an installer, a system service,
 or a persistent orchestration daemon. The candidate has no OAuth, account,
 remote-access, or deployment boundary.
@@ -74,8 +76,11 @@ credentials, and raw task-document content.
 
 ## Task document mapping
 
-The server reads the single configured Project Koios document-family source and
-then only the bounded authoritative Tasks JSON root declared there. It validates
+The current transitional TypeScript peer reads the single Python-validated
+Project Koios document-family source and then only the bounded authoritative
+Tasks JSON root declared there. Python owns the browser HTTP and SSE boundary;
+the separately tracked task-management slice will move these read projections
+into Python without changing document authority. It validates
 the configuration and task documents against exact local mirrors of the pinned
 Project Koios schemas, verifies source-material hashes and byte counts, and maps
 task nodes, decomposition edges, and direct output-to-input dependency edges to
@@ -141,7 +146,9 @@ mapped source and validation exist.
 
 Current architecture documentation includes:
 
-- `docs/architecture/capabilities/task-project-dashboard/index.md`; and
+- `docs/architecture/capabilities/task-project-dashboard/index.md`;
+- `docs/architecture/src/python/projectkoios/bootstrap/console/control-plane/index.md`;
+- `docs/architecture/src/python/projectkoios/bootstrap/console/workspace/index.md`; and
 - `docs/architecture/src/typescript/projectkoios/control/console/index.md`.
 
 Source documentation may become more detailed when implementation complexity

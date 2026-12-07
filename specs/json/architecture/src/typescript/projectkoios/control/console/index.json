@@ -2,7 +2,7 @@
   "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
   "schema_version": 1,
   "architecture_id": "projectkoios.bootstrap.architecture.typescript.control-console",
-  "architecture_version": "0.3.4",
+  "architecture_version": "0.4.0",
   "status": "Accepted",
   "title": "TypeScript control console",
   "sections": [
@@ -11,7 +11,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The TypeScript control console is a private Bootstrap candidate that maps configured Project Koios Tasks JSON, explicit dependency edges, bounded Git evidence, and public pi-intercom session evidence into a loopback browser interface. It retains the user-initiated no-tool Pi and sandboxed OpenUI preview and adds one server-owned browser Pi session backed only by Pi-native session persistence."
+          "text": "The TypeScript control-console surface now consists of the React browser client and one lifecycle-bound framed Pi SDK peer started by Python. The peer temporarily retains the validated read-only task and collaboration projections while their separately tracked Python migration remains pending; it also owns Pi SDK AgentSession and SessionManager handles plus disposable OpenUI generation. The Fastify server remains an explicitly unvalidated local-development and legacy route-test composition only and is not in the production path."
         },
         {
           "type": "paragraph",
@@ -32,11 +32,11 @@
           "items": [
             "The server host is the literal IPv4 loopback address 127.0.0.1.",
             "Configured repository identity and worktree roots use the canonical Project Koios Repository and RepositoryWorktree values exported by @projectkoios/tasks/repository/base; the console owns only runtime Git evidence.",
-            "The opaque workspace identity is path-free. Production startup verifies the exact Python-resolved workspace payload against the reviewed configuration, and the server uses its canonical repository, task-document, shared, Pi agent, and Pi-native worktree session scopes; browser requests cannot select or override them.",
+            "The opaque workspace identity is path-free. The Python FastAPI process verifies the exact resolved workspace before listening and transfers it over framed stdio to the peer, which verifies the canonical repository, task-document, shared, Pi agent, and Pi-native worktree session scopes; browser requests cannot select or override them.",
             "Document count and byte limits bound task loading.",
             "OpenUI response size and retry limits remain application configuration.",
             "Browser Pi prompt, event, transcript-entry, and session-list limits are explicit application configuration.",
-            "Production startup requires the Python-validated workspace payload; only the explicitly named local development mode may start without it.",
+            "Production starts only through the managed Python FastAPI control plane. Only the explicitly named local Fastify development mode may start without the managed Python payload.",
             "No runtime path installs dependencies or downloads schemas.",
             "The pinned task-domain package contains committed deterministic JavaScript and declarations and requires no dependency lifecycle build script."
           ]
@@ -91,7 +91,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The tracked Playwright harness builds the production application, starts a loopback-only server, launches real Chrome, and exercises deterministic views, task selection, dependency rendering, collaboration evidence, adaptive preview, browser Pi-session create, resume, prompt, refresh recovery, abort, HTTP, and SSE contracts, responsive containment, keyboard reachability, and cross-origin mutation rejection. The E2E server supplies deterministic in-memory Pi-session and OpenUI fakes so repeatable browser validation contacts no model provider and writes no Pi session."
+          "text": "The tracked Playwright harness builds the production application, starts the real Python FastAPI control plane with a deterministic browser-audit peer, launches real Chrome, and exercises deterministic views, task selection, dependency rendering, collaboration evidence, adaptive preview, browser Pi-session create, resume, prompt, refresh recovery, abort, HTTP, and SSE contracts, responsive containment, keyboard reachability, and cross-origin mutation rejection. The browser-audit peer delegates real read projections through framed stdio but supplies deterministic in-memory Pi-session and OpenUI behavior so repeatable validation contacts no model provider and writes no Pi session."
         },
         {
           "type": "paragraph",
@@ -105,7 +105,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The adaptive preview requires explicit operator actions, creates a disposable no-tool Pi SDK session, and sends only the selected typed task snapshot. The separate browser-session controller owns at most one active AgentSession, creates or resumes only same-cwd Pi-native sessions marked Project Koios control console, accepts opaque session IDs rather than paths, and uses an empty tool allowlist for new sessions. Current TypeScript composition supplies the workspace-derived canonical cwd and explicit Pi agent directory to browser-session and OpenUI SDK construction, plus Pi's native encoded worktree session directory to browser-session create, list, and resume; provider credentials, authentication paths, Pi session-file paths, and tool execution remain server-side."
+          "text": "The adaptive preview requires explicit operator actions, creates a disposable no-tool Pi SDK session, and sends only the selected typed task snapshot. The separate browser-session controller owns at most one active AgentSession, creates or resumes only same-cwd Pi-native sessions marked Project Koios control console, accepts opaque session IDs rather than paths, and uses an empty tool allowlist for new sessions. The framed peer receives the Python-validated canonical cwd, explicit Pi agent directory, and Pi-native encoded worktree session directory during initialization; provider credentials, authentication paths, Pi session-file paths, peer commands, and tool execution remain server-side."
         },
         {
           "type": "paragraph",
@@ -134,6 +134,10 @@
             "`typescript/src/projectkoios/control/console/collaboration/repository.ts`",
             "`typescript/src/projectkoios/control/console/pi/browser-session.ts`",
             "`typescript/src/projectkoios/control/console/openui/`",
+            "`python/src/projectkoios/bootstrap/console/app.py`",
+            "`python/src/projectkoios/bootstrap/console/peer.py`",
+            "`python/tests/projectkoios/bootstrap/console/browser_audit_server.py`",
+            "`typescript/apps/control/console/src/server/pi-peer.ts`",
             "`typescript/apps/control/console/src/server/`",
             "`typescript/apps/control/console/src/web/`",
             "`typescript/playwright.config.ts`",

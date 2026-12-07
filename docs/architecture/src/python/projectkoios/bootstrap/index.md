@@ -15,7 +15,7 @@ implementation.
 | --- | --- | --- |
 | `adapters` | Thin typed adapter boundaries. | [Adapter architecture](../../../../adapters.md) |
 | `branch` | Default-branch records and explicit migration behavior. | Candidate and task records under `docs/`. |
-| `console` | Bounded start and stop control for the local OpenUI console. | [`ControlConsoleRuntime`](console/runtime/ControlConsoleRuntime/) |
+| `console` | Python FastAPI authority, immutable workspace composition, managed lifecycle, and framed Pi-peer adapter for the local control console. | [Control plane](console/control-plane/) and [repository workspace](console/workspace/) |
 | `coordination.repository` | Repository-session policy, deterministic planning, and live-launch composition. | [Named repository sessions](../../../../../candidates/named-repository-sessions.md) |
 | `coordinators` | Typed Project Koios coordinator implementations that compose external integrations. | [`HerdrCoordinator`](HerdrCoordinator/) |
 | `harness` | Task-context, Python-intake, and offline-artifact candidates. | Corresponding pages under `docs/candidates/`. |
@@ -27,7 +27,8 @@ implementation.
 
 Detailed source pages:
 
-- [`ControlConsoleRuntime`](console/runtime/ControlConsoleRuntime/)
+- [Python FastAPI control plane](console/control-plane/)
+- [Python repository workspace](console/workspace/)
 - [`HerdrCoordinator`](HerdrCoordinator/)
 - [`HerdrCoordinatorPlan`](HerdrCoordinatorPlan/)
 - [`HerdrIntegration`](HerdrIntegration/)

@@ -84,9 +84,11 @@ def _repository(tmp_path: Path) -> Path:
     output.write_text("# fixture\n")
     (root / "AGENTS.md").write_text("# test\n")
     (root / "typescript/node_modules").mkdir(parents=True)
-    server = root / "typescript/apps/control/console/dist/server/server/main.js"
-    server.parent.mkdir(parents=True)
-    server.write_text("// test server\n")
+    peer = (
+        root / "typescript/apps/control/console/dist/server/server/pi-peer.js"
+    )
+    peer.parent.mkdir(parents=True)
+    peer.write_text("// test peer\n")
     return root
 
 
@@ -151,7 +153,7 @@ def test__ControlConsoleRuntime__start__rejects_changed_workspace(
         runtime.start()
 
 
-def test__ControlConsoleRuntime__start__uses_direct_node_process(
+def test__ControlConsoleRuntime__start__uses_fastapi_process(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     root = _repository(tmp_path)
@@ -202,17 +204,18 @@ def test__ControlConsoleRuntime__start__uses_direct_node_process(
     ]
     assert process.pid == 321
     assert process.url == "http://127.0.0.1:4320"
-    assert popen_calls[0]["arguments"][:4] == [
-        "/test/bin/node",
-        str(
-            root / "typescript/apps/control/console/dist/server/server/main.js"
-        ),
+    assert popen_calls[0]["arguments"][:6] == [
+        runtime_module.sys.executable,
+        "-m",
+        "projectkoios.bootstrap.console.server",
         "--config",
         str(
             root / "typescript/apps/control/console/control-console.config.json"
         ),
+        "--validated-workspace",
     ]
     arguments = popen_calls[0]["arguments"]
+    assert popen_calls[0]["cwd"] == root
     workspace_index = arguments.index("--validated-workspace")
     validated_workspace = json.loads(arguments[workspace_index + 1])
     assert validated_workspace == {
@@ -252,6 +255,46 @@ def test__ControlConsoleRuntime__start__rejects_unmanaged_listener(
         match="already listening without managed state",
     ):
         runtime.start()
+
+
+def test__ControlConsoleRuntime__terminate__escalates_verified_process_group(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    runtime = ControlConsoleRuntime(_repository(tmp_path))
+    identity = ControlConsoleProcess(
+        pid=321,
+        token="managed-token",
+        repository_root=runtime.repository_root,
+        url="http://127.0.0.1:4320",
+    )
+    forced = False
+    signals: list[tuple[str, int, int]] = []
+
+    def exists(_pid: int) -> bool:
+        return not forced
+
+    def terminate(pid: int, sent: int) -> None:
+        signals.append(("process", pid, sent))
+
+    def force(group: int, sent: int) -> None:
+        nonlocal forced
+        signals.append(("group", group, sent))
+        forced = True
+
+    monkeypatch.setattr(runtime, "_process_exists", exists)
+    monkeypatch.setattr(runtime, "_process_matches", lambda _identity: True)
+    monkeypatch.setattr(runtime_module.os, "kill", terminate)
+    monkeypatch.setattr(runtime_module.os, "getpgid", lambda _pid: 321)
+    monkeypatch.setattr(runtime_module.os, "killpg", force)
+    monkeypatch.setattr(runtime_module, "_GRACEFUL_STOP_SECONDS", 0.0)
+    monkeypatch.setattr(runtime_module, "_FORCE_STOP_SECONDS", 0.0)
+
+    runtime._terminate(identity)
+
+    assert signals == [
+        ("process", 321, runtime_module.signal.SIGTERM),
+        ("group", 321, runtime_module.signal.SIGKILL),
+    ]
 
 
 def test__ControlConsoleRuntime__stop__removes_stale_state(

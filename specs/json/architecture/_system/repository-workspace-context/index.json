@@ -2,7 +2,7 @@
   "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
   "schema_version": 1,
   "architecture_id": "projectkoios.bootstrap.architecture.repository-workspace-context",
-  "architecture_version": "0.1.0",
+  "architecture_version": "0.1.1",
   "status": "Accepted",
   "title": "Repository-workspace application boundary",
   "sections": [
@@ -30,7 +30,7 @@
             "One canonical existing Git worktree supplies repository identity, Git containment, agent cwd, and the initial Git-backed shared persistent scope.",
             "The Tasks document-family configuration supplies contained canonical source, schema, and generated-output roots while projectkoios.tasks retains semantic authority.",
             "The official Pi agent-directory configuration supplies the canonical Pi agent and session roots; Pi SessionManager and native JSONL remain the only durable conversation authority.",
-            "All task, Git, repository-tool, HTTP, and Pi-peer application services receive the resolved context explicitly rather than accepting roots from browser requests; the transitional production Node server verifies the exact Python-resolved payload before serving requests, while an explicitly named unvalidated mode remains development-only.",
+            "All task, Git, repository-tool, HTTP, and Pi-peer application services receive the resolved context explicitly rather than accepting roots from browser requests. The managed FastAPI child independently revalidates the exact workspace payload before listening, then transfers that same private scope to the lifecycle-bound TypeScript peer. An explicitly named Fastify mode remains development-only.",
             "The initial shared-space scope creates no directory, database, mount service, or alternate persistence authority."
           ]
         }

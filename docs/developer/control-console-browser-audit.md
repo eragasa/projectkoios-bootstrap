@@ -7,7 +7,7 @@ type checking, linting, and a production build are necessary but not sufficient
 acceptance evidence. A browser audit exercises the complete local path:
 
 ```text
-Chrome -> React application -> HTTP/SSE contracts -> Node server -> bounded adapters
+Chrome -> React application -> Python FastAPI HTTP/SSE -> framed Pi peer
 ```
 
 The repeatable audit harness is tracked in the repository. Only disposable run
@@ -19,7 +19,7 @@ Tracked development assets:
 
 - `typescript/playwright.config.ts`;
 - `typescript/apps/control/console/tests/e2e/console.spec.ts`;
-- `typescript/apps/control/console/tests/e2e/server.ts`; and
+- `python/tests/projectkoios/bootstrap/console/browser_audit_server.py`; and
 - the pinned `@playwright/test` development dependency and `test:e2e` script.
 
 The following remain outside Git and may be deleted after each run:
@@ -58,16 +58,18 @@ cd typescript
 npm run test:e2e
 ```
 
-The command performs a production build, starts a loopback-only test server,
-launches real headless Chrome, and then shuts both processes down. Browser
+The command performs a production build, starts the real loopback-only FastAPI
+control plane with its framed TypeScript peer, launches real headless Chrome,
+and then shuts down the Python server, peer, and browser. Browser
 artifacts are written beneath the operating-system temporary directory rather
 than the repository.
 
-The test server supplies deterministic in-memory Pi-session and OpenUI fakes.
-They exercise browser create, prompt, stream, transcript, contained-OpenUI, and
-preview behavior without contacting a model provider or writing a Pi session.
-The production server, real Pi SDK provider, and Pi-native persistence remain
-covered separately by server, controller, and command smoke tests.
+The browser-audit peer delegates real task and collaboration reads through the
+production framed boundary while supplying deterministic in-memory Pi-session
+and OpenUI behavior. It exercises browser create, prompt, stream, transcript,
+contained-OpenUI, and preview behavior without contacting a model provider or
+writing a Pi session. The real Pi SDK provider and Pi-native persistence remain
+covered separately by peer, controller, and production command smoke tests.
 
 The browser audit covers:
 
@@ -82,7 +84,7 @@ The browser audit covers:
 - rejection of cross-origin API mutation;
 - narrow-viewport horizontal containment;
 - basic keyboard reachability and button naming; and
-- cleanup of the test server and browser.
+- cleanup of the FastAPI server, TypeScript peer, and browser.
 
 A passing run is browser-execution evidence. It does not by itself establish
 visual quality, scientific validity, release readiness, deployment authority,
@@ -90,8 +92,9 @@ or operator acceptance.
 
 ## Visible production smoke audit
 
-When changing production Pi SDK integration, browser layout, or platform-specific
-process behavior, also run the installed console against the real server:
+When changing production FastAPI, Pi SDK integration, browser layout, or
+platform-specific process behavior, also run the installed console against the
+real server:
 
 ```bash
 projectkoios-bootstrap console start

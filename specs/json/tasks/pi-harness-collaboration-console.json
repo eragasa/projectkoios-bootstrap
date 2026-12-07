@@ -18,8 +18,8 @@
       "source_id": "control-console-candidate",
       "role": "requirements_source",
       "repository_path": "docs/candidates/control-console.md",
-      "sha256": "3906f23777104e15225b4a0d65de762c21638b9a9646d43f58f95cfccb2c8818",
-      "byte_count": 8989
+      "sha256": "9dbcf1dc82617ef21dbeff1eca67e2ddfd56d6f59f962257ec0fa326a1654600",
+      "byte_count": 9556
     },
     {
       "source_id": "control-console-task",

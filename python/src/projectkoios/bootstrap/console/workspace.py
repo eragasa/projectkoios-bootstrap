@@ -173,6 +173,22 @@ class RepositoryWorkspaceContext:
         """Project only the opaque identity to browser transport."""
         return self.identity.public_mapping()
 
+    def validated_mapping(self) -> dict[str, object]:
+        """Return the exact private scope transferred to managed peers."""
+        return {
+            "schema": "projectkoios.bootstrap.validated-workspace:1",
+            "identity": self.public_mapping(),
+            "repositoryRoot": str(self.worktree.root),
+            "taskConfigurationPath": str(self.task_configuration_path),
+            "taskSourceRoot": str(self.task_source_root),
+            "taskOutputRoot": str(self.task_output_root),
+            "taskSchemaPath": str(self.task_schema_path),
+            "piAgentDirectory": str(self.pi_agent_root),
+            "piSessionRoot": str(self.pi_session_root),
+            "piSessionDirectory": str(self.pi_session_directory),
+            "sharedSpaceRoot": str(self.shared_space_root),
+        }
+
 
 class RepositoryWorkspaceResolver(ABC):
     """Resolve the workspace selected by server-side application composition."""

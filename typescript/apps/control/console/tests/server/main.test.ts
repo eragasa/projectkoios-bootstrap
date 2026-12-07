@@ -8,7 +8,7 @@ import type { OpenUIGenerator } from "@projectkoios/core/control/console/pi/open
 import { loadControlConsoleConfig } from "../../src/server/config.js";
 import {
   buildServer,
-  entrypointWorkspace,
+  requireDevelopmentEntrypoint,
 } from "../../src/server/main.js";
 
 const servers: Array<Awaited<ReturnType<typeof buildServer>>> = [];
@@ -64,20 +64,27 @@ async function start(
 }
 
 describe("control-console server", () => {
-  it("requires Python-validated scope for production startup", () => {
-    expect(() => entrypointWorkspace([])).toThrow(
-      "production startup requires a validated repository workspace",
+  it("keeps Fastify startup development-only", () => {
+    expect(() => requireDevelopmentEntrypoint([])).toThrow(
+      "Fastify startup is available only in development mode",
     );
-    expect(
-      entrypointWorkspace(["--allow-unvalidated-development"]),
-    ).toBeUndefined();
     expect(() =>
-      entrypointWorkspace([
+      requireDevelopmentEntrypoint(["--allow-unvalidated-development"]),
+    ).not.toThrow();
+    expect(() =>
+      requireDevelopmentEntrypoint([
         "--allow-unvalidated-development",
         "--runtime-token",
         "managed",
       ]),
-    ).toThrow("production startup requires a validated repository workspace");
+    ).toThrow("Fastify startup is available only in development mode");
+    expect(() =>
+      requireDevelopmentEntrypoint([
+        "--allow-unvalidated-development",
+        "--validated-workspace",
+        "{}",
+      ]),
+    ).toThrow("Fastify startup is available only in development mode");
   });
 
   it("serves configured authoritative task JSON", async () => {

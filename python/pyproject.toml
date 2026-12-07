@@ -9,7 +9,9 @@ authors = [
     { name = "Eugene Ragasa", email = "eugene@projectkoios.com" },
 ]
 dependencies = [
+    "fastapi==0.165.2",
     "projectkoios @ git+https://github.com/eragasa/projectkoios.git@bdf34889f26b8b71f4855f1f99c9b281361f855e",
+    "uvicorn==0.55.0",
 ]
 
 [project.scripts]
@@ -18,7 +20,12 @@ projectkoios-open-repository-session = "projectkoios.bootstrap.coordination.repo
 projectkoios-task-context = "projectkoios.bootstrap.cli.adapter:main"
 
 [project.optional-dependencies]
-dev = ["mypy>=1.13", "pytest>=8.0", "ruff>=0.8"]
+dev = [
+    "httpx2==2.18.1",
+    "mypy>=1.13",
+    "pytest>=8.0",
+    "ruff>=0.8",
+]
 
 [build-system]
 requires = ["setuptools>=61.0.0"]

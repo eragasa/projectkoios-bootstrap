@@ -24,7 +24,7 @@ export default defineConfig({
       : { channel: "chrome" }),
   },
   webServer: {
-    command: "npm run build && npx tsx apps/control/console/tests/e2e/server.ts",
+    command: "npm run build && ../python/.venv/bin/python ../python/tests/projectkoios/bootstrap/console/browser_audit_server.py",
     url: `${baseURL}/api/project`,
     reuseExistingServer: false,
     timeout: 120_000,
