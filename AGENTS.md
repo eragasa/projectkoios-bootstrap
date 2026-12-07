@@ -73,11 +73,16 @@ candidates. It does not own product architecture, the reusable
 - The `projectkoios` mothership owns the complete `projectkoios.tasks` vertical
   slice: `Task`, `DevelopmentTask`, `ArchitectureTask`, `ImplementationTask`,
   task-specific schemas, validation, rendering, graph primitives, fixtures,
-  and migration contracts. Bootstrap may consume that API in its Python
-  task-management application but must not create a second semantic package,
-  provider, schema authority, or compatibility implementation. Keep FastAPI,
-  Pi, browser, apartment, Git mutation, and control-console runtime behavior in
-  Bootstrap rather than the reusable mothership task semantics.
+  conformance, and compatibility-preserving evolution. The current integration
+  preserves the existing schema, combined `DevelopmentTask` wire contract, and
+  canonical serialization for unchanged mappings; it requires no Task-family
+  schema or authoritative-document migration. Any future schema or document
+  migration requires separate reviewed authorization and remains mothership-owned.
+  Bootstrap may consume that API in its Python task-management application but
+  must not create a second semantic package, provider, schema authority, or
+  compatibility implementation. Keep FastAPI, Pi, browser, apartment, Git
+  mutation, and control-console runtime behavior in Bootstrap rather than the
+  reusable mothership task semantics.
 - Keep stable generic Pi tooling in the operator's Pi installation or another
   explicitly accepted owner.
 - Treat tracked harness code, sanitized fixtures, tests, and limitations as

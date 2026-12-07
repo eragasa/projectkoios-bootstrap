@@ -11,8 +11,8 @@
       "source_id": "bootstrap-agent-boundary",
       "role": "requirements_source",
       "repository_path": "AGENTS.md",
-      "sha256": "9d2eafdf6ca1efb07d1774499573dabf216a68f9f3c5928333a56e125c9d6b8d",
-      "byte_count": 4925
+      "sha256": "029b57c1041aa53d083e31e782ce911e4d2f71ee39390a71a64be919bcdf5cc0",
+      "byte_count": 5294
     },
     {
       "source_id": "legacy-task-context-requirements",

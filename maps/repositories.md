@@ -52,9 +52,14 @@ Those remain separate downstream follow-ups.
 The `projectkoios` mothership owns the complete reusable `projectkoios.tasks`
 vertical slice: `Task`, `DevelopmentTask`, `ArchitectureTask`,
 `ImplementationTask`, task-specific schemas, validation, rendering, graph
-primitives, fixtures, and migration contracts. `projectkoios-bootstrap` owns
-the task-management and Pi harness application that consumes those semantics;
-it does not own or publish a second task package or schema authority.
+primitives, fixtures, conformance, and compatibility-preserving evolution.
+The current Bootstrap integration preserves the existing schema, combined
+`DevelopmentTask` wire contract, and canonical serialization for unchanged
+mappings; it requires no Task-family schema or authoritative-document migration.
+Any future schema or document migration requires separate reviewed authorization
+and remains mothership-owned. `projectkoios-bootstrap` owns the task-management
+and Pi harness application that consumes those semantics; it does not own or
+publish a second task package or schema authority.
 
 `projectkoios-optimization` owns reusable mathematical numerics in the
 `projectkoios.numerics` namespace. Route reusable linear algebra,
