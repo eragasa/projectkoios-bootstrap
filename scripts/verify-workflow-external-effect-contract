@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+script_directory=$(CDPATH= cd "$(dirname "$0")" && pwd)
+export PYTHONDONTWRITEBYTECODE=1
+exec "$script_directory/lib/run-python-module" \
+    projectkoios.bootstrap.integrations.workflow.contract_command "$@"

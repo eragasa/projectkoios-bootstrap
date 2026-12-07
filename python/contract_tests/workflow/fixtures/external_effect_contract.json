@@ -1,0 +1,36 @@
+{
+  "schema": "projectkoios.bootstrap.workflow-external-effect-contract:1",
+  "authoritativeMergedRevision": "46c1796ef6ecc7b186018bcfeb347a6dff981914",
+  "localSourceRevision": "9eb117dea3595a106e14673306b049bac82a18e5",
+  "sourceTree": "9a10fce553c365f1e8e9323f6521afa341f98aa2",
+  "route": [
+    {
+      "kind": "implementation",
+      "attempt": 1,
+      "outcome": "completed"
+    },
+    {
+      "kind": "technical_review",
+      "attempt": 1,
+      "outcome": "changes_required"
+    },
+    {
+      "kind": "implementation",
+      "attempt": 2,
+      "outcome": "completed"
+    },
+    {
+      "kind": "technical_review",
+      "attempt": 2,
+      "outcome": "no_blocking_findings"
+    }
+  ],
+  "excludedOperations": [
+    "cancel",
+    "collect",
+    "human_decision_admission",
+    "reconcile",
+    "stage",
+    "start"
+  ]
+}
