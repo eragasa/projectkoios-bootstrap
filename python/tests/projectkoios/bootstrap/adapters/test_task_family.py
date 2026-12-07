@@ -66,7 +66,7 @@ def test_binding_reconstructs_documents_with_mothership_semantics() -> None:
     assert all(isinstance(task, DevelopmentTask) for task in document.tasks)
 
 
-def test_python_and_typescript_declarations_share_the_exact_revision() -> None:
+def test_python_declaration_is_the_only_mothership_task_dependency() -> None:
     repository_root = Path(__file__).resolve().parents[5]
     python_project = tomllib.loads(
         (repository_root / "python/pyproject.toml").read_text()
@@ -82,22 +82,13 @@ def test_python_and_typescript_declarations_share_the_exact_revision() -> None:
         f"git+{MOTHERSHIP_REPOSITORY_URL}"
         f"@{MOTHERSHIP_TASK_FAMILY_REVISION}"
     )
-    typescript_requirement = (
-        f"git+{MOTHERSHIP_REPOSITORY_URL}#{MOTHERSHIP_TASK_FAMILY_REVISION}"
-    )
 
     assert python_requirement in python_project["project"]["dependencies"]
-    assert (
-        package["dependencies"]["@projectkoios/tasks"] == typescript_requirement
-    )
-    assert (
-        package_lock["packages"][""]["dependencies"]["@projectkoios/tasks"]
-        == typescript_requirement
-    )
-    assert (
-        package_lock["packages"]["node_modules/@projectkoios/tasks"]["resolved"]
-        == typescript_requirement
-    )
+    assert "@projectkoios/tasks" not in package["dependencies"]
+    assert "@projectkoios/tasks" not in package_lock["packages"][""][
+        "dependencies"
+    ]
+    assert "node_modules/@projectkoios/tasks" not in package_lock["packages"]
 
 
 @pytest.mark.parametrize(

@@ -26,6 +26,7 @@ from projectkoios.bootstrap.bridge.stdio import (
     BridgeProcess,
 )
 from projectkoios.bootstrap.console.config import ControlConsoleConfiguration
+from projectkoios.bootstrap.console.tools import PiToolApplication, PiToolError
 from projectkoios.bootstrap.console.workspace import RepositoryWorkspaceContext
 
 DisconnectProbe = Callable[[], Awaitable[bool]]
@@ -48,12 +49,12 @@ class ControlConsolePeer(ABC):
         """Dispose the child and all active Pi handles."""
 
     @abstractmethod
-    async def collaboration(self) -> JsonObject:
-        """Return current bounded collaboration evidence."""
-
-    @abstractmethod
     async def pi_snapshot(self) -> JsonObject:
         """Return available and active Pi browser sessions."""
+
+    @abstractmethod
+    async def pi_list(self) -> JsonObject:
+        """List bounded Pi browser-owned sessions."""
 
     @abstractmethod
     async def pi_create(self) -> JsonObject:
@@ -97,7 +98,7 @@ class _StreamChannel:
 
 
 class TypeScriptControlConsolePeer(ControlConsolePeer):
-    """Own one framed TypeScript child for Pi and transitional projections."""
+    """Own one framed TypeScript child for narrow Pi SDK behavior."""
 
     def __init__(
         self,
@@ -106,12 +107,14 @@ class TypeScriptControlConsolePeer(ControlConsolePeer):
         module: Path,
         workspace: RepositoryWorkspaceContext,
         configuration: ControlConsoleConfiguration,
+        tools: PiToolApplication,
         environment: Mapping[str, str],
     ) -> None:
         self._node = node.resolve(strict=True)
         self._module = module.resolve(strict=True)
         self._workspace = workspace
         self._configuration = configuration
+        self._tools = tools
         self._environment = dict(environment)
         self._bridge: BridgeProcess | None = None
         self._request_lock = asyncio.Lock()
@@ -128,16 +131,22 @@ class TypeScriptControlConsolePeer(ControlConsolePeer):
                 BridgeCommand((str(self._node), str(self._module))),
                 environment=self._environment,
                 handlers={"console.event": self._handle_event},
+                cancellable_handlers={
+                    "python.tool.invoke": self._handle_tool_invoke
+                },
                 closed_handler=self._handle_bridge_closed,
             )
             try:
                 bridge.initialize(
-                    local_capabilities=("console.event",),
+                    local_capabilities=(
+                        "console.event",
+                        "python.tool.invoke",
+                    ),
                     required_capabilities=(
                         "console.initialize",
-                        "collaboration.get",
                         "openui.start",
                         "pi.snapshot",
+                        "pi.list",
                         "pi.create",
                         "pi.resume",
                         "pi.abort",
@@ -148,9 +157,13 @@ class TypeScriptControlConsolePeer(ControlConsolePeer):
                 result = bridge.request(
                     "console.initialize",
                     {
-                        "configPath": str(self._configuration.source_path),
-                        "workspace": self._workspace.validated_mapping(),
+                        "workspace": self._workspace.pi_peer_mapping(),
                         "limits": self._configuration.peer.to_mapping(),
+                        "tools": list(self._tools.tool_names()),
+                        "toolCallbackTimeoutMilliseconds": round(
+                            self._configuration.server.request_timeout_seconds
+                            * 1_000
+                        ),
                     },
                     timeout_seconds=self._configuration.server.request_timeout_seconds,
                 )
@@ -187,11 +200,11 @@ class TypeScriptControlConsolePeer(ControlConsolePeer):
         if bridge is not None:
             await asyncio.to_thread(bridge.close)
 
-    async def collaboration(self) -> JsonObject:
-        return await self._object_request("collaboration.get", {})
-
     async def pi_snapshot(self) -> JsonObject:
         return await self._object_request("pi.snapshot", {})
+
+    async def pi_list(self) -> JsonObject:
+        return await self._object_request("pi.list", {})
 
     async def pi_create(self) -> JsonObject:
         return await self._object_request("pi.create", {})
@@ -347,6 +360,41 @@ class TypeScriptControlConsolePeer(ControlConsolePeer):
     ) -> AsyncGenerator[JsonObject]:
         return self._pi_prompt_stream(text, disconnected)
 
+    def _handle_tool_invoke(
+        self,
+        params: object,
+        cancelled: threading.Event,
+    ) -> JsonObject:
+        """Execute one strict TypeScript proxy-tool callback in Python."""
+        if not isinstance(params, dict) or set(params) != {
+            "toolCallId",
+            "name",
+            "arguments",
+        }:
+            raise ControlConsolePeerError("Pi tool callback is invalid")
+        tool_call_id = params.get("toolCallId")
+        name = params.get("name")
+        arguments = params.get("arguments")
+        if (
+            type(tool_call_id) is not str
+            or type(name) is not str
+            or type(arguments) is not dict
+        ):
+            raise ControlConsolePeerError("Pi tool callback is invalid")
+        try:
+            return self._tools.invoke(
+                name=name,
+                tool_call_id=tool_call_id,
+                arguments=cast(JsonObject, arguments),
+                cancelled=cancelled,
+            )
+        except PiToolError as error:
+            raise ControlConsolePeerError(str(error)[:2_000]) from error
+        except Exception as error:
+            raise ControlConsolePeerError(
+                "Pi tool callback failed"
+            ) from error
+
     def _handle_bridge_closed(self, error: BridgeError) -> None:
         detail = str(error)[:2_000]
         with self._channels_lock:
@@ -401,9 +449,9 @@ def _public_peer_error(error: BridgeError) -> ControlConsolePeerError:
 
 
 def canonical_workspace_json(workspace: RepositoryWorkspaceContext) -> str:
-    """Serialize the exact private workspace scope deterministically."""
+    """Serialize the exact private Pi-peer scope deterministically."""
     return json.dumps(
-        workspace.validated_mapping(),
+        workspace.pi_peer_mapping(),
         sort_keys=True,
         separators=(",", ":"),
     )

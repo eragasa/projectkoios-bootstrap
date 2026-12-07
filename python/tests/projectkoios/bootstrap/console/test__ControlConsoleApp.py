@@ -10,6 +10,9 @@ from projectkoios.bootstrap.console.app import (
     BoundedApiMiddleware,
     create_control_console_app,
 )
+from projectkoios.bootstrap.console.collaboration import (
+    CollaborationApplication,
+)
 from projectkoios.bootstrap.console.config import (
     ControlConsoleConfiguration,
     ControlConsolePeerConfiguration,
@@ -52,11 +55,14 @@ class FakePeer(ControlConsolePeer):
     async def close(self) -> None:
         self.closed = True
 
-    async def collaboration(self) -> JsonObject:
-        return {"schema": "projectkoios.control.collaboration:2"}
-
     async def pi_snapshot(self) -> JsonObject:
         return {"schema": "projectkoios.control.pi-browser-session:1"}
+
+    async def pi_list(self) -> JsonObject:
+        return {
+            "schema": "projectkoios.control.pi-browser-session-list:1",
+            "available": [],
+        }
 
     async def pi_create(self) -> JsonObject:
         self.create_count += 1
@@ -92,6 +98,11 @@ class FakePeer(ControlConsolePeer):
     ) -> AsyncIterator[JsonObject]:
         del text, disconnected
         return self._events("text")
+
+
+class FakeCollaboration(CollaborationApplication):
+    def snapshot(self) -> JsonObject:
+        return {"schema": "projectkoios.control.collaboration:2"}
 
 
 class FakeTasks(TaskManagementApplication):
@@ -182,6 +193,7 @@ def _app(
             tmp_path, max_request_bytes=max_request_bytes
         ),
         tasks=tasks or FakeTasks(),
+        collaboration=FakeCollaboration(),
         peer=peer,
     )
 

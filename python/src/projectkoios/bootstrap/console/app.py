@@ -13,6 +13,10 @@ from typing import Any, cast
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
+from projectkoios.bootstrap.console.collaboration import (
+    CollaborationApplication,
+    CollaborationError,
+)
 from projectkoios.bootstrap.console.config import ControlConsoleConfiguration
 from projectkoios.bootstrap.console.peer import (
     ControlConsolePeer,
@@ -175,6 +179,7 @@ def create_control_console_app(
     workspace: RepositoryWorkspaceContext,
     configuration: ControlConsoleConfiguration,
     tasks: TaskManagementApplication,
+    collaboration: CollaborationApplication,
     peer: ControlConsolePeer,
 ) -> FastAPI:
     """Compose one FastAPI server from the immutable workspace and peer."""
@@ -213,6 +218,18 @@ def create_control_console_app(
         return JSONResponse(
             status_code=500,
             content={"error": "Task-management operation failed"},
+        )
+
+    @app.exception_handler(CollaborationError)
+    async def collaboration_failure(
+        _request: Request, error: CollaborationError
+    ) -> JSONResponse:
+        _LOGGER.exception(
+            "control-console collaboration operation failed", exc_info=error
+        )
+        return JSONResponse(
+            status_code=500,
+            content={"error": "Collaboration operation failed"},
         )
 
     @app.exception_handler(ControlConsolePeerError)
@@ -293,8 +310,8 @@ def create_control_console_app(
             )
 
     @app.get("/api/collaboration")
-    async def collaboration() -> JsonObject:
-        return await peer.collaboration()
+    async def collaboration_snapshot() -> JsonObject:
+        return await asyncio.to_thread(collaboration.snapshot)
 
     @app.get("/api/pi/session")
     async def pi_snapshot() -> JsonObject:

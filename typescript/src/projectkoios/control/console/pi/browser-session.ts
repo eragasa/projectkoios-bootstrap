@@ -6,6 +6,7 @@ import {
   type AgentSessionEvent,
   SessionManager,
   SettingsManager,
+  type ToolDefinition,
 } from "@earendil-works/pi-coding-agent";
 import type {
   PiBrowserActiveSession,
@@ -314,6 +315,7 @@ export class PiSdkBrowserSessionProvider implements PiBrowserSessionProvider {
     private readonly sessionDirectory?: string,
     private readonly sessionFactory?: (sessionManager: SessionManager) => Promise<SessionHandle>,
     private readonly agentDirectory: string = getAgentDir(),
+    private readonly customTools: ToolDefinition[] = [],
   ) {}
 
   public async create(): Promise<SessionHandle> {
@@ -377,7 +379,8 @@ export class PiSdkBrowserSessionProvider implements PiBrowserSessionProvider {
       resourceLoader,
       sessionManager,
       settingsManager,
-      tools: [],
+      tools: this.customTools.map(tool => tool.name),
+      customTools: this.customTools,
     });
     return session;
   }
@@ -385,6 +388,7 @@ export class PiSdkBrowserSessionProvider implements PiBrowserSessionProvider {
 
 export interface PiBrowserSessionService {
   snapshot(signal?: AbortSignal): Promise<PiBrowserSessionSnapshot>;
+  list(signal?: AbortSignal): Promise<PiBrowserSessionSummary[]>;
   create(): Promise<PiBrowserSessionSnapshot>;
   resume(sessionId: string): Promise<PiBrowserSessionSnapshot>;
   prompt(
@@ -404,8 +408,8 @@ export class PiBrowserSessionController implements PiBrowserSessionService {
     private readonly config: PiBrowserSessionConfig,
   ) {}
 
-  public async snapshot(signal?: AbortSignal): Promise<PiBrowserSessionSnapshot> {
-    const available = (await this.provider.list(signal))
+  public async list(signal?: AbortSignal): Promise<PiBrowserSessionSummary[]> {
+    return (await this.provider.list(signal))
       .slice(0, this.config.maxSessions)
       .map(session => ({
         ...session,
@@ -413,6 +417,10 @@ export class PiBrowserSessionController implements PiBrowserSessionService {
         name: boundedText(session.name, this.config.maxEventCharacters),
         firstMessage: boundedText(session.firstMessage, this.config.maxEventCharacters),
       }));
+  }
+
+  public async snapshot(signal?: AbortSignal): Promise<PiBrowserSessionSnapshot> {
+    const available = await this.list(signal);
     return {
       schema: PI_BROWSER_SESSION_SCHEMA,
       limits: {

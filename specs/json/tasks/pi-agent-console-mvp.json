@@ -2,7 +2,7 @@
   "$schema": "https://projectkoios.com/specs/json/tasks/schema/v0/schema.json",
   "schema_version": 1,
   "document_id": "projectkoios.tasks.pi-agent-console-mvp",
-  "document_version": "0.11.1",
+  "document_version": "0.12.0",
   "status": "Draft",
   "title": "Deliver the Python-first Pi agent and task-management console MVP",
   "purpose": "Define the bounded next control-console milestone: consume the complete canonical projectkoios.tasks vertical slice implemented directly in the Project Koios mothership under the existing schema, combined DevelopmentTask wire contract, and exact-revision compatibility boundary; make a loopback Python FastAPI service the primary task-management and Pi control plane; keep the browser TypeScript application thin; isolate Pi SDK behavior in a deliberately small lifecycle-bound TypeScript peer; spawn or resume one repository-scoped Pi agent; support reviewed repository and task edits through Git-backed Python services; and retain a server-owned workspace seam for later isolated multi-tenant workspaces without creating a second task package or semantic authority in Bootstrap.",
@@ -18,29 +18,29 @@
       "source_id": "collaboration-console-baseline",
       "role": "requirements_source",
       "repository_path": "specs/json/tasks/pi-harness-collaboration-console.json",
-      "sha256": "7e44c11ad1123080d97f5b27f35ece23e615a82ec819eeb6235b738ba9e3aae2",
+      "sha256": "8964ebf6f297d9841ea81dd32bbc5db22a7b3b7cf7de817eb9b73d2a510df7a0",
       "byte_count": 16760
     },
     {
       "source_id": "control-console-architecture",
       "role": "requirements_source",
       "repository_path": "specs/json/architecture/src/typescript/projectkoios/control/console/index.json",
-      "sha256": "4b068b4a14782bacec4a7e9bcef7ff459082391d08ed463404cc92868e022022",
-      "byte_count": 11632
+      "sha256": "93490cb608e0557d3c10a1e4596a5de05346ec86d429d54e78a47e27d025da6a",
+      "byte_count": 10874
     },
     {
       "source_id": "pi-sdk-notes",
       "role": "requirements_source",
       "repository_path": "docs/development/pi-sdk/README.md",
-      "sha256": "97011f475e17ba90ad04018ab674f7cf064e0d58c9a47c428d6ac63663d791ed",
-      "byte_count": 6999
+      "sha256": "321e28403b56ead20466b93952ec1d8964a7ae2efc154f42cdff2d1575c8140f",
+      "byte_count": 7216
     },
     {
       "source_id": "browser-audit-procedure",
       "role": "requirements_source",
       "repository_path": "docs/developer/control-console-browser-audit.md",
-      "sha256": "af072e74a13ce7186351db06bae1ebb7d187a0e74f79aa301b793e1bfc3b12cf",
-      "byte_count": 5745
+      "sha256": "3003fe1291744038219d054df297e323c7308befb56789431fcc552464039d95",
+      "byte_count": 5813
     },
     {
       "source_id": "repository-map",
@@ -87,7 +87,7 @@
         "A workflow engine, autonomous scheduler, durable worker queue, terminal emulator, PTY scraper, deployment service, or remote network listener.",
         "An exhaustive external consumer inventory or owner-attestation gate before a versioned mothership task-contract change.",
         "Creating, incubating, or publishing a projectkoios-tasks distribution from Bootstrap.",
-        "Immediate removal of the current @projectkoios/tasks TypeScript compatibility surface before reviewed mothership replacement parity and versioned cutover."
+        "Reintroducing @projectkoios/tasks or any second TypeScript task, graph, renderer, validator, repository-identity, or task-persistence authority after the Python cutover."
       ],
       "value": "capability",
       "estimated_size": "large",

@@ -183,6 +183,26 @@ describe("Pi browser session transcript projection", () => {
 });
 
 describe("PiBrowserSessionController", () => {
+  it("lists bounded browser-owned sessions independently", async () => {
+    const fixtureProvider = provider([]);
+    fixtureProvider.list = vi.fn(async () => [{
+      id: "session-id",
+      name: "Project Koios control console",
+      created: "2026-01-01T00:00:00.000Z",
+      modified: "2026-01-01T00:00:00.000Z",
+      messageCount: 1,
+      firstMessage: "hello",
+    }]);
+    const controller = new PiBrowserSessionController(
+      fixtureProvider,
+      config,
+    );
+
+    await expect(controller.list()).resolves.toEqual([
+      expect.objectContaining({ id: "session-id", firstMessage: "hello" }),
+    ]);
+  });
+
   it("owns one active session and disposes the replaced session", async () => {
     const first = fakeSession("first");
     const second = fakeSession("second");

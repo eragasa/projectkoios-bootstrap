@@ -28,7 +28,6 @@
     "@earendil-works/pi-coding-agent": "1.8.0",
     "@openuidev/react-lang": "1.2.1",
     "@projectkoios/pi-git": "git+https://github.com/eragasa/projectkoios-pi-git.git#583e2687f74f7b0abe5ba37733208623cd1602fd",
-    "@projectkoios/tasks": "git+https://github.com/eragasa/projectkoios.git#bdf34889f26b8b71f4855f1f99c9b281361f855e",
     "@xyflow/react": "13.0.3",
     "jsonc-parser": "3.3.1",
     "react": "19.3.1",

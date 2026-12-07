@@ -86,14 +86,11 @@ npm audit --audit-level=high
 The reusable library lives under `typescript/src/projectkoios/`; app-specific
 composition lives under `typescript/apps/`. `typescript/.npmrc` sets
 `allow-git=root`, so npm may fetch only Git dependencies declared by the root
-TypeScript package. The root package pins `@projectkoios/tasks` to the exact
-Project Koios commit above. That dependency ships committed deterministic
-JavaScript and declarations and runs no dependency lifecycle build script. Its
-TypeScript surface remains the reviewed combined `DevelopmentTask` compatibility
-mirror and does not add independent Task specialization semantics. The console
-consumes canonical repository and worktree identity values through the explicit
-`@projectkoios/tasks/repository/base` export; it does not define a second
-repository identity model.
+TypeScript package. The root package pins `@projectkoios/pi-git` to its reviewed
+exact commit for the separate task-context bridge. It no longer depends on
+`@projectkoios/tasks`: the Python package alone pins the exact Project Koios
+commit above and owns all canonical task validation, graph, rendering, and
+repository/worktree identity consumption for the console.
 
 ## Control console
 
@@ -165,7 +162,7 @@ All relative paths resolve from the runtime configuration file.
   to the browser.
 - `piSession.maxSessions` bounds the browser-owned Pi-native session list.
 
-The Python production preflight resolves and revalidates the repository workspace before starting the managed FastAPI process. That process independently reloads the reviewed configuration, requires an exact workspace match before listening, supplies task-document and Git scope directly to the Python task-management application, and transfers only peer-required private scope and Pi/OpenUI limits to the lifecycle-bound TypeScript peer over framed stdio. Pi agent and session roots follow Pi's server-side `PI_CODING_AGENT_DIR` configuration, or the standard `~/.pi/agent` default when it is absent. Session create, list, and resume use Pi's existing encoded worktree directory below the agent `sessions` root, so existing Pi-native JSONL is neither moved nor copied. The browser receives only the workspace ID and label; it cannot submit or override repository, task, Git, Pi-session, shared-space, or peer-command values.
+The Python production preflight resolves and revalidates the repository workspace before starting the managed FastAPI process. That process independently reloads the reviewed configuration, requires an exact workspace match before listening, supplies task, Git, collaboration, and callback scope directly to Python applications, and transfers only the canonical Pi cwd and session scope, Pi/OpenUI limits, enabled proxy-tool names, and callback timeout to the lifecycle-bound TypeScript peer over framed stdio. The peer reads no configuration file. Pi agent and session roots follow Pi's server-side `PI_CODING_AGENT_DIR` configuration, or the standard `~/.pi/agent` default when it is absent. Session create, list, and resume use Pi's existing encoded worktree directory below the agent `sessions` root, so existing Pi-native JSONL is neither moved nor copied. The browser receives only the workspace ID and label; it cannot submit or override repository, task, Git, Pi-session, shared-space, peer-command, or proxy-tool values.
 
 The repository document-family configuration lives at
 `specs/json/document-families/configuration.json`. It is the single owner of
@@ -223,7 +220,10 @@ editable fields of an existing task, writes authoritative JSON plus its
 deterministic generated Markdown, and returns bounded Git review evidence. It
 does not stage, commit, push, accept, prioritize, schedule, dispatch, complete,
 release, or publish a task. The configuration cannot enable remote binding,
-browser credentials, filesystem tools, a second session or transcript store,
-or additional OpenUI components.
+browser credentials, repository filesystem tools, a second session or transcript
+store, or additional OpenUI components. The current path-free
+`projectkoios_workspace` proxy is enabled by Python and executed as a bounded
+cancellable callback; read, search, and mutation tools require the later
+repository-tools slice.
 Browser-owned conversations use Pi's native session JSONL persistence and are
 resumed by opaque session ID; session paths never enter browser contracts.

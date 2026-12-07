@@ -3,11 +3,12 @@
 ## Lifecycle
 
 **Implemented Bootstrap candidate; retention and extraction remain unresolved.**
-The current vertical slices provide a deterministic Python task-management and
-collaboration view, a loopback Python FastAPI control plane, a lifecycle-bound
-framed TypeScript Pi peer, disposable no-tool Pi/OpenUI generation, one browser-owned
-Pi-native session, a React control surface, and a sandboxed renderer. The candidate remains private and does not establish a stable generic
-owner.
+The current vertical slices provide deterministic Python task-management and
+collaboration applications, a loopback Python FastAPI control plane, a
+lifecycle-bound framed TypeScript Pi SDK peer, disposable no-tool Pi/OpenUI
+generation, one browser-owned Pi-native session, a React control surface, and a
+sandboxed renderer. The candidate remains private and does not establish a
+stable generic owner.
 
 ## Purpose
 
@@ -28,10 +29,13 @@ or resume one separately marked Pi-native browser session.
 ## Authority and ownership
 
 - Authoritative Tasks JSON remains durable task authority; generated Markdown is review output.
-- The Python application owns only derived browser projections and explicit
-  contained edit operations; it creates no alternate task store.
+- Python owns derived task and collaboration projections, contained task edits,
+  Git evidence, and Pi tool callback effects; it creates no alternate task or
+  session store.
+- The TypeScript peer owns only Pi SDK handles, ordered events, disposable
+  OpenUI generation, and narrow proxy-tool definitions.
 - The browser owns no filesystem path, provider credential, direct Git,
-  Pi-tool, task-status, acceptance, or publication authority.
+  Pi-tool effect, task-status, acceptance, or publication authority.
 - Bootstrap owns this candidate while its Project Koios-specific reuse and
   extraction boundary remain unresolved.
 - Cross-repository product architecture remains owned by `projectkoios`.
@@ -119,12 +123,15 @@ The adaptive-preview slice creates an explicit-cwd Pi SDK session using:
   generation instructions.
 
 The browser-session slice owns exactly one active explicit-cwd `AgentSession`.
-It creates and resumes only Pi-native sessions marked for this console, projects
-the active branch without system messages, provider thinking, image bytes, or
-session paths, rejects concurrent prompts and replacement while busy, streams
-ordered lifecycle and tool evidence, supports explicit abort, and disposes the
-handle on shutdown. New sessions use an empty tool allowlist. A later tool
-boundary requires separate review.
+It creates, lists, and resumes only Pi-native sessions marked for this console,
+projects the active branch without system messages, provider thinking, image
+bytes, or session paths, rejects concurrent prompts and replacement while busy,
+streams ordered lifecycle and tool evidence, supports explicit abort, and
+disposes the handle on shutdown. New sessions enable only proxy-tool names
+supplied by Python. The current `projectkoios_workspace` proxy returns opaque
+workspace identity; its effect executes as a bounded cancellable Python
+callback, and it grants no filesystem or Git authority. Repository read, search,
+and mutation tools remain a later reviewed slice.
 
 The server may use the operator's existing configured model runtime. That may
 transmit selected task snapshots and explicit browser-session prompts to the
@@ -163,6 +170,7 @@ Current architecture documentation includes:
 
 - `docs/architecture/capabilities/task-project-dashboard/index.md`;
 - `docs/architecture/src/python/projectkoios/bootstrap/console/control-plane/index.md`;
+- `docs/architecture/src/python/projectkoios/bootstrap/console/collaboration/index.md`;
 - `docs/architecture/src/python/projectkoios/bootstrap/console/task-management/index.md`;
 - `docs/architecture/src/python/projectkoios/bootstrap/console/workspace/index.md`; and
 - `docs/architecture/src/typescript/projectkoios/control/console/index.md`.

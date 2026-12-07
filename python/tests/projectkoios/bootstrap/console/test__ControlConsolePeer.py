@@ -16,6 +16,7 @@ from projectkoios.bootstrap.console.peer import (
     JsonObject,
     TypeScriptControlConsolePeer,
 )
+from projectkoios.bootstrap.console.tools import PiToolApplication
 from projectkoios.bootstrap.console.workspace import (
     RepositoryWorkspaceConfiguration,
 )
@@ -25,6 +26,30 @@ _CONFIG_PATH = (
     _REPOSITORY_ROOT
     / "typescript/apps/control/console/control-console.config.json"
 )
+
+
+class FakeTools(PiToolApplication):
+    def __init__(self) -> None:
+        self.invocations: list[tuple[str, str, JsonObject, bool]] = []
+
+    def tool_names(self) -> tuple[str, ...]:
+        return ("projectkoios_workspace",)
+
+    def invoke(
+        self,
+        *,
+        name: str,
+        tool_call_id: str,
+        arguments: JsonObject,
+        cancelled: threading.Event,
+    ) -> JsonObject:
+        self.invocations.append(
+            (name, tool_call_id, arguments, cancelled.is_set())
+        )
+        return {
+            "content": [{"type": "text", "text": "workspace"}],
+            "isError": False,
+        }
 
 
 class FakeBridge:
@@ -71,6 +96,7 @@ def _peer() -> tuple[TypeScriptControlConsolePeer, FakeBridge]:
         module=_CONFIG_PATH,
         workspace=workspace,
         configuration=configuration,
+        tools=FakeTools(),
         environment=os.environ,
     )
     bridge = FakeBridge()
@@ -97,6 +123,7 @@ async def test__ControlConsolePeer__bounds_startup_child_failure(
         module=module,
         workspace=workspace,
         configuration=configuration,
+        tools=FakeTools(),
         environment=os.environ,
     )
 
@@ -248,6 +275,38 @@ async def test__ControlConsolePeer__cancels_disconnected_stream() -> None:
     ]
 
 
+def test__ControlConsolePeer__executes_tool_callback_in_python() -> None:
+    workspace = RepositoryWorkspaceConfiguration.load(config_path=_CONFIG_PATH)
+    configuration = ControlConsoleConfiguration.load(
+        source_path=_CONFIG_PATH,
+        workspace=workspace,
+    )
+    tools = FakeTools()
+    peer = TypeScriptControlConsolePeer(
+        node=Path(sys.executable),
+        module=_CONFIG_PATH,
+        workspace=workspace,
+        configuration=configuration,
+        tools=tools,
+        environment=os.environ,
+    )
+    cancelled = threading.Event()
+
+    result = peer._handle_tool_invoke(
+        {
+            "toolCallId": "call-1",
+            "name": "projectkoios_workspace",
+            "arguments": {},
+        },
+        cancelled,
+    )
+
+    assert result["isError"] is False
+    assert tools.invocations == [
+        ("projectkoios_workspace", "call-1", {}, False)
+    ]
+
+
 @pytest.mark.anyio
 async def test__ControlConsolePeer__bounds_child_failure_and_shutdown() -> None:
     peer, bridge = _peer()
@@ -256,7 +315,7 @@ async def test__ControlConsolePeer__bounds_child_failure_and_shutdown() -> None:
     with pytest.raises(
         ControlConsolePeerError, match="Pi peer operation failed"
     ):
-        await peer.collaboration()
+        await peer.pi_snapshot()
 
     await peer.close()
     assert bridge.closed

@@ -173,8 +173,17 @@ class RepositoryWorkspaceContext:
         """Project only the opaque identity to browser transport."""
         return self.identity.public_mapping()
 
+    def pi_peer_mapping(self) -> dict[str, str]:
+        """Project only the private scope required by the Pi SDK peer."""
+        return {
+            "schema": "projectkoios.bootstrap.pi-peer-workspace:1",
+            "cwd": str(self.worktree.root),
+            "piAgentDirectory": str(self.pi_agent_root),
+            "piSessionDirectory": str(self.pi_session_directory),
+        }
+
     def validated_mapping(self) -> dict[str, object]:
-        """Return the exact private scope transferred to managed peers."""
+        """Return the exact private scope transferred to the Python server."""
         return {
             "schema": "projectkoios.bootstrap.validated-workspace:1",
             "identity": self.public_mapping(),

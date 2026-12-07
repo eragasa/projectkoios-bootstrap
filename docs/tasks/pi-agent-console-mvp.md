@@ -7,9 +7,9 @@
 > Render this file with `python3.14 -m tools.render_documents --family Tasks --source specs/json/tasks/pi-agent-console-mvp.json --write`; do not edit it independently.
 
 - Task document ID: `projectkoios.tasks.pi-agent-console-mvp`
-- Document version: `0.11.1`
+- Document version: `0.12.0`
 - Status: **Draft**
-- Source SHA-256: `6b27bbc617575d3a9e03ecfc43502a5415758588bedc4c115cc92088e79268b4`
+- Source SHA-256: `73b6ace4f53193b83b39ea3423d40ef2f1b8b45fe5a12778475714054757c76a`
 
 ## Purpose
 
@@ -26,10 +26,10 @@ Decomposition states contribution to a composite outcome. Dependencies are separ
 | Source ID | Repository path | SHA-256 | Bytes |
 | --- | --- | --- | --- |
 | `bootstrap-agent-boundary` | AGENTS.md | `7696c43c1d448f3faf4044ab750eb4dd5d0bc7a2ec43e839fdf17e480d5fb966` | 5294 |
-| `collaboration-console-baseline` | specs/json/tasks/pi-harness-collaboration-console.json | `7e44c11ad1123080d97f5b27f35ece23e615a82ec819eeb6235b738ba9e3aae2` | 16760 |
-| `control-console-architecture` | specs/json/architecture/src/typescript/projectkoios/control/console/index.json | `4b068b4a14782bacec4a7e9bcef7ff459082391d08ed463404cc92868e022022` | 11632 |
-| `pi-sdk-notes` | docs/development/pi-sdk/README.md | `97011f475e17ba90ad04018ab674f7cf064e0d58c9a47c428d6ac63663d791ed` | 6999 |
-| `browser-audit-procedure` | docs/developer/control-console-browser-audit.md | `af072e74a13ce7186351db06bae1ebb7d187a0e74f79aa301b793e1bfc3b12cf` | 5745 |
+| `collaboration-console-baseline` | specs/json/tasks/pi-harness-collaboration-console.json | `8964ebf6f297d9841ea81dd32bbc5db22a7b3b7cf7de817eb9b73d2a510df7a0` | 16760 |
+| `control-console-architecture` | specs/json/architecture/src/typescript/projectkoios/control/console/index.json | `93490cb608e0557d3c10a1e4596a5de05346ec86d429d54e78a47e27d025da6a` | 10874 |
+| `pi-sdk-notes` | docs/development/pi-sdk/README.md | `321e28403b56ead20466b93952ec1d8964a7ae2efc154f42cdff2d1575c8140f` | 7216 |
+| `browser-audit-procedure` | docs/developer/control-console-browser-audit.md | `3003fe1291744038219d054df297e323c7308befb56789431fcc552464039d95` | 5813 |
 | `repository-map` | maps/repositories.md | `3be2077b07a44f0bec17061dfa3584530da848464df669c79b902a5f26f2567b` | 6778 |
 
 ## Tasks
@@ -79,7 +79,7 @@ Evolve the validated console into the primary single-user browser Pi harness by 
 - A workflow engine, autonomous scheduler, durable worker queue, terminal emulator, PTY scraper, deployment service, or remote network listener.
 - An exhaustive external consumer inventory or owner-attestation gate before a versioned mothership task-contract change.
 - Creating, incubating, or publishing a projectkoios-tasks distribution from Bootstrap.
-- Immediate removal of the current @projectkoios/tasks TypeScript compatibility surface before reviewed mothership replacement parity and versioned cutover.
+- Reintroducing @projectkoios/tasks or any second TypeScript task, graph, renderer, validator, repository-identity, or task-persistence authority after the Python cutover.
 
 ### `establish-repository-workspace-context` — Establish the Python repository-workspace context
 

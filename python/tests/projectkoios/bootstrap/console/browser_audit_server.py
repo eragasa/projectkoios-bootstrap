@@ -10,6 +10,9 @@ from pathlib import Path
 
 import uvicorn
 from projectkoios.bootstrap.console.app import create_control_console_app
+from projectkoios.bootstrap.console.collaboration import (
+    PythonCollaborationApplication,
+)
 from projectkoios.bootstrap.console.config import ControlConsoleConfiguration
 from projectkoios.bootstrap.console.peer import (
     ControlConsolePeer,
@@ -20,6 +23,7 @@ from projectkoios.bootstrap.console.peer import (
 from projectkoios.bootstrap.console.task_management import (
     PythonTaskManagementApplication,
 )
+from projectkoios.bootstrap.console.tools import WorkspacePiToolApplication
 from projectkoios.bootstrap.console.workspace import (
     RepositoryWorkspaceConfiguration,
 )
@@ -37,7 +41,7 @@ _TIMESTAMP = "2026-01-01T00:00:00.000Z"
 
 
 class BrowserAuditPeer(ControlConsolePeer):
-    """Delegate reads while replacing provider calls deterministically."""
+    """Cover child lifecycle with deterministic provider replacements."""
 
     def __init__(self, delegate: TypeScriptControlConsolePeer) -> None:
         self._delegate = delegate
@@ -51,9 +55,6 @@ class BrowserAuditPeer(ControlConsolePeer):
         if self._abort is not None:
             self._abort.set()
         await self._delegate.close()
-
-    async def collaboration(self) -> JsonObject:
-        return await self._delegate.collaboration()
 
     async def pi_snapshot(self) -> JsonObject:
         return {
@@ -73,6 +74,13 @@ class BrowserAuditPeer(ControlConsolePeer):
                     "firstMessage": "Persisted E2E session",
                 }
             ],
+        }
+
+    async def pi_list(self) -> JsonObject:
+        snapshot = await self.pi_snapshot()
+        return {
+            "schema": "projectkoios.control.pi-browser-session-list:1",
+            "available": snapshot["available"],
         }
 
     async def pi_create(self) -> JsonObject:
@@ -208,11 +216,16 @@ def main() -> None:
     node = shutil.which("node")
     if node is None:
         raise RuntimeError("node is unavailable")
+    tools = WorkspacePiToolApplication(
+        workspace=workspace,
+        max_result_characters=configuration.peer.max_event_characters,
+    )
     delegate = TypeScriptControlConsolePeer(
         node=Path(node),
         module=_PEER_MODULE,
         workspace=workspace,
         configuration=configuration,
+        tools=tools,
         environment=os.environ,
     )
     tasks = PythonTaskManagementApplication(
@@ -221,10 +234,15 @@ def main() -> None:
         max_documents=configuration.tasks.max_documents,
         max_diff_bytes=configuration.tasks.max_diff_bytes,
     )
+    collaboration = PythonCollaborationApplication(
+        workspace=workspace,
+        environment=os.environ,
+    )
     app = create_control_console_app(
         workspace=workspace,
         configuration=configuration,
         tasks=tasks,
+        collaboration=collaboration,
         peer=BrowserAuditPeer(delegate),
     )
     uvicorn.run(

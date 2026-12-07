@@ -64,13 +64,15 @@ and then shuts down the Python server, peer, and browser. Browser
 artifacts are written beneath the operating-system temporary directory rather
 than the repository.
 
-The real Python task-management application supplies task reads and validates a
-stale-digest edit rejection. The browser-audit peer delegates only collaboration
-reads through the production framed boundary while supplying deterministic
-in-memory Pi-session and OpenUI behavior. It exercises browser create, prompt, stream, transcript,
-contained-OpenUI, and preview behavior without contacting a model provider or
-writing a Pi session. The real Pi SDK provider and Pi-native persistence remain
-covered separately by peer, controller, and production command smoke tests.
+The real Python task-management and collaboration applications supply task and
+live-evidence reads and validate a stale-digest edit rejection. The audit starts
+the production minimal TypeScript peer and its Python callback boundary while a
+wrapper supplies deterministic in-memory Pi-session and OpenUI behavior. It
+exercises browser create, prompt, stream, transcript, contained-OpenUI, and
+preview behavior without contacting a model provider or writing a Pi session.
+The real Pi SDK provider, proxy-tool execution, and Pi-native persistence remain
+covered separately by peer, callback, controller, and production command smoke
+tests.
 
 The browser audit covers:
 
