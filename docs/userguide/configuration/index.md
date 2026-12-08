@@ -122,14 +122,41 @@ The reviewed runtime file is
     "maxDiffBytes": 262144
   },
   "repositoryTools": {
+    "enabledNames": [
+      "projectkoios_workspace",
+      "projectkoios_read_file",
+      "projectkoios_search",
+      "projectkoios_edit_file",
+      "projectkoios_write_file",
+      "projectkoios_git_status",
+      "projectkoios_git_diff"
+    ],
     "maxPathCharacters": 1024,
+    "maxToolCallIdCharacters": 256,
     "maxFileBytes": 1048576,
     "maxWriteBytes": 1048576,
     "maxResultCharacters": 100000,
     "maxSearchFiles": 1000,
     "maxSearchResults": 100,
+    "defaultSearchResults": 50,
+    "maxQueryCharacters": 256,
+    "maxSearchLineCharacters": 500,
+    "searchContextCharacters": 100,
     "maxReadLines": 1000,
-    "maxGitBytes": 262144
+    "defaultReadLines": 200,
+    "maxGitBytes": 262144,
+    "maxGitStderrBytes": 65536,
+    "maxGitStatusEntries": 2000,
+    "maxGitDiffPaths": 16,
+    "gitTimeoutSeconds": 5,
+    "temporaryFileAttempts": 128,
+    "skipDirectories": [".git", ".venv", "node_modules", "dist", "__pycache__"],
+    "sensitiveNames": [".env", ".git", ".netrc", ".npmrc", ".pypirc", "credentials", "credentials.json", "id_dsa", "id_ed25519", "id_rsa"],
+    "sensitiveNamePrefixes": [".env."],
+    "sensitiveSuffixes": [".key", ".p12", ".pem", ".pfx"],
+    "protectedBasenames": ["AGENTS.md"],
+    "protectedPrefixes": ["docs/architecture", "docs/tasks", "specs/json/architecture", "specs/json/document-families", "specs/json/tasks"],
+    "protectedPaths": ["typescript/apps/control/console/control-console.config.json"]
   },
   "openui": {
     "maxResponseCharacters": 100000,
@@ -162,13 +189,37 @@ All relative paths resolve from the runtime configuration file.
   before reading.
 - `documents.maxDocuments` limits the configured task-document catalog.
 - `documents.maxDiffBytes` bounds task-edit Git diff evidence returned to the browser.
-- `repositoryTools.maxPathCharacters` bounds each repository-relative tool path.
-- `repositoryTools.maxFileBytes` bounds files admitted by read, search, and edit.
-- `repositoryTools.maxWriteBytes` bounds one atomic create or replacement.
-- `repositoryTools.maxResultCharacters` bounds each structured Pi tool result.
-- `repositoryTools.maxSearchFiles` and `maxSearchResults` bound literal search breadth.
-- `repositoryTools.maxReadLines` bounds one read projection.
-- `repositoryTools.maxGitBytes` bounds Git status and explicit-path diff output.
+- `repositoryTools.enabledNames` selects a subset of the reviewed proxy-tool
+  definitions for this repository; unsupported names fail startup.
+- `repositoryTools.maxPathCharacters`, `maxToolCallIdCharacters`,
+  `maxFileBytes`, `maxWriteBytes`, and `maxResultCharacters` bound repository
+  inputs, files, atomic writes, callback identifiers, and results.
+- `repositoryTools.maxSearchFiles`, `maxSearchResults`,
+  `defaultSearchResults`, `maxQueryCharacters`, `maxSearchLineCharacters`, and
+  `searchContextCharacters` define the repository's literal-search policy.
+- `repositoryTools.maxReadLines` and `defaultReadLines` define bounded read
+  projections. The TypeScript proxy schemas receive the same configured
+  maxima from Python rather than duplicating numeric limits.
+- `repositoryTools.maxGitBytes`, `maxGitStderrBytes`,
+  `maxGitStatusEntries`, `maxGitDiffPaths`, and `gitTimeoutSeconds` bound the
+  read-only Git evidence operations.
+- `repositoryTools.temporaryFileAttempts` bounds collision retries for one
+  descriptor-relative atomic write.
+- `repositoryTools.skipDirectories`, `sensitiveNames`,
+  `sensitiveNamePrefixes`, and `sensitiveSuffixes` define repository-specific
+  discovery and credential exclusions.
+- `repositoryTools.protectedBasenames`, `protectedPrefixes`, and
+  `protectedPaths` define repository-specific generic-write exclusions. The
+  configured document-family authority file remains protected independently.
+
+Each repository instance owns this reviewed `repositoryTools` section, so it
+can select and bound the common console capabilities without forking the
+console implementation. Configuration changes cannot invent tools, grant
+shell or network authority, or disable descriptor-relative containment, file
+identity checks, digest guards, atomic replacement, cancellation commit
+points, read-only Git command construction, or the protection of the active
+Project Koios document-family configuration. Those are implementation
+invariants rather than configuration policy.
 - `openui.maxResponseCharacters` bounds accumulated generated OpenUI text.
 - `openui.maxRetries` controls the Pi SDK retry setting for one disposable
   generation session.

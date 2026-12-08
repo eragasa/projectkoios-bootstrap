@@ -51,16 +51,45 @@ class ControlConsoleTaskConfiguration:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ControlConsoleRepositoryToolConfiguration:
-    """Hold Python repository-tool containment and output limits."""
+    """Hold per-repository tool policy, containment, and output limits."""
 
+    enabled_names: tuple[str, ...]
     max_path_characters: int
+    max_tool_call_id_characters: int
     max_file_bytes: int
     max_write_bytes: int
     max_result_characters: int
     max_search_files: int
     max_search_results: int
+    default_search_results: int
+    max_query_characters: int
+    max_search_line_characters: int
+    search_context_characters: int
     max_read_lines: int
+    default_read_lines: int
     max_git_bytes: int
+    max_git_stderr_bytes: int
+    max_git_status_entries: int
+    max_git_diff_paths: int
+    git_timeout_seconds: int
+    temporary_file_attempts: int
+    skip_directories: tuple[str, ...]
+    sensitive_names: tuple[str, ...]
+    sensitive_name_prefixes: tuple[str, ...]
+    sensitive_suffixes: tuple[str, ...]
+    protected_basenames: tuple[str, ...]
+    protected_prefixes: tuple[tuple[str, ...], ...]
+    protected_paths: tuple[tuple[str, ...], ...]
+
+    def peer_mapping(self) -> dict[str, int]:
+        """Return model-input bounds required by strict proxy schemas."""
+        return {
+            "maxPathCharacters": self.max_path_characters,
+            "maxQueryCharacters": self.max_query_characters,
+            "maxSearchResults": self.max_search_results,
+            "maxReadLines": self.max_read_lines,
+            "maxGitDiffPaths": self.max_git_diff_paths,
+        }
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -74,7 +103,11 @@ class ControlConsolePeerConfiguration:
     max_transcript_entries: int
     max_sessions: int
 
-    def to_mapping(self) -> dict[str, object]:
+    def to_mapping(
+        self,
+        *,
+        repository_tools: ControlConsoleRepositoryToolConfiguration,
+    ) -> dict[str, object]:
         """Return the exact TypeScript peer configuration projection."""
         return {
             "openui": {
@@ -87,6 +120,7 @@ class ControlConsolePeerConfiguration:
                 "maxTranscriptEntries": self.max_transcript_entries,
                 "maxSessions": self.max_sessions,
             },
+            "repositoryTools": repository_tools.peer_mapping(),
         }
 
 
@@ -162,14 +196,33 @@ class ControlConsoleConfiguration:
         _exact_fields(
             repository_tools,
             {
+                "enabledNames",
                 "maxPathCharacters",
+                "maxToolCallIdCharacters",
                 "maxFileBytes",
                 "maxWriteBytes",
                 "maxResultCharacters",
                 "maxSearchFiles",
                 "maxSearchResults",
+                "defaultSearchResults",
+                "maxQueryCharacters",
+                "maxSearchLineCharacters",
+                "searchContextCharacters",
                 "maxReadLines",
+                "defaultReadLines",
                 "maxGitBytes",
+                "maxGitStderrBytes",
+                "maxGitStatusEntries",
+                "maxGitDiffPaths",
+                "gitTimeoutSeconds",
+                "temporaryFileAttempts",
+                "skipDirectories",
+                "sensitiveNames",
+                "sensitiveNamePrefixes",
+                "sensitiveSuffixes",
+                "protectedBasenames",
+                "protectedPrefixes",
+                "protectedPaths",
             },
             "repositoryTools",
         )
@@ -238,9 +291,18 @@ class ControlConsoleConfiguration:
                 max_diff_bytes=_integer(documents, "maxDiffBytes", minimum=1),
             ),
             repository_tools=ControlConsoleRepositoryToolConfiguration(
+                enabled_names=_text_tuple(
+                    repository_tools, "enabledNames", allow_empty=True
+                ),
                 max_path_characters=_integer(
                     repository_tools,
                     "maxPathCharacters",
+                    minimum=1,
+                    maximum=4_096,
+                ),
+                max_tool_call_id_characters=_integer(
+                    repository_tools,
+                    "maxToolCallIdCharacters",
                     minimum=1,
                     maximum=4_096,
                 ),
@@ -274,17 +336,100 @@ class ControlConsoleConfiguration:
                     minimum=1,
                     maximum=10_000,
                 ),
+                default_search_results=_bounded_integer(
+                    repository_tools,
+                    "defaultSearchResults",
+                    maximum_name="maxSearchResults",
+                ),
+                max_query_characters=_integer(
+                    repository_tools,
+                    "maxQueryCharacters",
+                    minimum=1,
+                    maximum=100_000,
+                ),
+                max_search_line_characters=_integer(
+                    repository_tools,
+                    "maxSearchLineCharacters",
+                    minimum=1,
+                    maximum=100_000,
+                ),
+                search_context_characters=_bounded_integer(
+                    repository_tools,
+                    "searchContextCharacters",
+                    maximum_name="maxSearchLineCharacters",
+                    minimum=0,
+                ),
                 max_read_lines=_integer(
                     repository_tools,
                     "maxReadLines",
                     minimum=1,
                     maximum=100_000,
                 ),
+                default_read_lines=_bounded_integer(
+                    repository_tools,
+                    "defaultReadLines",
+                    maximum_name="maxReadLines",
+                ),
                 max_git_bytes=_integer(
                     repository_tools,
                     "maxGitBytes",
                     minimum=1,
                     maximum=16 * 1024 * 1024,
+                ),
+                max_git_stderr_bytes=_integer(
+                    repository_tools,
+                    "maxGitStderrBytes",
+                    minimum=1,
+                    maximum=1024 * 1024,
+                ),
+                max_git_status_entries=_integer(
+                    repository_tools,
+                    "maxGitStatusEntries",
+                    minimum=1,
+                    maximum=100_000,
+                ),
+                max_git_diff_paths=_integer(
+                    repository_tools,
+                    "maxGitDiffPaths",
+                    minimum=1,
+                    maximum=1_000,
+                ),
+                git_timeout_seconds=_integer(
+                    repository_tools,
+                    "gitTimeoutSeconds",
+                    minimum=1,
+                    maximum=300,
+                ),
+                temporary_file_attempts=_integer(
+                    repository_tools,
+                    "temporaryFileAttempts",
+                    minimum=1,
+                    maximum=10_000,
+                ),
+                skip_directories=_path_name_tuple(
+                    repository_tools, "skipDirectories"
+                ),
+                sensitive_names=_path_name_tuple(
+                    repository_tools, "sensitiveNames"
+                ),
+                sensitive_name_prefixes=_path_name_tuple(
+                    repository_tools, "sensitiveNamePrefixes"
+                ),
+                sensitive_suffixes=_suffix_tuple(
+                    repository_tools, "sensitiveSuffixes"
+                ),
+                protected_basenames=_path_name_tuple(
+                    repository_tools, "protectedBasenames"
+                ),
+                protected_prefixes=_relative_parts_tuple(
+                    repository_tools, "protectedPrefixes"
+                ),
+                protected_paths=_protected_paths(
+                    source=source,
+                    workspace=workspace,
+                    configured=_relative_parts_tuple(
+                        repository_tools, "protectedPaths"
+                    ),
                 ),
             ),
             peer=ControlConsolePeerConfiguration(
@@ -379,6 +524,105 @@ def _integer(
     if maximum is not None and value > maximum:
         raise ControlConsoleConfigurationError(f"{name} is outside its bounds")
     return value
+
+
+def _bounded_integer(
+    values: JsonObject,
+    name: str,
+    *,
+    maximum_name: str,
+    minimum: int = 1,
+) -> int:
+    return _integer(
+        values,
+        name,
+        minimum=minimum,
+        maximum=_integer(values, maximum_name, minimum=1),
+    )
+
+
+def _text_tuple(
+    values: JsonObject,
+    name: str,
+    *,
+    lower: bool = False,
+    allow_empty: bool = False,
+) -> tuple[str, ...]:
+    value = values.get(name)
+    if (
+        type(value) is not list
+        or (not value and not allow_empty)
+        or len(value) > 1_000
+    ):
+        raise ControlConsoleConfigurationError(f"{name} must be bounded text")
+    result: list[str] = []
+    for item in value:
+        if (
+            type(item) is not str
+            or not item
+            or item != item.strip()
+            or len(item) > 1_024
+            or any(ord(character) < 32 for character in item)
+        ):
+            raise ControlConsoleConfigurationError(
+                f"{name} must contain bounded text"
+            )
+        normalized = item.lower() if lower else item
+        if normalized in result:
+            raise ControlConsoleConfigurationError(
+                f"{name} must not contain duplicates"
+            )
+        result.append(normalized)
+    return tuple(result)
+
+
+def _path_name_tuple(values: JsonObject, name: str) -> tuple[str, ...]:
+    result = _text_tuple(values, name, lower=True, allow_empty=True)
+    if any(
+        value in {".", ".."} or "/" in value or "\\" in value
+        for value in result
+    ):
+        raise ControlConsoleConfigurationError(
+            f"{name} must contain repository path names"
+        )
+    return result
+
+
+def _suffix_tuple(values: JsonObject, name: str) -> tuple[str, ...]:
+    result = _path_name_tuple(values, name)
+    if any(not value.startswith(".") for value in result):
+        raise ControlConsoleConfigurationError(f"{name} must contain suffixes")
+    return result
+
+
+def _relative_parts_tuple(
+    values: JsonObject,
+    name: str,
+) -> tuple[tuple[str, ...], ...]:
+    result: list[tuple[str, ...]] = []
+    for value in _text_tuple(values, name, allow_empty=True):
+        parts = tuple(
+            part.lower() for part in _relative_path(value, name).parts
+        )
+        if not parts:
+            raise ControlConsoleConfigurationError(
+                f"{name} must contain relative paths"
+            )
+        result.append(parts)
+    return tuple(result)
+
+
+def _protected_paths(
+    *,
+    source: Path,
+    workspace: RepositoryWorkspaceContext,
+    configured: tuple[tuple[str, ...], ...],
+) -> tuple[tuple[str, ...], ...]:
+    configuration = tuple(
+        part.lower()
+        for part in source.relative_to(workspace.worktree.root).parts
+    )
+    return tuple(dict.fromkeys((*configured, configuration)))
 
 
 def _optional_integer(

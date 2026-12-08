@@ -85,6 +85,7 @@ peer.register("console.initialize", async (params) => {
   );
   const proxyTools = createPythonProxyTools(
     config.tools,
+    config.repositoryTools,
     async (invocation, signal) => await peer.request(
       "python.tool.invoke",
       invocation,

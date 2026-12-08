@@ -7,6 +7,7 @@ import re
 import subprocess
 import threading
 from collections.abc import Iterator
+from dataclasses import replace
 from pathlib import Path
 from typing import cast
 
@@ -97,14 +98,72 @@ def _limits(
     write_bytes: int = 1_048_576,
 ) -> ControlConsoleRepositoryToolConfiguration:
     return ControlConsoleRepositoryToolConfiguration(
+        enabled_names=(
+            "projectkoios_workspace",
+            "projectkoios_read_file",
+            "projectkoios_search",
+            "projectkoios_edit_file",
+            "projectkoios_write_file",
+            "projectkoios_git_status",
+            "projectkoios_git_diff",
+        ),
         max_path_characters=1_024,
+        max_tool_call_id_characters=256,
         max_file_bytes=file_bytes,
         max_write_bytes=write_bytes,
         max_result_characters=result,
         max_search_files=100,
         max_search_results=20,
+        default_search_results=10,
+        max_query_characters=256,
+        max_search_line_characters=500,
+        search_context_characters=100,
         max_read_lines=100,
+        default_read_lines=50,
         max_git_bytes=262_144,
+        max_git_stderr_bytes=65_536,
+        max_git_status_entries=2_000,
+        max_git_diff_paths=16,
+        git_timeout_seconds=5,
+        temporary_file_attempts=128,
+        skip_directories=(
+            ".git",
+            ".venv",
+            "node_modules",
+            "dist",
+            "__pycache__",
+        ),
+        sensitive_names=(
+            ".env",
+            ".git",
+            ".netrc",
+            ".npmrc",
+            ".pypirc",
+            "credentials",
+            "credentials.json",
+            "id_dsa",
+            "id_ed25519",
+            "id_rsa",
+        ),
+        sensitive_name_prefixes=(".env.",),
+        sensitive_suffixes=(".key", ".p12", ".pem", ".pfx"),
+        protected_basenames=("agents.md",),
+        protected_prefixes=(
+            ("docs", "architecture"),
+            ("docs", "tasks"),
+            ("specs", "json", "architecture"),
+            ("specs", "json", "document-families"),
+            ("specs", "json", "tasks"),
+        ),
+        protected_paths=(
+            (
+                "typescript",
+                "apps",
+                "control",
+                "console",
+                "control-console.config.json",
+            ),
+        ),
     )
 
 
@@ -141,6 +200,31 @@ def _invoke(
 def _data(result: JsonObject) -> JsonObject:
     details = cast(JsonObject, result["details"])
     return cast(JsonObject, details["data"])
+
+
+def test__RepositoryPiToolApplication__uses_per_repository_configuration(
+    tmp_path: Path,
+) -> None:
+    workspace = _workspace(tmp_path)
+    application = RepositoryPiToolApplication(
+        workspace=workspace,
+        limits=replace(
+            _limits(),
+            enabled_names=("projectkoios_workspace",),
+            protected_prefixes=(("custom", "authority"),),
+        ),
+    )
+    try:
+        assert application.tool_names() == ("projectkoios_workspace",)
+        with pytest.raises(PiToolError, match="not enabled"):
+            application.invoke(
+                name="projectkoios_read_file",
+                tool_call_id="configured-tool",
+                arguments={"path": "README.md"},
+                cancelled=threading.Event(),
+            )
+    finally:
+        application.close()
 
 
 def test__RepositoryPiToolApplication__returns_only_opaque_identity(

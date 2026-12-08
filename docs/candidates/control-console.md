@@ -135,9 +135,13 @@ provide opaque workspace identity, bounded UTF-8 read, literal search,
 digest-guarded exact edit, digest-guarded create or replace, Git status, and
 explicit-path Git diff. Their effects execute as bounded cancellable Python
 callbacks against the immutable workspace; TypeScript receives no direct
-filesystem or Git authority. Generic writes reject credentials, `.git`,
-symlinks, special files, task and architecture authority records and generated
-Markdown, document-family and control-console configuration, and `AGENTS.md`. A
+filesystem or Git authority. Each repository instance selects the reviewed
+tool subset, limits, search/read defaults, discovery exclusions, sensitive
+names, and generic-write protected paths in its own control-console
+configuration, so reuse does not require a console fork. Python validates the
+configuration and sends only proxy-schema limits and enabled names to the
+peer. Configuration cannot add a tool or weaken containment, identity, digest,
+atomic-write, cancellation, document-family, or read-only Git invariants. A
 disposable operating-system lease permits one writable agent per worktree, and
 all changes remain ordinary uncommitted working-tree changes.
 
@@ -216,5 +220,10 @@ independent reuse or justify extraction to another owner.
 
 Revisit the owner only after independent bounded use establishes whether the
 console is Project Koios-specific coordination tooling, a domain consumer, or a
-generic Pi frontend. Until then, retain it as a private, local candidate under
-Bootstrap and do not rename the repository or publish a stable package.
+generic Pi frontend. The repository-configured policy contract and nominal
+console boundaries are the intended extraction seam for a future generic
+`projectkoios.console` base, while `projectkoios.bootstrap.console` remains the
+Bootstrap specialization. That owner move is not part of this slice and
+requires separate cross-repository authority. Until then, retain it as a
+private, local candidate under Bootstrap and do not rename the repository or
+publish a stable package.

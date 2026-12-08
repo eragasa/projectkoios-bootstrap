@@ -12,17 +12,26 @@ export type PythonToolInvoker = (
   signal: AbortSignal | undefined,
 ) => Promise<unknown>;
 
-const relativePath = Type.String({
-  minLength: 1,
-  maxLength: 1024,
-  description: "Repository-relative POSIX path; absolute and parent paths are forbidden.",
-});
-const sha256 = Type.String({
-  pattern: "^[0-9a-f]{64}$",
-  description: "Exact SHA-256 digest returned by projectkoios_read_file.",
-});
+export interface PythonProxyToolConfiguration {
+  maxPathCharacters: number;
+  maxQueryCharacters: number;
+  maxSearchResults: number;
+  maxReadLines: number;
+  maxGitDiffPaths: number;
+}
 
-const DEFINITIONS = {
+function definitions(configuration: PythonProxyToolConfiguration) {
+  const relativePath = Type.String({
+    minLength: 1,
+    maxLength: configuration.maxPathCharacters,
+    description: "Repository-relative POSIX path; absolute and parent paths are forbidden.",
+  });
+  const sha256 = Type.String({
+    pattern: "^[0-9a-f]{64}$",
+    description: "Exact SHA-256 digest returned by projectkoios_read_file.",
+  });
+
+  return {
   projectkoios_workspace: {
     name: "projectkoios_workspace",
     label: "Project Koios workspace",
@@ -45,7 +54,10 @@ const DEFINITIONS = {
       {
         path: relativePath,
         startLine: Type.Optional(Type.Integer({ minimum: 1 })),
-        maxLines: Type.Optional(Type.Integer({ minimum: 1, maximum: 1000 })),
+        maxLines: Type.Optional(Type.Integer({
+          minimum: 1,
+          maximum: configuration.maxReadLines,
+        })),
       },
       { additionalProperties: false },
     ),
@@ -60,10 +72,16 @@ const DEFINITIONS = {
     promptSnippet: "Search repository text with bounded literal matching",
     parameters: Type.Object(
       {
-        query: Type.String({ minLength: 1, maxLength: 256 }),
+        query: Type.String({
+          minLength: 1,
+          maxLength: configuration.maxQueryCharacters,
+        }),
         path: Type.Optional(relativePath),
         caseSensitive: Type.Optional(Type.Boolean()),
-        maxResults: Type.Optional(Type.Integer({ minimum: 1, maximum: 100 })),
+        maxResults: Type.Optional(Type.Integer({
+          minimum: 1,
+          maximum: configuration.maxSearchResults,
+        })),
       },
       { additionalProperties: false },
     ),
@@ -120,30 +138,36 @@ const DEFINITIONS = {
     name: "projectkoios_git_diff",
     label: "Inspect Git diff",
     description: (
-      "Return a bounded no-color Git diff for one to sixteen explicit contained " +
+      "Return a bounded no-color Git diff for explicitly selected contained " +
       "non-sensitive paths. External diff and textconv execution are disabled."
     ),
     promptSnippet: "Inspect bounded Git diff for explicit repository paths",
     parameters: Type.Object(
       {
-        paths: Type.Array(relativePath, { minItems: 1, maxItems: 16 }),
+        paths: Type.Array(relativePath, {
+          minItems: 1,
+          maxItems: configuration.maxGitDiffPaths,
+        }),
       },
       { additionalProperties: false },
     ),
   },
-} as const;
+  } as const;
+}
 
-type ProxyToolName = keyof typeof DEFINITIONS;
+type ProxyToolName = keyof ReturnType<typeof definitions>;
 
 export function createPythonProxyTools(
   enabledNames: readonly string[],
+  configuration: PythonProxyToolConfiguration,
   invoke: PythonToolInvoker,
 ): ToolDefinition[] {
+  const configuredDefinitions = definitions(configuration);
   return enabledNames.map(name => {
-    if (!isProxyToolName(name)) {
+    if (!isProxyToolName(configuredDefinitions, name)) {
       throw new Error(`Python requested an unsupported Pi proxy tool: ${name}`);
     }
-    const definition = DEFINITIONS[name];
+    const definition = configuredDefinitions[name];
     return {
       ...definition,
       executionMode: "sequential",
@@ -193,8 +217,11 @@ function parseToolResult(value: unknown): {
   };
 }
 
-function isProxyToolName(name: string): name is ProxyToolName {
-  return Object.prototype.hasOwnProperty.call(DEFINITIONS, name);
+function isProxyToolName(
+  configuredDefinitions: ReturnType<typeof definitions>,
+  name: string,
+): name is ProxyToolName {
+  return Object.prototype.hasOwnProperty.call(configuredDefinitions, name);
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

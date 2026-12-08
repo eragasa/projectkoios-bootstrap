@@ -7,9 +7,9 @@
 > Render this file with `python3.14 -m tools.render_documents --family Tasks --source specs/json/tasks/pi-agent-console-mvp.json --write`; do not edit it independently.
 
 - Task document ID: `projectkoios.tasks.pi-agent-console-mvp`
-- Document version: `0.13.0`
+- Document version: `0.14.0`
 - Status: **Draft**
-- Source SHA-256: `5b2888476fce0b924b0e5fcb4c12f196a3d959baa43fb5077556a2c4e8a4ab26`
+- Source SHA-256: `7b4474c7e4fa8f983d903a816521dcc6be87adea16c602ebe84558ca48c6da98`
 
 ## Purpose
 
@@ -26,8 +26,8 @@ Decomposition states contribution to a composite outcome. Dependencies are separ
 | Source ID | Repository path | SHA-256 | Bytes |
 | --- | --- | --- | --- |
 | `bootstrap-agent-boundary` | AGENTS.md | `7696c43c1d448f3faf4044ab750eb4dd5d0bc7a2ec43e839fdf17e480d5fb966` | 5294 |
-| `collaboration-console-baseline` | specs/json/tasks/pi-harness-collaboration-console.json | `6cd798c96e813d5c377cd41d80f45970146a204b2a132360f47a946b53c31944` | 16760 |
-| `control-console-architecture` | specs/json/architecture/src/typescript/projectkoios/control/console/index.json | `550b2d1667368fb19a7842b9851d835a5d395296b298e72f6afa2ff76b6ab206` | 11322 |
+| `collaboration-console-baseline` | specs/json/tasks/pi-harness-collaboration-console.json | `e94074edd74856efecdcf08b332a93b2fefd5f774ca49d0f79f46492ef27622f` | 16761 |
+| `control-console-architecture` | specs/json/architecture/src/typescript/projectkoios/control/console/index.json | `fcc0896595de241f0f012fee13c58bb0add56e5f36c8cb85f95c089da4f3f364` | 11844 |
 | `pi-sdk-notes` | docs/development/pi-sdk/README.md | `17516277a18e3a6fa3cdaa51f598e6021e9b27d286e93fc2b9e8a1c554b13b32` | 7289 |
 | `browser-audit-procedure` | docs/developer/control-console-browser-audit.md | `3003fe1291744038219d054df297e323c7308befb56789431fcc552464039d95` | 5813 |
 | `repository-map` | maps/repositories.md | `3be2077b07a44f0bec17061dfa3584530da848464df669c79b902a5f26f2567b` | 6778 |
@@ -329,14 +329,15 @@ Give the repository agent the minimum reviewed capabilities needed to inspect an
 
 #### Outputs
 
-- A reviewed Python repository-tool service for bounded read, search, edit, status, diff, and Pi tool callbacks.
+- A reviewed Python repository-tool service for bounded read, search, edit, status, diff, and Pi tool callbacks with repository-specific policy loaded from the console configuration.
 
 #### Changes
 
 - Implement reviewed Python read, search, exact edit, file-write, Git status, and Git diff actions against the canonical workspace context.
 - Confine operations to canonical contained regular files with explicit path, symlink, file-type, size, result, concurrency, cancellation, and operation limits.
 - Use bounded argv Git execution with deterministic environment and inherited GIT_* controls removed.
-- Expose the actions to Pi only through explicit full-duplex callbacks initiated by the TypeScript proxy tools.
+- Load the reviewed tool subset, limits, defaults, discovery exclusions, sensitive names, and generic-write protected paths from each repository instance's strict console configuration without making containment or Git safety invariants configurable.
+- Expose the actions to Pi only through explicit full-duplex callbacks initiated by TypeScript proxy tools whose strict input maxima come from the Python-validated repository configuration.
 - Require one writable agent per worktree and make resulting edits ordinary uncommitted Git working-tree changes.
 
 #### Acceptance
@@ -346,6 +347,7 @@ Give the repository agent the minimum reviewed capabilities needed to inspect an
 - Inherited Git controls cannot redirect repository discovery, pathspec interpretation, hooks, pagers, prompts, configuration, or trace output.
 - No tool can commit, push, fetch, create worktrees, change remotes, access arbitrary environment variables, call the network, or execute arbitrary subprocesses.
 - Browser and Pi-peer payloads contain bounded results but no credentials, unrestricted filesystem paths, or hidden authorization state.
+- A repository can select and bound the common reviewed console tools through its own configuration without forking the console implementation or adding an unsupported tool.
 
 #### Non-goals
 
@@ -367,7 +369,7 @@ Prove the complete browser-to-FastAPI-to-Pi-peer-to-Python-tool path, task-edit 
 - A Python-owned single-repository workspace context with opaque browser identity.
 - A Python task-management service with validated Git-backed reads, graph analysis, edits, rendering, status, and diff evidence.
 - A thin browser-first agent and task-management interface backed exclusively by FastAPI HTTP and SSE contracts.
-- A reviewed Python repository-tool service for bounded read, search, edit, status, diff, and Pi tool callbacks.
+- A reviewed Python repository-tool service for bounded read, search, edit, status, diff, and Pi tool callbacks with repository-specific policy loaded from the console configuration.
 
 #### Outputs
 
@@ -429,4 +431,4 @@ Prove the complete browser-to-FastAPI-to-Pi-peer-to-Python-tool path, task-edit 
 | `establish-repository-workspace-context` | A Python-owned single-repository workspace context with opaque browser identity. | `validate-python-first-console` | A Python-owned single-repository workspace context with opaque browser identity. | Containment and future isolation seams must be exercised in complete MVP validation. |
 | `move-task-management-to-python` | A Python task-management service with validated Git-backed reads, graph analysis, edits, rendering, status, and diff evidence. | `validate-python-first-console` | A Python task-management service with validated Git-backed reads, graph analysis, edits, rendering, status, and diff evidence. | Validation must prove Python task parity and safe Git-backed editing. |
 | `make-agent-primary-interface` | A thin browser-first agent and task-management interface backed exclusively by FastAPI HTTP and SSE contracts. | `validate-python-first-console` | A thin browser-first agent and task-management interface backed exclusively by FastAPI HTTP and SSE contracts. | Real-browser validation exercises the primary thin interface and FastAPI transport boundary. |
-| `enable-python-repository-tools` | A reviewed Python repository-tool service for bounded read, search, edit, status, diff, and Pi tool callbacks. | `validate-python-first-console` | A reviewed Python repository-tool service for bounded read, search, edit, status, diff, and Pi tool callbacks. | End-to-end validation must prove Python-owned repository edits and full-duplex Pi tool containment. |
+| `enable-python-repository-tools` | A reviewed Python repository-tool service for bounded read, search, edit, status, diff, and Pi tool callbacks with repository-specific policy loaded from the console configuration. | `validate-python-first-console` | A reviewed Python repository-tool service for bounded read, search, edit, status, diff, and Pi tool callbacks with repository-specific policy loaded from the console configuration. | End-to-end validation must prove Python-owned repository edits and full-duplex Pi tool containment. |

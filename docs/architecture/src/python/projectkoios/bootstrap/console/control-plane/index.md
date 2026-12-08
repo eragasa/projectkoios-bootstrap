@@ -7,9 +7,9 @@
 > Render this file with `python3.14 -m tools.render_documents --family Architecture --source specs/json/architecture/src/python/projectkoios/bootstrap/console/control-plane/index.json --write`; do not edit it independently.
 
 - Architecture ID: `projectkoios.bootstrap.architecture.python.console.control-plane`
-- Architecture version: `0.4.0`
+- Architecture version: `0.5.0`
 - Status: **Draft**
-- Source SHA-256: `cb95e8c7d8e61251f0eb742883f18fb34563a5f840d56774b334ab326ce02a8e`
+- Source SHA-256: `274a39e96c730ee94800e2da26745ca3ca8f3a5562e3471fed144fd92afdd875`
 
 ## Current responsibility
 
@@ -34,9 +34,9 @@ OpenUI and Pi prompt operations use opaque in-memory operation identifiers and a
 
 ## Repository tool boundary
 
-RepositoryPiToolApplication derives every operation from the immutable canonical worktree and accepts only bounded repository-relative POSIX paths. Descriptor-relative no-follow traversal admits regular files and existing directories only, rechecks directory and file identity around reads and writes, rejects credentials and .git, and atomically creates or replaces same-directory files. Replacements require the exact current SHA-256 digest; exact edits also require one unique source match. Generic tools cannot write authoritative Tasks, architecture, document-family configuration, control-console configuration, generated Tasks or architecture Markdown, or AGENTS.md records.
+RepositoryPiToolApplication derives every operation from the immutable canonical worktree and accepts only bounded repository-relative POSIX paths. Each repository instance owns a strict repositoryTools configuration section selecting a subset of the reviewed tool definitions plus repository-specific limits, defaults, discovery exclusions, sensitive names, and generic-write protected paths. Unsupported tools and malformed or incomplete policy fail startup. Descriptor-relative no-follow traversal admits regular files and existing directories only, rechecks directory and file identity around reads and writes, and atomically creates or replaces same-directory files. Replacements require the exact current SHA-256 digest; exact edits also require one unique source match. Configuration cannot weaken containment, identity, digest, atomic-write, cancellation, active document-family protection, or read-only Git invariants.
 
-A disposable operating-system flock grants one writable agent per canonical worktree, while an in-process nonblocking lock serializes mutations. Search, file, write, result, line, path, Git output, callback, process, and cancellation limits are explicit. Git status and explicit-path diff use bounded argv with NUL-safe status, disabled external diff and textconv, stripped inherited redirection, editor, pager, configuration, prompt, and trace controls, and no mutation or remote subcommands. Tool edits remain ordinary uncommitted working-tree changes.
+A disposable operating-system flock grants one writable agent per canonical worktree, while an in-process nonblocking lock serializes mutations. Search, file, write, result, line, path, Git output, callback, process, and cancellation limits are explicit in the repository configuration. Python sends the configured proxy-schema maxima and enabled names to TypeScript, avoiding duplicated peer-side numeric policy. Git status and explicit-path diff use bounded argv with NUL-safe status, disabled external diff and textconv, stripped inherited redirection, editor, pager, configuration, prompt, and trace controls, and no mutation or remote subcommands. Tool edits remain ordinary uncommitted working-tree changes.
 
 ## Managed process boundary
 

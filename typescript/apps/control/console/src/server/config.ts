@@ -2,6 +2,7 @@ import { realpath, stat } from "node:fs/promises";
 import path from "node:path";
 import type { PiBrowserSessionConfig } from "@projectkoios/core/control/console/pi/browser-session";
 import type { PiOpenUIConfig } from "@projectkoios/core/control/console/pi/openui-generator";
+import type { PythonProxyToolConfiguration } from "@projectkoios/core/control/console/pi/tool-proxy";
 import { z } from "zod/v4";
 
 const PiPeerWorkspaceSchema = z.object({
@@ -22,6 +23,13 @@ const PeerLimitsSchema = z.object({
     maxTranscriptEntries: z.number().int().positive(),
     maxSessions: z.number().int().positive(),
   }).strict(),
+  repositoryTools: z.object({
+    maxPathCharacters: z.number().int().positive(),
+    maxQueryCharacters: z.number().int().positive(),
+    maxSearchResults: z.number().int().positive(),
+    maxReadLines: z.number().int().positive(),
+    maxGitDiffPaths: z.number().int().positive(),
+  }).strict(),
 }).strict();
 
 const ToolNamesSchema = z.array(
@@ -41,6 +49,7 @@ export interface ControlConsolePeerConfig {
   openui: PiOpenUIConfig;
   piSession: PiBrowserSessionConfig;
   tools: string[];
+  repositoryTools: PythonProxyToolConfiguration;
   toolCallbackTimeoutMilliseconds: number;
 }
 
@@ -116,6 +125,7 @@ export async function parsePeerInitialization(
     openui: limits.openui,
     piSession: limits.piSession,
     tools,
+    repositoryTools: limits.repositoryTools,
     toolCallbackTimeoutMilliseconds: timeout,
   };
 }

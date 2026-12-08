@@ -29,44 +29,16 @@ from projectkoios.bootstrap.integrations.git.client import (
 JsonObject = dict[str, object]
 
 _SHA256 = re.compile(r"^[0-9a-f]{64}$", re.ASCII)
-_TOOL_NAMES: Final = (
-    "projectkoios_workspace",
-    "projectkoios_read_file",
-    "projectkoios_search",
-    "projectkoios_edit_file",
-    "projectkoios_write_file",
-    "projectkoios_git_status",
-    "projectkoios_git_diff",
-)
-_SKIP_DIRECTORIES: Final = frozenset(
-    {".git", ".venv", "node_modules", "dist", "__pycache__"}
-)
-_SENSITIVE_NAMES: Final = frozenset(
+_SUPPORTED_TOOL_NAMES: Final = frozenset(
     {
-        ".netrc",
-        ".npmrc",
-        ".pypirc",
-        "credentials",
-        "credentials.json",
-        "id_dsa",
-        "id_ed25519",
-        "id_rsa",
+        "projectkoios_workspace",
+        "projectkoios_read_file",
+        "projectkoios_search",
+        "projectkoios_edit_file",
+        "projectkoios_write_file",
+        "projectkoios_git_status",
+        "projectkoios_git_diff",
     }
-)
-_SENSITIVE_SUFFIXES: Final = (".key", ".p12", ".pem", ".pfx")
-_CONTROL_CONFIGURATION: Final = (
-    "typescript",
-    "apps",
-    "control",
-    "console",
-    "control-console.config.json",
-)
-_PROTECTED_PREFIXES: Final = (
-    ("docs", "architecture"),
-    ("docs", "tasks"),
-    ("specs", "json", "architecture"),
-    ("specs", "json", "document-families"),
-    ("specs", "json", "tasks"),
 )
 
 
@@ -107,12 +79,15 @@ class RepositoryPiToolApplication(PiToolApplication):
         limits: ControlConsoleRepositoryToolConfiguration,
         git: GitClient | None = None,
     ) -> None:
+        unsupported = set(limits.enabled_names) - _SUPPORTED_TOOL_NAMES
+        if unsupported:
+            raise PiToolError("repository tool configuration is unsupported")
         self._workspace = workspace
         self._limits = limits
         self._git = git or GitClient(
             disable_optional_locks=True,
             preserve_global_config=False,
-            timeout_seconds=5,
+            timeout_seconds=limits.git_timeout_seconds,
         )
         self._mutation_lock = threading.Lock()
         self._lease = _RepositoryWriteLease(workspace.worktree.root)
@@ -120,7 +95,7 @@ class RepositoryPiToolApplication(PiToolApplication):
 
     def tool_names(self) -> tuple[str, ...]:
         """Enable only the reviewed repository proxy definitions."""
-        return _TOOL_NAMES
+        return self._limits.enabled_names
 
     def close(self) -> None:
         """Release the one-writable-agent lease idempotently."""
@@ -148,11 +123,13 @@ class RepositoryPiToolApplication(PiToolApplication):
         if (
             type(tool_call_id) is not str
             or not tool_call_id
-            or len(tool_call_id) > 256
+            or len(tool_call_id) > self._limits.max_tool_call_id_characters
         ):
             raise PiToolError("Pi tool call identifier is invalid")
         if type(arguments) is not dict:
             raise PiToolError("Pi tool arguments are invalid")
+        if name not in self._limits.enabled_names:
+            raise PiToolError("Pi tool is not enabled")
         self._check_cancelled(cancelled)
         if name == "projectkoios_workspace":
             self._exact_arguments(arguments, set())
@@ -183,7 +160,7 @@ class RepositoryPiToolApplication(PiToolApplication):
         maximum_lines = self._optional_integer(
             arguments,
             "maxLines",
-            default=min(200, self._limits.max_read_lines),
+            default=self._limits.default_read_lines,
             minimum=1,
             maximum=self._limits.max_read_lines,
         )
@@ -221,7 +198,7 @@ class RepositoryPiToolApplication(PiToolApplication):
             {"path", "caseSensitive", "maxResults"},
         )
         query = self._text(arguments, "query")
-        if len(query) > 256 or "\x00" in query:
+        if len(query) > self._limits.max_query_characters or "\x00" in query:
             raise PiToolError("repository search query is invalid")
         supplied_path = arguments.get("path", "")
         if type(supplied_path) is not str:
@@ -235,7 +212,7 @@ class RepositoryPiToolApplication(PiToolApplication):
         maximum_results = self._optional_integer(
             arguments,
             "maxResults",
-            default=min(50, self._limits.max_search_results),
+            default=self._limits.default_search_results,
             minimum=1,
             maximum=self._limits.max_search_results,
         )
@@ -258,14 +235,19 @@ class RepositoryPiToolApplication(PiToolApplication):
                 column = haystack.find(needle)
                 if column < 0:
                     continue
-                snippet_start = max(0, column - 100)
+                snippet_start = max(
+                    0, column - self._limits.search_context_characters
+                )
                 results.append(
                     {
                         "path": relative,
                         "line": line_number,
                         "column": column + 1,
                         "textStartColumn": snippet_start + 1,
-                        "text": line[snippet_start : snippet_start + 500],
+                        "text": line[
+                            snippet_start : snippet_start
+                            + self._limits.max_search_line_characters
+                        ],
                     }
                 )
                 if len(results) >= maximum_results:
@@ -394,7 +376,7 @@ class RepositoryPiToolApplication(PiToolApplication):
                     "repository write exceeds its configured limit"
                 )
             self._check_cancelled(cancelled)
-            temporary = self._temporary_at(parent, name, candidate, mode)
+            temporary = self._temporary_at(parent, candidate, mode)
             self._require_directory_identity(
                 parent, parent_path, parent_identity
             )
@@ -470,7 +452,7 @@ class RepositoryPiToolApplication(PiToolApplication):
                 "--untracked-files=all",
                 "--no-renames",
                 max_stdout_bytes=self._limits.max_git_bytes,
-                max_stderr_bytes=64 * 1024,
+                max_stderr_bytes=self._limits.max_git_stderr_bytes,
             )
         except GitCommandError as error:
             raise PiToolError("repository Git status failed") from error
@@ -492,7 +474,7 @@ class RepositoryPiToolApplication(PiToolApplication):
                 hidden += 1
                 continue
             entries.append({"path": "/".join(parts), "code": code})
-            if len(entries) > 2_000:
+            if len(entries) > self._limits.max_git_status_entries:
                 raise PiToolError("repository Git status exceeds its limit")
         return self._result(
             "git-status",
@@ -504,7 +486,11 @@ class RepositoryPiToolApplication(PiToolApplication):
     ) -> JsonObject:
         self._exact_arguments(arguments, {"paths"})
         raw_paths = arguments.get("paths")
-        if type(raw_paths) is not list or not raw_paths or len(raw_paths) > 16:
+        if (
+            type(raw_paths) is not list
+            or not raw_paths
+            or len(raw_paths) > self._limits.max_git_diff_paths
+        ):
             raise PiToolError("repository Git diff paths are invalid")
         paths: list[str] = []
         for raw in raw_paths:
@@ -528,7 +514,7 @@ class RepositoryPiToolApplication(PiToolApplication):
                 "--",
                 *paths,
                 max_stdout_bytes=self._limits.max_git_bytes,
-                max_stderr_bytes=64 * 1024,
+                max_stderr_bytes=self._limits.max_git_stderr_bytes,
             )
             diff = decode(completed.stdout, "Git diff")
         except GitCommandError as error:
@@ -582,7 +568,7 @@ class RepositoryPiToolApplication(PiToolApplication):
             except OSError:
                 continue
             if stat.S_ISDIR(metadata.st_mode):
-                if name.lower() in _SKIP_DIRECTORIES:
+                if name.lower() in self._limits.skip_directories:
                     continue
                 try:
                     child = os.open(
@@ -723,15 +709,11 @@ class RepositoryPiToolApplication(PiToolApplication):
         )
         return payload
 
-    @staticmethod
-    def _temporary_at(
-        directory: int, target: str, payload: bytes, mode: int
-    ) -> str:
+    def _temporary_at(self, directory: int, payload: bytes, mode: int) -> str:
         flags = (
             os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0)
         )
-        del target
-        for _attempt in range(128):
+        for _attempt in range(self._limits.temporary_file_attempts):
             name = f".projectkoios-{secrets.token_hex(16)}.tmp"
             try:
                 descriptor = os.open(name, flags, mode, dir_fd=directory)
@@ -862,8 +844,13 @@ class RepositoryPiToolApplication(PiToolApplication):
         parts = tuple(relative.split("/"))
         lowered = tuple(part.lower() for part in parts)
         self._require_readable(relative)
-        if lowered[-1] == "agents.md" or any(
-            lowered[: len(prefix)] == prefix for prefix in _PROTECTED_PREFIXES
+        if (
+            lowered[-1] == "agents.md"
+            or lowered[-1] in self._limits.protected_basenames
+            or any(
+                lowered[: len(prefix)] == prefix
+                for prefix in self._limits.protected_prefixes
+            )
         ):
             raise PiToolError("repository path is protected")
         configuration = tuple(
@@ -872,21 +859,19 @@ class RepositoryPiToolApplication(PiToolApplication):
                 self._workspace.worktree.root
             ).parts
         )
-        if lowered in (configuration, _CONTROL_CONFIGURATION):
+        if lowered == configuration or lowered in self._limits.protected_paths:
             raise PiToolError("repository path is protected")
 
-    @staticmethod
-    def _is_sensitive(parts: Sequence[str]) -> bool:
+    def _is_sensitive(self, parts: Sequence[str]) -> bool:
         lowers = tuple(part.lower() for part in parts)
         if ".git" in lowers:
             return True
         name = lowers[-1] if lowers else ""
         return any(
-            value == ".env"
-            or value.startswith(".env.")
-            or value in _SENSITIVE_NAMES
+            value in self._limits.sensitive_names
+            or value.startswith(self._limits.sensitive_name_prefixes)
             for value in lowers
-        ) or name.endswith(_SENSITIVE_SUFFIXES)
+        ) or name.endswith(self._limits.sensitive_suffixes)
 
     def _result(self, action: str, data: Mapping[str, object]) -> JsonObject:
         value: JsonObject = {

@@ -22,14 +22,75 @@
     "maxDiffBytes": 262144
   },
   "repositoryTools": {
+    "enabledNames": [
+      "projectkoios_workspace",
+      "projectkoios_read_file",
+      "projectkoios_search",
+      "projectkoios_edit_file",
+      "projectkoios_write_file",
+      "projectkoios_git_status",
+      "projectkoios_git_diff"
+    ],
     "maxPathCharacters": 1024,
+    "maxToolCallIdCharacters": 256,
     "maxFileBytes": 1048576,
     "maxWriteBytes": 1048576,
     "maxResultCharacters": 100000,
     "maxSearchFiles": 1000,
     "maxSearchResults": 100,
+    "defaultSearchResults": 50,
+    "maxQueryCharacters": 256,
+    "maxSearchLineCharacters": 500,
+    "searchContextCharacters": 100,
     "maxReadLines": 1000,
-    "maxGitBytes": 262144
+    "defaultReadLines": 200,
+    "maxGitBytes": 262144,
+    "maxGitStderrBytes": 65536,
+    "maxGitStatusEntries": 2000,
+    "maxGitDiffPaths": 16,
+    "gitTimeoutSeconds": 5,
+    "temporaryFileAttempts": 128,
+    "skipDirectories": [
+      ".git",
+      ".venv",
+      "node_modules",
+      "dist",
+      "__pycache__"
+    ],
+    "sensitiveNames": [
+      ".env",
+      ".git",
+      ".netrc",
+      ".npmrc",
+      ".pypirc",
+      "credentials",
+      "credentials.json",
+      "id_dsa",
+      "id_ed25519",
+      "id_rsa"
+    ],
+    "sensitiveNamePrefixes": [
+      ".env."
+    ],
+    "sensitiveSuffixes": [
+      ".key",
+      ".p12",
+      ".pem",
+      ".pfx"
+    ],
+    "protectedBasenames": [
+      "AGENTS.md"
+    ],
+    "protectedPrefixes": [
+      "docs/architecture",
+      "docs/tasks",
+      "specs/json/architecture",
+      "specs/json/document-families",
+      "specs/json/tasks"
+    ],
+    "protectedPaths": [
+      "typescript/apps/control/console/control-console.config.json"
+    ]
   },
   "openui": {
     "maxResponseCharacters": 100000,

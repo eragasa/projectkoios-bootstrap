@@ -94,9 +94,11 @@ events, and supports explicit abort without storing a second transcript. The
 minimal TypeScript peer exposes only Python-enabled proxy definitions. The
 reviewed repository tool set provides bounded text read, literal search,
 digest-guarded exact edit and create-or-replace, Git status, and explicit-path
-Git diff through cancellable Python callbacks. It grants no shell, network,
-commit, push, fetch, branch, remote, worktree, or arbitrary subprocess
-authority. Stop
+Git diff through cancellable Python callbacks. Each repository instance selects
+and bounds that reviewed tool set in its own strict `repositoryTools` console
+configuration section, without forking the implementation or making containment
+and Git safety invariants configurable. It grants no shell, network, commit,
+push, fetch, branch, remote, worktree, or arbitrary subprocess authority. Stop
 the exact managed process with:
 
 ```bash

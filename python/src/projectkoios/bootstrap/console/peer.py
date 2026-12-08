@@ -158,7 +158,11 @@ class TypeScriptControlConsolePeer(ControlConsolePeer):
                     "console.initialize",
                     {
                         "workspace": self._workspace.pi_peer_mapping(),
-                        "limits": self._configuration.peer.to_mapping(),
+                        "limits": self._configuration.peer.to_mapping(
+                            repository_tools=(
+                                self._configuration.repository_tools
+                            )
+                        ),
                         "tools": list(self._tools.tool_names()),
                         "toolCallbackTimeoutMilliseconds": round(
                             self._configuration.server.request_timeout_seconds

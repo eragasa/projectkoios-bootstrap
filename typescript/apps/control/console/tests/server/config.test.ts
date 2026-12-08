@@ -28,6 +28,13 @@ const limits = {
     maxTranscriptEntries: 500,
     maxSessions: 100,
   },
+  repositoryTools: {
+    maxPathCharacters: 1_024,
+    maxQueryCharacters: 256,
+    maxSearchResults: 100,
+    maxReadLines: 1_000,
+    maxGitDiffPaths: 16,
+  },
 };
 
 describe("parsePeerInitialization", () => {
