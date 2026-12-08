@@ -10,7 +10,7 @@ authors = [
 ]
 dependencies = [
     "fastapi==0.165.2",
-    "projectkoios @ git+https://github.com/eragasa/projectkoios.git@bdf34889f26b8b71f4855f1f99c9b281361f855e",
+    "projectkoios @ git+https://github.com/eragasa/projectkoios.git@95d44ffaa8cb03700120c92b395cbc2bc8e6367e",
     "uvicorn==0.55.0",
 ]
 

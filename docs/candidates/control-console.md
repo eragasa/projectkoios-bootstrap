@@ -135,12 +135,17 @@ provide opaque workspace identity, bounded UTF-8 read, literal search,
 digest-guarded exact edit, digest-guarded create or replace, Git status, and
 explicit-path Git diff. Their effects execute as bounded cancellable Python
 callbacks against the immutable workspace; TypeScript receives no direct
-filesystem or Git authority. Each repository instance selects the reviewed
-tool subset, limits, search/read defaults, discovery exclusions, sensitive
-names, and generic-write protected paths in its own control-console
-configuration, so reuse does not require a console fork. Python validates the
-configuration and sends only proxy-schema limits and enabled names to the
-peer. Configuration cannot add a tool or weaken containment, identity, digest,
+filesystem or Git authority. Each Bootstrap console instance selects the
+reviewed tool subset, limits, search/read defaults, discovery exclusions,
+sensitive names, and generic-write protected paths in its own control-console
+configuration. Frozen Python `DataObjectModel` dataclasses own the nested
+configuration and generate deterministic Draft 2020-12 application and peer
+schemas. The root Python configuration composes the exact versioned peer record;
+TypeScript consumes the generated peer schema through Zod `fromJSONSchema`
+rather than maintaining a parallel handwritten schema. Generic
+cross-repository reuse remains a future separately owned
+`projectkoios.console` extraction.
+Configuration cannot add a tool or weaken containment, identity, digest,
 atomic-write, cancellation, document-family, or read-only Git invariants. A
 disposable operating-system lease permits one writable agent per worktree, and
 all changes remain ordinary uncommitted working-tree changes.

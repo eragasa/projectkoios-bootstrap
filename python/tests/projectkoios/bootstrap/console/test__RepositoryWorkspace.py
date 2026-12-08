@@ -43,9 +43,9 @@ def _write_repository(root: Path) -> Path:
                     "id": _WORKSPACE_ID,
                     "label": "Project Koios Bootstrap",
                 },
-                "repositoryRoot": "../../../..",
+                "repository_root": "../../../..",
                 "documents": {
-                    "configurationPath": (
+                    "configuration_path": (
                         "specs/json/document-families/configuration.json"
                     )
                 },
@@ -196,7 +196,7 @@ def test__RepositoryWorkspaceConfiguration__rejects_non_worktree_root(
 ) -> None:
     config_path = _write_repository(tmp_path / "repository")
     values = json.loads(config_path.read_text())
-    values["repositoryRoot"] = "../../../specs"
+    values["repository_root"] = "../../../specs"
     config_path.write_text(json.dumps(values))
 
     with pytest.raises(
@@ -270,8 +270,8 @@ def test__RepositoryWorkspaceConfiguration__rejects_duplicate_configuration_key(
         '{"workspace":{"id":"'
         + _WORKSPACE_ID
         + '","label":"First","label":"Second"},'
-        '"repositoryRoot":"../../../..",'
-        '"documents":{"configurationPath":'
+        '"repository_root":"../../../..",'
+        '"documents":{"configuration_path":'
         '"specs/json/document-families/configuration.json"}}'
     )
 

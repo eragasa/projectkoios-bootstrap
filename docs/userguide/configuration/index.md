@@ -52,7 +52,7 @@ python/.venv/bin/python -m mypy --config-file python/pyproject.toml \
 `python/pyproject.toml` pins FastAPI and Uvicorn for the production control
 plane and pins the shared Project Koios repository, serialization foundations,
 and canonical Task-family contract to immutable commit
-`bdf34889f26b8b71f4855f1f99c9b281361f855e`. Installation fetches that exact
+`95d44ffaa8cb03700120c92b395cbc2bc8e6367e`. Installation fetches that exact
 revision and its declared dependencies; Bootstrap consumes the canonical
 mothership API through application bindings and does not copy those generic or
 Task-domain modules.
@@ -99,138 +99,139 @@ The reviewed runtime file is
 
 ```json
 {
+  "schema": "projectkoios.bootstrap.control-console-configuration:1",
   "workspace": {
     "id": "ws_10db79a1fac9422da4c192e5d87954a5",
     "label": "Project Koios Bootstrap"
   },
-  "repositoryRoot": "../../../..",
+  "repository_root": "../../../..",
   "server": {
     "host": "127.0.0.1",
     "port": 4320,
-    "maxRequestBytes": 65536,
-    "requestTimeoutSeconds": 30,
-    "streamTimeoutSeconds": 600
+    "max_request_bytes": 65536,
+    "request_timeout_seconds": 30,
+    "stream_timeout_seconds": 600
   },
   "web": {
-    "developmentPort": 5174,
-    "buildDirectory": "dist/web"
+    "development_port": 5174,
+    "build_directory": "dist/web"
   },
   "documents": {
-    "configurationPath": "specs/json/document-families/configuration.json",
-    "maxDocumentBytes": 262144,
-    "maxDocuments": 512,
-    "maxDiffBytes": 262144
+    "configuration_path": "specs/json/document-families/configuration.json",
+    "max_document_bytes": 262144,
+    "max_documents": 512,
+    "max_diff_bytes": 262144
   },
-  "repositoryTools": {
-    "enabledNames": [
-      "projectkoios_workspace",
-      "projectkoios_read_file",
-      "projectkoios_search",
-      "projectkoios_edit_file",
-      "projectkoios_write_file",
-      "projectkoios_git_status",
-      "projectkoios_git_diff"
-    ],
-    "maxPathCharacters": 1024,
-    "maxToolCallIdCharacters": 256,
-    "maxFileBytes": 1048576,
-    "maxWriteBytes": 1048576,
-    "maxResultCharacters": 100000,
-    "maxSearchFiles": 1000,
-    "maxSearchResults": 100,
-    "defaultSearchResults": 50,
-    "maxQueryCharacters": 256,
-    "maxSearchLineCharacters": 500,
-    "searchContextCharacters": 100,
-    "maxReadLines": 1000,
-    "defaultReadLines": 200,
-    "maxGitBytes": 262144,
-    "maxGitStderrBytes": 65536,
-    "maxGitStatusEntries": 2000,
-    "maxGitDiffPaths": 16,
-    "gitTimeoutSeconds": 5,
-    "temporaryFileAttempts": 128,
-    "skipDirectories": [".git", ".venv", "node_modules", "dist", "__pycache__"],
-    "sensitiveNames": [".env", ".git", ".netrc", ".npmrc", ".pypirc", "credentials", "credentials.json", "id_dsa", "id_ed25519", "id_rsa"],
-    "sensitiveNamePrefixes": [".env."],
-    "sensitiveSuffixes": [".key", ".p12", ".pem", ".pfx"],
-    "protectedBasenames": ["AGENTS.md"],
-    "protectedPrefixes": ["docs/architecture", "docs/tasks", "specs/json/architecture", "specs/json/document-families", "specs/json/tasks"],
-    "protectedPaths": ["typescript/apps/control/console/control-console.config.json"]
+  "repository_tools": {
+    "application": {
+      "enabled_names": ["projectkoios_workspace", "projectkoios_read_file", "projectkoios_search", "projectkoios_edit_file", "projectkoios_write_file", "projectkoios_git_status", "projectkoios_git_diff"],
+      "max_tool_call_id_characters": 256
+    },
+    "path_policy": {
+      "max_path_characters": 1024,
+      "sensitive_names": [".env", ".git", ".netrc", ".npmrc", ".pypirc", "credentials", "credentials.json", "id_dsa", "id_ed25519", "id_rsa"],
+      "sensitive_name_prefixes": [".env."],
+      "sensitive_suffixes": [".key", ".p12", ".pem", ".pfx"],
+      "protected_basenames": ["AGENTS.md"],
+      "protected_prefixes": ["docs/architecture", "docs/tasks", "specs/json/architecture", "specs/json/document-families", "specs/json/tasks"],
+      "protected_paths": ["typescript/apps/control/console/control-console.config.json"]
+    },
+    "filesystem": {
+      "max_file_bytes": 1048576,
+      "temporary_file_attempts": 128,
+      "skip_directories": [".git", ".venv", "node_modules", "dist", "__pycache__"]
+    },
+    "content": {
+      "max_search_files": 1000,
+      "max_search_results": 100,
+      "default_search_results": 50,
+      "max_query_characters": 256,
+      "max_search_line_characters": 500,
+      "search_context_characters": 100,
+      "max_read_lines": 1000,
+      "default_read_lines": 200
+    },
+    "mutation": {"max_write_bytes": 1048576},
+    "git_evidence": {
+      "max_stdout_bytes": 262144,
+      "max_stderr_bytes": 65536,
+      "max_status_entries": 2000,
+      "max_diff_paths": 16,
+      "timeout_seconds": 5
+    },
+    "results": {"max_characters": 100000}
   },
-  "openui": {
-    "maxResponseCharacters": 100000,
-    "maxRetries": 1
-  },
-  "piSession": {
-    "maxPromptCharacters": 20000,
-    "maxEventCharacters": 100000,
-    "maxTranscriptEntries": 500,
-    "maxSessions": 100
+  "peer": {
+    "openui": {
+      "max_response_characters": 100000,
+      "max_retries": 1
+    },
+    "pi_session": {
+      "max_prompt_characters": 20000,
+      "max_event_characters": 100000,
+      "max_transcript_entries": 500,
+      "max_sessions": 100
+    }
   }
 }
 ```
 
-All relative paths resolve from the runtime configuration file.
+`repository_root` and `web.build_directory` resolve from the runtime file;
+repository policy and document-family paths resolve inside the validated
+worktree.
 
 - `workspace.id` is a stable opaque server-configured identity; it does not encode a path or tenant.
 - `workspace.label` is the bounded display name exposed with that identity.
-- `repositoryRoot` selects the one canonical Git worktree and bounds every task-document read, Git operation, agent cwd, and initial shared-space scope.
-- `server.host` is schema-restricted to `127.0.0.1`; remote binding is invalid.
-- `server.port` is the production and API port.
-- `server.maxRequestBytes` bounds each browser mutation body before route or peer execution.
-- `server.requestTimeoutSeconds` bounds mutation-body receipt and one framed peer command.
-- `server.streamTimeoutSeconds` bounds one OpenUI or Pi prompt stream.
-- `web.developmentPort` is Vite's foreground development port.
-- `web.buildDirectory` is the app-relative production asset directory.
-- `documents.configurationPath` selects the repository-relative Project Koios
-  document-family configuration.
-- `documents.maxDocumentBytes` limits each authoritative task JSON document
-  before reading.
-- `documents.maxDocuments` limits the configured task-document catalog.
-- `documents.maxDiffBytes` bounds task-edit Git diff evidence returned to the browser.
-- `repositoryTools.enabledNames` selects a subset of the reviewed proxy-tool
-  definitions for this repository; unsupported names fail startup.
-- `repositoryTools.maxPathCharacters`, `maxToolCallIdCharacters`,
-  `maxFileBytes`, `maxWriteBytes`, and `maxResultCharacters` bound repository
-  inputs, files, atomic writes, callback identifiers, and results.
-- `repositoryTools.maxSearchFiles`, `maxSearchResults`,
-  `defaultSearchResults`, `maxQueryCharacters`, `maxSearchLineCharacters`, and
-  `searchContextCharacters` define the repository's literal-search policy.
-- `repositoryTools.maxReadLines` and `defaultReadLines` define bounded read
-  projections. The TypeScript proxy schemas receive the same configured
-  maxima from Python rather than duplicating numeric limits.
-- `repositoryTools.maxGitBytes`, `maxGitStderrBytes`,
-  `maxGitStatusEntries`, `maxGitDiffPaths`, and `gitTimeoutSeconds` bound the
-  read-only Git evidence operations.
-- `repositoryTools.temporaryFileAttempts` bounds collision retries for one
-  descriptor-relative atomic write.
-- `repositoryTools.skipDirectories`, `sensitiveNames`,
-  `sensitiveNamePrefixes`, and `sensitiveSuffixes` define repository-specific
-  discovery and credential exclusions.
-- `repositoryTools.protectedBasenames`, `protectedPrefixes`, and
-  `protectedPaths` define repository-specific generic-write exclusions. The
-  configured document-family authority file remains protected independently.
+- `repository_root` selects the one canonical Git worktree and bounds every
+  task-document read, Git operation, agent cwd, and initial shared-space scope.
+- `server` owns the loopback listener and request/stream bounds.
+- `web` owns Vite's development port and the app-relative production asset
+  directory.
+- `documents` selects the repository-relative Project Koios document-family
+  configuration and bounds document loading and task-edit diff evidence.
+- `repository_tools.application` selects the reviewed proxy-tool subset and
+  bounds callback identifiers.
+- `repository_tools.path_policy` owns repository-relative path limits,
+  credential exclusions, and generic-write protected records.
+- `repository_tools.filesystem` owns file-size, temporary-file, and discovery
+  directory policy.
+- `repository_tools.content` owns literal-search and bounded-read policy.
+- `repository_tools.mutation` owns the atomic-write byte bound.
+- `repository_tools.git_evidence` owns read-only status and explicit-path diff
+  output, path-count, and timeout bounds.
+- `repository_tools.results` owns the serialized callback-result bound.
+- `peer.openui` and `peer.pi_session` own the exact limits projected to the
+  lifecycle-bound TypeScript peer.
 
-Each repository instance owns this reviewed `repositoryTools` section, so it
-can select and bound the common console capabilities without forking the
-console implementation. Configuration changes cannot invent tools, grant
-shell or network authority, or disable descriptor-relative containment, file
-identity checks, digest guards, atomic replacement, cancellation commit
-points, read-only Git command construction, or the protection of the active
-Project Koios document-family configuration. Those are implementation
-invariants rather than configuration policy.
-- `openui.maxResponseCharacters` bounds accumulated generated OpenUI text.
-- `openui.maxRetries` controls the Pi SDK retry setting for one disposable
-  generation session.
-- `piSession.maxPromptCharacters` bounds one submitted browser-session prompt.
-- `piSession.maxEventCharacters` bounds projected message, tool, and retry
-  payloads.
-- `piSession.maxTranscriptEntries` bounds the active-branch transcript returned
-  to the browser.
-- `piSession.maxSessions` bounds the browser-owned Pi-native session list.
+Each nested Python service receives only its typed configuration subtree. The
+root `ControlConsoleConfiguration` alone composes the complete peer transport
+record, so no child configuration reaches into sibling policy. TypeScript
+loads the generated peer JSON Schema and uses Zod's `fromJSONSchema` conversion
+before mapping the validated snake-case wire record into Pi SDK settings and
+proxy definitions.
 
-The Python production preflight resolves and revalidates the repository workspace before starting the managed FastAPI process. That process independently reloads the reviewed configuration, requires an exact workspace match before listening, supplies task, Git, collaboration, and callback scope directly to Python applications, and transfers only the canonical Pi cwd and session scope, Pi/OpenUI limits, enabled proxy-tool names, and callback timeout to the lifecycle-bound TypeScript peer over framed stdio. The peer reads no configuration file. Pi agent and session roots follow Pi's server-side `PI_CODING_AGENT_DIR` configuration, or the standard `~/.pi/agent` default when it is absent. Session create, list, and resume use Pi's existing encoded worktree directory below the agent `sessions` root, so existing Pi-native JSONL is neither moved nor copied. The browser receives only the workspace ID and label; it cannot submit or override repository, task, Git, Pi-session, shared-space, peer-command, or proxy-tool values.
+The frozen Python `DataObjectModel` dataclasses are the configuration shape
+and constraint authority. They generate deterministic Draft 2020-12 artifacts
+at:
+
+- `specs/json/data-objects/bootstrap/control-console-configuration/schema/v1/schema.json`;
+- `specs/json/data-objects/bootstrap/control-console-peer-configuration/schema/v1/schema.json`.
+
+Regenerate or check those artifacts with:
+
+```bash
+./scripts/generate-control-console-configuration-schemas --write
+./scripts/generate-control-console-configuration-schemas --check
+```
+
+This is an instance-customization contract, not a claim that the current
+runtime is a generic cross-repository package. Configuration changes cannot
+invent tools, grant shell or network authority, or disable descriptor-relative
+containment, file identity checks, digest guards, atomic replacement,
+cancellation commit points, read-only Git command construction, or protection
+of the active Project Koios document-family configuration.
+
+The Python production preflight resolves and revalidates the repository workspace before starting the managed FastAPI process. That process independently reloads the reviewed configuration, requires an exact workspace match before listening, supplies task, Git, collaboration, and callback scope directly to Python applications, and transfers only the canonical Pi cwd and session scope plus one schema-identified peer-configuration record containing Pi/OpenUI limits, enabled proxy-tool names, proxy-schema maxima, and callback timeout to the lifecycle-bound TypeScript peer over framed stdio. The peer reads no configuration file. Pi agent and session roots follow Pi's server-side `PI_CODING_AGENT_DIR` configuration, or the standard `~/.pi/agent` default when it is absent. Session create, list, and resume use Pi's existing encoded worktree directory below the agent `sessions` root, so existing Pi-native JSONL is neither moved nor copied. The browser receives only the workspace ID and label; it cannot submit or override repository, task, Git, Pi-session, shared-space, peer-command, or proxy-tool values.
 
 The repository document-family configuration lives at
 `specs/json/document-families/configuration.json`. It is the single owner of

@@ -1,0 +1,513 @@
+{
+  "$defs": {
+    "ControlConsoleOpenUIConfiguration": {
+      "additionalProperties": false,
+      "properties": {
+        "max_response_characters": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "max_retries": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "max_response_characters",
+        "max_retries"
+      ],
+      "type": "object"
+    },
+    "ControlConsolePeerConfiguration": {
+      "additionalProperties": false,
+      "properties": {
+        "openui": {
+          "$ref": "#/$defs/ControlConsoleOpenUIConfiguration"
+        },
+        "pi_session": {
+          "$ref": "#/$defs/ControlConsolePiSessionConfiguration"
+        }
+      },
+      "required": [
+        "openui",
+        "pi_session"
+      ],
+      "type": "object"
+    },
+    "ControlConsolePiSessionConfiguration": {
+      "additionalProperties": false,
+      "properties": {
+        "max_event_characters": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "max_prompt_characters": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "max_sessions": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "max_transcript_entries": {
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "max_prompt_characters",
+        "max_event_characters",
+        "max_transcript_entries",
+        "max_sessions"
+      ],
+      "type": "object"
+    },
+    "ControlConsoleRepositoryToolConfiguration": {
+      "additionalProperties": false,
+      "properties": {
+        "application": {
+          "$ref": "#/$defs/RepositoryToolApplicationConfiguration"
+        },
+        "content": {
+          "$ref": "#/$defs/RepositoryContentConfiguration"
+        },
+        "filesystem": {
+          "$ref": "#/$defs/RepositoryFilesystemConfiguration"
+        },
+        "git_evidence": {
+          "$ref": "#/$defs/RepositoryGitEvidenceConfiguration"
+        },
+        "mutation": {
+          "$ref": "#/$defs/RepositoryMutationConfiguration"
+        },
+        "path_policy": {
+          "$ref": "#/$defs/RepositoryPathPolicyConfiguration"
+        },
+        "results": {
+          "$ref": "#/$defs/PiToolResultConfiguration"
+        }
+      },
+      "required": [
+        "application",
+        "path_policy",
+        "filesystem",
+        "content",
+        "mutation",
+        "git_evidence",
+        "results"
+      ],
+      "type": "object"
+    },
+    "ControlConsoleServerConfiguration": {
+      "additionalProperties": false,
+      "properties": {
+        "host": {
+          "const": "127.0.0.1"
+        },
+        "max_request_bytes": {
+          "maximum": 1048576,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "port": {
+          "maximum": 65535,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "request_timeout_seconds": {
+          "maximum": 300.0,
+          "minimum": 0.1,
+          "type": "number"
+        },
+        "stream_timeout_seconds": {
+          "maximum": 3600.0,
+          "minimum": 1.0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "host",
+        "port",
+        "max_request_bytes",
+        "request_timeout_seconds",
+        "stream_timeout_seconds"
+      ],
+      "type": "object"
+    },
+    "ControlConsoleSourceConfiguration": {
+      "additionalProperties": false,
+      "properties": {
+        "documents": {
+          "$ref": "#/$defs/ControlConsoleTaskConfiguration"
+        },
+        "peer": {
+          "$ref": "#/$defs/ControlConsolePeerConfiguration"
+        },
+        "repository_root": {
+          "maxLength": 1024,
+          "minLength": 1,
+          "type": "string"
+        },
+        "repository_tools": {
+          "$ref": "#/$defs/ControlConsoleRepositoryToolConfiguration"
+        },
+        "schema": {
+          "const": "projectkoios.bootstrap.control-console-configuration:1"
+        },
+        "server": {
+          "$ref": "#/$defs/ControlConsoleServerConfiguration"
+        },
+        "web": {
+          "$ref": "#/$defs/ControlConsoleWebSourceConfiguration"
+        },
+        "workspace": {
+          "$ref": "#/$defs/ControlConsoleWorkspaceConfiguration"
+        }
+      },
+      "required": [
+        "schema",
+        "workspace",
+        "repository_root",
+        "server",
+        "web",
+        "documents",
+        "repository_tools",
+        "peer"
+      ],
+      "type": "object"
+    },
+    "ControlConsoleTaskConfiguration": {
+      "additionalProperties": false,
+      "properties": {
+        "configuration_path": {
+          "maxLength": 1024,
+          "minLength": 1,
+          "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.?/)(?!.*\\\\)[^\\u0000-\\u001f]+$",
+          "type": "string"
+        },
+        "max_diff_bytes": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "max_document_bytes": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "max_documents": {
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "configuration_path",
+        "max_document_bytes",
+        "max_documents",
+        "max_diff_bytes"
+      ],
+      "type": "object"
+    },
+    "ControlConsoleWebSourceConfiguration": {
+      "additionalProperties": false,
+      "properties": {
+        "build_directory": {
+          "maxLength": 1024,
+          "minLength": 1,
+          "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.?/)(?!.*\\\\)[^\\u0000-\\u001f]+$",
+          "type": "string"
+        },
+        "development_port": {
+          "maximum": 65535,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "development_port",
+        "build_directory"
+      ],
+      "type": "object"
+    },
+    "ControlConsoleWorkspaceConfiguration": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 35,
+          "minLength": 35,
+          "type": "string"
+        },
+        "label": {
+          "maxLength": 128,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "label"
+      ],
+      "type": "object"
+    },
+    "PiToolResultConfiguration": {
+      "additionalProperties": false,
+      "properties": {
+        "max_characters": {
+          "maximum": 1048576,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "max_characters"
+      ],
+      "type": "object"
+    },
+    "RepositoryContentConfiguration": {
+      "additionalProperties": false,
+      "properties": {
+        "default_read_lines": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "default_search_results": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "max_query_characters": {
+          "maximum": 100000,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "max_read_lines": {
+          "maximum": 100000,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "max_search_files": {
+          "maximum": 100000,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "max_search_line_characters": {
+          "maximum": 100000,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "max_search_results": {
+          "maximum": 10000,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "search_context_characters": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "max_search_files",
+        "max_search_results",
+        "default_search_results",
+        "max_query_characters",
+        "max_search_line_characters",
+        "search_context_characters",
+        "max_read_lines",
+        "default_read_lines"
+      ],
+      "type": "object"
+    },
+    "RepositoryFilesystemConfiguration": {
+      "additionalProperties": false,
+      "properties": {
+        "max_file_bytes": {
+          "maximum": 16777216,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "skip_directories": {
+          "items": {
+            "pattern": "^(?!\\.?\\.?$)[^/\\\\\\u0000-\\u001f]+$",
+            "type": "string"
+          },
+          "maxItems": 1000,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "temporary_file_attempts": {
+          "maximum": 10000,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "max_file_bytes",
+        "temporary_file_attempts",
+        "skip_directories"
+      ],
+      "type": "object"
+    },
+    "RepositoryGitEvidenceConfiguration": {
+      "additionalProperties": false,
+      "properties": {
+        "max_diff_paths": {
+          "maximum": 1000,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "max_status_entries": {
+          "maximum": 100000,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "max_stderr_bytes": {
+          "maximum": 1048576,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "max_stdout_bytes": {
+          "maximum": 16777216,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "timeout_seconds": {
+          "maximum": 300,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "max_stdout_bytes",
+        "max_stderr_bytes",
+        "max_status_entries",
+        "max_diff_paths",
+        "timeout_seconds"
+      ],
+      "type": "object"
+    },
+    "RepositoryMutationConfiguration": {
+      "additionalProperties": false,
+      "properties": {
+        "max_write_bytes": {
+          "maximum": 16777216,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "max_write_bytes"
+      ],
+      "type": "object"
+    },
+    "RepositoryPathPolicyConfiguration": {
+      "additionalProperties": false,
+      "properties": {
+        "max_path_characters": {
+          "maximum": 4096,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "protected_basenames": {
+          "items": {
+            "pattern": "^(?!\\.?\\.?$)[^/\\\\\\u0000-\\u001f]+$",
+            "type": "string"
+          },
+          "maxItems": 1000,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "protected_paths": {
+          "items": {
+            "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.?/)(?!.*\\\\)[^\\u0000-\\u001f]+$",
+            "type": "string"
+          },
+          "maxItems": 1000,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "protected_prefixes": {
+          "items": {
+            "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.?/)(?!.*\\\\)[^\\u0000-\\u001f]+$",
+            "type": "string"
+          },
+          "maxItems": 1000,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "sensitive_name_prefixes": {
+          "items": {
+            "pattern": "^(?!\\.?\\.?$)[^/\\\\\\u0000-\\u001f]+$",
+            "type": "string"
+          },
+          "maxItems": 1000,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "sensitive_names": {
+          "items": {
+            "pattern": "^(?!\\.?\\.?$)[^/\\\\\\u0000-\\u001f]+$",
+            "type": "string"
+          },
+          "maxItems": 1000,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "sensitive_suffixes": {
+          "items": {
+            "pattern": "^\\.[^/\\\\\\u0000-\\u001f]+$",
+            "type": "string"
+          },
+          "maxItems": 1000,
+          "type": "array",
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "max_path_characters",
+        "sensitive_names",
+        "sensitive_name_prefixes",
+        "sensitive_suffixes",
+        "protected_basenames",
+        "protected_prefixes",
+        "protected_paths"
+      ],
+      "type": "object"
+    },
+    "RepositoryToolApplicationConfiguration": {
+      "additionalProperties": false,
+      "properties": {
+        "enabled_names": {
+          "items": {
+            "enum": [
+              "projectkoios_workspace",
+              "projectkoios_read_file",
+              "projectkoios_search",
+              "projectkoios_edit_file",
+              "projectkoios_write_file",
+              "projectkoios_git_status",
+              "projectkoios_git_diff"
+            ],
+            "pattern": "^[a-z][a-z0-9_]{0,63}$",
+            "type": "string"
+          },
+          "maxItems": 16,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "max_tool_call_id_characters": {
+          "maximum": 4096,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "enabled_names",
+        "max_tool_call_id_characters"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "https://projectkoios.com/specs/json/data-objects/bootstrap/control-console-configuration/schema/v1/schema.json",
+  "$ref": "#/$defs/ControlConsoleSourceConfiguration",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Nested model-first configuration for one Bootstrap console instance.",
+  "title": "Project Koios Bootstrap control-console configuration",
+  "x-projectkoios-contract-version": "1.0.0"
+}

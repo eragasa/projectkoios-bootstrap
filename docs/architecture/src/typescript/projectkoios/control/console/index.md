@@ -7,9 +7,9 @@
 > Render this file with `python3.14 -m tools.render_documents --family Architecture --source specs/json/architecture/src/typescript/projectkoios/control/console/index.json --write`; do not edit it independently.
 
 - Architecture ID: `projectkoios.bootstrap.architecture.typescript.control-console`
-- Architecture version: `0.8.0`
+- Architecture version: `0.9.0`
 - Status: **Draft**
-- Source SHA-256: `fcc0896595de241f0f012fee13c58bb0add56e5f36c8cb85f95c089da4f3f364`
+- Source SHA-256: `335132e3ba6f3f965dfcd53ef5ff4ab6685bee9fd210aabc762dc0fd557d2b6a`
 
 ## Current responsibility
 
@@ -19,12 +19,12 @@ The console does not own task authority, a second session or transcript store, p
 
 ## Configuration
 
-typescript/apps/control/console/control-console.config.json remains Python-owned application configuration. Each repository instance owns its strict repositoryTools section, allowing it to select the reviewed tool subset and configure limits, defaults, discovery exclusions, sensitive names, and generic-write protected paths without forking the console. The peer reads no configuration file: Python transfers only the exact validated private Pi workspace scope, Pi and OpenUI limits, enabled proxy-tool names, proxy-schema maxima, and callback timeout during initialization. The TypeScript root retains the exact @projectkoios/pi-git pin required by the separate task-context bridge, but no longer depends on @projectkoios/tasks because all canonical Task semantics are consumed by Python.
+typescript/apps/control/console/control-console.config.json remains Python-owned Bootstrap application configuration. Frozen Python DataObjectModel dataclasses own its nested application, path-policy, filesystem, content, mutation, Git-evidence, result, Pi-session, and OpenUI constraints and generate deterministic Draft 2020-12 artifacts. This is an instance-customization boundary; generic cross-repository reuse remains a future separately owned projectkoios.console extraction. The peer reads no application configuration file: Python transfers one exact versioned peer record, while TypeScript loads the tracked Python-generated peer schema and converts it through Zod fromJSONSchema before mapping the validated snake-case wire record into Pi SDK settings and proxy definitions. The TypeScript root retains the exact @projectkoios/pi-git pin required by the separate task-context bridge, but no longer depends on @projectkoios/tasks because all canonical Task semantics are consumed by Python.
 
 - The server host is the literal IPv4 loopback address 127.0.0.1.
 - The peer revalidates only its Python-supplied canonical cwd, Pi agent directory, and Pi-native worktree session directory. Task, Git, shared-space, and document-family paths are not peer configuration.
 - The opaque workspace identity remains in Python and browser projections. The FastAPI process verifies the exact resolved workspace before listening, then transfers a separate strict peer projection containing only canonical cwd, Pi agent directory, and Pi-native worktree session directory; browser requests cannot select or override them.
-- Document count and byte limits bound task loading; separate per-repository Python-owned tool configuration selects reviewed tools and bounds paths, files, writes, results, search breadth, returned lines, and Git output. Strict proxy schemas use the maxima supplied by Python instead of duplicated numeric policy.
+- Document count and byte limits bound task loading; nested Python-owned repository-tool configuration selects reviewed tools and gives each Python service only its application, path-policy, filesystem, content, mutation, Git-evidence, or result subtree. Strict proxy definitions use maxima from the schema-validated Python record instead of duplicated numeric policy.
 - OpenUI response size and retry limits remain application configuration.
 - Browser Pi prompt, event, transcript-entry, and session-list limits are explicit application configuration.
 - Production starts only through the managed Python FastAPI control plane. Local Vite development is a browser-only client mode and requires an independently started managed FastAPI service for APIs.
@@ -74,9 +74,12 @@ The restricted OpenUI library may render the controlled dependency graph compone
 - `python/src/projectkoios/bootstrap/console/app.py`
 - `python/src/projectkoios/bootstrap/console/collaboration.py`
 - `python/src/projectkoios/bootstrap/console/peer.py`
-- `python/src/projectkoios/bootstrap/console/tools.py`
+- `python/src/projectkoios/bootstrap/console/config.py`
+- `python/src/projectkoios/bootstrap/console/repository_tools/`
+- `specs/json/data-objects/bootstrap/control-console-peer-configuration/schema/v1/schema.json`
 - `python/src/projectkoios/bootstrap/console/task_management.py`
 - `python/tests/projectkoios/bootstrap/console/browser_audit_server.py`
+- `typescript/apps/control/console/src/server/config.ts`
 - `typescript/apps/control/console/src/server/pi-peer.ts`
 - `typescript/apps/control/console/src/server/`
 - `typescript/apps/control/console/src/web/`

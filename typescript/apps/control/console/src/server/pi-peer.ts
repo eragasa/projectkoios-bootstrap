@@ -67,21 +67,12 @@ peer.register("bridge.initialize", (params) => {
 peer.register("console.initialize", async (params) => {
   if (!bridgeInitialized) throw new Error("bridge must be initialized first");
   if (services !== undefined) throw new Error("console peer is already initialized");
-  if (
-    !hasExactFields(params, [
-      "workspace",
-      "limits",
-      "tools",
-      "toolCallbackTimeoutMilliseconds",
-    ])
-  ) {
+  if (!hasExactFields(params, ["workspace", "configuration"])) {
     throw new Error("console.initialize parameters are invalid");
   }
   const config = await parsePeerInitialization(
     params.workspace,
-    params.limits,
-    params.tools,
-    params.toolCallbackTimeoutMilliseconds,
+    params.configuration,
   );
   const proxyTools = createPythonProxyTools(
     config.tools,

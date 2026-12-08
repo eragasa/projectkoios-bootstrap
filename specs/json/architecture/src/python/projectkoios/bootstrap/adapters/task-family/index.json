@@ -11,7 +11,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "projectkoios.bootstrap.adapters.task_family binds Bootstrap to the canonical projectkoios.tasks API at exact reviewed mothership revision bdf34889f26b8b71f4855f1f99c9b281361f855e. It verifies the installed Project Koios distribution through its PEP 610 direct-URL metadata before exposing canonical Task, DevelopmentTask, ArchitectureTask, ImplementationTask, and TasksDocumentIndex behavior to Bootstrap application composition."
+          "text": "projectkoios.bootstrap.adapters.task_family binds Bootstrap to the canonical projectkoios.tasks API at exact reviewed mothership revision 95d44ffaa8cb03700120c92b395cbc2bc8e6367e. It verifies the installed Project Koios distribution through its PEP 610 direct-URL metadata before exposing canonical Task, DevelopmentTask, ArchitectureTask, ImplementationTask, and TasksDocumentIndex behavior to Bootstrap application composition."
         },
         {
           "type": "paragraph",

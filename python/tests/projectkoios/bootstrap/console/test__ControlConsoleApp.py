@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import asyncio
-from collections.abc import AsyncIterator
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -10,30 +10,21 @@ from projectkoios.bootstrap.console.app import (
     BoundedApiMiddleware,
     create_control_console_app,
 )
-from projectkoios.bootstrap.console.collaboration import (
-    CollaborationApplication,
-)
 from projectkoios.bootstrap.console.config import (
     ControlConsoleConfiguration,
-    ControlConsolePeerConfiguration,
-    ControlConsoleRepositoryToolConfiguration,
-    ControlConsoleServerConfiguration,
-    ControlConsoleTaskConfiguration,
     ControlConsoleWebConfiguration,
-)
-from projectkoios.bootstrap.console.peer import (
-    ControlConsolePeer,
-    ControlConsolePeerError,
-    DisconnectProbe,
-    JsonObject,
-)
-from projectkoios.bootstrap.console.task_management import (
-    TaskManagementApplication,
-    TaskNotFoundError,
-    TaskValidationError,
 )
 from projectkoios.bootstrap.console.workspace import (
     RepositoryWorkspaceConfiguration,
+)
+from projectkoios.bootstrap.mock import (
+    FakeCollaborationApplication as FakeCollaboration,
+)
+from projectkoios.bootstrap.mock import (
+    FakeControlConsolePeer as FakePeer,
+)
+from projectkoios.bootstrap.mock import (
+    FakeTaskManagementApplication as FakeTasks,
 )
 
 _REPOSITORY_ROOT = Path(__file__).resolve().parents[5]
@@ -43,119 +34,19 @@ _CONFIG_PATH = (
 )
 
 
-class FakePeer(ControlConsolePeer):
-    def __init__(self) -> None:
-        self.started = False
-        self.closed = False
-        self.create_count = 0
-        self.fail_stream = False
-
-    async def start(self) -> None:
-        self.started = True
-
-    async def close(self) -> None:
-        self.closed = True
-
-    async def pi_snapshot(self) -> JsonObject:
-        return {"schema": "projectkoios.control.pi-browser-session:1"}
-
-    async def pi_list(self) -> JsonObject:
-        return {
-            "schema": "projectkoios.control.pi-browser-session-list:1",
-            "available": [],
-        }
-
-    async def pi_create(self) -> JsonObject:
-        self.create_count += 1
-        return await self.pi_snapshot()
-
-    async def pi_resume(self, session_id: str) -> JsonObject:
-        return {
-            "schema": "projectkoios.control.pi-browser-session:1",
-            "sessionId": session_id,
-        }
-
-    async def pi_abort(self) -> JsonObject:
-        return await self.pi_snapshot()
-
-    async def _events(self, event: str) -> AsyncIterator[JsonObject]:
-        if self.fail_stream:
-            raise ControlConsolePeerError("/Users/example/private/stream/path")
-        yield {"event": event, "data": {"value": "bounded"}}
-        yield {"event": "settled", "data": {"aborted": False}}
-
-    def openui_stream(
-        self,
-        task: JsonObject,
-        disconnected: DisconnectProbe,
-    ) -> AsyncIterator[JsonObject]:
-        del task, disconnected
-        return self._events("ready")
-
-    def pi_prompt_stream(
-        self,
-        text: str,
-        disconnected: DisconnectProbe,
-    ) -> AsyncIterator[JsonObject]:
-        del text, disconnected
-        return self._events("text")
-
-
-class FakeCollaboration(CollaborationApplication):
-    def snapshot(self) -> JsonObject:
-        return {"schema": "projectkoios.control.collaboration:2"}
-
-
-class FakeTasks(TaskManagementApplication):
-    def __init__(self) -> None:
-        self.fail_project = False
-        self.edits = 0
-
-    def project(self) -> JsonObject:
-        if self.fail_project:
-            raise TaskValidationError("/Users/example/private/repository/path")
-        return {"schema": "projectkoios.control.task-project:2"}
-
-    def task(self, task_id: str) -> JsonObject:
-        if task_id == "missing":
-            raise TaskNotFoundError("task does not exist")
-        return {
-            "schema": "projectkoios.control.task:2",
-            "task": {"id": task_id},
-        }
-
-    def editable_task(self, task_id: str) -> JsonObject:
-        if task_id == "missing":
-            raise TaskNotFoundError("task does not exist")
-        return {
-            "schema": "projectkoios.control.task-edit:1",
-            "taskId": task_id,
-            "sourceDigest": "a" * 64,
-            "task": {"title": "Editable"},
-        }
-
-    def edit_task(
-        self, *, task_id: str, source_digest: str, task: JsonObject
-    ) -> JsonObject:
-        self.edits += 1
-        return {
-            "schema": "projectkoios.control.task-edit-result:1",
-            "changed": True,
-            "sourceDigest": source_digest,
-            "task": {"task": {"id": task_id, **task}},
-            "git": {"schema": "projectkoios.control.task-git-review:1"},
-        }
-
-
 def _configuration(tmp_path: Path, *, max_request_bytes: int = 65_536):
     web = tmp_path / "web"
     web.mkdir()
     (web / "index.html").write_text("<!doctype html><title>FastAPI</title>")
-    return ControlConsoleConfiguration(
+    workspace = RepositoryWorkspaceConfiguration.load(config_path=_CONFIG_PATH)
+    configuration = ControlConsoleConfiguration.load(
         source_path=_CONFIG_PATH,
-        server=ControlConsoleServerConfiguration(
-            host="127.0.0.1",
-            port=4320,
+        workspace=workspace,
+    )
+    return replace(
+        configuration,
+        server=replace(
+            configuration.server,
             max_request_bytes=max_request_bytes,
             request_timeout_seconds=5.0,
             stream_timeout_seconds=5.0,
@@ -163,48 +54,6 @@ def _configuration(tmp_path: Path, *, max_request_bytes: int = 65_536):
         web=ControlConsoleWebConfiguration(
             development_port=5174,
             build_directory=web,
-        ),
-        tasks=ControlConsoleTaskConfiguration(
-            max_document_bytes=262_144,
-            max_documents=512,
-            max_diff_bytes=262_144,
-        ),
-        repository_tools=ControlConsoleRepositoryToolConfiguration(
-            enabled_names=("projectkoios_workspace",),
-            max_path_characters=1_024,
-            max_tool_call_id_characters=256,
-            max_file_bytes=1_048_576,
-            max_write_bytes=1_048_576,
-            max_result_characters=100_000,
-            max_search_files=1_000,
-            max_search_results=100,
-            default_search_results=50,
-            max_query_characters=256,
-            max_search_line_characters=500,
-            search_context_characters=100,
-            max_read_lines=1_000,
-            default_read_lines=200,
-            max_git_bytes=262_144,
-            max_git_stderr_bytes=65_536,
-            max_git_status_entries=2_000,
-            max_git_diff_paths=16,
-            git_timeout_seconds=5,
-            temporary_file_attempts=128,
-            skip_directories=(".git",),
-            sensitive_names=(".git",),
-            sensitive_name_prefixes=(".env.",),
-            sensitive_suffixes=(".pem",),
-            protected_basenames=("agents.md",),
-            protected_prefixes=(("docs", "tasks"),),
-            protected_paths=(("control-console.config.json",),),
-        ),
-        peer=ControlConsolePeerConfiguration(
-            max_openui_response_characters=100_000,
-            max_openui_retries=1,
-            max_prompt_characters=20_000,
-            max_event_characters=100_000,
-            max_transcript_entries=500,
-            max_sessions=100,
         ),
     )
 

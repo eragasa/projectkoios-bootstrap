@@ -13,9 +13,17 @@ from typing import cast
 
 import pytest
 from projectkoios.bootstrap.console.config import (
+    ControlConsoleConfigurationError,
     ControlConsoleRepositoryToolConfiguration,
+    PiToolResultConfiguration,
+    RepositoryContentConfiguration,
+    RepositoryFilesystemConfiguration,
+    RepositoryGitEvidenceConfiguration,
+    RepositoryMutationConfiguration,
+    RepositoryPathPolicyConfiguration,
+    RepositoryToolApplicationConfiguration,
 )
-from projectkoios.bootstrap.console.tools import (
+from projectkoios.bootstrap.console.repository_tools import (
     JsonObject,
     PiToolError,
     RepositoryPiToolApplication,
@@ -98,72 +106,76 @@ def _limits(
     write_bytes: int = 1_048_576,
 ) -> ControlConsoleRepositoryToolConfiguration:
     return ControlConsoleRepositoryToolConfiguration(
-        enabled_names=(
-            "projectkoios_workspace",
-            "projectkoios_read_file",
-            "projectkoios_search",
-            "projectkoios_edit_file",
-            "projectkoios_write_file",
-            "projectkoios_git_status",
-            "projectkoios_git_diff",
+        application=RepositoryToolApplicationConfiguration(
+            enabled_names=(
+                "projectkoios_workspace",
+                "projectkoios_read_file",
+                "projectkoios_search",
+                "projectkoios_edit_file",
+                "projectkoios_write_file",
+                "projectkoios_git_status",
+                "projectkoios_git_diff",
+            ),
+            max_tool_call_id_characters=256,
         ),
-        max_path_characters=1_024,
-        max_tool_call_id_characters=256,
-        max_file_bytes=file_bytes,
-        max_write_bytes=write_bytes,
-        max_result_characters=result,
-        max_search_files=100,
-        max_search_results=20,
-        default_search_results=10,
-        max_query_characters=256,
-        max_search_line_characters=500,
-        search_context_characters=100,
-        max_read_lines=100,
-        default_read_lines=50,
-        max_git_bytes=262_144,
-        max_git_stderr_bytes=65_536,
-        max_git_status_entries=2_000,
-        max_git_diff_paths=16,
-        git_timeout_seconds=5,
-        temporary_file_attempts=128,
-        skip_directories=(
-            ".git",
-            ".venv",
-            "node_modules",
-            "dist",
-            "__pycache__",
-        ),
-        sensitive_names=(
-            ".env",
-            ".git",
-            ".netrc",
-            ".npmrc",
-            ".pypirc",
-            "credentials",
-            "credentials.json",
-            "id_dsa",
-            "id_ed25519",
-            "id_rsa",
-        ),
-        sensitive_name_prefixes=(".env.",),
-        sensitive_suffixes=(".key", ".p12", ".pem", ".pfx"),
-        protected_basenames=("agents.md",),
-        protected_prefixes=(
-            ("docs", "architecture"),
-            ("docs", "tasks"),
-            ("specs", "json", "architecture"),
-            ("specs", "json", "document-families"),
-            ("specs", "json", "tasks"),
-        ),
-        protected_paths=(
-            (
-                "typescript",
-                "apps",
-                "control",
-                "console",
-                "control-console.config.json",
+        path_policy=RepositoryPathPolicyConfiguration(
+            max_path_characters=1_024,
+            sensitive_names=(
+                ".env",
+                ".git",
+                ".netrc",
+                ".npmrc",
+                ".pypirc",
+                "credentials",
+                "credentials.json",
+                "id_dsa",
+                "id_ed25519",
+                "id_rsa",
+            ),
+            sensitive_name_prefixes=(".env.",),
+            sensitive_suffixes=(".key", ".p12", ".pem", ".pfx"),
+            protected_basenames=("agents.md",),
+            protected_prefixes=(
+                "docs/architecture",
+                "docs/tasks",
+                "specs/json/architecture",
+                "specs/json/document-families",
+                "specs/json/tasks",
+            ),
+            protected_paths=(
+                "typescript/apps/control/console/control-console.config.json",
             ),
         ),
+        filesystem=RepositoryFilesystemConfiguration(
+            max_file_bytes=file_bytes,
+            temporary_file_attempts=128,
+            skip_directories=(
+                ".git",
+                ".venv",
+                "node_modules",
+                "dist",
+                "__pycache__",
+            ),
+        ),
+        content=RepositoryContentConfiguration(
+            max_search_files=100,
+            max_search_results=20,
+            default_search_results=10,
+            max_query_characters=256,
+            max_search_line_characters=500,
+            search_context_characters=100,
+            max_read_lines=100,
+            default_read_lines=50,
+        ),
+        mutation=RepositoryMutationConfiguration(max_write_bytes=write_bytes),
+        git_evidence=RepositoryGitEvidenceConfiguration(
+            max_stdout_bytes=262_144,
+            max_stderr_bytes=65_536,
+            max_status_entries=2_000,
+            max_diff_paths=16,
+            timeout_seconds=5,
+        ),
+        results=PiToolResultConfiguration(max_characters=result),
     )
 
 
@@ -174,7 +186,7 @@ def application(
     workspace = _workspace(tmp_path)
     value = RepositoryPiToolApplication(
         workspace=workspace,
-        limits=_limits(),
+        configuration=_limits(),
     )
     try:
         yield value, workspace
@@ -202,16 +214,37 @@ def _data(result: JsonObject) -> JsonObject:
     return cast(JsonObject, details["data"])
 
 
+def test__RepositoryToolConfiguration__rejects_unsupported_tool() -> None:
+    configuration = _limits()
+    with pytest.raises(
+        ControlConsoleConfigurationError, match="unsupported repository tool"
+    ):
+        replace(
+            configuration,
+            application=replace(
+                configuration.application,
+                enabled_names=("projectkoios_shell",),
+            ),
+        )
+
+
 def test__RepositoryPiToolApplication__uses_per_repository_configuration(
     tmp_path: Path,
 ) -> None:
     workspace = _workspace(tmp_path)
+    configuration = _limits()
     application = RepositoryPiToolApplication(
         workspace=workspace,
-        limits=replace(
-            _limits(),
-            enabled_names=("projectkoios_workspace",),
-            protected_prefixes=(("custom", "authority"),),
+        configuration=replace(
+            configuration,
+            application=replace(
+                configuration.application,
+                enabled_names=("projectkoios_workspace",),
+            ),
+            path_policy=replace(
+                configuration.path_policy,
+                protected_prefixes=("custom/authority",),
+            ),
         ),
     )
     try:
@@ -225,6 +258,32 @@ def test__RepositoryPiToolApplication__uses_per_repository_configuration(
             )
     finally:
         application.close()
+
+
+def test__RepositoryPiToolApplication__leases_only_writable_configurations(
+    tmp_path: Path,
+) -> None:
+    workspace = _workspace(tmp_path)
+    configuration = _limits()
+    read_only = RepositoryPiToolApplication(
+        workspace=workspace,
+        configuration=replace(
+            configuration,
+            application=replace(
+                configuration.application,
+                enabled_names=(
+                    "projectkoios_workspace",
+                    "projectkoios_read_file",
+                ),
+            ),
+        ),
+    )
+    writable = RepositoryPiToolApplication(
+        workspace=workspace,
+        configuration=configuration,
+    )
+    writable.close()
+    read_only.close()
 
 
 def test__RepositoryPiToolApplication__returns_only_opaque_identity(
@@ -324,6 +383,42 @@ def test__RepositoryPiToolApplication__exact_edits_and_reports_git_evidence(
             },
         )
 
+    outside = workspace.worktree.root.parent / "outside-worktree"
+    outside.mkdir()
+    (outside / "source.txt").write_text("outside secret\n", encoding="utf-8")
+    _git(
+        workspace.worktree.root,
+        "config",
+        "core.worktree",
+        str(outside),
+    )
+    pinned = _data(
+        _invoke(
+            tools,
+            "projectkoios_git_diff",
+            {"paths": ["source.txt"]},
+        )
+    )
+    pinned_diff = cast(str, pinned["diff"])
+    assert "outside secret" not in pinned_diff
+    assert "+gamma" in pinned_diff
+
+
+def test__RepositoryPiToolApplication__rejects_changed_git_scope(
+    application: tuple[RepositoryPiToolApplication, RepositoryWorkspaceContext],
+) -> None:
+    tools, workspace = application
+    marker = workspace.worktree.root / ".git"
+    backup = workspace.worktree.root / ".git-original"
+    marker.rename(backup)
+    marker.symlink_to(backup, target_is_directory=True)
+    try:
+        with pytest.raises(PiToolError, match="Git scope changed"):
+            _invoke(tools, "projectkoios_git_status", {})
+    finally:
+        marker.unlink()
+        backup.rename(marker)
+
 
 def test__RepositoryPiToolApplication__creates_and_digest_replaces_files(
     application: tuple[RepositoryPiToolApplication, RepositoryWorkspaceContext],
@@ -420,7 +515,10 @@ def test__RepositoryPiToolApplication__enforces_one_writer_and_cancellation(
 ) -> None:
     tools, workspace = application
     with pytest.raises(PiToolError, match="writable agent"):
-        RepositoryPiToolApplication(workspace=workspace, limits=_limits())
+        RepositoryPiToolApplication(
+            workspace=workspace,
+            configuration=_limits(),
+        )
     cancelled = threading.Event()
     cancelled.set()
     with pytest.raises(PiToolError, match="cancelled"):
@@ -442,7 +540,7 @@ def test__RepositoryPiToolApplication__rejects_invalid_calls_and_bounds_results(
     tools.close()
     bounded = RepositoryPiToolApplication(
         workspace=workspace,
-        limits=_limits(result=1, file_bytes=10, write_bytes=10),
+        configuration=_limits(result=1, file_bytes=10, write_bytes=10),
     )
     try:
         with pytest.raises(PiToolError, match="exceeds"):
@@ -453,6 +551,13 @@ def test__RepositoryPiToolApplication__rejects_invalid_calls_and_bounds_results(
                 "projectkoios_read_file",
                 {"path": "source.txt"},
             )
+        with pytest.raises(PiToolError, match="exceeds"):
+            _invoke(
+                bounded,
+                "projectkoios_write_file",
+                {"path": "result-too-small.txt", "content": "ok\n"},
+            )
+        assert not (workspace.worktree.root / "result-too-small.txt").exists()
         with pytest.raises(PiToolError, match="exceeds"):
             _invoke(
                 bounded,

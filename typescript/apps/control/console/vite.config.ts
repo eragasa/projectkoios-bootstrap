@@ -10,7 +10,7 @@ const consoleConfig = JSON.parse(
   readFileSync(path.join(consoleRoot, "control-console.config.json"), "utf8"),
 ) as {
   server: { host: string; port: number };
-  web: { developmentPort: number; buildDirectory: string };
+  web: { development_port: number; build_directory: string };
 };
 const apiOrigin = `http://${consoleConfig.server.host}:${consoleConfig.server.port}`;
 
@@ -19,13 +19,13 @@ export default defineConfig({
   plugins: [react()],
   server: {
     host: consoleConfig.server.host,
-    port: consoleConfig.web.developmentPort,
+    port: consoleConfig.web.development_port,
     proxy: {
       "/api": apiOrigin,
     },
   },
   build: {
-    outDir: path.resolve(consoleRoot, consoleConfig.web.buildDirectory),
+    outDir: path.resolve(consoleRoot, consoleConfig.web.build_directory),
     emptyOutDir: true,
     rollupOptions: {
       input: {

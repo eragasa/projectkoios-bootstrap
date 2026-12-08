@@ -17,7 +17,7 @@ from projectkoios.tasks.docs.index import TasksDocumentIndex
 
 MOTHERSHIP_REPOSITORY_URL: Final = "https://github.com/eragasa/projectkoios.git"
 MOTHERSHIP_TASK_FAMILY_REVISION: Final = (
-    "bdf34889f26b8b71f4855f1f99c9b281361f855e"
+    "95d44ffaa8cb03700120c92b395cbc2bc8e6367e"
 )
 MOTHERSHIP_TASK_COMPATIBILITY_CONTRACT: Final = (
     "projectkoios.tasks.development-task-wire@0"

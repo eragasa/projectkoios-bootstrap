@@ -20,10 +20,12 @@ from projectkoios.bootstrap.console.peer import (
     JsonObject,
     TypeScriptControlConsolePeer,
 )
+from projectkoios.bootstrap.console.repository_tools import (
+    RepositoryPiToolApplication,
+)
 from projectkoios.bootstrap.console.task_management import (
     PythonTaskManagementApplication,
 )
-from projectkoios.bootstrap.console.tools import RepositoryPiToolApplication
 from projectkoios.bootstrap.console.workspace import (
     RepositoryWorkspaceConfiguration,
 )
@@ -218,7 +220,7 @@ def main() -> None:
         raise RuntimeError("node is unavailable")
     tools = RepositoryPiToolApplication(
         workspace=workspace,
-        limits=configuration.repository_tools,
+        configuration=configuration.repository_tools,
     )
     delegate = TypeScriptControlConsolePeer(
         node=Path(node),

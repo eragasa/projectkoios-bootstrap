@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+
+repository_root=$(CDPATH= cd "$(dirname "$0")/.." && pwd)
+exec "$repository_root/scripts/lib/run-python-module" \
+    projectkoios.bootstrap.console.configuration_schema_command "$@"

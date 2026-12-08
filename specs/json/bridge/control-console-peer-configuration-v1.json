@@ -1,0 +1,30 @@
+{
+  "schema": "projectkoios.bootstrap.control-console-peer-configuration:1",
+  "openui": {
+    "max_response_characters": 100000,
+    "max_retries": 1
+  },
+  "pi_session": {
+    "max_prompt_characters": 20000,
+    "max_event_characters": 100000,
+    "max_transcript_entries": 500,
+    "max_sessions": 100
+  },
+  "repository_tools": {
+    "enabled_names": [
+      "projectkoios_workspace",
+      "projectkoios_read_file",
+      "projectkoios_search",
+      "projectkoios_edit_file",
+      "projectkoios_write_file",
+      "projectkoios_git_status",
+      "projectkoios_git_diff"
+    ],
+    "max_path_characters": 1024,
+    "max_query_characters": 256,
+    "max_search_results": 100,
+    "max_read_lines": 1000,
+    "max_git_diff_paths": 16
+  },
+  "tool_callback_timeout_milliseconds": 30000
+}

@@ -26,7 +26,10 @@ from projectkoios.bootstrap.bridge.stdio import (
     BridgeProcess,
 )
 from projectkoios.bootstrap.console.config import ControlConsoleConfiguration
-from projectkoios.bootstrap.console.tools import PiToolApplication, PiToolError
+from projectkoios.bootstrap.console.repository_tools import (
+    PiToolApplication,
+    PiToolError,
+)
 from projectkoios.bootstrap.console.workspace import RepositoryWorkspaceContext
 
 DisconnectProbe = Callable[[], Awaitable[bool]]
@@ -126,6 +129,14 @@ class TypeScriptControlConsolePeer(ControlConsolePeer):
         if self._bridge is not None:
             raise ControlConsolePeerError("Pi peer is already started")
 
+        if (
+            self._tools.tool_names()
+            != self._configuration.repository_tools.application.enabled_names
+        ):
+            raise ControlConsolePeerError(
+                "Pi tool application does not match configuration"
+            )
+
         def launch() -> BridgeProcess:
             bridge = BridgeProcess(
                 BridgeCommand((str(self._node), str(self._module))),
@@ -158,15 +169,8 @@ class TypeScriptControlConsolePeer(ControlConsolePeer):
                     "console.initialize",
                     {
                         "workspace": self._workspace.pi_peer_mapping(),
-                        "limits": self._configuration.peer.to_mapping(
-                            repository_tools=(
-                                self._configuration.repository_tools
-                            )
-                        ),
-                        "tools": list(self._tools.tool_names()),
-                        "toolCallbackTimeoutMilliseconds": round(
-                            self._configuration.server.request_timeout_seconds
-                            * 1_000
+                        "configuration": (
+                            self._configuration.peer_transport_configuration().to_mapping()
                         ),
                     },
                     timeout_seconds=self._configuration.server.request_timeout_seconds,

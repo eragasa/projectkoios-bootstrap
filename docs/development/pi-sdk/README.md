@@ -104,13 +104,19 @@ browser-owned transcript cache.
 - Resume accepts an opaque session ID only. The server resolves it with
   `SessionManager.findById(cwd, id)` and rejects sessions whose stored cwd or
   Pi-native name does not match. Browser callers never submit session paths.
-- The extracted peer registers only proxy-tool definitions explicitly enabled
-  by Python. The reviewed set contains opaque workspace identity, bounded text
+- The extracted peer validates one schema-identified peer-configuration record
+  serialized by Python; that record carries Pi/OpenUI limits, enabled proxy
+  names, proxy-schema maxima, and callback timeout. Python's frozen
+  `DataObjectModel` records generate the Draft 2020-12 schema, and TypeScript
+  consumes that artifact through Zod `fromJSONSchema` instead of declaring a
+  second configuration schema. The peer registers only proxy-tool definitions
+  explicitly enabled by Python. The reviewed set contains opaque workspace identity, bounded text
   read, literal search, digest-guarded exact edit, digest-guarded create or
   replace, Git status, and explicit-path Git diff. TypeScript owns only strict
-  schemas, descriptions, and callback forwarding; Python owns containment,
+  proxy definitions, descriptions, and callback forwarding; Python owns containment,
   filesystem and Git effects, protected records, cancellation commit points,
-  and the one-writable-agent lease. The event contract projects ordered tool
+  and the writable-agent lease, which is acquired only when edit or write is
+  enabled. The event contract projects ordered tool
   start, update, and end evidence.
 - The transcript is a bounded projection of `SessionManager.getBranch()`.
   System messages and thinking blocks are omitted; image bytes are replaced by

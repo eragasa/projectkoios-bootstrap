@@ -355,7 +355,7 @@ def create_control_console_app(
         text = body.get("text")
         if type(text) is not str or not text.strip():
             return _bad_request("Pi session prompt text is required")
-        if len(text) > configuration.peer.max_prompt_characters:
+        if len(text) > configuration.peer.pi_session.max_prompt_characters:
             return JSONResponse(
                 status_code=413,
                 content={
