@@ -40,8 +40,7 @@ policy lives in `AGENTS.md` rather than being repeated in the injected prompt.
 The executable entry point is `scripts/start-coordinator`; typed behavior is
 owned by `HerdrCoordinator` and `HerdrCoordinatorPlan` in
 `python/src/projectkoios/bootstrap/coordinators/herdr.py`. Herdr command and
-version behavior remains in `HerdrIntegration`; see the
-[source architecture](../architecture/src/python/projectkoios/bootstrap/HerdrCoordinator/).
+version behavior remains in `HerdrIntegration`.
 
 Run it from a Herdr-managed pane:
 

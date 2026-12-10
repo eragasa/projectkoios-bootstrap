@@ -16,7 +16,8 @@ back to repositories.
 
 - [Bootstrap architecture](../../architecture/)
 - [Task project dashboard capability](../../architecture/capabilities/task-project-dashboard/)
-- [TypeScript control-console source architecture](../../architecture/src/typescript/projectkoios/control/console/)
+- [Control-console architecture](../../architecture/projectkoios/bootstrap/console/control-plane/)
+- [TypeScript implementation overlay](../../architecture/projectkoios/bootstrap/console/control-plane/typescript/implementation.md)
 - [Control-console candidate contract](../../candidates/control-console.md)
 
 ## Decomposition

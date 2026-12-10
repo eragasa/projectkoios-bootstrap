@@ -178,19 +178,20 @@ and leaves deterministic transcript and task views available.
 ## Architecture and source documentation
 
 Capability pages describe durable operator-visible behavior across runtime
-boundaries. Source pages describe the actual code, symbols, state, algorithms,
-failures, and mapped tests by implementation language. Proposed pages must say
-that implementation evidence is absent. A page becomes current only when its
-mapped source and validation exist.
+boundaries. Component pages place shared contracts and cross-language
+coordination at the logical parent; optional language overlays describe only
+language-specific implementation mechanics. Proposed pages must say that
+implementation evidence is absent. A page becomes current only when its mapped
+source and validation exist.
 
 Current architecture documentation includes:
 
 - `docs/architecture/capabilities/task-project-dashboard/index.md`;
-- `docs/architecture/src/python/projectkoios/bootstrap/console/control-plane/index.md`;
-- `docs/architecture/src/python/projectkoios/bootstrap/console/collaboration/index.md`;
-- `docs/architecture/src/python/projectkoios/bootstrap/console/task-management/index.md`;
-- `docs/architecture/src/python/projectkoios/bootstrap/console/workspace/index.md`; and
-- `docs/architecture/src/typescript/projectkoios/control/console/index.md`.
+- `docs/architecture/projectkoios/bootstrap/console/control-plane/index.md`;
+- `docs/architecture/projectkoios/bootstrap/console/control-plane/typescript/implementation.md`;
+- `docs/architecture/projectkoios/bootstrap/console/collaboration/index.md`;
+- `docs/architecture/projectkoios/bootstrap/console/task-management/index.md`; and
+- `docs/architecture/projectkoios/bootstrap/console/workspace/index.md`.
 
 Source documentation may become more detailed when implementation complexity
 justifies it. It must not create placeholder pages for every planned file or

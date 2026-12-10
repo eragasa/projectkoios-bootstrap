@@ -1,0 +1,86 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.bootstrap.architecture.repository.git-staged-snapshot",
+  "architecture_version": "0.1.0",
+  "status": "Accepted",
+  "title": "projectkoios.bootstrap.repository.git.staged_snapshot",
+  "sections": [
+    {
+      "title": "Implementation source",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "`python/src/projectkoios/bootstrap/repository/git/staged_snapshot.py`"
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Responsibility",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "`StagedSnapshotVerifier` verifies explicit check objects against the exact Git index rather than the caller's mixed working tree. The module owns the repository behavior and uses `integrations.git.client.GitClient` for Git process execution. `VerificationCommand` executes one bounded external command, while `ShellSyntaxVerification` discovers every `#!/bin/sh` file under a bounded snapshot subtree and validates it with `/bin/sh -n`. The verifier does not stage files, modify tracked working-tree content, or include unstaged and untracked files in the verification snapshot."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Verification algorithm",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "`verify()`:"
+        },
+        {
+          "type": "numbered_list",
+          "items": [
+            "constructs a `GitRepositoryWorktree` from the supplied absolute canonical worktree root;",
+            "confirms Git reports that same worktree root;",
+            "materializes the current index tree identifier with `git write-tree`;",
+            "checks the index out into a disposable temporary directory;",
+            "initializes that staged-only content with an explicit empty Git template, force-stages every checked-out index path including force-tracked ignored files, permits an empty initial commit, and requires temporary `HEAD^{tree}` to equal the original staged tree exactly;",
+            "asks every ordered `SnapshotVerification` object to verify that directory;",
+            "recomputes the original index tree and rejects concurrent index changes; and",
+            "runs `git diff --cached --check` before returning evidence."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "The result contains the staged tree identifier and the labels of all completed checks. Labels must be unique. Command arguments, environments, bounded search roots, and timeouts are validated before execution."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Failures, limits, and side effects",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "`StagedSnapshotVerificationError` covers invalid requests, invalid repository identity, Git failures, command startup failures, timeouts, nonzero command statuses, and index changes during verification. Temporary checkout content is removed when verification exits, including failure paths."
+        },
+        {
+          "type": "paragraph",
+          "text": "`git write-tree` and `git checkout-index` operate on the existing index and a temporary destination. The verifier creates fresh Git metadata and one local commit only inside that disposable destination. An explicit empty template, sanitation of inherited Git redirection and template variables, disabled global and system configuration, `--no-verify`, and `--no-gpg-sign` prevent inherited hooks, signing, prompting, or repository redirects. The temporary commit is rejected unless its tree identifier exactly equals the original staged tree. Verification commands may produce arbitrary effects of their own; callers are responsible for selecting bounded commands. The verifier does not copy unstaged or untracked repository content into the snapshot."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Tests",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "`python/tests/projectkoios/bootstrap/repository/git/test__StagedSnapshotVerifier.py`",
+            "`python/tests/projectkoios/bootstrap/repository/git/test__StagedSnapshotVerification.py`",
+            "`python/tests/projectkoios/bootstrap/repository/git/test__ShellSyntaxVerification.py`",
+            "`python/tests/projectkoios/bootstrap/repository/git/test__StagedSnapshotCommand.py`"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

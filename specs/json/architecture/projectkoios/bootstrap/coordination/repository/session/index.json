@@ -1,0 +1,129 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.bootstrap.architecture.coordination.repository-session",
+  "architecture_version": "0.1.0",
+  "status": "Accepted",
+  "title": "projectkoios.bootstrap.coordination.repository.session",
+  "sections": [
+    {
+      "title": "Implementation source",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "`python/src/projectkoios/bootstrap/coordination/repository/session.py`"
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Responsibility",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "`RepositorySessionLauncher` combines Project Koios repository policy with the Herdr session client. It validates the target worktree and task, derives the exact Pi session name, checks for an existing session, produces a dry-run plan, and performs a live launch only when requested."
+        },
+        {
+          "type": "paragraph",
+          "text": "It does not send intercom messages, infer task authority, persist session state, or maintain a fork of pi-intercom."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Construction",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "`from_environment()` performs checks in this order:"
+        },
+        {
+          "type": "numbered_list",
+          "items": [
+            "validate the inherited Herdr environment without running a command;",
+            "resolve `pi` from `PATH`; and",
+            "require the reviewed Herdr version."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "This order preserves existing command-not-found behavior while keeping Herdr environment and command rules inside the integration module."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Planning algorithm",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "`plan()`:"
+        },
+        {
+          "type": "numbered_list",
+          "items": [
+            "constructs a canonical `GitRepositoryWorktree` from the absolute root;",
+            "requires the Bootstrap coordination marker `AGENTS.md`;",
+            "validates the lowercase kebab-case task slug;",
+            "validates the repository directory name and derives `<repository>:<task>`;",
+            "lists current-workspace tabs and rejects an exact existing label, including validated pane and cwd details; and",
+            "asks `HerdrSessionClient` for the exact tab-create plan."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "The returned `RepositorySessionPlan` contains canonical paths, the task and session name, focus choice, workspace, resolved executables, and exact `herdr tab create` arguments. It contains no tab or pane identifier. `to_dict()` emits contract `projectkoios.bootstrap.repository-session-plan`, schema version `1`, and `kind: \"plan\"`; sorted JSON serialization makes identical inputs byte-stable."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Live-launch algorithm",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "`open()` always calls `plan()` first. It then creates the planned tab, validates Herdr's returned identifiers, and starts:"
+        },
+        {
+          "type": "code",
+          "language": "text",
+          "source": "<resolved-pi> --name <repository>:<task>"
+        },
+        {
+          "type": "paragraph",
+          "text": "in the returned root pane. If Pi cannot be started after tab creation, the tab is left intact and the error names both the tab and pane. The launcher never silently closes or reuses that tab."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Failures and invariants",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "`RepositorySessionError` is the only operator-facing error from this module. It preserves integration exit codes and bounds externally derived text. Invalid inputs fail before tab creation. Dry-run and live launch share the same `plan()` path, so their repository, task, duplicate, executable, workspace, and version checks cannot diverge."
+        },
+        {
+          "type": "paragraph",
+          "text": "The command-line entry point prints one sorted JSON document on success and one bounded error on stderr on failure. `--dry-run` selects `plan()`; omitting it selects `open()`."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Tests",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "`python/tests/projectkoios/bootstrap/coordination/repository/test__RepositorySessionLauncher__plan.py`",
+            "`python/tests/projectkoios/bootstrap/coordination/repository/test__RepositorySessionLauncher__open.py`",
+            "`python/tests/projectkoios/bootstrap/integrations/git/worktree/test__GitRepositoryWorktree.py`",
+            "`python/tests/projectkoios/bootstrap/integrations/herdr/session/test__HerdrSessionClient.py`"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

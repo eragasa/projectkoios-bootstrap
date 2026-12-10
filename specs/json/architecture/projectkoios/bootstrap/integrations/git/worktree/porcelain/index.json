@@ -1,0 +1,66 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.bootstrap.architecture.integrations.git-worktree-porcelain",
+  "architecture_version": "0.1.0",
+  "status": "Accepted",
+  "title": "projectkoios.bootstrap.integrations.git.worktree.porcelain",
+  "sections": [
+    {
+      "title": "Implementation source",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "`python/src/projectkoios/bootstrap/integrations/git/worktree/porcelain.py`"
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Responsibility",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "`GitWorktreePorcelain` decodes NUL-delimited `git worktree list --porcelain -z` output. It owns record framing and produces ordered `GitRepositoryWorktree` objects associated with the caller-supplied `GitRepository`. It does not invoke Git, inspect the filesystem, or decide repository policy."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Construction and parsing",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "`from_bytes()` requires both the raw payload and repository identity. A field with a separating space becomes text; a field without one becomes `True`. Empty NUL fields terminate the current record, and a final unterminated record is retained."
+        },
+        {
+          "type": "paragraph",
+          "text": "Each record is passed to `GitRepositoryWorktree.from_porcelain_mapping()`, so recognized-field validation, repository association, serialization, and unknown-field preservation remain owned by the worktree object. Construction requires at least one worktree. The decoder exposes the ordered `worktrees` tuple and is iterable and sized."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Failures and limits",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "`GitWorktreePorcelainError` is raised when the payload contains no records, repeats a field within one record, or cannot construct a valid associated worktree. Field names and values use the operating system's Git path decoding through `os.fsdecode`."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Tests",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "`python/tests/projectkoios/bootstrap/integrations/git/worktree/test__GitWorktreePorcelain.py`"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

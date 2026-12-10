@@ -1,0 +1,60 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.bootstrap.architecture.integrations.git-repository",
+  "architecture_version": "0.1.0",
+  "status": "Accepted",
+  "title": "projectkoios.bootstrap.integrations.git.repository.base",
+  "sections": [
+    {
+      "title": "Implementation source",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "`python/src/projectkoios/bootstrap/integrations/git/repository/base.py`"
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Responsibility",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "`GitRepository` is Bootstrap's Git specialization of `projectkoios.repository.base.Repository`. The generic fields carry logical repository name and optional remote URL. The specialization adds the absolute Git common directory shared by every associated worktree."
+        },
+        {
+          "type": "paragraph",
+          "text": "GitHub identity and a configured remote name are deliberately separate. A Git repository can exist without GitHub, and one operation can select a remote without changing logical repository identity. Branch-migration requests carry those operation- and host-specific values explicitly."
+        },
+        {
+          "type": "paragraph",
+          "text": "Direct construction validates nonempty logical names, optional text URL type, and an absolute `pathlib.Path` common directory. Live worktree factories in `integrations.git.worktree.base` resolve and validate the common directory from `.git` and `commondir` metadata."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Generic foundation",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Bootstrap pins Project Koios commit `48353c3015fa19d3e4f4c3175fd51b318d0f34c7`, published on `origin/migration/generic-python-foundation`. That commit owns the canonical `Repository` and `RepositoryWorktree` data objects. Bootstrap adds only the Git-specific fields and validation it owns."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Tests",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "`python/tests/projectkoios/bootstrap/integrations/git/repository/test__GitRepository.py`"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

@@ -7,9 +7,9 @@
 > Render this file with `python3.14 -m tools.render_documents --family Tasks --source specs/json/tasks/architecture-document-topology-migration.json --write`; do not edit it independently.
 
 - Task document ID: `projectkoios.tasks.architecture-document-topology-migration`
-- Document version: `0.1.1`
+- Document version: `0.1.2`
 - Status: **Draft**
-- Source SHA-256: `7c3c7cba6abb0f8150545d6fca225dd66966bdd30cd4be6e5ed7faea8dc635eb`
+- Source SHA-256: `28df89d3369953d3ec447001f1533f19ad6fdb28000eee285e2fd9368197cd1d`
 
 ## Purpose
 
@@ -26,8 +26,8 @@ Decomposition states contribution to a composite outcome. Dependencies are separ
 | Source ID | Repository path | SHA-256 | Bytes |
 | --- | --- | --- | --- |
 | `bootstrap-agent-boundary` | AGENTS.md | `7696c43c1d448f3faf4044ab750eb4dd5d0bc7a2ec43e839fdf17e480d5fb966` | 5294 |
-| `current-architecture-topology` | docs/architecture/README.md | `40821e6ce43588ec03feac45542222c32c014fdd9ebe069d1677e3d3c665d909` | 3175 |
-| `structured-document-authority` | specs/json/architecture/_system/document-authority/index.json | `058b6f147e07083bea70ff4217354a24bcd88fa7142ddf454ea34c8fb7f59279` | 6743 |
+| `current-architecture-topology` | docs/architecture/README.md | `d5d43b2c864c750e8b2ff61e2d701d0aa91544d6e5cd695c35e5c6eb1a22a175` | 3741 |
+| `structured-document-authority` | specs/json/architecture/_system/document-authority/index.json | `1257570d7ed685174b211fa34886d6df485080e8e04c9a44ec9d8a3027404eb5` | 6708 |
 | `projectkoios-core-pin` | python/pyproject.toml | `33fa083eca300d1fec47e5c364dfdb2bcd12462ea858c96953776f630fe6d370` | 1880 |
 
 ## Tasks

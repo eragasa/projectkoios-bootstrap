@@ -7,13 +7,13 @@
 > Render this file with `python3.14 -m tools.render_documents --family Architecture --source specs/json/architecture/_system/repository-workspace-context/index.json --write`; do not edit it independently.
 
 - Architecture ID: `projectkoios.bootstrap.architecture.repository-workspace-context`
-- Architecture version: `0.1.2`
+- Architecture version: `0.1.3`
 - Status: **Draft**
-- Source SHA-256: `9eff15eed81a16dd8006a6bf9ad4274904eb1357835499702525f8ec837cc42c`
+- Source SHA-256: `4db2219c1b07e0afdc78f8b660aa9df78dd0ccf0478752de794fe5854dd78a49`
 
 ## Ownership and implementation status
 
-The repository-workspace context belongs to Project Koios Bootstrap because it composes one control-console application around a server-configured Git worktree, authoritative task-document location, bounded Git scope, Pi SDK session scope, and path-free browser identity. It is application and deployment context rather than reusable Task semantics or workflow execution semantics. The current bounded implementation is mapped by the Python repository-workspace source architecture and remains subject to the acceptance evidence below.
+The repository-workspace context belongs to Project Koios Bootstrap because it composes one control-console application around a server-configured Git worktree, authoritative task-document location, bounded Git scope, Pi SDK session scope, and path-free browser identity. It is application and deployment context rather than reusable Task semantics or workflow execution semantics. The current bounded implementation is mapped by the parent repository-workspace component architecture and remains subject to the acceptance evidence below.
 
 The Project Koios mothership continues to own generic Repository and RepositoryWorktree values plus the complete projectkoios.tasks semantic family. Bootstrap selects and validates one concrete worktree and derives application scopes from reviewed server configuration without redefining either reusable family.
 
@@ -58,7 +58,7 @@ No generic workspace package is justified by the current single Bootstrap consum
 
 ## Implementation evidence and acceptance
 
-The accepted implementation and exact test mapping are documented in docs/architecture/src/python/projectkoios/bootstrap/console/workspace/index.md. The mapped Python, TypeScript, API, browser, document, production-audit, and independent-review evidence passed without a blocking finding.
+The accepted implementation and exact test mapping are documented in docs/architecture/projectkoios/bootstrap/console/workspace/index.md. The mapped Python, TypeScript, API, browser, document, production-audit, and independent-review evidence passed without a blocking finding.
 
 - Implement one Python immutable repository-workspace context and nominal single-workspace resolver under projectkoios.bootstrap.console.
 - Validate canonical Git worktrees, contained document-family roots, Pi directory resolution, immutable identity, and path-free public projection.
