@@ -1,0 +1,257 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/tasks/schema/v0/schema.json",
+  "schema_version": 1,
+  "document_id": "projectkoios.tasks.architecture-document-topology-migration",
+  "document_version": "0.1.0",
+  "status": "Draft",
+  "title": "Migrate Bootstrap architecture documentation to the component topology",
+  "purpose": "Replace Bootstrap's language-first, index-only local architecture layout with the Project Koios component-repository source-mirroring convention: shared parent architecture at the logical component, optional named concern documents, and Python or TypeScript overlays only for genuine language-specific deviations.",
+  "source_materials": [
+    {
+      "source_id": "bootstrap-agent-boundary",
+      "role": "requirements_source",
+      "repository_path": "AGENTS.md",
+      "sha256": "7696c43c1d448f3faf4044ab750eb4dd5d0bc7a2ec43e839fdf17e480d5fb966",
+      "byte_count": 5294
+    },
+    {
+      "source_id": "current-architecture-topology",
+      "role": "requirements_source",
+      "repository_path": "docs/architecture/README.md",
+      "sha256": "3677b1641025660f09755534859091e92e6933d9bcf8f8270fb63867e53a5edd",
+      "byte_count": 2024
+    },
+    {
+      "source_id": "structured-document-authority",
+      "role": "requirements_source",
+      "repository_path": "specs/json/architecture/_system/document-authority/index.json",
+      "sha256": "a0b35ad36774f8c8ac64e642f509fa7508be3415d5c7b49d2b312f68cc656acc",
+      "byte_count": 4750
+    },
+    {
+      "source_id": "projectkoios-core-pin",
+      "role": "requirements_source",
+      "repository_path": "python/pyproject.toml",
+      "sha256": "33fa083eca300d1fec47e5c364dfdb2bcd12462ea858c96953776f630fe6d370",
+      "byte_count": 1880
+    }
+  ],
+  "tasks": [
+    {
+      "task_id": "migrate-bootstrap-architecture-topology",
+      "title": "Migrate Bootstrap architecture documentation to the component topology",
+      "objective": "Establish one parent-first architecture hierarchy for Bootstrap components while retaining deterministic JSON authority, generated Markdown, exact implementation mappings, and optional language-specific overlays.",
+      "inputs": [
+        "The current Bootstrap architecture source and generated-document trees.",
+        "The current Bootstrap structured-document authority and exact Project Koios core pin.",
+        "The operator-approved parent, concern-document, and language-overlay ownership rules."
+      ],
+      "outputs": [
+        "A validated parent-first Bootstrap architecture tree with optional named concern documents and nonduplicative language overlays."
+      ],
+      "changes": [
+        "Replace the language-first docs/architecture/src/python and docs/architecture/src/typescript organization with specs/json/architecture/projectkoios/bootstrap and matching docs/architecture/projectkoios/bootstrap outputs.",
+        "Use logical package, subpackage, module, and ClassName ownership beneath the shared parent hierarchy.",
+        "Permit index, schematics, implementation, numerics, and scientifics documents only where their concern is present.",
+        "Create python or typescript child documents only for language-specific deviations, constraints, or implementation details.",
+        "Document Python and TypeScript coordination, shared contracts, schemas, invariants, lifecycle, and failure semantics at the nearest shared parent.",
+        "Preserve architecture identities and current factual content while repairing links, source mappings, and generated outputs."
+      ],
+      "acceptance": [
+        "Every migrated authoritative JSON source renders to the intended same-named Markdown path through the pinned Project Koios document-family API.",
+        "Shared architecture appears once at the parent and language overlays contain only language-specific material.",
+        "No empty concern matrix, duplicate architecture authority, stale src/python or src/typescript output, or broken repository-relative link remains.",
+        "Architecture rendering, task rendering, Python tests, Ruff, formatting, MyPy, TypeScript validation, and staged-snapshot verification pass."
+      ],
+      "non_goals": [
+        "Change the reusable Project Koios Architecture schema, validator, renderer, or document-family path-mirroring contract.",
+        "Change Bootstrap runtime behavior, product architecture, task semantics, release state, deployment, or publication.",
+        "Create numerical or scientific claims that belong to another Project Koios owner.",
+        "Create Python or TypeScript documents solely to make both language directories symmetrical."
+      ],
+      "value": "maintainability",
+      "estimated_size": "large",
+      "source_bindings": [
+        {
+          "source_id": "bootstrap-agent-boundary",
+          "source_label": "Bootstrap ownership and cross-repository architecture boundaries"
+        },
+        {
+          "source_id": "current-architecture-topology",
+          "source_label": "Current language-first and index-only local convention to replace"
+        },
+        {
+          "source_id": "structured-document-authority",
+          "source_label": "Authoritative JSON and deterministic generated-Markdown boundary"
+        },
+        {
+          "source_id": "projectkoios-core-pin",
+          "source_label": "Exact Project Koios document-family implementation consumed by Bootstrap"
+        }
+      ]
+    },
+    {
+      "task_id": "define-parent-first-architecture-contract",
+      "title": "Define the parent-first architecture contract",
+      "objective": "Correct Bootstrap's local documentation authority so component architecture is shared at the parent and named concern or language documents are conditional rather than mandatory.",
+      "inputs": [
+        "The current Bootstrap architecture source and generated-document trees.",
+        "The current Bootstrap structured-document authority and exact Project Koios core pin.",
+        "The operator-approved parent, concern-document, and language-overlay ownership rules."
+      ],
+      "outputs": [
+        "A reviewed Bootstrap component-architecture topology and ownership contract."
+      ],
+      "changes": [
+        "Update the Bootstrap architecture README and structured-document authority to describe source-mirrored named leaves supported by the pinned core.",
+        "Define parent ownership of shared contracts and cross-language coordination.",
+        "Define python and typescript overlays as optional and deviation-driven.",
+        "Define index, schematics, implementation, numerics, and scientifics documents as optional concern records rather than a required matrix."
+      ],
+      "acceptance": [
+        "The local convention no longer incorrectly generalizes the mothership-only index restriction to Bootstrap.",
+        "The contract gives one unambiguous owner for shared, Python-specific, and TypeScript-specific architecture.",
+        "The contract prohibits duplicated parent content and empty language or concern placeholders."
+      ],
+      "non_goals": [
+        "Modify Project Koios core or establish a repository-specific document renderer.",
+        "Migrate architecture files before the target contract is reviewed."
+      ],
+      "value": "clarity",
+      "estimated_size": "small",
+      "source_bindings": [
+        {
+          "source_id": "current-architecture-topology",
+          "source_label": "Current Bootstrap topology statement"
+        },
+        {
+          "source_id": "structured-document-authority",
+          "source_label": "Current accepted local document authority"
+        },
+        {
+          "source_id": "projectkoios-core-pin",
+          "source_label": "Pinned named-leaf path-mirroring capability"
+        }
+      ]
+    },
+    {
+      "task_id": "migrate-architecture-records",
+      "title": "Migrate architecture sources and generated outputs",
+      "objective": "Move current Bootstrap architecture records into the reviewed parent-first hierarchy without changing their factual runtime claims or creating duplicate language authorities.",
+      "inputs": [
+        "A reviewed Bootstrap component-architecture topology and ownership contract.",
+        "The current Bootstrap architecture source and generated-document trees."
+      ],
+      "outputs": [
+        "Migrated authoritative architecture JSON and deterministic Markdown with repaired mappings and links."
+      ],
+      "changes": [
+        "Inventory every structured and legacy Bootstrap architecture page and assign its logical parent owner.",
+        "Move shared control-console, workspace, collaboration, task-management, bridge, and repository-tool architecture to parent component records.",
+        "Retain Python or TypeScript overlays only where the implementation meaningfully differs from the parent.",
+        "Split substantial schematics, implementation, numerics, or scientifics content into same-named source and output files only when applicable.",
+        "Repair architecture IDs, links, source-and-test mappings, task source digests, and generated mirrors without leaving duplicate outputs."
+      ],
+      "acceptance": [
+        "Every current architecture claim has one reviewed destination and one authoritative JSON source.",
+        "Generated Markdown is byte-current and old language-first paths are removed only after all inbound links are repaired.",
+        "The migration diff contains no runtime implementation change."
+      ],
+      "non_goals": [
+        "Rewrite unrelated legacy prose or infer undocumented behavior.",
+        "Create concern or language documents without substantive content."
+      ],
+      "value": "maintainability",
+      "estimated_size": "large",
+      "source_bindings": [
+        {
+          "source_id": "current-architecture-topology",
+          "source_label": "Current source and output inventory root"
+        },
+        {
+          "source_id": "structured-document-authority",
+          "source_label": "Authoritative JSON and generated-output requirements"
+        }
+      ]
+    },
+    {
+      "task_id": "validate-architecture-topology-migration",
+      "title": "Validate the architecture topology migration",
+      "objective": "Prove path mirroring, ownership uniqueness, link integrity, source mapping, and unchanged runtime behavior for the migrated architecture tree.",
+      "inputs": [
+        "Migrated authoritative architecture JSON and deterministic Markdown with repaired mappings and links.",
+        "A reviewed Bootstrap component-architecture topology and ownership contract."
+      ],
+      "outputs": [
+        "Deterministic topology, rendering, link, and repository validation evidence."
+      ],
+      "changes": [
+        "Add repository tests for the parent-first hierarchy, optional named concern documents, and conditional language overlays.",
+        "Reject duplicate parent and language authority, empty overlays, stale generated Markdown, invalid paths, and broken repository-relative links.",
+        "Run architecture and task rendering checks plus the maintained Python, TypeScript, browser, schema, and staged-snapshot validation appropriate to the changed files.",
+        "Review the final Git diff to confirm a documentation-only migration."
+      ],
+      "acceptance": [
+        "The repository validator accepts all intended named leaves and rejects obsolete or duplicate architecture paths.",
+        "All authoritative sources and generated outputs are byte-current.",
+        "All maintained validation passes without changing runtime behavior or external repositories."
+      ],
+      "non_goals": [
+        "Use passing software checks as scientific validation or operator acceptance.",
+        "Merge, release, deploy, publish, or delete historical branches as part of validation."
+      ],
+      "value": "integrity",
+      "estimated_size": "medium",
+      "source_bindings": [
+        {
+          "source_id": "bootstrap-agent-boundary",
+          "source_label": "Validation, protected-operation, and owner boundaries"
+        },
+        {
+          "source_id": "structured-document-authority",
+          "source_label": "Deterministic rendering and generated-output requirements"
+        }
+      ]
+    }
+  ],
+  "decomposition_edges": [
+    {
+      "parent_task_id": "migrate-bootstrap-architecture-topology",
+      "child_task_id": "define-parent-first-architecture-contract",
+      "contribution": "Defines the shared, concern-specific, and language-specific documentation ownership rules before file migration."
+    },
+    {
+      "parent_task_id": "migrate-bootstrap-architecture-topology",
+      "child_task_id": "migrate-architecture-records",
+      "contribution": "Moves current architecture authority into the reviewed parent-first source and output hierarchy."
+    },
+    {
+      "parent_task_id": "migrate-bootstrap-architecture-topology",
+      "child_task_id": "validate-architecture-topology-migration",
+      "contribution": "Provides deterministic topology, rendering, link, mapping, and unchanged-behavior evidence."
+    }
+  ],
+  "dependency_edges": [
+    {
+      "prerequisite_task_id": "define-parent-first-architecture-contract",
+      "prerequisite_output": "A reviewed Bootstrap component-architecture topology and ownership contract.",
+      "dependent_task_id": "migrate-architecture-records",
+      "dependent_input": "A reviewed Bootstrap component-architecture topology and ownership contract.",
+      "rationale": "The migration needs one reviewed destination and ownership rule for every current architecture record."
+    },
+    {
+      "prerequisite_task_id": "define-parent-first-architecture-contract",
+      "prerequisite_output": "A reviewed Bootstrap component-architecture topology and ownership contract.",
+      "dependent_task_id": "validate-architecture-topology-migration",
+      "dependent_input": "A reviewed Bootstrap component-architecture topology and ownership contract.",
+      "rationale": "Topology validation must test the reviewed contract rather than infer a convention from migrated paths."
+    },
+    {
+      "prerequisite_task_id": "migrate-architecture-records",
+      "prerequisite_output": "Migrated authoritative architecture JSON and deterministic Markdown with repaired mappings and links.",
+      "dependent_task_id": "validate-architecture-topology-migration",
+      "dependent_input": "Migrated authoritative architecture JSON and deterministic Markdown with repaired mappings and links.",
+      "rationale": "Repository validation exercises the exact migrated sources, outputs, and repaired mappings."
+    }
+  ]
+}
