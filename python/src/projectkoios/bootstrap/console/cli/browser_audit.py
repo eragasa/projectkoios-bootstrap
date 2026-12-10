@@ -1,4 +1,4 @@
-"""Deterministic real-FastAPI browser-audit server."""
+"""Run the deterministic real-FastAPI browser-audit server."""
 
 from __future__ import annotations
 
@@ -30,7 +30,7 @@ from projectkoios.bootstrap.console.workspace import (
     RepositoryWorkspaceConfiguration,
 )
 
-_REPOSITORY_ROOT = Path(__file__).resolve().parents[5]
+_REPOSITORY_ROOT = Path(__file__).resolve().parents[6]
 _CONFIG_PATH = (
     _REPOSITORY_ROOT
     / "typescript/apps/control/console/control-console.config.json"

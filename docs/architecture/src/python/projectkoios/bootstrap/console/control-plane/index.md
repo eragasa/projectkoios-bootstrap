@@ -9,7 +9,7 @@
 - Architecture ID: `projectkoios.bootstrap.architecture.python.console.control-plane`
 - Architecture version: `0.6.0`
 - Status: **Draft**
-- Source SHA-256: `1084c4ab96e8c7c8fe1887a6657bd84f0ea3b358555741c9d7a11697031e10cd`
+- Source SHA-256: `127b0aaf8d43eb5c9cb19abb83e7b31af618667c83a287b9e856dbf945370383`
 
 ## Current responsibility
 
@@ -81,7 +81,7 @@ ControlConsoleRuntime revalidates the workspace immediately before startup, runs
 - `specs/json/data-objects/bootstrap/control-console-configuration/schema/v1/schema.json`
 - `specs/json/data-objects/bootstrap/control-console-peer-configuration/schema/v1/schema.json`
 - `scripts/generate-control-console-configuration-schemas`
-- `python/tests/projectkoios/bootstrap/console/browser_audit_server.py`
+- `python/src/projectkoios/bootstrap/console/cli/browser_audit.py`
 - `typescript/apps/control/console/src/server/pi-peer.ts`
 - `typescript/src/projectkoios/control/console/pi/tool-proxy.ts`
 - `typescript/apps/control/console/tests/e2e/console.spec.ts`

@@ -25,8 +25,8 @@
       "source_id": "control-console-architecture",
       "role": "requirements_source",
       "repository_path": "specs/json/architecture/src/typescript/projectkoios/control/console/index.json",
-      "sha256": "335132e3ba6f3f965dfcd53ef5ff4ab6685bee9fd210aabc762dc0fd557d2b6a",
-      "byte_count": 12364
+      "sha256": "176187c279559c0e7851e4119aee4d977b033f1dfc75f1a21d79645d3729da08",
+      "byte_count": 12359
     },
     {
       "source_id": "pi-sdk-notes",
@@ -39,8 +39,8 @@
       "source_id": "browser-audit-procedure",
       "role": "requirements_source",
       "repository_path": "docs/developer/control-console-browser-audit.md",
-      "sha256": "3003fe1291744038219d054df297e323c7308befb56789431fcc552464039d95",
-      "byte_count": 5813
+      "sha256": "c299ff59dfbfb17865b7c6125b4312ab37319e4543647798e266a8c6b9150d33",
+      "byte_count": 6938
     },
     {
       "source_id": "repository-map",

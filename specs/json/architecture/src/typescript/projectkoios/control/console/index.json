@@ -135,7 +135,7 @@
             "`python/src/projectkoios/bootstrap/console/repository_tools/`",
             "`specs/json/data-objects/bootstrap/control-console-peer-configuration/schema/v1/schema.json`",
             "`python/src/projectkoios/bootstrap/console/task_management.py`",
-            "`python/tests/projectkoios/bootstrap/console/browser_audit_server.py`",
+            "`python/src/projectkoios/bootstrap/console/cli/browser_audit.py`",
             "`typescript/apps/control/console/src/server/config.ts`",
             "`typescript/apps/control/console/src/server/pi-peer.ts`",
             "`typescript/apps/control/console/src/server/`",

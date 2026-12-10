@@ -9,7 +9,7 @@
 - Architecture ID: `projectkoios.bootstrap.architecture.typescript.control-console`
 - Architecture version: `0.9.0`
 - Status: **Draft**
-- Source SHA-256: `335132e3ba6f3f965dfcd53ef5ff4ab6685bee9fd210aabc762dc0fd557d2b6a`
+- Source SHA-256: `176187c279559c0e7851e4119aee4d977b033f1dfc75f1a21d79645d3729da08`
 
 ## Current responsibility
 
@@ -78,7 +78,7 @@ The restricted OpenUI library may render the controlled dependency graph compone
 - `python/src/projectkoios/bootstrap/console/repository_tools/`
 - `specs/json/data-objects/bootstrap/control-console-peer-configuration/schema/v1/schema.json`
 - `python/src/projectkoios/bootstrap/console/task_management.py`
-- `python/tests/projectkoios/bootstrap/console/browser_audit_server.py`
+- `python/src/projectkoios/bootstrap/console/cli/browser_audit.py`
 - `typescript/apps/control/console/src/server/config.ts`
 - `typescript/apps/control/console/src/server/pi-peer.ts`
 - `typescript/apps/control/console/src/server/`

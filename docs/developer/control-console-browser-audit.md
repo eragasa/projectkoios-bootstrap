@@ -19,7 +19,7 @@ Tracked development assets:
 
 - `typescript/playwright.config.ts`;
 - `typescript/apps/control/console/tests/e2e/console.spec.ts`;
-- `python/tests/projectkoios/bootstrap/console/browser_audit_server.py`; and
+- `python/src/projectkoios/bootstrap/console/cli/browser_audit.py`; and
 - the pinned `@playwright/test` development dependency and `test:e2e` script.
 
 The following remain outside Git and may be deleted after each run:
@@ -34,20 +34,40 @@ This separation preserves a reusable audit procedure without creating a browser
 session database, test-results archive, daemon, work queue, or second transcript
 store.
 
+## Governing policy
+
+The [Python end-to-end testing policy](../policy/dev/python/end-to-end.md)
+governs the FastAPI, repository-tool, framed-peer, interpreter, and cleanup
+boundary. The
+[TypeScript end-to-end testing policy](../policy/dev/typescript/end-to-end.md)
+governs Playwright applicability, production browser execution, outcomes, and
+evidence limits. This document is the executable procedure; it does not weaken
+or duplicate those policies.
+
 ## Prerequisites
 
 - Node.js satisfying the TypeScript workspace engine requirement;
-- an installed TypeScript workspace (`npm install` from `typescript/`); and
+- an installed TypeScript workspace (`npm install` from `typescript/`);
+- a Python environment containing the dependencies pinned by
+  `python/pyproject.toml`; and
 - Google Chrome available through Playwright's `chrome` channel.
 
-A different compatible Chrome executable may be selected explicitly:
+The audit uses `PROJECTKOIOS_BOOTSTRAP_PYTHON` when supplied and otherwise uses
+`python/.venv/bin/python3.14` in the selected worktree. An explicit interpreter
+is required when validation reuses an environment outside that worktree:
+
+```bash
+export PROJECTKOIOS_BOOTSTRAP_PYTHON=/absolute/path/to/python
+```
+
+A different compatible Chrome executable may also be selected explicitly:
 
 ```bash
 export PROJECTKOIOS_CHROME_EXECUTABLE=/absolute/path/to/chrome
 ```
 
-The value is a local development input and is not stored in configuration or
-repository files.
+These values are local development inputs and are not stored in configuration
+or repository files.
 
 ## Automated end-to-end audit
 
@@ -59,10 +79,13 @@ npm run test:e2e
 ```
 
 The command performs a production build, starts the real loopback-only FastAPI
-control plane with its framed TypeScript peer, launches real headless Chrome,
-and then shuts down the Python server, peer, and browser. Browser
-artifacts are written beneath the operating-system temporary directory rather
-than the repository.
+control plane with its framed TypeScript peer through the
+`projectkoios.bootstrap.console.cli.browser_audit` command, launches real
+headless Chrome, and then shuts down the Python server, peer, and browser. The
+Playwright configuration resolves the selected worktree and exports its Python
+source path, so an explicitly configured interpreter cannot silently import
+Bootstrap code from a different checkout. Browser artifacts are written beneath
+the operating-system temporary directory rather than the repository.
 
 The real Python task-management and collaboration applications supply task and
 live-evidence reads and validate a stale-digest edit rejection. The audit starts
