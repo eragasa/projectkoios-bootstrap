@@ -2,7 +2,7 @@
   "$schema": "https://projectkoios.com/specs/json/tasks/schema/v0/schema.json",
   "schema_version": 1,
   "document_id": "projectkoios.tasks.architecture-document-topology-migration",
-  "document_version": "0.1.0",
+  "document_version": "0.1.1",
   "status": "Draft",
   "title": "Migrate Bootstrap architecture documentation to the component topology",
   "purpose": "Replace Bootstrap's language-first, index-only local architecture layout with the Project Koios component-repository source-mirroring convention: shared parent architecture at the logical component, optional named concern documents, and Python or TypeScript overlays only for genuine language-specific deviations.",
@@ -18,15 +18,15 @@
       "source_id": "current-architecture-topology",
       "role": "requirements_source",
       "repository_path": "docs/architecture/README.md",
-      "sha256": "3677b1641025660f09755534859091e92e6933d9bcf8f8270fb63867e53a5edd",
-      "byte_count": 2024
+      "sha256": "40821e6ce43588ec03feac45542222c32c014fdd9ebe069d1677e3d3c665d909",
+      "byte_count": 3175
     },
     {
       "source_id": "structured-document-authority",
       "role": "requirements_source",
       "repository_path": "specs/json/architecture/_system/document-authority/index.json",
-      "sha256": "a0b35ad36774f8c8ac64e642f509fa7508be3415d5c7b49d2b312f68cc656acc",
-      "byte_count": 4750
+      "sha256": "058b6f147e07083bea70ff4217354a24bcd88fa7142ddf454ea34c8fb7f59279",
+      "byte_count": 6743
     },
     {
       "source_id": "projectkoios-core-pin",
