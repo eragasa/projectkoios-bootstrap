@@ -7,9 +7,9 @@
 > Render this file with `python3.14 -m tools.render_documents --family Architecture --source specs/json/architecture/_system/document-authority/index.json --write`; do not edit it independently.
 
 - Architecture ID: `projectkoios.bootstrap.architecture.document-authority`
-- Architecture version: `0.1.5`
+- Architecture version: `0.1.6`
 - Status: **Accepted**
-- Source SHA-256: `058b6f147e07083bea70ff4217354a24bcd88fa7142ddf454ea34c8fb7f59279`
+- Source SHA-256: `1257570d7ed685174b211fa34886d6df485080e8e04c9a44ec9d8a3027404eb5`
 
 ## Current responsibility
 
@@ -65,7 +65,7 @@ Each source path mirrors beneath docs/architecture with only .json replaced by .
 - Named concern documents exist only when substantive content is present; no empty concern matrix is created.
 - Language overlays document only their deviation or implementation mechanics and link to the parent authority.
 - Numerical and scientific claims remain with the applicable implementation or domain owner.
-- Existing src/python and src/typescript records remain temporary legacy authority until the tracked migration moves them; new component records use the parent-first topology.
+- Component records use the parent-first topology; no src/python or src/typescript language-first architecture source root is authoritative.
 
 ## Source and test mapping
 

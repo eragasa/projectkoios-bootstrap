@@ -1,0 +1,44 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.bootstrap.architecture.integrations.herdr-integration",
+  "architecture_version": "0.1.0",
+  "status": "Draft",
+  "title": "HerdrIntegration",
+  "sections": [
+    {
+      "title": "Implementation source",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "`python/src/projectkoios/bootstrap/integrations/herdr/session/continuity.py`"
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Responsibility",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "`HerdrIntegration` is the external application boundary for inherited Herdr environment validation, bounded CLI invocation, reviewed-version evidence, and read-only session inspection. Project Koios coordinators compose this class rather than owning Herdr subprocess or response parsing."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Relevant methods",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "`require_reviewed_version()` exposes the exact reviewed version boundary without requiring full session inspection.",
+            "`inspect_session()` returns validated, schema-versioned session and pane evidence for the separate inspection command.",
+            "Python method behavior is documented in the [implementation overlay](python/implementation.md)."
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

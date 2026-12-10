@@ -1,0 +1,64 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.bootstrap.architecture.repository.git-staged-snapshot-command",
+  "architecture_version": "0.1.0",
+  "status": "Accepted",
+  "title": "projectkoios.bootstrap.repository.git.staged_snapshot_command",
+  "sections": [
+    {
+      "title": "Implementation source",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "`python/src/projectkoios/bootstrap/repository/git/staged_snapshot_command.py`"
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Responsibility",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "`StagedSnapshotCommand` owns Bootstrap's reviewed validation composition. It constructs an ordered `StagedSnapshotVerification` containing shell syntax, Python tests, Ruff lint, Ruff formatting, and Mypy checks, then delegates exact index materialization and execution to `StagedSnapshotVerifier`."
+        },
+        {
+          "type": "paragraph",
+          "text": "The repository wrapper contains no validation policy. It only selects the configured interpreter and executes this package module."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Invariants",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "Shell syntax validation runs before Python validation.",
+            "The Python executable is explicit and absolute in every Python check.",
+            "The checked repository root is passed unchanged to the staged verifier.",
+            "Expected verification failures emit one bounded error and return status one.",
+            "Successful output identifies the exact staged Git tree."
+          ]
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Tests",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "`python/tests/projectkoios/bootstrap/repository/git/test__StagedSnapshotCommand.py`",
+            "`python/tests/projectkoios/bootstrap/repository/git/test__StagedSnapshotVerifier.py`",
+            "`python/tests/projectkoios/bootstrap/repository/git/test__ShellSyntaxVerification.py`"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

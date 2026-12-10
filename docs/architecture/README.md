@@ -16,8 +16,9 @@ and implementation documentation.
 
 ## Authoritative sources and topology
 
-New or migrated architecture Markdown is generated from authoritative JSON
-under `specs/json/architecture`. This root `README.md` is the manual exception.
+New or migrated component architecture Markdown is generated from authoritative
+JSON under `specs/json/architecture`. This root `README.md` and explicitly
+manual navigation or proposed-candidate pages remain exceptions.
 The configured Project Koios document family mirrors each source path and
 replaces only its `.json` suffix with `.md`; named leaves are supported without
 a Bootstrap-specific renderer.
@@ -65,9 +66,8 @@ matrix. Numerical and scientific claims remain with their applicable owner.
 
 Reserved system topics use `docs/architecture/_system/<topic>/index.md`.
 Capability pages describe operator-visible behavior across source and runtime
-boundaries. Existing `src/python` and `src/typescript` records remain temporary
-legacy authority until the tracked topology-migration task moves them; new
-component records use the parent-first hierarchy.
+boundaries. Component records use the parent-first hierarchy; no language-first
+architecture source root is authoritative.
 
 The family roots and schema paths are owned by
 `specs/json/document-families/configuration.json`. Generated Markdown must not
@@ -77,8 +77,15 @@ be edited independently.
 
 - [Structured-document authority](_system/document-authority/)
 - [Task and collaboration dashboard](capabilities/task-project-dashboard/)
-- [Python Bootstrap package](src/python/projectkoios/bootstrap/)
-- [TypeScript control console](src/typescript/projectkoios/control/console/)
+- [Bootstrap package](projectkoios/bootstrap/)
+- [Mothership Task-family binding](projectkoios/bootstrap/adapters/task-family/)
+- [Collaboration evidence](projectkoios/bootstrap/console/collaboration/)
+- [Control-console control plane](projectkoios/bootstrap/console/control-plane/)
+- [TypeScript control-console implementation](projectkoios/bootstrap/console/control-plane/typescript/implementation.md)
+- [Task-management application](projectkoios/bootstrap/console/task-management/)
+- [Repository workspace](projectkoios/bootstrap/console/workspace/)
+- [Workflow external-effect contract](projectkoios/bootstrap/integrations/workflow/external-effect-contract/)
+- [Task-context bridge](projectkoios/bootstrap/task/context/)
 
 ## Validation
 

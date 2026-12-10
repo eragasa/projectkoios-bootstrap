@@ -6,7 +6,8 @@ outputs, authority limits, failure behavior, participating source architecture,
 and validation evidence.
 
 Capabilities are not tasks. Their delivery and progress remain in
-`docs/tasks`; their implementation details remain in `docs/architecture/src`.
+`docs/tasks`; implementation details remain in the parent-first component tree
+under `docs/architecture/projectkoios/bootstrap`.
 
 ## Current capabilities
 

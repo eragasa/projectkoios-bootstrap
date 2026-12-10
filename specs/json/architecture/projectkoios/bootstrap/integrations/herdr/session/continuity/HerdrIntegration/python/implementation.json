@@ -1,0 +1,66 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.bootstrap.architecture.integrations.herdr-integration.python-implementation",
+  "architecture_version": "0.1.0",
+  "status": "Accepted",
+  "title": "HerdrIntegration Python implementation",
+  "sections": [
+    {
+      "title": "Parent relationship",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The [HerdrIntegration parent](../index.md) owns the shared integration contract. This Python overlay records reviewed-version method behavior."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "require_reviewed_version()",
+      "blocks": [],
+      "sections": [
+        {
+          "title": "Behavior",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "The method invokes the inherited absolute Herdr executable with `--version`, requires the exact `herdr <version>` response shape, and compares the parsed value with `HERDR_DOCUMENTATION_BASELINE`."
+            }
+          ],
+          "sections": []
+        },
+        {
+          "title": "Guarantees",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "It returns only the exact reviewed version. It does not inspect session state, change Herdr state, or infer compatibility from a range."
+            }
+          ],
+          "sections": []
+        },
+        {
+          "title": "Errors",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "`HerdrIntegrationError` is raised when Herdr fails, times out, emits malformed version output, or reports a version other than the reviewed baseline."
+            }
+          ],
+          "sections": []
+        },
+        {
+          "title": "Tests",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "`python/tests/projectkoios/bootstrap/integrations/herdr/session/test__HerdrIntegration__require_reviewed_version__preflight.py` checks accepted and rejected version evidence. The broader `test__HerdrIntegration.py` suite covers bounded command invocation failures."
+            }
+          ],
+          "sections": []
+        }
+      ]
+    }
+  ]
+}

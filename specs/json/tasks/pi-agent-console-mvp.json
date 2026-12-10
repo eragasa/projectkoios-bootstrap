@@ -2,7 +2,7 @@
   "$schema": "https://projectkoios.com/specs/json/tasks/schema/v0/schema.json",
   "schema_version": 1,
   "document_id": "projectkoios.tasks.pi-agent-console-mvp",
-  "document_version": "0.16.0",
+  "document_version": "0.16.1",
   "status": "Draft",
   "title": "Deliver the Python-first Pi agent and task-management console MVP",
   "purpose": "Define the bounded next control-console milestone: consume the complete canonical projectkoios.tasks vertical slice implemented directly in the Project Koios mothership under the existing schema, combined DevelopmentTask wire contract, and exact-revision compatibility boundary; make a loopback Python FastAPI service the primary task-management and Pi control plane; keep the browser TypeScript application thin; isolate Pi SDK behavior in a deliberately small lifecycle-bound TypeScript peer; spawn or resume one repository-scoped Pi agent; support reviewed repository and task edits through Git-backed Python services; and retain a server-owned workspace seam for later isolated multi-tenant workspaces without creating a second task package or semantic authority in Bootstrap.",
@@ -18,15 +18,15 @@
       "source_id": "collaboration-console-baseline",
       "role": "requirements_source",
       "repository_path": "specs/json/tasks/pi-harness-collaboration-console.json",
-      "sha256": "e03613abaa64f207cfe778d4c39d6db95e3e23ecb95ddbf8f58a2878eb493c1f",
+      "sha256": "1b8e20c71394c047bc3dd2cc8f7660bac5155f175d1798954b5ae84c94794c45",
       "byte_count": 16761
     },
     {
       "source_id": "control-console-architecture",
       "role": "requirements_source",
-      "repository_path": "specs/json/architecture/src/typescript/projectkoios/control/console/index.json",
-      "sha256": "176187c279559c0e7851e4119aee4d977b033f1dfc75f1a21d79645d3729da08",
-      "byte_count": 12359
+      "repository_path": "specs/json/architecture/projectkoios/bootstrap/console/control-plane/index.json",
+      "sha256": "fea52e28444f113e96223ef89c02a1ecd39b3a2ded2c6aadf42a843ac1957045",
+      "byte_count": 11715
     },
     {
       "source_id": "pi-sdk-notes",

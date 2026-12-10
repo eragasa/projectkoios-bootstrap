@@ -12,7 +12,7 @@ monitor, recovery daemon, communications layer, or replicated work queue.
 
 The implementation is an external-application **integration** at
 `projectkoios.bootstrap.integrations.herdr`. It uses the
-[adapter and integration taxonomy](../architecture/adapters.md) extracted from
+[adapter and integration taxonomy](../architecture/projectkoios/bootstrap/adapters/) extracted from
 Project Koios Frankenstein. Herdr executable selection, read-only CLI requests,
 output validation, bounded failures, and version evidence belong to the
 integration boundary. There is no dependency binding because the implementation

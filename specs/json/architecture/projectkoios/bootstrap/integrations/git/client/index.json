@@ -1,0 +1,91 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
+  "schema_version": 1,
+  "architecture_id": "projectkoios.bootstrap.architecture.integrations.git-client",
+  "architecture_version": "0.1.0",
+  "status": "Accepted",
+  "title": "projectkoios.bootstrap.integrations.git.client",
+  "sections": [
+    {
+      "title": "Implementation source",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "`python/src/projectkoios/bootstrap/integrations/git/client.py`"
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Responsibility",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "`GitClient` is the external-application integration for bounded local Git commands. It owns process invocation, environment sanitation, timeout handling, accepted exit statuses, and byte-oriented output capture. It does not select a repository, decide whether a mutation is authorized, or interpret repository policy."
+        },
+        {
+          "type": "paragraph",
+          "text": "The client is an `Integration` because it adapts the installed Git executable. Repository behavior built on its results belongs under `projectkoios.bootstrap.repository`, `branch`, or `worktree`."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Command algorithm",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "For each command, `run()`:"
+        },
+        {
+          "type": "numbered_list",
+          "items": [
+            "starts with the fixed deterministic Git configuration used by Bootstrap;",
+            "appends caller-supplied per-command configuration;",
+            "adds `-C <repository>` only when a repository path is supplied;",
+            "sanitizes the child environment;",
+            "invokes Git with captured output and the configured timeout; and",
+            "accepts only the explicitly allowed exit statuses."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "The sanitized environment removes Git repository redirection, dynamic config, and tracing variables. It disables terminal prompting and lazy object fetching. Read-only clients may also disable optional locks; mutation clients may preserve global configuration so normal credentials remain available."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Scalar parsing helpers",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "`decode()` requires strict UTF-8, and `one_line()` removes only trailing newline bytes before decoding. Structured Git worktree porcelain is owned separately by `integrations.git.worktree.porcelain`."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Failures and side effects",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "`GitCommandError` reports bounded operation context when Git cannot start, times out, returns an unaccepted status, or emits invalid evidence. A command may still mutate Git when its caller supplies a mutating subcommand; the client itself does not grant or infer that authority."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Tests",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "`python/tests/projectkoios/bootstrap/integrations/git/test__GitClient.py`"
+          ]
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

@@ -7,9 +7,9 @@
 > Render this file with `python3.14 -m tools.render_documents --family Tasks --source specs/json/tasks/pi-agent-console-mvp.json --write`; do not edit it independently.
 
 - Task document ID: `projectkoios.tasks.pi-agent-console-mvp`
-- Document version: `0.16.0`
+- Document version: `0.16.1`
 - Status: **Draft**
-- Source SHA-256: `40ab7054d8d6030fb3eaf1caf0949611e7c80e0a590ac951589e1364c97b0bd2`
+- Source SHA-256: `be5c9c6ee74f98a68d60bd49f5c671d4f59c4ceec3814d79c30d01efd3425c9f`
 
 ## Purpose
 
@@ -26,8 +26,8 @@ Decomposition states contribution to a composite outcome. Dependencies are separ
 | Source ID | Repository path | SHA-256 | Bytes |
 | --- | --- | --- | --- |
 | `bootstrap-agent-boundary` | AGENTS.md | `7696c43c1d448f3faf4044ab750eb4dd5d0bc7a2ec43e839fdf17e480d5fb966` | 5294 |
-| `collaboration-console-baseline` | specs/json/tasks/pi-harness-collaboration-console.json | `e03613abaa64f207cfe778d4c39d6db95e3e23ecb95ddbf8f58a2878eb493c1f` | 16761 |
-| `control-console-architecture` | specs/json/architecture/src/typescript/projectkoios/control/console/index.json | `176187c279559c0e7851e4119aee4d977b033f1dfc75f1a21d79645d3729da08` | 12359 |
+| `collaboration-console-baseline` | specs/json/tasks/pi-harness-collaboration-console.json | `1b8e20c71394c047bc3dd2cc8f7660bac5155f175d1798954b5ae84c94794c45` | 16761 |
+| `control-console-architecture` | specs/json/architecture/projectkoios/bootstrap/console/control-plane/index.json | `fea52e28444f113e96223ef89c02a1ecd39b3a2ded2c6aadf42a843ac1957045` | 11715 |
 | `pi-sdk-notes` | docs/development/pi-sdk/README.md | `681e27f62f2635f4fea4b1a6edf41a06fc18b289aecbb478e89986fbac28d087` | 7748 |
 | `browser-audit-procedure` | docs/developer/control-console-browser-audit.md | `c299ff59dfbfb17865b7c6125b4312ab37319e4543647798e266a8c6b9150d33` | 6938 |
 | `repository-map` | maps/repositories.md | `144584582162c335528e0d12bf8f705d667616ffed078abbbf545546fa905de2` | 6888 |

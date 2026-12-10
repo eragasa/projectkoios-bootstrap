@@ -7,9 +7,9 @@
 > Render this file with `python3.14 -m tools.render_documents --family Architecture --source specs/json/architecture/capabilities/task-project-dashboard/index.json --write`; do not edit it independently.
 
 - Architecture ID: `projectkoios.bootstrap.architecture.capability.task-project-dashboard`
-- Architecture version: `0.3.0`
+- Architecture version: `0.3.1`
 - Status: **Accepted**
-- Source SHA-256: `f51bf343023abc434494266b840bffc44e2144883e37e175d92454fcb10c9fd6`
+- Source SHA-256: `6837804b0f43a78bf4f61331081faa9d11a737bbcfa998b5c3f1c5148d4cee4a`
 
 ## Operator outcome
 
@@ -49,5 +49,5 @@ existing assistant OpenUI only -> sandboxed renderer
 
 ## Source architecture
 
-- [TypeScript control console](../../src/typescript/projectkoios/control/console/index.md)
+- [TypeScript control-console implementation](../../projectkoios/bootstrap/console/control-plane/typescript/implementation.md)
 - [Structured-document authority](../../_system/document-authority/index.md)
