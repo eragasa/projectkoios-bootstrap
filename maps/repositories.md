@@ -20,7 +20,7 @@ authority.
 | `projectkoios-obsidian` | `github.com/eragasa/projectkoios-obsidian` | Obsidian integration and vault management |
 | `projectkoios-optimization` | `github.com/eragasa/projectkoios-optimization` | Reusable mathematical optimization and numerical-method contracts under `projectkoios.numerics` |
 | `projectkoios-pi-git` | `github.com/eragasa/projectkoios-pi-git` | Typed read-only Git integration and Pi extension derived from `@parke.dev/pi-git` |
-| `projectkoios-references` | `github.com/eragasa/projectkoios-references` | Consolidated implementation owner for references, ingestion, and search package roots |
+| `projectkoios-references` | `github.com/eragasa/projectkoios-references` | Consolidated implementation owner for references, ingestion, search, and rendering package roots |
 | `projectkoios-research` | `github.com/eragasa/projectkoios-research` | Public research-portfolio identity, discovery, and external-project relationships |
 | `projectkoios-research-operations` | `github.com/eragasa/projectkoios-research-operations` | Private CONTROL-side grant, compute-credit, application, budget, and sanitized research-harness operations |
 | `projectkoios-search` | `github.com/eragasa/projectkoios-search` | Historical source for existing pins and evidence; no longer the active `projectkoios.search` implementation owner |
@@ -31,13 +31,14 @@ authority.
 
 The active GitHub default branch for `github.com/eragasa/projectkoios-references`
 is `main`. At verified GitHub HEAD
-`aecd95fe9cc14876e41d2d86fe2af2221a85fa84`, implementation ownership is:
+`adf5bc6f4d5b7432d9df3147aaa369d46d624a75`, implementation ownership is:
 
 | Python package namespace | Owning repository | Source location |
 |---|---|---|
 | `projectkoios.references` | `github.com/eragasa/projectkoios-references` | repository root |
 | `projectkoios.ingestion` | `github.com/eragasa/projectkoios-references` | `packages/ingestion` |
 | `projectkoios.search` | `github.com/eragasa/projectkoios-references` | `packages/search` |
+| `projectkoios.rendering` | `github.com/eragasa/projectkoios-references` | `packages/rendering` |
 
 The former `projectkoios-ingestion` and `projectkoios-search` GitHub identities
 remain trusted historical sources for existing pins and evidence; they are not
