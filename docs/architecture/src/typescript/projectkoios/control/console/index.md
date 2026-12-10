@@ -7,9 +7,9 @@
 > Render this file with `python3.14 -m tools.render_documents --family Architecture --source specs/json/architecture/src/typescript/projectkoios/control/console/index.json --write`; do not edit it independently.
 
 - Architecture ID: `projectkoios.bootstrap.architecture.typescript.control-console`
-- Architecture version: `0.6.2`
+- Architecture version: `0.9.0`
 - Status: **Draft**
-- Source SHA-256: `93490cb608e0557d3c10a1e4596a5de05346ec86d429d54e78a47e27d025da6a`
+- Source SHA-256: `176187c279559c0e7851e4119aee4d977b033f1dfc75f1a21d79645d3729da08`
 
 ## Current responsibility
 
@@ -19,12 +19,12 @@ The console does not own task authority, a second session or transcript store, p
 
 ## Configuration
 
-typescript/apps/control/console/control-console.config.json remains Python-owned application configuration. The peer reads no configuration file: Python transfers only the exact validated private Pi workspace scope, Pi and OpenUI limits, enabled proxy-tool names, and callback timeout during initialization. The TypeScript root retains the exact @projectkoios/pi-git pin required by the separate task-context bridge, but no longer depends on @projectkoios/tasks because all canonical Task semantics are consumed by Python.
+typescript/apps/control/console/control-console.config.json remains Python-owned Bootstrap application configuration. Frozen Python DataObjectModel dataclasses own its nested application, path-policy, filesystem, content, mutation, Git-evidence, result, Pi-session, and OpenUI constraints and generate deterministic Draft 2020-12 artifacts. This is an instance-customization boundary; generic cross-repository reuse remains a future separately owned projectkoios.console extraction. The peer reads no application configuration file: Python transfers one exact versioned peer record, while TypeScript loads the tracked Python-generated peer schema and converts it through Zod fromJSONSchema before mapping the validated snake-case wire record into Pi SDK settings and proxy definitions. The TypeScript root retains the exact @projectkoios/pi-git pin required by the separate task-context bridge, but no longer depends on @projectkoios/tasks because all canonical Task semantics are consumed by Python.
 
 - The server host is the literal IPv4 loopback address 127.0.0.1.
 - The peer revalidates only its Python-supplied canonical cwd, Pi agent directory, and Pi-native worktree session directory. Task, Git, shared-space, and document-family paths are not peer configuration.
 - The opaque workspace identity remains in Python and browser projections. The FastAPI process verifies the exact resolved workspace before listening, then transfers a separate strict peer projection containing only canonical cwd, Pi agent directory, and Pi-native worktree session directory; browser requests cannot select or override them.
-- Document count and byte limits bound task loading.
+- Document count and byte limits bound task loading; nested Python-owned repository-tool configuration selects reviewed tools and gives each Python service only its application, path-policy, filesystem, content, mutation, Git-evidence, or result subtree. Strict proxy definitions use maxima from the schema-validated Python record instead of duplicated numeric policy.
 - OpenUI response size and retry limits remain application configuration.
 - Browser Pi prompt, event, transcript-entry, and session-list limits are explicit application configuration.
 - Production starts only through the managed Python FastAPI control plane. Local Vite development is a browser-only client mode and requires an independently started managed FastAPI service for APIs.
@@ -55,7 +55,7 @@ Browser profiles, traces, screenshots, logs, and test results are disposable ope
 
 ## Pi and OpenUI boundary
 
-The adaptive preview requires explicit operator actions, creates a disposable no-tool Pi SDK session, and sends only the selected typed task snapshot. The separate browser-session controller owns at most one active AgentSession, creates or resumes only same-cwd Pi-native sessions marked Project Koios control console, and accepts opaque session IDs rather than paths. New repository-agent sessions enable only the proxy tools explicitly named by Python; the current projectkoios_workspace proxy returns path-free identity, while all callback effects and authorization remain in Python. Provider credentials, authentication paths, Pi session-file paths, and callback implementation details remain server-side.
+The adaptive preview requires explicit operator actions, creates a disposable no-tool Pi SDK session, and sends only the selected typed task snapshot. The separate browser-session controller owns at most one active AgentSession, creates or resumes only same-cwd Pi-native sessions marked Project Koios control console, and accepts opaque session IDs rather than paths. New repository-agent sessions enable only the reviewed proxy tools explicitly named by Python. The supported proxy definitions consist of opaque workspace identity, bounded text read, literal search, digest-guarded exact edit, digest-guarded create or replace, Git status, and explicit-path Git diff; repository configuration may select a subset but cannot add a definition. Every definition is sequential and builds its strict path, query, read, search, and diff bounds from Python-supplied configuration before forwarding full-duplex callbacks. TypeScript receives no filesystem, Git, shell, environment, network, commit, push, or authorization authority. Provider credentials, authentication paths, Pi session-file paths, and callback implementation details remain server-side.
 
 The server projects the active Pi branch into bounded user, assistant, tool-result, visible custom, compaction-summary, and branch-summary records while omitting system messages, provider thinking, and image bytes. It streams ordered text, transcript, tool, queue, retry, and settled events, rejects implicit concurrent prompt policy, supports explicit abort, and disposes the active handle on shutdown. Expected and unexpected failure transport uses bounded path-free messages while detailed errors remain server-side. Pi JSONL remains the only durable transcript and session store.
 
@@ -74,9 +74,12 @@ The restricted OpenUI library may render the controlled dependency graph compone
 - `python/src/projectkoios/bootstrap/console/app.py`
 - `python/src/projectkoios/bootstrap/console/collaboration.py`
 - `python/src/projectkoios/bootstrap/console/peer.py`
-- `python/src/projectkoios/bootstrap/console/tools.py`
+- `python/src/projectkoios/bootstrap/console/config.py`
+- `python/src/projectkoios/bootstrap/console/repository_tools/`
+- `specs/json/data-objects/bootstrap/control-console-peer-configuration/schema/v1/schema.json`
 - `python/src/projectkoios/bootstrap/console/task_management.py`
-- `python/tests/projectkoios/bootstrap/console/browser_audit_server.py`
+- `python/src/projectkoios/bootstrap/console/cli/browser_audit.py`
+- `typescript/apps/control/console/src/server/config.ts`
 - `typescript/apps/control/console/src/server/pi-peer.ts`
 - `typescript/apps/control/console/src/server/`
 - `typescript/apps/control/console/src/web/`

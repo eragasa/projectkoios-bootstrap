@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { getAgentDir } from "@earendil-works/pi-coding-agent";
 import { describe, expect, it } from "vitest";
@@ -20,28 +21,32 @@ function workspace() {
   };
 }
 
-const limits = {
-  openui: { maxResponseCharacters: 100_000, maxRetries: 1 },
-  piSession: {
-    maxPromptCharacters: 20_000,
-    maxEventCharacters: 100_000,
-    maxTranscriptEntries: 500,
-    maxSessions: 100,
-  },
-};
+const configuration = JSON.parse(readFileSync(
+  path.resolve(
+    process.cwd(),
+    "../../../../specs/json/bridge/control-console-peer-configuration-v1.json",
+  ),
+  "utf8",
+)) as Record<string, unknown>;
 
 describe("parsePeerInitialization", () => {
   it("accepts only the Python-validated Pi peer scope", async () => {
     const parsed = await parsePeerInitialization(
       workspace(),
-      limits,
-      ["projectkoios_workspace"],
-      5_000,
+      configuration,
     );
 
     expect(parsed.workspace.cwd).toBe(workspace().cwd);
-    expect(parsed.tools).toEqual(["projectkoios_workspace"]);
-    expect(parsed.toolCallbackTimeoutMilliseconds).toBe(5_000);
+    expect(parsed.tools).toEqual([
+      "projectkoios_workspace",
+      "projectkoios_read_file",
+      "projectkoios_search",
+      "projectkoios_edit_file",
+      "projectkoios_write_file",
+      "projectkoios_git_status",
+      "projectkoios_git_diff",
+    ]);
+    expect(parsed.toolCallbackTimeoutMilliseconds).toBe(30_000);
   });
 
   it("rejects an inconsistent Pi session directory", async () => {
@@ -53,30 +58,60 @@ describe("parsePeerInitialization", () => {
     );
 
     await expect(
-      parsePeerInitialization(
-        supplied,
-        limits,
-        ["projectkoios_workspace"],
-        5_000,
-      ),
+      parsePeerInitialization(supplied, configuration),
     ).rejects.toThrow("inconsistent");
+  });
+
+  it("rejects the wrong peer-configuration schema", async () => {
+    await expect(
+      parsePeerInitialization(workspace(), {
+        ...configuration,
+        schema: "projectkoios.bootstrap.control-console-peer-configuration:2",
+      }),
+    ).rejects.toThrow();
   });
 
   it("rejects duplicate tools and unsupported initialization fields", async () => {
     await expect(
-      parsePeerInitialization(
-        workspace(),
-        limits,
-        ["projectkoios_workspace", "projectkoios_workspace"],
-        5_000,
-      ),
-    ).rejects.toThrow("unique");
+      parsePeerInitialization(workspace(), {
+        ...configuration,
+        repository_tools: {
+          ...(configuration.repository_tools as Record<string, unknown>),
+          enabled_names: [
+            "projectkoios_workspace",
+            "projectkoios_workspace",
+          ],
+        },
+      }),
+    ).rejects.toThrow();
+    await expect(
+      parsePeerInitialization(workspace(), {
+        ...configuration,
+        repository_tools: {
+          ...(configuration.repository_tools as Record<string, unknown>),
+          enabled_names: ["projectkoios_shell"],
+        },
+      }),
+    ).rejects.toThrow();
+    await expect(
+      parsePeerInitialization(workspace(), {
+        ...configuration,
+        repository_tools: {
+          ...(configuration.repository_tools as Record<string, unknown>),
+          max_path_characters: 0,
+        },
+      }),
+    ).rejects.toThrow();
+    await expect(
+      parsePeerInitialization(workspace(), {
+        ...configuration,
+        unsupported: true,
+      }),
+    ).rejects.toThrow();
     await expect(
       parsePeerInitialization(
         { ...workspace(), taskSourceRoot: "/tmp/escape" },
-        limits,
-        [],
-        5_000,
+        configuration,
       ),
     ).rejects.toThrow();
   });

@@ -1,34 +1,122 @@
 {
+  "schema": "projectkoios.bootstrap.control-console-configuration:1",
   "workspace": {
     "id": "ws_10db79a1fac9422da4c192e5d87954a5",
     "label": "Project Koios Bootstrap"
   },
-  "repositoryRoot": "../../../..",
+  "repository_root": "../../../..",
   "server": {
     "host": "127.0.0.1",
     "port": 4320,
-    "maxRequestBytes": 65536,
-    "requestTimeoutSeconds": 30,
-    "streamTimeoutSeconds": 600
+    "max_request_bytes": 65536,
+    "request_timeout_seconds": 30,
+    "stream_timeout_seconds": 600
   },
   "web": {
-    "developmentPort": 5174,
-    "buildDirectory": "dist/web"
+    "development_port": 5174,
+    "build_directory": "dist/web"
   },
   "documents": {
-    "configurationPath": "specs/json/document-families/configuration.json",
-    "maxDocumentBytes": 262144,
-    "maxDocuments": 512,
-    "maxDiffBytes": 262144
+    "configuration_path": "specs/json/document-families/configuration.json",
+    "max_document_bytes": 262144,
+    "max_documents": 512,
+    "max_diff_bytes": 262144
   },
-  "openui": {
-    "maxResponseCharacters": 100000,
-    "maxRetries": 1
+  "repository_tools": {
+    "application": {
+      "enabled_names": [
+        "projectkoios_workspace",
+        "projectkoios_read_file",
+        "projectkoios_search",
+        "projectkoios_edit_file",
+        "projectkoios_write_file",
+        "projectkoios_git_status",
+        "projectkoios_git_diff"
+      ],
+      "max_tool_call_id_characters": 256
+    },
+    "path_policy": {
+      "max_path_characters": 1024,
+      "sensitive_names": [
+        ".env",
+        ".git",
+        ".netrc",
+        ".npmrc",
+        ".pypirc",
+        "credentials",
+        "credentials.json",
+        "id_dsa",
+        "id_ed25519",
+        "id_rsa"
+      ],
+      "sensitive_name_prefixes": [
+        ".env."
+      ],
+      "sensitive_suffixes": [
+        ".key",
+        ".p12",
+        ".pem",
+        ".pfx"
+      ],
+      "protected_basenames": [
+        "AGENTS.md"
+      ],
+      "protected_prefixes": [
+        "docs/architecture",
+        "docs/tasks",
+        "specs/json/architecture",
+        "specs/json/document-families",
+        "specs/json/tasks"
+      ],
+      "protected_paths": [
+        "typescript/apps/control/console/control-console.config.json"
+      ]
+    },
+    "filesystem": {
+      "max_file_bytes": 1048576,
+      "temporary_file_attempts": 128,
+      "skip_directories": [
+        ".git",
+        ".venv",
+        "node_modules",
+        "dist",
+        "__pycache__"
+      ]
+    },
+    "content": {
+      "max_search_files": 1000,
+      "max_search_results": 100,
+      "default_search_results": 50,
+      "max_query_characters": 256,
+      "max_search_line_characters": 500,
+      "search_context_characters": 100,
+      "max_read_lines": 1000,
+      "default_read_lines": 200
+    },
+    "mutation": {
+      "max_write_bytes": 1048576
+    },
+    "git_evidence": {
+      "max_stdout_bytes": 262144,
+      "max_stderr_bytes": 65536,
+      "max_status_entries": 2000,
+      "max_diff_paths": 16,
+      "timeout_seconds": 5
+    },
+    "results": {
+      "max_characters": 100000
+    }
   },
-  "piSession": {
-    "maxPromptCharacters": 20000,
-    "maxEventCharacters": 100000,
-    "maxTranscriptEntries": 500,
-    "maxSessions": 100
+  "peer": {
+    "openui": {
+      "max_response_characters": 100000,
+      "max_retries": 1
+    },
+    "pi_session": {
+      "max_prompt_characters": 20000,
+      "max_event_characters": 100000,
+      "max_transcript_entries": 500,
+      "max_sessions": 100
+    }
   }
 }

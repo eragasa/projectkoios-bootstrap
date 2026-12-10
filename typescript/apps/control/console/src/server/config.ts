@@ -1,8 +1,20 @@
-import { realpath, stat } from "node:fs/promises";
+import { readFile, realpath, stat } from "node:fs/promises";
 import path from "node:path";
 import type { PiBrowserSessionConfig } from "@projectkoios/core/control/console/pi/browser-session";
 import type { PiOpenUIConfig } from "@projectkoios/core/control/console/pi/openui-generator";
+import type { PythonProxyToolConfiguration } from "@projectkoios/core/control/console/pi/tool-proxy";
 import { z } from "zod/v4";
+
+const PEER_CONFIGURATION_SCHEMA_PATH = path.join(
+  "specs",
+  "json",
+  "data-objects",
+  "bootstrap",
+  "control-console-peer-configuration",
+  "schema",
+  "v1",
+  "schema.json",
+);
 
 const PiPeerWorkspaceSchema = z.object({
   schema: z.literal("projectkoios.bootstrap.pi-peer-workspace:1"),
@@ -11,24 +23,28 @@ const PiPeerWorkspaceSchema = z.object({
   piSessionDirectory: z.string().min(1),
 }).strict();
 
-const PeerLimitsSchema = z.object({
-  openui: z.object({
-    maxResponseCharacters: z.number().int().positive(),
-    maxRetries: z.number().int().nonnegative(),
-  }).strict(),
-  piSession: z.object({
-    maxPromptCharacters: z.number().int().positive(),
-    maxEventCharacters: z.number().int().positive(),
-    maxTranscriptEntries: z.number().int().positive(),
-    maxSessions: z.number().int().positive(),
-  }).strict(),
-}).strict();
-
-const ToolNamesSchema = z.array(
-  z.string().regex(/^[a-z][a-z0-9_]{0,63}$/u),
-).max(16).refine(names => new Set(names).size === names.length, {
-  message: "Pi proxy tool names must be unique",
-});
+interface PeerConfigurationRecord {
+  schema: "projectkoios.bootstrap.control-console-peer-configuration:1";
+  openui: {
+    max_response_characters: number;
+    max_retries: number;
+  };
+  pi_session: {
+    max_prompt_characters: number;
+    max_event_characters: number;
+    max_transcript_entries: number;
+    max_sessions: number;
+  };
+  repository_tools: {
+    enabled_names: string[];
+    max_path_characters: number;
+    max_query_characters: number;
+    max_search_results: number;
+    max_read_lines: number;
+    max_git_diff_paths: number;
+  };
+  tool_callback_timeout_milliseconds: number;
+}
 
 export type PiPeerWorkspace = z.infer<typeof PiPeerWorkspaceSchema>;
 
@@ -41,6 +57,7 @@ export interface ControlConsolePeerConfig {
   openui: PiOpenUIConfig;
   piSession: PiBrowserSessionConfig;
   tools: string[];
+  repositoryTools: PythonProxyToolConfiguration;
   toolCallbackTimeoutMilliseconds: number;
 }
 
@@ -76,22 +93,44 @@ function piDefaultSessionDirectory(cwd: string, agentDirectory: string): string 
   return path.join(agentDirectory, "sessions", safeCwd);
 }
 
+async function parsePeerConfiguration(
+  cwd: string,
+  source: unknown,
+): Promise<PeerConfigurationRecord> {
+  const requestedSchemaPath = path.join(cwd, PEER_CONFIGURATION_SCHEMA_PATH);
+  const schemaPath = await realpath(requestedSchemaPath);
+  if (schemaPath !== requestedSchemaPath) {
+    throw new Error("Pi peer configuration schema is not canonical");
+  }
+  const schemaSource: unknown = JSON.parse(
+    await readFile(schemaPath, { encoding: "utf8" }),
+  );
+  const schema = z.fromJSONSchema(
+    schemaSource as Parameters<typeof z.fromJSONSchema>[0],
+  );
+  const configuration = schema.parse(source) as PeerConfigurationRecord;
+  const enabledNames = configuration.repository_tools.enabled_names;
+  if (new Set(enabledNames).size !== enabledNames.length) {
+    throw new Error(
+      "Pi peer configuration violates generated uniqueItems policy",
+    );
+  }
+  return configuration;
+}
+
 export async function parsePeerInitialization(
   workspaceSource: unknown,
-  limitsSource: unknown,
-  toolsSource: unknown,
-  toolCallbackTimeoutSource: unknown,
+  configurationSource: unknown,
 ): Promise<ControlConsolePeerConfig> {
   const workspace = PiPeerWorkspaceSchema.parse(workspaceSource);
-  const limits = PeerLimitsSchema.parse(limitsSource);
-  const tools = ToolNamesSchema.parse(toolsSource);
-  const timeout = z.number().int().min(1).max(600_000).parse(
-    toolCallbackTimeoutSource,
-  );
   const cwd = await realpath(workspace.cwd);
   if (cwd !== workspace.cwd) {
     throw new Error("Pi peer cwd is not canonical");
   }
+  const configuration = await parsePeerConfiguration(
+    cwd,
+    configurationSource,
+  );
   const piAgentDirectory = await canonicalOptionalDirectory(
     workspace.piAgentDirectory,
     "Pi agent root",
@@ -113,9 +152,26 @@ export async function parsePeerInitialization(
       piAgentDirectory,
       piSessionDirectory,
     },
-    openui: limits.openui,
-    piSession: limits.piSession,
-    tools,
-    toolCallbackTimeoutMilliseconds: timeout,
+    openui: {
+      maxResponseCharacters: configuration.openui.max_response_characters,
+      maxRetries: configuration.openui.max_retries,
+    },
+    piSession: {
+      maxPromptCharacters: configuration.pi_session.max_prompt_characters,
+      maxEventCharacters: configuration.pi_session.max_event_characters,
+      maxTranscriptEntries: configuration.pi_session.max_transcript_entries,
+      maxSessions: configuration.pi_session.max_sessions,
+    },
+    tools: configuration.repository_tools.enabled_names,
+    repositoryTools: {
+      maxPathCharacters: configuration.repository_tools.max_path_characters,
+      maxQueryCharacters: configuration.repository_tools.max_query_characters,
+      maxSearchResults: configuration.repository_tools.max_search_results,
+      maxReadLines: configuration.repository_tools.max_read_lines,
+      maxGitDiffPaths: configuration.repository_tools.max_git_diff_paths,
+    },
+    toolCallbackTimeoutMilliseconds: (
+      configuration.tool_callback_timeout_milliseconds
+    ),
   };
 }

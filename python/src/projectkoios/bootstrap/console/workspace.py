@@ -247,7 +247,7 @@ class RepositoryWorkspaceConfiguration:
             label=cls._text(workspace_values, "label"),
         )
 
-        supplied_root = cls._text(values, "repositoryRoot")
+        supplied_root = cls._text(values, "repository_root")
         root_path = Path(supplied_root)
         if not root_path.is_absolute():
             root_path = source.parent / root_path
@@ -258,7 +258,7 @@ class RepositoryWorkspaceConfiguration:
             )
         except (OSError, GitRepositoryWorktreeError) as error:
             raise RepositoryWorkspaceError(
-                "repositoryRoot must resolve to a canonical Git worktree"
+                "repository_root must resolve to a canonical Git worktree"
             ) from error
         if not source.is_relative_to(worktree.root):
             raise RepositoryWorkspaceError(
@@ -267,7 +267,7 @@ class RepositoryWorkspaceConfiguration:
 
         documents = cls._mapping(values, "documents")
         configuration_relative = cls._repository_relative(
-            cls._text(documents, "configurationPath"),
+            cls._text(documents, "configuration_path"),
             "document-family configuration",
         )
         task_configuration_path = cls._contained_regular_file(

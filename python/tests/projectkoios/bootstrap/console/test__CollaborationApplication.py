@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import json
 import os
-import subprocess
 import sys
 from pathlib import Path
 from typing import cast
@@ -10,7 +9,6 @@ from typing import cast
 import pytest
 from projectkoios.bootstrap.console.collaboration import (
     CollaborationError,
-    IntercomRosterSource,
     PiIntercomRosterSource,
     PublicIntercomSession,
     PythonCollaborationApplication,
@@ -19,9 +17,10 @@ from projectkoios.bootstrap.console.collaboration import (
 from projectkoios.bootstrap.console.workspace import (
     RepositoryWorkspaceConfiguration,
 )
-from projectkoios.bootstrap.integrations.git.client import (
-    GitClient,
-    GitCommandError,
+from projectkoios.bootstrap.integrations.git.client import GitClient
+from projectkoios.bootstrap.mock import FakeGitClient as FakeGit
+from projectkoios.bootstrap.mock import (
+    FakeIntercomRosterSource as FakeRoster,
 )
 
 _REPOSITORY_ROOT = Path(__file__).resolve().parents[5]
@@ -29,46 +28,6 @@ _CONFIG_PATH = (
     _REPOSITORY_ROOT
     / "typescript/apps/control/console/control-console.config.json"
 )
-
-
-class FakeRoster(IntercomRosterSource):
-    def __init__(
-        self,
-        sessions: tuple[PublicIntercomSession, ...] = (),
-        *,
-        unavailable: bool = False,
-    ) -> None:
-        self._sessions = sessions
-        self._unavailable = unavailable
-
-    def sessions(self) -> tuple[PublicIntercomSession, ...]:
-        if self._unavailable:
-            raise CollaborationError("unavailable")
-        return self._sessions
-
-
-class FakeGit:
-    def __init__(self, *, fail: bool = False) -> None:
-        self._fail = fail
-
-    def run(self, _repository: object, *arguments: str, **_kwargs: object):
-        if self._fail:
-            raise GitCommandError("injected failure")
-        operation = tuple(arguments)
-        if operation == ("rev-parse", "--abbrev-ref", "HEAD"):
-            payload = b"feature/peer\n"
-        elif operation == ("rev-parse", "HEAD"):
-            payload = b"a" * 40 + b"\n"
-        elif operation == ("status", "--porcelain=v1", "-z"):
-            payload = b" M README.md\x00"
-        else:
-            raise AssertionError(operation)
-        return subprocess.CompletedProcess(
-            args=["git", *arguments],
-            returncode=0,
-            stdout=payload,
-            stderr=b"",
-        )
 
 
 def _workspace():

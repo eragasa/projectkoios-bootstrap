@@ -1,0 +1,143 @@
+{
+  "$defs": {
+    "ControlConsoleOpenUIConfiguration": {
+      "additionalProperties": false,
+      "properties": {
+        "max_response_characters": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "max_retries": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "max_response_characters",
+        "max_retries"
+      ],
+      "type": "object"
+    },
+    "ControlConsolePeerRepositoryToolConfiguration": {
+      "additionalProperties": false,
+      "properties": {
+        "enabled_names": {
+          "items": {
+            "enum": [
+              "projectkoios_workspace",
+              "projectkoios_read_file",
+              "projectkoios_search",
+              "projectkoios_edit_file",
+              "projectkoios_write_file",
+              "projectkoios_git_status",
+              "projectkoios_git_diff"
+            ],
+            "pattern": "^[a-z][a-z0-9_]{0,63}$",
+            "type": "string"
+          },
+          "maxItems": 16,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "max_git_diff_paths": {
+          "maximum": 1000,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "max_path_characters": {
+          "maximum": 4096,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "max_query_characters": {
+          "maximum": 100000,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "max_read_lines": {
+          "maximum": 100000,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "max_search_results": {
+          "maximum": 10000,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "enabled_names",
+        "max_path_characters",
+        "max_query_characters",
+        "max_search_results",
+        "max_read_lines",
+        "max_git_diff_paths"
+      ],
+      "type": "object"
+    },
+    "ControlConsolePeerTransportConfiguration": {
+      "additionalProperties": false,
+      "properties": {
+        "openui": {
+          "$ref": "#/$defs/ControlConsoleOpenUIConfiguration"
+        },
+        "pi_session": {
+          "$ref": "#/$defs/ControlConsolePiSessionConfiguration"
+        },
+        "repository_tools": {
+          "$ref": "#/$defs/ControlConsolePeerRepositoryToolConfiguration"
+        },
+        "schema": {
+          "const": "projectkoios.bootstrap.control-console-peer-configuration:1"
+        },
+        "tool_callback_timeout_milliseconds": {
+          "maximum": 600000,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "schema",
+        "openui",
+        "pi_session",
+        "repository_tools",
+        "tool_callback_timeout_milliseconds"
+      ],
+      "type": "object"
+    },
+    "ControlConsolePiSessionConfiguration": {
+      "additionalProperties": false,
+      "properties": {
+        "max_event_characters": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "max_prompt_characters": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "max_sessions": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "max_transcript_entries": {
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "max_prompt_characters",
+        "max_event_characters",
+        "max_transcript_entries",
+        "max_sessions"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "https://projectkoios.com/specs/json/data-objects/bootstrap/control-console-peer-configuration/schema/v1/schema.json",
+  "$ref": "#/$defs/ControlConsolePeerTransportConfiguration",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Python-generated transport configuration consumed by the TypeScript Pi peer.",
+  "title": "Project Koios Bootstrap control-console peer configuration",
+  "x-projectkoios-contract-version": "1.0.0"
+}

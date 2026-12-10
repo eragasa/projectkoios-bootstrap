@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import os
 import shutil
 import sys
@@ -16,10 +17,11 @@ from projectkoios.bootstrap.console.peer import (
     JsonObject,
     TypeScriptControlConsolePeer,
 )
-from projectkoios.bootstrap.console.tools import PiToolApplication
 from projectkoios.bootstrap.console.workspace import (
     RepositoryWorkspaceConfiguration,
 )
+from projectkoios.bootstrap.mock import FakeBridgeProcess as FakeBridge
+from projectkoios.bootstrap.mock import FakePiToolApplication as FakeTools
 
 _REPOSITORY_ROOT = Path(__file__).resolve().parents[5]
 _CONFIG_PATH = (
@@ -28,61 +30,19 @@ _CONFIG_PATH = (
 )
 
 
-class FakeTools(PiToolApplication):
-    def __init__(self) -> None:
-        self.invocations: list[tuple[str, str, JsonObject, bool]] = []
-
-    def tool_names(self) -> tuple[str, ...]:
-        return ("projectkoios_workspace",)
-
-    def invoke(
-        self,
-        *,
-        name: str,
-        tool_call_id: str,
-        arguments: JsonObject,
-        cancelled: threading.Event,
-    ) -> JsonObject:
-        self.invocations.append(
-            (name, tool_call_id, arguments, cancelled.is_set())
-        )
-        return {
-            "content": [{"type": "text", "text": "workspace"}],
-            "isError": False,
-        }
-
-
-class FakeBridge:
-    def __init__(self) -> None:
-        self.requests: list[tuple[str, object]] = []
-        self.notifications: list[tuple[str, object]] = []
-        self.closed = False
-        self.failure: BridgeError | None = None
-        self.block_requests = False
-        self.request_entered = threading.Event()
-        self.request_release = threading.Event()
-
-    def request(
-        self,
-        method: str,
-        params: object,
-        *,
-        timeout_seconds: float,
-    ) -> object:
-        del timeout_seconds
-        if self.failure is not None:
-            raise self.failure
-        self.requests.append((method, params))
-        self.request_entered.set()
-        if self.block_requests:
-            self.request_release.wait(timeout=2.0)
-        return {"accepted": True}
-
-    def notify(self, method: str, params: object) -> None:
-        self.notifications.append((method, params))
-
-    def close(self) -> None:
-        self.closed = True
+def test__ControlConsolePeerConfiguration__matches_shared_contract() -> None:
+    workspace = RepositoryWorkspaceConfiguration.load(config_path=_CONFIG_PATH)
+    configuration = ControlConsoleConfiguration.load(
+        source_path=_CONFIG_PATH,
+        workspace=workspace,
+    )
+    fixture = json.loads(
+        (
+            _REPOSITORY_ROOT
+            / "specs/json/bridge/control-console-peer-configuration-v1.json"
+        ).read_text(encoding="utf-8")
+    )
+    assert configuration.peer_transport_configuration().to_mapping() == fixture
 
 
 def _peer() -> tuple[TypeScriptControlConsolePeer, FakeBridge]:

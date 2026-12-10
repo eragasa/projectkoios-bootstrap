@@ -9,11 +9,11 @@
 - Architecture ID: `projectkoios.bootstrap.architecture.mothership-task-family-binding`
 - Architecture version: `0.1.0`
 - Status: **Draft**
-- Source SHA-256: `d8d37a797a0fcd126636ba461f27ddf301dd5572d5959585c569d26799cfed20`
+- Source SHA-256: `d7a672d6a58c0747d4208b715ae668d757c1772174f27f026a6a167f2960cb0e`
 
 ## Current responsibility
 
-projectkoios.bootstrap.adapters.task_family binds Bootstrap to the canonical projectkoios.tasks API at exact reviewed mothership revision bdf34889f26b8b71f4855f1f99c9b281361f855e. It verifies the installed Project Koios distribution through its PEP 610 direct-URL metadata before exposing canonical Task, DevelopmentTask, ArchitectureTask, ImplementationTask, and TasksDocumentIndex behavior to Bootstrap application composition.
+projectkoios.bootstrap.adapters.task_family binds Bootstrap to the canonical projectkoios.tasks API at exact reviewed mothership revision 95d44ffaa8cb03700120c92b395cbc2bc8e6367e. It verifies the installed Project Koios distribution through its PEP 610 direct-URL metadata before exposing canonical Task, DevelopmentTask, ArchitectureTask, ImplementationTask, and TasksDocumentIndex behavior to Bootstrap application composition.
 
 The binding delegates reconstruction and semantic behavior to the mothership package. Bootstrap defines no Task subclass, schema, validator, renderer, fixture family, mapping compatibility layer, or alternate provider. FastAPI, Pi, browser transport, repository containment, Git-backed editing, and application authorization remain Bootstrap-owned application concerns.
 

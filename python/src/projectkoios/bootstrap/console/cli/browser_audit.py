@@ -1,4 +1,4 @@
-"""Deterministic real-FastAPI browser-audit server."""
+"""Run the deterministic real-FastAPI browser-audit server."""
 
 from __future__ import annotations
 
@@ -20,15 +20,17 @@ from projectkoios.bootstrap.console.peer import (
     JsonObject,
     TypeScriptControlConsolePeer,
 )
+from projectkoios.bootstrap.console.repository_tools import (
+    RepositoryPiToolApplication,
+)
 from projectkoios.bootstrap.console.task_management import (
     PythonTaskManagementApplication,
 )
-from projectkoios.bootstrap.console.tools import WorkspacePiToolApplication
 from projectkoios.bootstrap.console.workspace import (
     RepositoryWorkspaceConfiguration,
 )
 
-_REPOSITORY_ROOT = Path(__file__).resolve().parents[5]
+_REPOSITORY_ROOT = Path(__file__).resolve().parents[6]
 _CONFIG_PATH = (
     _REPOSITORY_ROOT
     / "typescript/apps/control/console/control-console.config.json"
@@ -216,9 +218,9 @@ def main() -> None:
     node = shutil.which("node")
     if node is None:
         raise RuntimeError("node is unavailable")
-    tools = WorkspacePiToolApplication(
+    tools = RepositoryPiToolApplication(
         workspace=workspace,
-        max_result_characters=configuration.peer.max_event_characters,
+        configuration=configuration.repository_tools,
     )
     delegate = TypeScriptControlConsolePeer(
         node=Path(node),

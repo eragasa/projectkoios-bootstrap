@@ -104,12 +104,20 @@ browser-owned transcript cache.
 - Resume accepts an opaque session ID only. The server resolves it with
   `SessionManager.findById(cwd, id)` and rejects sessions whose stored cwd or
   Pi-native name does not match. Browser callers never submit session paths.
-- The extracted peer registers only proxy-tool definitions explicitly enabled
-  by Python. The current `projectkoios_workspace` proxy returns opaque
-  workspace identity through a bounded cancellable Python callback and grants
-  no filesystem or Git authority. The event contract projects ordered tool
-  start, update, and end evidence; repository read, search, and mutation tools
-  remain a later reviewed slice.
+- The extracted peer validates one schema-identified peer-configuration record
+  serialized by Python; that record carries Pi/OpenUI limits, enabled proxy
+  names, proxy-schema maxima, and callback timeout. Python's frozen
+  `DataObjectModel` records generate the Draft 2020-12 schema, and TypeScript
+  consumes that artifact through Zod `fromJSONSchema` instead of declaring a
+  second configuration schema. The peer registers only proxy-tool definitions
+  explicitly enabled by Python. The reviewed set contains opaque workspace identity, bounded text
+  read, literal search, digest-guarded exact edit, digest-guarded create or
+  replace, Git status, and explicit-path Git diff. TypeScript owns only strict
+  proxy definitions, descriptions, and callback forwarding; Python owns containment,
+  filesystem and Git effects, protected records, cancellation commit points,
+  and the writable-agent lease, which is acquired only when edit or write is
+  enabled. The event contract projects ordered tool
+  start, update, and end evidence.
 - The transcript is a bounded projection of `SessionManager.getBranch()`.
   System messages and thinking blocks are omitted; image bytes are replaced by
   media-type placeholders; user, assistant, tool-result, visible custom,
@@ -134,13 +142,12 @@ browser-owned transcript cache.
   limits, foreign-origin rejection, explicit abort, disposal, and contained
   existing-response OpenUI coverage.
 - The production build starts through `projectkoios-bootstrap console start`.
-  A loopback smoke test created one no-tool browser session, returned its model
-  metadata and empty transcript, and stopped cleanly without submitting a
+  A loopback smoke test created one browser session with only the reviewed
+  Python proxy tools, returned its model metadata and empty transcript, and
+  stopped cleanly without submitting a
   provider prompt or creating a persisted conversation.
 
 ## Remaining review questions
 
-- The exact bounded read, search, edit, status, and diff tool set to add through
-  the established Python callback boundary.
 - Whether branching, explicit steering/follow-up queues, or model selection
   earn separate browser contracts after this single-session slice is used.

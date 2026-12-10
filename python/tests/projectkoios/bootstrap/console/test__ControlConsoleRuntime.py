@@ -31,10 +31,10 @@ def _repository(tmp_path: Path) -> Path:
                     "id": _WORKSPACE_ID,
                     "label": "Project Koios Bootstrap",
                 },
-                "repositoryRoot": "../../../..",
+                "repository_root": "../../../..",
                 "server": {"host": "127.0.0.1", "port": 4320},
                 "documents": {
-                    "configurationPath": (
+                    "configuration_path": (
                         "specs/json/document-families/configuration.json"
                     )
                 },
@@ -124,7 +124,7 @@ def test__ControlConsoleRuntime__rejects_invalid_workspace_before_start(
         root / "typescript/apps/control/console/control-console.config.json"
     )
     values = json.loads(config.read_text())
-    values["repositoryRoot"] = "../../../specs"
+    values["repository_root"] = "../../../specs"
     config.write_text(json.dumps(values))
 
     with pytest.raises(

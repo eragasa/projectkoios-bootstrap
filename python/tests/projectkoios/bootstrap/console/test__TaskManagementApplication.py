@@ -194,9 +194,9 @@ def _fixture(tmp_path: Path) -> TaskFixture:
                     "id": "ws_0123456789abcdef0123456789abcdef",
                     "label": "Fixture repository",
                 },
-                "repositoryRoot": ".",
+                "repository_root": ".",
                 "documents": {
-                    "configurationPath": (
+                    "configuration_path": (
                         "specs/json/document-families/configuration.json"
                     )
                 },

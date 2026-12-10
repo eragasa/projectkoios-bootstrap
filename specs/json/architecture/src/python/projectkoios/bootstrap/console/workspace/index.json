@@ -2,7 +2,7 @@
   "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
   "schema_version": 1,
   "architecture_id": "projectkoios.bootstrap.architecture.python.console.repository-workspace",
-  "architecture_version": "0.3.0",
+  "architecture_version": "0.4.0",
   "status": "Draft",
   "title": "Python repository workspace",
   "sections": [
@@ -28,7 +28,7 @@
           "items": [
             "RepositoryWorkspaceConfiguration requires the reviewed config to be a regular JSON file with duplicate object keys rejected.",
             "The workspace object contains exactly one opaque ws_ identifier and one bounded display label.",
-            "repositoryRoot resolves relative to the configuration file and must be the canonical root of a live Git worktree.",
+            "repository_root resolves relative to the configuration file and must be the canonical root of a live Git worktree.",
             "The document-family configuration is schema-validated through the pinned mothership API; its Tasks source, output, and schema paths must resolve inside the selected worktree.",
             "PI_CODING_AGENT_DIR follows Pi's supported server-side configuration with current-user tilde expansion; when absent the scope is the user's .pi/agent directory. Relative configured roots and existing non-directory targets are rejected.",
             "The initial shared-space root is exactly the selected worktree and creates no new storage service or persistence authority."
@@ -85,7 +85,7 @@
             "`typescript/apps/control/console/src/server/pi-peer.ts`",
             "`typescript/src/projectkoios/control/console/contracts/workspace.ts`",
             "`python/src/projectkoios/bootstrap/console/collaboration.py`",
-            "`python/src/projectkoios/bootstrap/console/tools.py`",
+            "`python/src/projectkoios/bootstrap/console/repository_tools/`",
             "`typescript/src/projectkoios/control/console/pi/browser-session.ts`",
             "`typescript/src/projectkoios/control/console/pi/openui-generator.ts`",
             "`typescript/apps/control/console/src/web/App.tsx`",

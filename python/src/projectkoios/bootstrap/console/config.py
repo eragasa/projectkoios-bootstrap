@@ -1,89 +1,64 @@
-"""Validate bounded control-console application configuration."""
+"""Load and resolve model-first control-console configuration."""
 
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
-from typing import Final, cast
+from typing import Literal, cast
 
-from projectkoios.bootstrap.console.workspace import (
-    RepositoryWorkspaceContext,
+import jsonschema  # type: ignore[import-untyped]
+from projectkoios.bootstrap.console.configuration.application import (
+    ControlConsoleOpenUIConfiguration,
+    ControlConsolePeerConfiguration,
+    ControlConsolePeerTransportConfiguration,
+    ControlConsolePiSessionConfiguration,
+    ControlConsoleServerConfiguration,
+    ControlConsoleSourceConfiguration,
+    ControlConsoleTaskConfiguration,
+    ControlConsoleWebConfiguration,
+    ControlConsoleWebSourceConfiguration,
+    ControlConsoleWorkspaceConfiguration,
 )
+from projectkoios.bootstrap.console.configuration.base import (
+    CONTROL_CONSOLE_CONFIGURATION_SCHEMA,
+    CONTROL_CONSOLE_CONFIGURATION_SCHEMA_ID,
+    CONTROL_CONSOLE_PEER_CONFIGURATION_SCHEMA,
+    CONTROL_CONSOLE_PEER_CONFIGURATION_SCHEMA_ID,
+    SUPPORTED_REPOSITORY_TOOL_NAMES,
+    ControlConsoleConfigurationError,
+    relative_path,
+)
+from projectkoios.bootstrap.console.configuration.repository_tools import (
+    ControlConsolePeerRepositoryToolConfiguration,
+    ControlConsoleRepositoryToolConfiguration,
+    PiToolResultConfiguration,
+    RepositoryContentConfiguration,
+    RepositoryFilesystemConfiguration,
+    RepositoryGitEvidenceConfiguration,
+    RepositoryMutationConfiguration,
+    RepositoryPathPolicyConfiguration,
+    RepositoryToolApplicationConfiguration,
+)
+from projectkoios.bootstrap.console.configuration.schema import (
+    control_console_configuration_schema,
+    control_console_configuration_schema_bytes,
+    control_console_peer_configuration_schema,
+    control_console_peer_configuration_schema_bytes,
+)
+from projectkoios.bootstrap.console.workspace import RepositoryWorkspaceContext
 from projectkoios.docs.validator import JsonObject
-
-_DEFAULT_MAX_REQUEST_BYTES: Final = 64 * 1024
-_DEFAULT_REQUEST_TIMEOUT_SECONDS: Final = 30.0
-_DEFAULT_STREAM_TIMEOUT_SECONDS: Final = 600.0
-
-
-class ControlConsoleConfigurationError(ValueError):
-    """Report invalid control-console application configuration."""
-
-
-@dataclass(frozen=True, slots=True, kw_only=True)
-class ControlConsoleServerConfiguration:
-    """Hold the literal loopback HTTP and request bounds."""
-
-    host: str
-    port: int
-    max_request_bytes: int
-    request_timeout_seconds: float
-    stream_timeout_seconds: float
-
-
-@dataclass(frozen=True, slots=True, kw_only=True)
-class ControlConsoleWebConfiguration:
-    """Hold static-client and local-development configuration."""
-
-    development_port: int
-    build_directory: Path
-
-
-@dataclass(frozen=True, slots=True, kw_only=True)
-class ControlConsoleTaskConfiguration:
-    """Hold bounded Python task-catalog, edit, and review limits."""
-
-    max_document_bytes: int
-    max_documents: int
-    max_diff_bytes: int
-
-
-@dataclass(frozen=True, slots=True, kw_only=True)
-class ControlConsolePeerConfiguration:
-    """Hold bounded Pi SDK peer limits transferred by Python."""
-
-    max_openui_response_characters: int
-    max_openui_retries: int
-    max_prompt_characters: int
-    max_event_characters: int
-    max_transcript_entries: int
-    max_sessions: int
-
-    def to_mapping(self) -> dict[str, object]:
-        """Return the exact TypeScript peer configuration projection."""
-        return {
-            "openui": {
-                "maxResponseCharacters": self.max_openui_response_characters,
-                "maxRetries": self.max_openui_retries,
-            },
-            "piSession": {
-                "maxPromptCharacters": self.max_prompt_characters,
-                "maxEventCharacters": self.max_event_characters,
-                "maxTranscriptEntries": self.max_transcript_entries,
-                "maxSessions": self.max_sessions,
-            },
-        }
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ControlConsoleConfiguration:
-    """Hold all reviewed FastAPI and peer application configuration."""
+    """Hold resolved FastAPI configuration and model-first child records."""
 
     source_path: Path
     server: ControlConsoleServerConfiguration
     web: ControlConsoleWebConfiguration
     tasks: ControlConsoleTaskConfiguration
+    repository_tools: ControlConsoleRepositoryToolConfiguration
     peer: ControlConsolePeerConfiguration
 
     @classmethod
@@ -93,7 +68,6 @@ class ControlConsoleConfiguration:
         source_path: Path,
         workspace: RepositoryWorkspaceContext,
     ) -> ControlConsoleConfiguration:
-        """Load strict bounded values from the reviewed repository file."""
         source = source_path.resolve(strict=True)
         if not source.is_file() or not source.is_relative_to(
             workspace.worktree.root
@@ -102,131 +76,69 @@ class ControlConsoleConfiguration:
                 "control-console configuration must be a contained file"
             )
         values = _json_object(source)
-        _exact_fields(
-            values,
-            {
-                "workspace",
-                "repositoryRoot",
-                "server",
-                "web",
-                "documents",
-                "openui",
-                "piSession",
-            },
-            "control-console configuration",
-        )
-        server = _mapping(values, "server")
-        web = _mapping(values, "web")
-        documents = _mapping(values, "documents")
-        openui = _mapping(values, "openui")
-        pi_session = _mapping(values, "piSession")
-        _exact_fields(
-            server,
-            {
-                "host",
-                "port",
-                "maxRequestBytes",
-                "requestTimeoutSeconds",
-                "streamTimeoutSeconds",
-            },
-            "server",
-        )
-        _exact_fields(web, {"developmentPort", "buildDirectory"}, "web")
-        _exact_fields(
-            documents,
-            {
-                "configurationPath",
-                "maxDocumentBytes",
-                "maxDocuments",
-                "maxDiffBytes",
-            },
-            "documents",
-        )
-        _exact_fields(openui, {"maxResponseCharacters", "maxRetries"}, "openui")
-        _exact_fields(
-            pi_session,
-            {
-                "maxPromptCharacters",
-                "maxEventCharacters",
-                "maxTranscriptEntries",
-                "maxSessions",
-            },
-            "piSession",
-        )
-        host = _text(server, "host")
-        if host != "127.0.0.1":
+        try:
+            jsonschema.Draft202012Validator(
+                control_console_configuration_schema()
+            ).validate(values)
+            configured = _source_configuration(values)
+        except (jsonschema.ValidationError, TypeError, ValueError) as error:
             raise ControlConsoleConfigurationError(
-                "control console must bind literal IPv4 loopback"
+                "control-console configuration is invalid"
+            ) from error
+        build_directory = (
+            source.parent
+            / relative_path(
+                configured.web.build_directory,
+                "web build directory",
             )
-        build_relative = _relative_path(
-            _text(web, "buildDirectory"), "web build directory"
-        )
-        build_directory = (source.parent / build_relative).resolve(strict=False)
+        ).resolve(strict=False)
         if not build_directory.is_relative_to(workspace.worktree.root):
             raise ControlConsoleConfigurationError(
                 "web build directory escapes the worktree"
             )
+        configuration_relative = source.relative_to(workspace.worktree.root)
+        protected_paths = tuple(
+            dict.fromkeys(
+                (
+                    *configured.repository_tools.path_policy.protected_paths,
+                    configuration_relative.as_posix(),
+                )
+            )
+        )
+        repository_tools = replace(
+            configured.repository_tools,
+            path_policy=replace(
+                configured.repository_tools.path_policy,
+                protected_paths=protected_paths,
+            ),
+        )
         return cls(
             source_path=source,
-            server=ControlConsoleServerConfiguration(
-                host=host,
-                port=_integer(server, "port", minimum=1, maximum=65_535),
-                max_request_bytes=_optional_integer(
-                    server,
-                    "maxRequestBytes",
-                    default=_DEFAULT_MAX_REQUEST_BYTES,
-                    minimum=1,
-                    maximum=1024 * 1024,
-                ),
-                request_timeout_seconds=_optional_number(
-                    server,
-                    "requestTimeoutSeconds",
-                    default=_DEFAULT_REQUEST_TIMEOUT_SECONDS,
-                    minimum=0.1,
-                    maximum=300.0,
-                ),
-                stream_timeout_seconds=_optional_number(
-                    server,
-                    "streamTimeoutSeconds",
-                    default=_DEFAULT_STREAM_TIMEOUT_SECONDS,
-                    minimum=1.0,
-                    maximum=3600.0,
-                ),
-            ),
+            server=configured.server,
             web=ControlConsoleWebConfiguration(
-                development_port=_integer(
-                    web, "developmentPort", minimum=1, maximum=65_535
-                ),
+                development_port=configured.web.development_port,
                 build_directory=build_directory,
             ),
-            tasks=ControlConsoleTaskConfiguration(
-                max_document_bytes=_integer(
-                    documents, "maxDocumentBytes", minimum=1
-                ),
-                max_documents=_integer(documents, "maxDocuments", minimum=1),
-                max_diff_bytes=_integer(documents, "maxDiffBytes", minimum=1),
-            ),
-            peer=ControlConsolePeerConfiguration(
-                max_openui_response_characters=_integer(
-                    openui, "maxResponseCharacters", minimum=1
-                ),
-                max_openui_retries=_integer(openui, "maxRetries", minimum=0),
-                max_prompt_characters=_integer(
-                    pi_session, "maxPromptCharacters", minimum=1
-                ),
-                max_event_characters=_integer(
-                    pi_session, "maxEventCharacters", minimum=1
-                ),
-                max_transcript_entries=_integer(
-                    pi_session, "maxTranscriptEntries", minimum=1
-                ),
-                max_sessions=_integer(pi_session, "maxSessions", minimum=1),
+            tasks=configured.documents,
+            repository_tools=repository_tools,
+            peer=configured.peer,
+        )
+
+    def peer_transport_configuration(
+        self,
+    ) -> ControlConsolePeerTransportConfiguration:
+        return ControlConsolePeerTransportConfiguration(
+            schema=CONTROL_CONSOLE_PEER_CONFIGURATION_SCHEMA,
+            openui=self.peer.openui,
+            pi_session=self.peer.pi_session,
+            repository_tools=self.repository_tools.peer_configuration(),
+            tool_callback_timeout_milliseconds=round(
+                self.server.request_timeout_seconds * 1_000
             ),
         )
 
     @property
     def allowed_origins(self) -> frozenset[str]:
-        """Return the only browser origins allowed to mutate the API."""
         host = self.server.host
         return frozenset(
             {
@@ -237,10 +149,16 @@ class ControlConsoleConfiguration:
 
 
 def _json_object(path: Path) -> JsonObject:
+    def reject_constant(_value: str) -> object:
+        raise ControlConsoleConfigurationError(
+            "control-console configuration contains a nonstandard number"
+        )
+
     try:
         value = json.loads(
             path.read_text(encoding="utf-8"),
             object_pairs_hook=_unique_object,
+            parse_constant=reject_constant,
         )
     except (OSError, UnicodeError, json.JSONDecodeError) as error:
         raise ControlConsoleConfigurationError(
@@ -264,88 +182,179 @@ def _unique_object(pairs: list[tuple[str, object]]) -> dict[str, object]:
     return result
 
 
-def _exact_fields(values: JsonObject, allowed: set[str], label: str) -> None:
-    if set(values) != allowed:
-        raise ControlConsoleConfigurationError(
-            f"{label} fields do not match the reviewed configuration"
-        )
-
-
-def _mapping(values: JsonObject, name: str) -> JsonObject:
-    value = values.get(name)
-    if type(value) is not dict:
-        raise ControlConsoleConfigurationError(f"{name} must be an object")
-    return cast(JsonObject, value)
-
-
-def _text(values: JsonObject, name: str) -> str:
-    value = values.get(name)
-    if type(value) is not str or not value:
-        raise ControlConsoleConfigurationError(f"{name} must be nonempty text")
-    return value
-
-
-def _integer(
+def _source_configuration(
     values: JsonObject,
-    name: str,
-    *,
-    minimum: int,
-    maximum: int | None = None,
-) -> int:
-    value = values.get(name)
-    if type(value) is not int or value < minimum:
-        raise ControlConsoleConfigurationError(f"{name} is outside its bounds")
-    if maximum is not None and value > maximum:
-        raise ControlConsoleConfigurationError(f"{name} is outside its bounds")
-    return value
-
-
-def _optional_integer(
-    values: JsonObject,
-    name: str,
-    *,
-    default: int,
-    minimum: int,
-    maximum: int,
-) -> int:
-    if name not in values:
-        return default
-    return _integer(values, name, minimum=minimum, maximum=maximum)
-
-
-def _optional_number(
-    values: JsonObject,
-    name: str,
-    *,
-    default: float,
-    minimum: float,
-    maximum: float,
-) -> float:
-    if name not in values:
-        return default
-    value = values[name]
-    if type(value) not in (int, float):
-        raise ControlConsoleConfigurationError(f"{name} is outside its bounds")
-    result = float(cast(int | float, value))
-    if not minimum <= result <= maximum:
-        raise ControlConsoleConfigurationError(f"{name} is outside its bounds")
-    return result
-
-
-def _relative_path(value: str, label: str) -> Path:
-    path = Path(value)
-    if path.is_absolute() or ".." in path.parts:
-        raise ControlConsoleConfigurationError(
-            f"{label} must be a contained relative path"
-        )
-    return path
+) -> ControlConsoleSourceConfiguration:
+    workspace = cast(JsonObject, values["workspace"])
+    server = cast(JsonObject, values["server"])
+    web = cast(JsonObject, values["web"])
+    documents = cast(JsonObject, values["documents"])
+    tools = cast(JsonObject, values["repository_tools"])
+    application = cast(JsonObject, tools["application"])
+    path_policy = cast(JsonObject, tools["path_policy"])
+    filesystem = cast(JsonObject, tools["filesystem"])
+    content = cast(JsonObject, tools["content"])
+    mutation = cast(JsonObject, tools["mutation"])
+    git_evidence = cast(JsonObject, tools["git_evidence"])
+    results = cast(JsonObject, tools["results"])
+    peer = cast(JsonObject, values["peer"])
+    openui = cast(JsonObject, peer["openui"])
+    pi_session = cast(JsonObject, peer["pi_session"])
+    return ControlConsoleSourceConfiguration(
+        schema=cast(
+            Literal["projectkoios.bootstrap.control-console-configuration:1"],
+            values["schema"],
+        ),
+        workspace=ControlConsoleWorkspaceConfiguration(
+            id=cast(str, workspace["id"]),
+            label=cast(str, workspace["label"]),
+        ),
+        repository_root=cast(str, values["repository_root"]),
+        server=ControlConsoleServerConfiguration(
+            host=cast(Literal["127.0.0.1"], server["host"]),
+            port=cast(int, server["port"]),
+            max_request_bytes=cast(int, server["max_request_bytes"]),
+            request_timeout_seconds=float(
+                cast(int | float, server["request_timeout_seconds"])
+            ),
+            stream_timeout_seconds=float(
+                cast(int | float, server["stream_timeout_seconds"])
+            ),
+        ),
+        web=ControlConsoleWebSourceConfiguration(
+            development_port=cast(int, web["development_port"]),
+            build_directory=cast(str, web["build_directory"]),
+        ),
+        documents=ControlConsoleTaskConfiguration(
+            configuration_path=cast(str, documents["configuration_path"]),
+            max_document_bytes=cast(int, documents["max_document_bytes"]),
+            max_documents=cast(int, documents["max_documents"]),
+            max_diff_bytes=cast(int, documents["max_diff_bytes"]),
+        ),
+        repository_tools=ControlConsoleRepositoryToolConfiguration(
+            application=RepositoryToolApplicationConfiguration(
+                enabled_names=tuple(
+                    cast(list[str], application["enabled_names"])
+                ),
+                max_tool_call_id_characters=cast(
+                    int, application["max_tool_call_id_characters"]
+                ),
+            ),
+            path_policy=RepositoryPathPolicyConfiguration(
+                max_path_characters=cast(
+                    int, path_policy["max_path_characters"]
+                ),
+                sensitive_names=tuple(
+                    cast(list[str], path_policy["sensitive_names"])
+                ),
+                sensitive_name_prefixes=tuple(
+                    cast(list[str], path_policy["sensitive_name_prefixes"])
+                ),
+                sensitive_suffixes=tuple(
+                    cast(list[str], path_policy["sensitive_suffixes"])
+                ),
+                protected_basenames=tuple(
+                    cast(list[str], path_policy["protected_basenames"])
+                ),
+                protected_prefixes=tuple(
+                    cast(list[str], path_policy["protected_prefixes"])
+                ),
+                protected_paths=tuple(
+                    cast(list[str], path_policy["protected_paths"])
+                ),
+            ),
+            filesystem=RepositoryFilesystemConfiguration(
+                max_file_bytes=cast(int, filesystem["max_file_bytes"]),
+                temporary_file_attempts=cast(
+                    int, filesystem["temporary_file_attempts"]
+                ),
+                skip_directories=tuple(
+                    cast(list[str], filesystem["skip_directories"])
+                ),
+            ),
+            content=RepositoryContentConfiguration(
+                max_search_files=cast(int, content["max_search_files"]),
+                max_search_results=cast(int, content["max_search_results"]),
+                default_search_results=cast(
+                    int, content["default_search_results"]
+                ),
+                max_query_characters=cast(int, content["max_query_characters"]),
+                max_search_line_characters=cast(
+                    int, content["max_search_line_characters"]
+                ),
+                search_context_characters=cast(
+                    int, content["search_context_characters"]
+                ),
+                max_read_lines=cast(int, content["max_read_lines"]),
+                default_read_lines=cast(int, content["default_read_lines"]),
+            ),
+            mutation=RepositoryMutationConfiguration(
+                max_write_bytes=cast(int, mutation["max_write_bytes"])
+            ),
+            git_evidence=RepositoryGitEvidenceConfiguration(
+                max_stdout_bytes=cast(int, git_evidence["max_stdout_bytes"]),
+                max_stderr_bytes=cast(int, git_evidence["max_stderr_bytes"]),
+                max_status_entries=cast(
+                    int, git_evidence["max_status_entries"]
+                ),
+                max_diff_paths=cast(int, git_evidence["max_diff_paths"]),
+                timeout_seconds=cast(int, git_evidence["timeout_seconds"]),
+            ),
+            results=PiToolResultConfiguration(
+                max_characters=cast(int, results["max_characters"])
+            ),
+        ),
+        peer=ControlConsolePeerConfiguration(
+            openui=ControlConsoleOpenUIConfiguration(
+                max_response_characters=cast(
+                    int, openui["max_response_characters"]
+                ),
+                max_retries=cast(int, openui["max_retries"]),
+            ),
+            pi_session=ControlConsolePiSessionConfiguration(
+                max_prompt_characters=cast(
+                    int, pi_session["max_prompt_characters"]
+                ),
+                max_event_characters=cast(
+                    int, pi_session["max_event_characters"]
+                ),
+                max_transcript_entries=cast(
+                    int, pi_session["max_transcript_entries"]
+                ),
+                max_sessions=cast(int, pi_session["max_sessions"]),
+            ),
+        ),
+    )
 
 
 __all__ = [
+    "CONTROL_CONSOLE_CONFIGURATION_SCHEMA",
+    "CONTROL_CONSOLE_CONFIGURATION_SCHEMA_ID",
+    "CONTROL_CONSOLE_PEER_CONFIGURATION_SCHEMA",
+    "CONTROL_CONSOLE_PEER_CONFIGURATION_SCHEMA_ID",
+    "SUPPORTED_REPOSITORY_TOOL_NAMES",
     "ControlConsoleConfiguration",
     "ControlConsoleConfigurationError",
+    "ControlConsoleOpenUIConfiguration",
     "ControlConsolePeerConfiguration",
+    "ControlConsolePeerRepositoryToolConfiguration",
+    "ControlConsolePeerTransportConfiguration",
+    "ControlConsolePiSessionConfiguration",
+    "ControlConsoleRepositoryToolConfiguration",
     "ControlConsoleServerConfiguration",
+    "ControlConsoleSourceConfiguration",
     "ControlConsoleTaskConfiguration",
     "ControlConsoleWebConfiguration",
+    "ControlConsoleWebSourceConfiguration",
+    "PiToolResultConfiguration",
+    "RepositoryContentConfiguration",
+    "RepositoryFilesystemConfiguration",
+    "RepositoryGitEvidenceConfiguration",
+    "RepositoryMutationConfiguration",
+    "RepositoryPathPolicyConfiguration",
+    "RepositoryToolApplicationConfiguration",
+    "control_console_configuration_schema",
+    "control_console_configuration_schema_bytes",
+    "control_console_peer_configuration_schema",
+    "control_console_peer_configuration_schema_bytes",
 ]

@@ -7,9 +7,9 @@
 > Render this file with `python3.14 -m tools.render_documents --family Architecture --source specs/json/architecture/_system/document-authority/index.json --write`; do not edit it independently.
 
 - Architecture ID: `projectkoios.bootstrap.architecture.document-authority`
-- Architecture version: `0.1.3`
+- Architecture version: `0.1.4`
 - Status: **Accepted**
-- Source SHA-256: `f24ae2f7c46122de860485d3449048e677ceb63c6d5b48d363026e9f1c5f13a9`
+- Source SHA-256: `a0b35ad36774f8c8ac64e642f509fa7508be3415d5c7b49d2b312f68cc656acc`
 
 ## Current responsibility
 
@@ -19,7 +19,9 @@ The single specs/json/document-families/configuration.json source owns family na
 
 ## Schema provenance
 
-The local document-family, Architecture, and Tasks schemas are exact mirrors of github.com/eragasa/projectkoios at Bootstrap's pinned Project Koios revision bdf34889f26b8b71f4855f1f99c9b281361f855e. Runtime rendering and validation are offline and use the configured local paths; no script installs or downloads schemas.
+The local document-family, Architecture, and Tasks schemas are exact mirrors of github.com/eragasa/projectkoios at Bootstrap's pinned Project Koios revision 95d44ffaa8cb03700120c92b395cbc2bc8e6367e. Runtime rendering and validation are offline and use the configured local paths; no script installs or downloads schemas.
+
+Bootstrap-owned control-console configuration schemas are a bounded model-first exception: frozen Python DataObjectModel records are authoritative, projectkoios.json_schema at the same exact pin generates deterministic Draft 2020-12 artifacts beneath specs/json/data-objects/bootstrap, and drift checks reject independently edited schema bytes. TypeScript consumes the generated peer artifact and creates no second schema authority.
 
 | Schema | Local path | SHA-256 |
 | --- | --- | --- |
@@ -48,7 +50,11 @@ scripts/render-documents is a thin repository wrapper. projectkoios.bootstrap.do
 - `specs/json/document-families/schema/v0/schema.json`
 - `specs/json/architecture/schema/v0/schema.json`
 - `specs/json/tasks/schema/v0/schema.json`
+- `specs/json/data-objects/bootstrap/control-console-configuration/schema/v1/schema.json`
+- `specs/json/data-objects/bootstrap/control-console-peer-configuration/schema/v1/schema.json`
 - `python/src/projectkoios/bootstrap/documents/rendering.py`
+- `python/src/projectkoios/bootstrap/console/configuration/`
+- `python/src/projectkoios/bootstrap/console/configuration_schema_command.py`
 - `tools/render_documents.py`
 - `scripts/render-documents`
 - `python/tests/projectkoios/bootstrap/documents/test__BootstrapDocumentRenderingCommand.py`

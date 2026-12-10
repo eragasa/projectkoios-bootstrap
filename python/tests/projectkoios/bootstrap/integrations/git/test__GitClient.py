@@ -39,10 +39,15 @@ class TestGitClient(unittest.TestCase):
                 "GIT_CONFIG_KEY_0": "core.fsmonitor",
                 "GIT_CONFIG_VALUE_0": "true",
                 "GIT_DIR": "/redirected",
+                "GIT_EDITOR": "/untrusted/editor",
+                "GIT_EXTERNAL_DIFF": "/untrusted/diff",
+                "GIT_GLOB_PATHSPECS": "1",
                 "GIT_OPTIONAL_LOCKS": "1",
+                "GIT_PAGER": "/untrusted/pager",
                 "GIT_TEMPLATE_DIR": "/untrusted/template",
                 "GIT_TRACE": "1",
                 "GIT_TRACE2_EVENT": "/tmp/trace.json",
+                "PAGER": "/untrusted/pager",
                 "PATH": "/test/bin",
             }
         )
@@ -51,13 +56,18 @@ class TestGitClient(unittest.TestCase):
         self.assertNotIn("GIT_CONFIG_KEY_0", environment)
         self.assertNotIn("GIT_CONFIG_VALUE_0", environment)
         self.assertNotIn("GIT_DIR", environment)
+        self.assertNotIn("GIT_EDITOR", environment)
+        self.assertNotIn("GIT_EXTERNAL_DIFF", environment)
         self.assertNotIn("GIT_TEMPLATE_DIR", environment)
         self.assertNotIn("GIT_TRACE", environment)
         self.assertNotIn("GIT_TRACE2_EVENT", environment)
         self.assertEqual(environment["GIT_CONFIG_GLOBAL"], os.devnull)
         self.assertEqual(environment["GIT_CONFIG_NOSYSTEM"], "1")
+        self.assertEqual(environment["GIT_LITERAL_PATHSPECS"], "1")
         self.assertEqual(environment["GIT_NO_LAZY_FETCH"], "1")
         self.assertEqual(environment["GIT_OPTIONAL_LOCKS"], "0")
+        self.assertEqual(environment["GIT_PAGER"], "cat")
+        self.assertEqual(environment["PAGER"], "cat")
         self.assertEqual(environment["PATH"], "/test/bin")
 
     def test__run__input_bytes__uses_noninteractive_stdin(self) -> None:

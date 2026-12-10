@@ -7,9 +7,9 @@
 > Render this file with `python3.14 -m tools.render_documents --family Architecture --source specs/json/architecture/src/python/projectkoios/bootstrap/console/workspace/index.json --write`; do not edit it independently.
 
 - Architecture ID: `projectkoios.bootstrap.architecture.python.console.repository-workspace`
-- Architecture version: `0.3.0`
+- Architecture version: `0.4.0`
 - Status: **Draft**
-- Source SHA-256: `366dc6500ccfb753b7883f650f5c9dc1d299c606d62c420f92d52e9dc7ca784e`
+- Source SHA-256: `69dbe3fcfce89f9da666c75ec20fc4f7ffb6545da6dc50f41f9bcfd3d5f6ca77`
 
 ## Current responsibility
 
@@ -21,7 +21,7 @@ The module owns application composition and containment only. It imports canonic
 
 - RepositoryWorkspaceConfiguration requires the reviewed config to be a regular JSON file with duplicate object keys rejected.
 - The workspace object contains exactly one opaque ws_ identifier and one bounded display label.
-- repositoryRoot resolves relative to the configuration file and must be the canonical root of a live Git worktree.
+- repository_root resolves relative to the configuration file and must be the canonical root of a live Git worktree.
 - The document-family configuration is schema-validated through the pinned mothership API; its Tasks source, output, and schema paths must resolve inside the selected worktree.
 - PI_CODING_AGENT_DIR follows Pi's supported server-side configuration with current-user tilde expansion; when absent the scope is the user's .pi/agent directory. Relative configured roots and existing non-directory targets are rejected.
 - The initial shared-space root is exactly the selected worktree and creates no new storage service or persistence authority.
@@ -54,7 +54,7 @@ The Python task-management and collaboration applications receive their configur
 - `typescript/apps/control/console/src/server/pi-peer.ts`
 - `typescript/src/projectkoios/control/console/contracts/workspace.ts`
 - `python/src/projectkoios/bootstrap/console/collaboration.py`
-- `python/src/projectkoios/bootstrap/console/tools.py`
+- `python/src/projectkoios/bootstrap/console/repository_tools/`
 - `typescript/src/projectkoios/control/console/pi/browser-session.ts`
 - `typescript/src/projectkoios/control/console/pi/openui-generator.ts`
 - `typescript/apps/control/console/src/web/App.tsx`

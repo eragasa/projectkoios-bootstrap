@@ -7,9 +7,9 @@
 > Render this file with `python3.14 -m tools.render_documents --family Tasks --source specs/json/tasks/pi-agent-console-mvp.json --write`; do not edit it independently.
 
 - Task document ID: `projectkoios.tasks.pi-agent-console-mvp`
-- Document version: `0.12.0`
+- Document version: `0.16.0`
 - Status: **Draft**
-- Source SHA-256: `2a714ab94c2872c150833c6c8dd2183172fcaf87075f1a227242a22100e955ab`
+- Source SHA-256: `40ab7054d8d6030fb3eaf1caf0949611e7c80e0a590ac951589e1364c97b0bd2`
 
 ## Purpose
 
@@ -26,10 +26,10 @@ Decomposition states contribution to a composite outcome. Dependencies are separ
 | Source ID | Repository path | SHA-256 | Bytes |
 | --- | --- | --- | --- |
 | `bootstrap-agent-boundary` | AGENTS.md | `7696c43c1d448f3faf4044ab750eb4dd5d0bc7a2ec43e839fdf17e480d5fb966` | 5294 |
-| `collaboration-console-baseline` | specs/json/tasks/pi-harness-collaboration-console.json | `8964ebf6f297d9841ea81dd32bbc5db22a7b3b7cf7de817eb9b73d2a510df7a0` | 16760 |
-| `control-console-architecture` | specs/json/architecture/src/typescript/projectkoios/control/console/index.json | `93490cb608e0557d3c10a1e4596a5de05346ec86d429d54e78a47e27d025da6a` | 10874 |
-| `pi-sdk-notes` | docs/development/pi-sdk/README.md | `321e28403b56ead20466b93952ec1d8964a7ae2efc154f42cdff2d1575c8140f` | 7216 |
-| `browser-audit-procedure` | docs/developer/control-console-browser-audit.md | `3003fe1291744038219d054df297e323c7308befb56789431fcc552464039d95` | 5813 |
+| `collaboration-console-baseline` | specs/json/tasks/pi-harness-collaboration-console.json | `e03613abaa64f207cfe778d4c39d6db95e3e23ecb95ddbf8f58a2878eb493c1f` | 16761 |
+| `control-console-architecture` | specs/json/architecture/src/typescript/projectkoios/control/console/index.json | `176187c279559c0e7851e4119aee4d977b033f1dfc75f1a21d79645d3729da08` | 12359 |
+| `pi-sdk-notes` | docs/development/pi-sdk/README.md | `681e27f62f2635f4fea4b1a6edf41a06fc18b289aecbb478e89986fbac28d087` | 7748 |
+| `browser-audit-procedure` | docs/developer/control-console-browser-audit.md | `c299ff59dfbfb17865b7c6125b4312ab37319e4543647798e266a8c6b9150d33` | 6938 |
 | `repository-map` | maps/repositories.md | `144584582162c335528e0d12bf8f705d667616ffed078abbbf545546fa905de2` | 6888 |
 
 ## Tasks
@@ -329,14 +329,19 @@ Give the repository agent the minimum reviewed capabilities needed to inspect an
 
 #### Outputs
 
-- A reviewed Python repository-tool service for bounded read, search, edit, status, diff, and Pi tool callbacks.
+- A reviewed Python repository-tool service for bounded read, search, edit, status, diff, and Pi tool callbacks with repository-specific policy loaded from the console configuration.
+- Focused dispatch, path-policy, filesystem, content, mutation, Git-evidence, result, and write-lease components that each receive their exact typed configuration subtree.
+- Deterministic model-first Draft 2020-12 schemas for the complete control-console configuration and the exact TypeScript peer projection.
 
 #### Changes
 
 - Implement reviewed Python read, search, exact edit, file-write, Git status, and Git diff actions against the canonical workspace context.
 - Confine operations to canonical contained regular files with explicit path, symlink, file-type, size, result, concurrency, cancellation, and operation limits.
 - Use bounded argv Git execution with deterministic environment and inherited GIT_* controls removed.
-- Expose the actions to Pi only through explicit full-duplex callbacks initiated by the TypeScript proxy tools.
+- Load the reviewed tool subset, limits, defaults, discovery exclusions, sensitive names, and generic-write protected paths from nested frozen DataObjectModel configuration records without making containment or Git safety invariants configurable.
+- Keep repository-tool dispatch separate from path policy, descriptor-relative filesystem access, content operations, mutations, Git evidence, result encoding, and write leasing; inject only each component's exact configuration subtree.
+- Generate deterministic Draft 2020-12 application and peer schemas from the Python configuration records and fail drift checks when tracked artifacts differ.
+- Expose the actions to Pi only through explicit full-duplex callbacks initiated by TypeScript proxy tools whose strict input maxima come from the schema-validated Python peer record.
 - Require one writable agent per worktree and make resulting edits ordinary uncommitted Git working-tree changes.
 
 #### Acceptance
@@ -346,6 +351,9 @@ Give the repository agent the minimum reviewed capabilities needed to inspect an
 - Inherited Git controls cannot redirect repository discovery, pathspec interpretation, hooks, pagers, prompts, configuration, or trace output.
 - No tool can commit, push, fetch, create worktrees, change remotes, access arbitrary environment variables, call the network, or execute arbitrary subprocesses.
 - Browser and Pi-peer payloads contain bounded results but no credentials, unrestricted filesystem paths, or hidden authorization state.
+- A Bootstrap console instance can select and bound the implemented reviewed tools through its own nested configuration without adding an unsupported tool; generic cross-repository reuse remains a future owner extraction.
+- RepositoryPiToolApplication owns dispatch and service composition rather than filesystem, mutation, search, Git, or serialization algorithms.
+- The tracked application and peer schemas exactly match the authoritative Python DataObjectModel records.
 
 #### Non-goals
 
@@ -367,7 +375,12 @@ Prove the complete browser-to-FastAPI-to-Pi-peer-to-Python-tool path, task-edit 
 - A Python-owned single-repository workspace context with opaque browser identity.
 - A Python task-management service with validated Git-backed reads, graph analysis, edits, rendering, status, and diff evidence.
 - A thin browser-first agent and task-management interface backed exclusively by FastAPI HTTP and SSE contracts.
-- A reviewed Python repository-tool service for bounded read, search, edit, status, diff, and Pi tool callbacks.
+- A reviewed Python repository-tool service for bounded read, search, edit, status, diff, and Pi tool callbacks with repository-specific policy loaded from the console configuration.
+- Repository Git status and diff commands pinned to an immutable, revalidated Git directory and worktree scope.
+- Repository mutation callbacks whose bounded success result is validated before the filesystem commit point.
+- One schema-identified Python-serialized peer-configuration record composed by the root Python configuration and validated by TypeScript through a generated Draft 2020-12 schema plus a shared cross-language fixture.
+- Authoritative and generated documentation that describes per-Bootstrap-instance customization without claiming generic no-fork cross-repository reuse.
+- A repository-tool application that acquires the worktree write lease only for edit- or write-capable configurations.
 
 #### Outputs
 
@@ -396,6 +409,161 @@ Prove the complete browser-to-FastAPI-to-Pi-peer-to-Python-tool path, task-edit 
 - Automatic deletion or deprecation of mothership Python or TypeScript exports based only on Bootstrap parity.
 - Scientific validation or product claims beyond the bounded task-management and repository-agent console behavior.
 
+### `pin-repository-git-scope` — Resolve technical debt: pin repository Git scope
+
+Prevent repository-controlled Git configuration or a changed .git marker from redirecting read-only status and diff operations outside the server-configured worktree.
+
+- Value: `technical-debt`
+- Estimated size: `small`
+- Requirements bindings: `bootstrap-agent-boundary` (Repository containment and protected-operation boundaries), `control-console-architecture` (Python-owned Git execution and workspace containment)
+
+#### Inputs
+
+- The reviewed Python repository-tool service and its bounded Git client.
+
+#### Outputs
+
+- Repository Git status and diff commands pinned to an immutable, revalidated Git directory and worktree scope.
+
+#### Changes
+
+- Capture the exact no-follow worktree, .git marker, and Git-directory identities before serving callbacks.
+- Pass explicit --git-dir and --work-tree globals to every repository-tool Git command so core.worktree cannot redirect it.
+- Revalidate the captured scope before and after command execution and fail closed on identity changes.
+
+#### Acceptance
+
+- A hostile repository-local core.worktree value cannot expose status or diff from an outside worktree.
+- Changing or redirecting the .git marker or Git directory causes the callback to fail closed.
+
+#### Non-goals
+
+- General Git repository discovery, remote operations, commits, pushes, or worktree management.
+
+### `prevalidate-repository-mutation-results` — Resolve technical debt: prevalidate mutation results
+
+Ensure repository edit and write callbacks cannot report failure after an irreversible filesystem mutation solely because the success result exceeds its configured bound.
+
+- Value: `technical-debt`
+- Estimated size: `small`
+- Requirements bindings: `bootstrap-agent-boundary` (No-hidden-state and reviewed repository-mutation boundaries), `pi-sdk-notes` (Bounded Pi tool result and cancellation behavior)
+
+#### Inputs
+
+- The reviewed Python repository-tool service and its bounded callback result contract.
+
+#### Outputs
+
+- Repository mutation callbacks whose bounded success result is validated before the filesystem commit point.
+
+#### Changes
+
+- Construct and size-check the success projection before the atomic replacement commit point.
+- Retain cancellation checks before commit without falsely cancelling a completed irreversible effect.
+
+#### Acceptance
+
+- A result-size failure leaves the target file unchanged or absent.
+- A successful committed mutation is returned as success rather than a post-commit validation failure.
+
+#### Non-goals
+
+- Durable workflow effect ledgers, retries, rollback orchestration, or mutation queues.
+
+### `unify-peer-configuration-contract` — Resolve technical debt: unify peer configuration contract
+
+Give Python and TypeScript one exact versioned serialization contract for Pi limits, enabled repository tools, and callback timeout rather than independently evolving projections.
+
+- Value: `technical-debt`
+- Estimated size: `medium`
+- Requirements bindings: `control-console-architecture` (Python-TypeScript peer boundary and strict initialization records), `pi-sdk-notes` (Minimal TypeScript Pi SDK peer and proxy-tool constraints)
+
+#### Inputs
+
+- The lifecycle-bound TypeScript Pi SDK peer with explicit agent operations and Python-owned tool callbacks.
+
+#### Outputs
+
+- One schema-identified Python-serialized peer-configuration record composed by the root Python configuration and validated by TypeScript through a generated Draft 2020-12 schema plus a shared cross-language fixture.
+
+#### Changes
+
+- Define nested frozen DataObjectModel configuration records and let the root ControlConsoleConfiguration compose one exact versioned peer record without sibling reach-through from a child object.
+- Generate deterministic complete-configuration and peer-configuration Draft 2020-12 artifacts from those Python records.
+- Reject unsupported repository-tool names while loading the Python-owned console configuration.
+- Load the generated peer schema through Zod fromJSONSchema in TypeScript and prove compatibility with one shared fixture.
+
+#### Acceptance
+
+- Python and TypeScript tests consume the same versioned peer-configuration fixture and the tracked peer schema exactly matches the Python model.
+- An unsupported repository-tool name fails during bounded startup rather than after peer launch.
+- The TypeScript proxy names exactly match the Python-configured enabled names.
+- No handwritten TypeScript peer-configuration schema or child-object sibling configuration dependency remains.
+
+#### Non-goals
+
+- A second configuration authority, browser-selected tools, runtime schema negotiation, or arbitrary plugin loading.
+
+### `correct-bootstrap-reuse-claims` — Resolve technical debt: correct Bootstrap reuse claims
+
+Align documentation and task acceptance with the current Bootstrap-specific console runtime while retaining generic projectkoios.console extraction only as a future owner decision.
+
+- Value: `technical-debt`
+- Estimated size: `small`
+- Requirements bindings: `bootstrap-agent-boundary` (Bootstrap ownership and reusable-tool extraction boundaries), `repository-map` (Current repository ownership and future extraction seams)
+
+#### Inputs
+
+- The reviewed Bootstrap console implementation and repository-specific console configuration.
+
+#### Outputs
+
+- Authoritative and generated documentation that describes per-Bootstrap-instance customization without claiming generic no-fork cross-repository reuse.
+
+#### Changes
+
+- Narrow README, user-guide, candidate, architecture, and task wording to the implemented Bootstrap scope.
+- Identify generic projectkoios.console and projectkoios.integration.git packaging as future separately authorized extraction seams.
+
+#### Acceptance
+
+- No authoritative or generated surface claims that arbitrary repositories can reuse the current Bootstrap-specific runtime without owner extraction or adaptation.
+- Per-instance Bootstrap console configuration remains documented and tested.
+
+#### Non-goals
+
+- Creating or publishing projectkoios.console, projectkoios.integration.git, an installer, or a package manager in this change.
+
+### `lease-only-writable-repository-tools` — Resolve technical debt: lease only writable repository tools
+
+Reserve the one-writable-agent worktree lease only when a configured repository-tool subset can mutate files.
+
+- Value: `technical-debt`
+- Estimated size: `small`
+- Requirements bindings: `bootstrap-agent-boundary` (One-writer and no-persistent-runtime-state boundaries), `control-console-architecture` (Python-owned repository-tool lifecycle policy)
+
+#### Inputs
+
+- The reviewed Python repository-tool service and repository-specific enabled-tool policy.
+
+#### Outputs
+
+- A repository-tool application that acquires the worktree write lease only for edit- or write-capable configurations.
+
+#### Changes
+
+- Classify the configured tool subset by mutation capability.
+- Acquire and release the cross-process lease only when edit or write is enabled.
+
+#### Acceptance
+
+- A read-only repository-tool application can coexist with one writable application for the same worktree.
+- Two writable applications for the same worktree remain rejected.
+
+#### Non-goals
+
+- Multiple simultaneous writers, distributed locking, persistent lease databases, or worker scheduling.
+
 ## Decomposition
 
 | Parent task | Child task | Contribution |
@@ -408,6 +576,11 @@ Prove the complete browser-to-FastAPI-to-Pi-peer-to-Python-tool path, task-edit 
 | `deliver-python-first-agent-console` | `make-agent-primary-interface` | Provides the thin browser-first task-management and repository-agent experience. |
 | `deliver-python-first-agent-console` | `enable-python-repository-tools` | Provides Python-owned repository capabilities and Pi tool callbacks. |
 | `deliver-python-first-agent-console` | `validate-python-first-console` | Proves parity, containment, persistence, browser behavior, and cleanup. |
+| `enable-python-repository-tools` | `pin-repository-git-scope` | Repository Git status and diff commands pinned to an immutable, revalidated Git directory and worktree scope. |
+| `enable-python-repository-tools` | `prevalidate-repository-mutation-results` | Repository mutation callbacks whose bounded success result is validated before the filesystem commit point. |
+| `enable-python-repository-tools` | `unify-peer-configuration-contract` | One root-composed Python peer record validated by TypeScript through the generated Draft 2020-12 schema and shared fixture. |
+| `enable-python-repository-tools` | `correct-bootstrap-reuse-claims` | Authoritative and generated documentation that describes per-Bootstrap-instance customization without claiming generic no-fork cross-repository reuse. |
+| `enable-python-repository-tools` | `lease-only-writable-repository-tools` | A repository-tool application that acquires the worktree write lease only for edit- or write-capable configurations. |
 
 ## Dependencies
 
@@ -429,4 +602,9 @@ Prove the complete browser-to-FastAPI-to-Pi-peer-to-Python-tool path, task-edit 
 | `establish-repository-workspace-context` | A Python-owned single-repository workspace context with opaque browser identity. | `validate-python-first-console` | A Python-owned single-repository workspace context with opaque browser identity. | Containment and future isolation seams must be exercised in complete MVP validation. |
 | `move-task-management-to-python` | A Python task-management service with validated Git-backed reads, graph analysis, edits, rendering, status, and diff evidence. | `validate-python-first-console` | A Python task-management service with validated Git-backed reads, graph analysis, edits, rendering, status, and diff evidence. | Validation must prove Python task parity and safe Git-backed editing. |
 | `make-agent-primary-interface` | A thin browser-first agent and task-management interface backed exclusively by FastAPI HTTP and SSE contracts. | `validate-python-first-console` | A thin browser-first agent and task-management interface backed exclusively by FastAPI HTTP and SSE contracts. | Real-browser validation exercises the primary thin interface and FastAPI transport boundary. |
-| `enable-python-repository-tools` | A reviewed Python repository-tool service for bounded read, search, edit, status, diff, and Pi tool callbacks. | `validate-python-first-console` | A reviewed Python repository-tool service for bounded read, search, edit, status, diff, and Pi tool callbacks. | End-to-end validation must prove Python-owned repository edits and full-duplex Pi tool containment. |
+| `enable-python-repository-tools` | A reviewed Python repository-tool service for bounded read, search, edit, status, diff, and Pi tool callbacks with repository-specific policy loaded from the console configuration. | `validate-python-first-console` | A reviewed Python repository-tool service for bounded read, search, edit, status, diff, and Pi tool callbacks with repository-specific policy loaded from the console configuration. | End-to-end validation must prove Python-owned repository edits and full-duplex Pi tool containment. |
+| `pin-repository-git-scope` | Repository Git status and diff commands pinned to an immutable, revalidated Git directory and worktree scope. | `validate-python-first-console` | Repository Git status and diff commands pinned to an immutable, revalidated Git directory and worktree scope. | Final validation must prove this recorded semantic-review debt is resolved before repository-tool PR review. |
+| `prevalidate-repository-mutation-results` | Repository mutation callbacks whose bounded success result is validated before the filesystem commit point. | `validate-python-first-console` | Repository mutation callbacks whose bounded success result is validated before the filesystem commit point. | Final validation must prove this recorded semantic-review debt is resolved before repository-tool PR review. |
+| `unify-peer-configuration-contract` | One schema-identified Python-serialized peer-configuration record composed by the root Python configuration and validated by TypeScript through a generated Draft 2020-12 schema plus a shared cross-language fixture. | `validate-python-first-console` | One schema-identified Python-serialized peer-configuration record composed by the root Python configuration and validated by TypeScript through a generated Draft 2020-12 schema plus a shared cross-language fixture. | Final validation must prove this recorded semantic-review debt is resolved before repository-tool PR review. |
+| `correct-bootstrap-reuse-claims` | Authoritative and generated documentation that describes per-Bootstrap-instance customization without claiming generic no-fork cross-repository reuse. | `validate-python-first-console` | Authoritative and generated documentation that describes per-Bootstrap-instance customization without claiming generic no-fork cross-repository reuse. | Final validation must prove this recorded semantic-review debt is resolved before repository-tool PR review. |
+| `lease-only-writable-repository-tools` | A repository-tool application that acquires the worktree write lease only for edit- or write-capable configurations. | `validate-python-first-console` | A repository-tool application that acquires the worktree write lease only for edit- or write-capable configurations. | Final validation must prove this recorded semantic-review debt is resolved before repository-tool PR review. |

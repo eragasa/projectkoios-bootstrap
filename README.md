@@ -91,9 +91,16 @@ bounded Git review evidence without staging or committing. Use **Open adaptive p
 no-tool Pi/OpenUI view. The **Pi session** view creates or resumes one
 browser-owned Pi-native session, projects its active branch, streams bounded
 events, and supports explicit abort without storing a second transcript. The
-minimal TypeScript peer exposes only Python-enabled proxy definitions; the
-current path-free workspace tool executes through a cancellable Python callback
-and grants no repository access. Stop
+minimal TypeScript peer exposes only Python-enabled proxy definitions. The
+reviewed repository tool set provides bounded text read, literal search,
+digest-guarded exact edit and create-or-replace, Git status, and explicit-path
+Git diff through cancellable Python callbacks. Each Bootstrap console instance
+selects and bounds that reviewed tool set in its own strict nested
+`repository_tools`
+configuration section without making containment or Git safety invariants
+configurable. Generic cross-repository reuse remains a future separately owned
+extraction seam. The tool set grants no shell, network, commit,
+push, fetch, branch, remote, worktree, or arbitrary subprocess authority. Stop
 the exact managed process with:
 
 ```bash
