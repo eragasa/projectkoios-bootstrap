@@ -2,7 +2,7 @@
   "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
   "schema_version": 1,
   "architecture_id": "projectkoios.bootstrap.architecture.document-authority",
-  "architecture_version": "0.1.4",
+  "architecture_version": "0.1.5",
   "status": "Accepted",
   "title": "Bootstrap structured-document authority",
   "sections": [
@@ -75,11 +75,37 @@
       "sections": []
     },
     {
+      "title": "Component architecture topology",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Bootstrap component architecture is parent-first beneath specs/json/architecture/projectkoios/bootstrap and its mirrored docs/architecture/projectkoios/bootstrap output. The parent owns language-independent contracts and coordination. Python or TypeScript children exist only for genuine language-specific deviations, constraints, or implementation details and do not repeat the parent."
+        },
+        {
+          "type": "code",
+          "language": "text",
+          "source": "<subpackage>/<component>/\n  index.json\n  schematics.json       # optional\n  implementation.json   # optional\n  numerics.json         # optional and owner-bounded\n  scientifics.json      # optional and owner-bounded\n  python/               # optional language overlay\n  typescript/           # optional language overlay\n\nEach source path mirrors beneath docs/architecture with only .json replaced by .md."
+        },
+        {
+          "type": "bullet_list",
+          "items": [
+            "The parent records shared contracts, invariants, schemas, lifecycle, failure semantics, and cross-language coordination.",
+            "Named concern documents exist only when substantive content is present; no empty concern matrix is created.",
+            "Language overlays document only their deviation or implementation mechanics and link to the parent authority.",
+            "Numerical and scientific claims remain with the applicable implementation or domain owner.",
+            "Existing src/python and src/typescript records remain temporary legacy authority until the tracked migration moves them; new component records use the parent-first topology."
+          ]
+        }
+      ],
+      "sections": []
+    },
+    {
       "title": "Source and test mapping",
       "blocks": [
         {
           "type": "bullet_list",
           "items": [
+            "`docs/architecture/README.md`",
             "`specs/json/document-families/configuration.json`",
             "`specs/json/document-families/schema/v0/schema.json`",
             "`specs/json/architecture/schema/v0/schema.json`",
@@ -91,6 +117,7 @@
             "`python/src/projectkoios/bootstrap/console/configuration_schema_command.py`",
             "`tools/render_documents.py`",
             "`scripts/render-documents`",
+            "`python/tests/projectkoios/bootstrap/documents/test__BootstrapArchitectureTopology.py`",
             "`python/tests/projectkoios/bootstrap/documents/test__BootstrapDocumentRenderingCommand.py`"
           ]
         }

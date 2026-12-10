@@ -17,21 +17,57 @@ and implementation documentation.
 ## Authoritative sources and topology
 
 New or migrated architecture Markdown is generated from authoritative JSON
-under `specs/json/architecture`. This root `README.md` is the same manual
-exception used by Project Koios. Remaining legacy Bootstrap pages keep their
-current authority only until migrated. Structured sources and outputs use
-index-only directories:
+under `specs/json/architecture`. This root `README.md` is the manual exception.
+The configured Project Koios document family mirrors each source path and
+replaces only its `.json` suffix with `.md`; named leaves are supported without
+a Bootstrap-specific renderer.
+
+Bootstrap component architecture is parent-first:
 
 ```text
-specs/json/architecture/<topic>/index.json
-                          |
-                          v
-docs/architecture/<topic>/index.md
+specs/json/architecture/projectkoios/bootstrap/<subpackage>/<component>/
+  index.json
+  schematics.json
+  implementation.json
+  numerics.json
+  scientifics.json
+  python/
+    index.json
+    schematics.json
+    implementation.json
+    numerics.json
+    scientifics.json
+  typescript/
+    index.json
+    schematics.json
+    implementation.json
+    numerics.json
+    scientifics.json
+
+                         mirrors to
+
+docs/architecture/projectkoios/bootstrap/<subpackage>/<component>/
+  index.md
+  schematics.md
+  implementation.md
+  numerics.md
+  scientifics.md
+  python/<same optional leaves>.md
+  typescript/<same optional leaves>.md
 ```
 
-Source architecture mirrors current language and symbol ownership. Reserved
-system topics use `docs/architecture/_system/<topic>/index.md`. Capability pages
-describe operator-visible behavior across source and runtime boundaries.
+The parent owns language-independent contracts, invariants, schemas, lifecycle,
+failure semantics, and coordination between implementations. A `python` or
+`typescript` child exists only for a genuine language-specific deviation,
+constraint, or implementation detail and must not repeat the parent. Named
+concern leaves are optional; do not create empty documents to complete a
+matrix. Numerical and scientific claims remain with their applicable owner.
+
+Reserved system topics use `docs/architecture/_system/<topic>/index.md`.
+Capability pages describe operator-visible behavior across source and runtime
+boundaries. Existing `src/python` and `src/typescript` records remain temporary
+legacy authority until the tracked topology-migration task moves them; new
+component records use the parent-first hierarchy.
 
 The family roots and schema paths are owned by
 `specs/json/document-families/configuration.json`. Generated Markdown must not

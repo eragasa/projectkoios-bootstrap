@@ -7,9 +7,9 @@
 > Render this file with `python3.14 -m tools.render_documents --family Architecture --source specs/json/architecture/_system/document-authority/index.json --write`; do not edit it independently.
 
 - Architecture ID: `projectkoios.bootstrap.architecture.document-authority`
-- Architecture version: `0.1.4`
+- Architecture version: `0.1.5`
 - Status: **Accepted**
-- Source SHA-256: `a0b35ad36774f8c8ac64e642f509fa7508be3415d5c7b49d2b312f68cc656acc`
+- Source SHA-256: `058b6f147e07083bea70ff4217354a24bcd88fa7142ddf454ea34c8fb7f59279`
 
 ## Current responsibility
 
@@ -44,8 +44,32 @@ specs/json/document-families/configuration.json
 
 scripts/render-documents is a thin repository wrapper. projectkoios.bootstrap.documents.rendering owns Bootstrap composition and delegates semantic validation and Markdown generation to the pinned Project Koios dependency.
 
+## Component architecture topology
+
+Bootstrap component architecture is parent-first beneath specs/json/architecture/projectkoios/bootstrap and its mirrored docs/architecture/projectkoios/bootstrap output. The parent owns language-independent contracts and coordination. Python or TypeScript children exist only for genuine language-specific deviations, constraints, or implementation details and do not repeat the parent.
+
+```text
+<subpackage>/<component>/
+  index.json
+  schematics.json       # optional
+  implementation.json   # optional
+  numerics.json         # optional and owner-bounded
+  scientifics.json      # optional and owner-bounded
+  python/               # optional language overlay
+  typescript/           # optional language overlay
+
+Each source path mirrors beneath docs/architecture with only .json replaced by .md.
+```
+
+- The parent records shared contracts, invariants, schemas, lifecycle, failure semantics, and cross-language coordination.
+- Named concern documents exist only when substantive content is present; no empty concern matrix is created.
+- Language overlays document only their deviation or implementation mechanics and link to the parent authority.
+- Numerical and scientific claims remain with the applicable implementation or domain owner.
+- Existing src/python and src/typescript records remain temporary legacy authority until the tracked migration moves them; new component records use the parent-first topology.
+
 ## Source and test mapping
 
+- `docs/architecture/README.md`
 - `specs/json/document-families/configuration.json`
 - `specs/json/document-families/schema/v0/schema.json`
 - `specs/json/architecture/schema/v0/schema.json`
@@ -57,4 +81,5 @@ scripts/render-documents is a thin repository wrapper. projectkoios.bootstrap.do
 - `python/src/projectkoios/bootstrap/console/configuration_schema_command.py`
 - `tools/render_documents.py`
 - `scripts/render-documents`
+- `python/tests/projectkoios/bootstrap/documents/test__BootstrapArchitectureTopology.py`
 - `python/tests/projectkoios/bootstrap/documents/test__BootstrapDocumentRenderingCommand.py`
