@@ -2,7 +2,7 @@
   "$schema": "https://projectkoios.com/specs/json/tasks/schema/v0/schema.json",
   "schema_version": 1,
   "document_id": "projectkoios.tasks.equation-tagging-notes-routing",
-  "document_version": "0.1.0",
+  "document_version": "0.1.1",
   "status": "Draft",
   "title": "Route explicit equation tags from semantic documents into Notes",
   "purpose": "Separate the operator's displayed-equation and Notes numbering requirement from the active Workflow fixture, route generic equation-environment and tag semantics to the Project Koios mothership, route HTML preservation to References rendering, route citekey-qualified Notes projection to Obsidian, and keep non-Git vault mutation behind explicit review and apply authority.",
@@ -35,7 +35,7 @@
       "title": "Coordinate tagged display equations and Notes numbering",
       "objective": "Define one owner-correct sequence from generic semantic display mathematics through References rendering to citekey-qualified Notes projection without mixing the work into the active Workflow document-provision fixture.",
       "inputs": [
-        "Operator requirement: every displayed equation renders through an equation or align environment with an explicit tag, and Notes preserves cited numbering as citekey.eq_id.",
+        "Operator requirement: every displayed equation renders through an equation, align, or gather environment with an explicit tag, and Notes preserves cited numbering as citekey.eq_id.",
         "Project Koios main 174f074b53de86eb06658bfd4768f1befa3cdf5d with the Mothership-owned SemanticDocument DisplayMath and renderers.",
         "References main 7f259105406ad318b481ca92e0037b6609977886 with projectkoios.rendering and merged semantic-document consumption.",
         "Obsidian main 21820e9fb06306960187cd5853c8b5da45bdcd55 with reference-note projection and protected-section materialization.",
@@ -86,17 +86,17 @@
     {
       "task_id": "define-tagged-display-equation-contract",
       "title": "Define explicit tagged display-equation semantics",
-      "objective": "Evolve the Mothership-owned SemanticDocument display-math contract so reviewed display equations carry an explicit equation or align environment and visible tag without transferring domain numbering policy into generic semantics.",
+      "objective": "Evolve the Mothership-owned SemanticDocument display-math contract so reviewed display equations carry an explicit equation, align, or gather environment and visible tag without transferring domain numbering policy into generic semantics.",
       "inputs": [
         "Project Koios main 174f074b53de86eb06658bfd4768f1befa3cdf5d.",
         "Existing projectkoios.docs.semantic.blocks.display_math.DisplayMath, model-first schema, TypeScript counterpart, Markdown renderer, and LaTeX renderer.",
-        "Operator requirement for equation or align environments with explicit tags."
+        "Operator requirement for equation, align, or gather environments with explicit tags."
       ],
       "outputs": [
         "A separately reviewed Mothership task projectkoios.tasks.display-equation-tagging and merged semantic contract consumed by downstream renderers."
       ],
       "changes": [
-        "Define a closed display environment contract containing equation and align.",
+        "Define a closed display environment contract containing equation, align, and gather.",
         "Represent one explicit nonempty visible tag separately from the semantic cross-reference label.",
         "Render LaTeX using the selected environment and an explicit tag command, retaining an optional safe label.",
         "Preserve equivalent environment and tag information in deterministic Markdown output rather than reducing it to untagged display delimiters.",
@@ -104,7 +104,7 @@
         "Make an explicit compatibility and migration decision for existing serialized DisplayMath values; do not fabricate tags silently."
       ],
       "acceptance": [
-        "New reviewed display equations cannot render without an explicit equation or align environment and visible tag.",
+        "New reviewed display equations cannot render without an explicit equation, align, or gather environment and visible tag.",
         "Environment, tag, and label round trip independently through Python, TypeScript, JSON Schema, and canonical serialization.",
         "LaTeX output contains the exact selected begin and end environment plus an explicit tag command.",
         "Markdown output preserves the same reviewed environment and tag information for downstream consumers.",
@@ -142,14 +142,14 @@
       ],
       "changes": [
         "Repin References to the exact merged Mothership contract before implementation.",
-        "Render equation and align semantics without inventing, renumbering, or dropping the visible tag.",
+        "Render equation, align, and gather semantics without inventing, renumbering, or dropping the visible tag.",
         "Preserve the semantic label and source references independently from the visible tag.",
         "Keep expression content opaque and escaped according to the existing HTML safety boundary.",
-        "Add exact normal, align, tag, label, citation, malformed-input, and injection-resistance fixtures and independent HTML oracles.",
+        "Add exact equation, align, gather, tag, label, citation, malformed-input, and injection-resistance fixtures and independent HTML oracles.",
         "Retain projectkoios.rendering as a presentation consumer rather than semantic or Notes authority."
       ],
       "acceptance": [
-        "HTML output retains the exact reviewed environment and tag for both equation and align cases.",
+        "HTML output retains the exact reviewed environment and tag for equation, align, and gather cases.",
         "No renderer-generated numbering replaces the semantic tag.",
         "Labels, source references, and expression content remain distinct and deterministic.",
         "Unsafe markup cannot escape the reviewed math-rendering boundary.",
@@ -191,13 +191,13 @@
         "Extract OBS-EQUATION-01 into one authoritative owner task rather than duplicating the backlog item.",
         "Validate citekey and source equation identifier as separate application-supplied identities and compose the exact visible tag citekey.eq_id.",
         "Preserve the source equation identifier rather than replacing it with note list position or a generated sequence.",
-        "Render projected display mathematics through the reviewed equation or align environment with an explicit tag command.",
+        "Render projected display mathematics through the reviewed equation, align, or gather environment with an explicit tag command.",
         "Retain source labels, source links, verification-region links, uncertainty markers, and correction provenance.",
         "Use the existing protected-section planner, content-precondition hash, reviewable diff, and explicit apply boundary."
       ],
       "acceptance": [
         "A cited equation with citekey example2026 and source identifier 7 renders with the exact visible tag example2026.7.",
-        "Equation and align projections retain source numbering, semantic tag state, and source verification links.",
+        "Equation, align, and gather projections retain source numbering, semantic tag state, and source verification links.",
         "Uncertain symbols remain marked and are not silently normalized.",
         "Planning and diff perform no vault mutation and preserve all human-owned text outside management markers.",
         "Synthetic temporary-vault tests cover normal, collision, stale-precondition, malformed-identity, uncertain-symbol, and unchanged replay behavior."
@@ -266,7 +266,7 @@
     {
       "parent_task_id": "coordinate-equation-tagging-notes",
       "child_task_id": "define-tagged-display-equation-contract",
-      "contribution": "Defines reusable equation or align environment and explicit visible-tag semantics."
+      "contribution": "Defines reusable equation, align, or gather environment and explicit visible-tag semantics."
     },
     {
       "parent_task_id": "coordinate-equation-tagging-notes",
