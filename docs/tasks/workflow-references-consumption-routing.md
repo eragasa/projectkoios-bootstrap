@@ -7,13 +7,13 @@
 > Render this file with `python3.14 -m tools.render_documents --family Tasks --source specs/json/tasks/workflow-references-consumption-routing.json --write`; do not edit it independently.
 
 - Task document ID: `projectkoios.tasks.workflow-references-consumption-routing`
-- Document version: `0.2.0`
+- Document version: `0.3.0`
 - Status: **Draft**
-- Source SHA-256: `f3428b77d0f7dcbd124c186b7651d73fd20eaac32afd3dbcfdc935b8a4a7571d`
+- Source SHA-256: `39d1b3710f1138968e39e220b976edd2d25b48c2edcb74be2513484adb12f736`
 
 ## Purpose
 
-Record the exact merged Workflow and References baselines, preserve the completed References consumer-acceptance and repin slices, and route one separately authorized References-owned AssetApplicationOperation effectful owner fixture without transferring Workflow, provider, asset, or publication authority to Bootstrap.
+Record the exact merged Workflow and References baselines, preserve the completed References consumer-acceptance and repin slices, and route one separately authorized References-owned reference-document provision effectful fixture without transferring Workflow, provider, document, or publication authority to Bootstrap.
 
 ## Identity and graph semantics
 
@@ -48,14 +48,15 @@ Provide one reviewed cross-repository routing record that distinguishes merged r
 
 #### Outputs
 
-- An exact nonduplicative route from the merged Workflow and References baselines to the separately authorized References task projectkoios.tasks.workflow-asset-application-owner-fixture.
+- An exact nonduplicative route from the merged Workflow and References baselines to the separately authorized References task projectkoios.tasks.workflow-reference-document-provision-owner-fixture.
 
 #### Changes
 
 - Record Workflow d4d9739a4c38f3516cbf616c8c671638e99e78cd and References 7f259105406ad318b481ca92e0037b6609977886 as the current merged routing baselines.
 - Treat References PR #39 consumer acceptance and PR #40 exact repin and acceptance as completed evidence rather than work to recreate.
-- Select AssetApplicationOperation and action ID projectkoios.references.asset.application@1 as the first bounded References owner fixture.
-- Define the exact References task identity, isolated fixture paths, retained evidence contract, reconciliation boundary, and validation without mutating References from Bootstrap.
+- Select the existing document-named ProvideReferencePdf.provide owner action as the first bounded References effectful fixture.
+- Define the exact References task identity, isolated fixture paths, retained evidence contract, backend-specific reconciliation boundary, staged-document requirement, and validation without mutating References from Bootstrap.
+- Do not invent AssetType, preserve an asset-named alias, or broaden the fixture into an asset-domain rename.
 - Keep provider execution, credentials, production migration, repair, deployment, release, and publication outside the fixture task.
 - Require fresh References task-context evidence and separate cross-repository mutation authorization before implementation begins.
 
@@ -63,7 +64,8 @@ Provide one reviewed cross-repository routing record that distinguishes merged r
 
 - The routing record names immutable merged revisions for Workflow and References and the exact Project Koios revision consumed by both.
 - No lane duplicates References PR #39 or PR #40, or selects a dirty legacy worktree as current authority.
-- The next owner fixture names one existing operation and one bounded effect contract without creating a generic host.
+- The next owner fixture uses document terminology, one existing composed owner action, and one bounded effect contract without creating a generic host.
+- The route requires a durable staged-document reference and exact backend-specific read-only observation rather than placing bytes, paths, or live capabilities in Workflow payloads.
 - Bootstrap changes no Workflow or References files, branches, tasks, pull requests, releases, or publication state.
 
 #### Non-goals
@@ -148,9 +150,9 @@ Preserve the exact merged References result that updates Workflow and Project Ko
 - Execute OpenAlex or another provider operation.
 - Merge, release, deploy, or publish without separate owner authorization.
 
-### `gate-effectful-owner-fixture` — Route the AssetApplicationOperation effectful owner fixture
+### `gate-effectful-owner-fixture` — Route the reference-document provision effectful owner fixture
 
-Define a bounded References-owned proof that binds Workflow effectful intent, outcome, reconciliation, and replay semantics to the existing AssetApplicationOperation without creating a production host or weakening owner authority.
+Define a bounded References-owned proof that binds Workflow effectful intent, outcome, reconciliation, and replay semantics to the existing ProvideReferencePdf.provide owner action without creating a production host or weakening document/reference authority.
 
 - Value: `risk-reduction`
 - Estimated size: `large`
@@ -159,41 +161,47 @@ Define a bounded References-owned proof that binds Workflow effectful intent, ou
 #### Inputs
 
 - References main 7f259105406ad318b481ca92e0037b6609977886 with Workflow d4d9739a4c38f3516cbf616c8c671638e99e78cd and Project Koios e04fd9a715f3cd8546186fec7fb07bbda41238b1.
-- Existing References owner operation AssetApplicationOperation with action ID projectkoios.references.asset.application@1.
-- A separately authorized References task projectkoios.tasks.workflow-asset-application-owner-fixture and fresh owner worktree.
+- Existing References owner action ProvideReferencePdf.provide with composed ReceivePdf receipt and BindPdfToReference binding effects.
+- A separately authorized References task projectkoios.tasks.workflow-reference-document-provision-owner-fixture and fresh owner worktree.
 
 #### Outputs
 
-- A validated isolated References owner fixture with retained canonical effect intent, outcome, attempt evidence, and query-only reconciliation for AssetApplicationOperation.
+- A validated isolated References owner fixture with retained canonical effect intent, outcome, attempt evidence, and query-only reconciliation for reference-document PDF provision.
 
 #### Changes
 
-- Create authoritative References task source specs/json/tasks/workflow-asset-application-owner-fixture.json and generated docs/tasks/workflow-asset-application-owner-fixture.md after owner authorization.
+- Create authoritative References task source specs/json/tasks/workflow-reference-document-provision-owner-fixture.json and generated docs/tasks/workflow-reference-document-provision-owner-fixture.md after owner authorization.
 - Use a fresh References branch and worktree from exact main 7f259105406ad318b481ca92e0037b6609977886, separate from the OpenAlex provider lane.
-- Keep implementation beneath experimental/references_workflow/owner_fixture/asset_application and focused tests beneath experimental/references_workflow/tests/owner_fixture/asset_application.
+- Keep implementation beneath experimental/references_workflow/owner_fixture/reference_document_provision and focused tests beneath experimental/references_workflow/tests/owner_fixture/reference_document_provision.
+- Use operation name projectkoios.references.document.reference.intake.provide-pdf@1 and implementation revision projectkoios.references.workflow.reference-document-provision-fixture.sqlite-sha256@1 with a real exact fixture artifact or source-bundle SHA-256.
 - Bind exact Workflow EFFECTFUL selection, descriptor, manifest, bounds, error, payload, intent, outcome, validation, success-admission, and typed canonical serialization contracts from the pinned merged revisions.
-- Retain path-free canonical JSON intent-reference, success-receipt, partial-effect error, and attempt-evidence records with strict 4 KiB, 8 KiB, 8 KiB, and 16 KiB limits respectively.
+- Retain a path-free intent-reference record limited to 4 KiB containing request and binding identity, collection and citekey, staged-document observation identity, document digest and size, source-observation identity, and opaque object-store and repository capability identities.
+- Retain success-receipt, partial-effect error, and every-outcome attempt-evidence records limited to 8 KiB, 8 KiB, and 16 KiB respectively; Workflow payloads contain no source URL, path, stream, PDF bytes, credential, or live capability.
+- Keep the actual ProvideReferencePdfRequest, source link, staged stream opener, and capabilities in owner storage or constructor-injected registries and revalidate staged-document SHA-256 and size before entry.
 - Persist the exact canonical EffectfulTaskMethodIntent before operation entry and append immutable Workflow outcomes and owner observations in a durable SQLite fixture store.
-- Derive one deterministic start key from action, descriptor, destination capability, catalog capability, and citekey; same key and digest replays retained evidence, while a changed digest rejects before effect.
-- Represent REJECTED_BEFORE_EFFECT, KNOWN_NOT_APPLIED, SUCCEEDED, FAILED_AFTER_APPLY, and AMBIGUOUS without inventing rollback or cancellation after entry.
-- Make reconciliation query-only: it may observe destination and catalog state but may not invoke, copy, append, delete, repair, rollback, promote, or automatically redispatch.
-- Run focused crash, response-loss, restart, collision, substitution, ambiguity, reconciliation, cancellation, tamper, and payload-containment tests plus the maintained full References validation and exact wheel smoke.
+- Derive one deterministic start key from operation and descriptor identity, object-store and repository capability identity, collection, citekey, and staged-document observation; same key and request digest replays retained evidence, while a changed digest rejects before effect.
+- Map BOUND and ALREADY_BOUND to SUCCEEDED, RECEIVED_UNBOUND to FAILED_AFTER_APPLY, exact pre-entry rejection to REJECTED_BEFORE_EFFECT, conclusive no-entry absence to KNOWN_NOT_APPLIED, and insufficient or contradictory post-entry evidence to AMBIGUOUS.
+- Make reconciliation query-only against the exact SHA-addressed PDF object, deterministic receipt row, and public collection-binding view for the reviewed SQLite and SHA-256 backends; reject backend substitution.
+- Reconciliation may not invoke provision, receive, or bind actions and may not write, copy, append, delete, repair, roll back, promote, or automatically redispatch.
+- Run focused crash, response-loss, restart, collision, substitution, ambiguity, reconciliation, cancellation, tamper, payload-containment, and staged-document revalidation tests plus the maintained full References validation and exact wheel smoke.
 
 #### Acceptance
 
-- Persist-before-entry, authority revalidation, exact duplicate replay, changed-digest collision rejection, and backend or descriptor substitution rejection are proven deterministically.
-- Crash-before-entry, post-copy/pre-catalog failure, response loss after success, durable restart, lease-expiry observation, ambiguous-state blocking, and query-only resolution are proven.
-- Workflow tokens contain no raw path, PDF bytes, credentials, capabilities, or provider data; all PDFs are synthetic local fixtures.
+- Persist-before-entry, capability and authority revalidation, exact duplicate replay, changed-digest collision rejection, and descriptor or backend substitution rejection are proven deterministically.
+- Crash-before-entry, crash after object receipt and before receipt-row retention, RECEIVED_UNBOUND binding conflict, response loss after success, durable restart, lease-expiry observation, ambiguous-state blocking, and query-only resolution are proven.
+- BOUND and ALREADY_BOUND admit exact success evidence; RECEIVED_UNBOUND is retained as FAILED_AFTER_APPLY and admits no success output.
+- Workflow tokens contain no source URL, raw path, PDF bytes, credentials, live capabilities, or provider data; all PDFs are synthetic local fixtures.
 - AMBIGUOUS and FAILED_AFTER_APPLY block automatic redispatch, and any repair or new attempt requires a new attempt identity plus separate owner authorization.
 - Ruff, formatting, strict Mypy, focused and full Pytest, experimental workflow checks, lock and generated-document checks, document workspace validation, exact wheel isolated-install smoke, and git diff checks pass.
-- The fixture changes no Workflow core, provider transport, production CLI or API, asset acceptance, rights grant, catalog promotion, release, deployment, or publication behavior.
+- The fixture changes no Workflow core, provider transport, production CLI or API, document acceptance, rights grant, binding authority, release, deployment, or publication behavior.
 
 #### Non-goals
 
+- Create AssetType, retain an asset-named task alias, or rename the unrelated asset subsystem.
 - Create a production worker, queue, scheduler, lease service, generic Workflow host, or mandatory Workflow dependency.
 - Modify OpenAlex, metadata enrichment, provider transport, acquisition, or catalog-promotion behavior.
-- Migrate AssetApplicationOperation into the fixture or change existing owner semantics without a separately proven minimal defect.
-- Automatically retry, repair, delete, rollback, publish, release, or deploy.
+- Migrate ProvideReferencePdf into the fixture or change existing owner semantics without a separately proven minimal defect.
+- Automatically retry, repair, delete, roll back, publish, release, or deploy.
 - Use a real provider, network, credential, or non-synthetic PDF.
 
 ## Decomposition
@@ -202,7 +210,7 @@ Define a bounded References-owned proof that binds Workflow effectful intent, ou
 | --- | --- | --- |
 | `coordinate-workflow-references-consumption` | `record-merged-consumption-baselines` | Establishes the exact merged provenance and completed predecessor evidence used by all routing decisions. |
 | `coordinate-workflow-references-consumption` | `route-references-repin-acceptance` | Preserves the completed References repin and acceptance evidence without duplicating its owner work. |
-| `coordinate-workflow-references-consumption` | `gate-effectful-owner-fixture` | Routes one exact References-owned AssetApplicationOperation fixture while preserving owner, effect, provider, and publication gates. |
+| `coordinate-workflow-references-consumption` | `gate-effectful-owner-fixture` | Routes one exact References-owned ProvideReferencePdf fixture while preserving owner, effect, provider, and publication gates. |
 
 ## Dependencies
 
