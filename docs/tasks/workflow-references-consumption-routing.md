@@ -7,13 +7,13 @@
 > Render this file with `python3.14 -m tools.render_documents --family Tasks --source specs/json/tasks/workflow-references-consumption-routing.json --write`; do not edit it independently.
 
 - Task document ID: `projectkoios.tasks.workflow-references-consumption-routing`
-- Document version: `0.1.0`
+- Document version: `0.2.0`
 - Status: **Draft**
-- Source SHA-256: `16ceaa6a43a9a7d8c2e0736d0cb4c7bcef372cd0ba86c39ad3aaf415408aa255`
+- Source SHA-256: `f3428b77d0f7dcbd124c186b7651d73fd20eaac32afd3dbcfdc935b8a4a7571d`
 
 ## Purpose
 
-Record the exact merged Workflow and References baselines, preserve the completed References consumer-acceptance slice, define the next bounded References repin and acceptance task, and keep the later effectful owner-fixture implementation behind a separate owner-authority gate.
+Record the exact merged Workflow and References baselines, preserve the completed References consumer-acceptance and repin slices, and route one separately authorized References-owned AssetApplicationOperation effectful owner fixture without transferring Workflow, provider, asset, or publication authority to Bootstrap.
 
 ## Identity and graph semantics
 
@@ -34,7 +34,7 @@ Decomposition states contribution to a composite outcome. Dependencies are separ
 
 ### `coordinate-workflow-references-consumption` — Coordinate Workflow consumption by References
 
-Provide one reviewed cross-repository routing record that distinguishes merged reusable baselines, completed acceptance evidence, the next bounded owner task, and protected future implementation work.
+Provide one reviewed cross-repository routing record that distinguishes merged reusable baselines, completed acceptance and repin evidence, the exact next owner task, and protected future implementation work.
 
 - Value: `coordination`
 - Estimated size: `medium`
@@ -43,26 +43,27 @@ Provide one reviewed cross-repository routing record that distinguishes merged r
 #### Inputs
 
 - Workflow master d4d9739a4c38f3516cbf616c8c671638e99e78cd, which contains repin 45cdcee38800468b49f89fd1db76d2df6df57f0b and Project Koios revision e04fd9a715f3cd8546186fec7fb07bbda41238b1.
-- References main b2892fb5347696ff24586456c19f4b17315fac49, which contains merged PR #39 consumer acceptance against the prior Workflow b9d016935ab9807861c03e797dc7d53aa057cff4 baseline.
+- References main 7f259105406ad318b481ca92e0037b6609977886, which contains merged PR #40 repin and acceptance evidence; predecessor main b2892fb5347696ff24586456c19f4b17315fac49 contains merged PR #39 consumer acceptance.
 - Bootstrap ownership, task-context, and Workflow external-effect boundaries.
 
 #### Outputs
 
-- An exact nonduplicative route from the merged Workflow baseline to a bounded References-owned repin and acceptance task, with the effectful owner-fixture slice retained as a separate gate.
+- An exact nonduplicative route from the merged Workflow and References baselines to the separately authorized References task projectkoios.tasks.workflow-asset-application-owner-fixture.
 
 #### Changes
 
-- Record Workflow d4d9739a4c38f3516cbf616c8c671638e99e78cd and References b2892fb5347696ff24586456c19f4b17315fac49 as the current merged routing baselines.
-- Treat References PR #39 and experimental/references_workflow as completed optional consumer-acceptance evidence rather than work to recreate.
-- Define the exact next References-owned repin and acceptance scope without mutating References from Bootstrap.
-- Keep retained intent and outcome evidence, ambiguous-outcome reconciliation, redispatch policy, provider execution, credentials, migration, deployment, and publication outside that repin task.
-- Require a fresh owner-repository task context and separate cross-repository mutation authorization before References implementation begins.
+- Record Workflow d4d9739a4c38f3516cbf616c8c671638e99e78cd and References 7f259105406ad318b481ca92e0037b6609977886 as the current merged routing baselines.
+- Treat References PR #39 consumer acceptance and PR #40 exact repin and acceptance as completed evidence rather than work to recreate.
+- Select AssetApplicationOperation and action ID projectkoios.references.asset.application@1 as the first bounded References owner fixture.
+- Define the exact References task identity, isolated fixture paths, retained evidence contract, reconciliation boundary, and validation without mutating References from Bootstrap.
+- Keep provider execution, credentials, production migration, repair, deployment, release, and publication outside the fixture task.
+- Require fresh References task-context evidence and separate cross-repository mutation authorization before implementation begins.
 
 #### Acceptance
 
-- The routing record names immutable merged revisions for Workflow and References and the exact Project Koios revision consumed by Workflow.
-- No lane duplicates References PR #39 or treats an unmerged branch as reusable provenance.
-- The next References repin and acceptance task is bounded independently from the later effectful owner-fixture slice.
+- The routing record names immutable merged revisions for Workflow and References and the exact Project Koios revision consumed by both.
+- No lane duplicates References PR #39 or PR #40, or selects a dirty legacy worktree as current authority.
+- The next owner fixture names one existing operation and one bounded effect contract without creating a generic host.
 - Bootstrap changes no Workflow or References files, branches, tasks, pull requests, releases, or publication state.
 
 #### Non-goals
@@ -72,9 +73,9 @@ Provide one reviewed cross-repository routing record that distinguishes merged r
 - Authorize References mutation, pull-request merge, release, deployment, or publication through this Bootstrap record.
 - Treat successful synthetic acceptance as production effect-host readiness.
 
-### `record-merged-consumption-baselines` — Record merged Workflow and References consumption baselines
+### `record-merged-consumption-baselines` — Record the merged Workflow and References adoption chain
 
-Distinguish merged reusable provenance from predecessor acceptance and unmerged branch evidence before downstream routing.
+Distinguish the current merged Workflow and References provenance from predecessor acceptance evidence before routing an effectful owner fixture.
 
 - Value: `traceability`
 - Estimated size: `small`
@@ -83,23 +84,23 @@ Distinguish merged reusable provenance from predecessor acceptance and unmerged 
 #### Inputs
 
 - Workflow master d4d9739a4c38f3516cbf616c8c671638e99e78cd.
-- References main b2892fb5347696ff24586456c19f4b17315fac49.
-- References PR #39 consumer-acceptance evidence against Workflow b9d016935ab9807861c03e797dc7d53aa057cff4.
+- References main 7f259105406ad318b481ca92e0037b6609977886.
+- References PR #39 consumer-acceptance evidence at predecessor main b2892fb5347696ff24586456c19f4b17315fac49 and PR #40 exact repin and acceptance evidence.
 
 #### Outputs
 
-- One exact baseline and predecessor-evidence statement for downstream routing.
+- One exact merged Workflow-to-References adoption chain and predecessor-evidence statement for downstream routing.
 
 #### Changes
 
-- Record Workflow d4d9739a4c38f3516cbf616c8c671638e99e78cd as the merged reusable baseline containing the latest Project Koios repin.
-- Record References b2892fb5347696ff24586456c19f4b17315fac49 as the current merged owner baseline.
-- Retain PR #39 as completed optional acceptance evidence and prohibit a duplicate pilot or reconciliation lane.
+- Record Workflow d4d9739a4c38f3516cbf616c8c671638e99e78cd as the merged reusable baseline containing the Project Koios e04fd9a715f3cd8546186fec7fb07bbda41238b1 repin.
+- Record References 7f259105406ad318b481ca92e0037b6609977886 as the current merged owner baseline containing PR #40.
+- Retain PR #39 as predecessor optional consumer acceptance and PR #40 as completed exact repin and acceptance evidence.
 
 #### Acceptance
 
 - Every routed revision is a full immutable commit present on the named merged default branch.
-- The prior b9d016935ab9807861c03e797dc7d53aa057cff4 acceptance remains evidence rather than the latest adoption target.
+- The prior b9d016935ab9807861c03e797dc7d53aa057cff4 and b2892fb5347696ff24586456c19f4b17315fac49 chain remains predecessor evidence rather than the current adoption target.
 - Dirty legacy worktrees and predecessor feature branches are not selected as current task authority.
 
 #### Non-goals
@@ -107,9 +108,9 @@ Distinguish merged reusable provenance from predecessor acceptance and unmerged 
 - Repin References or change any owner repository.
 - Claim release, deployment, or production adoption.
 
-### `route-references-repin-acceptance` — Route the bounded References repin and acceptance task
+### `route-references-repin-acceptance` — Record the completed References repin and acceptance
 
-Define an owner-executable References task that updates exact Workflow and Project Koios provenance and reruns the already maintained acceptance chain without adding an effect host.
+Preserve the exact merged References result that updates Workflow and Project Koios provenance and passes the maintained acceptance chain without adding an effect host.
 
 - Value: `compatibility`
 - Estimated size: `medium`
@@ -117,29 +118,28 @@ Define an owner-executable References task that updates exact Workflow and Proje
 
 #### Inputs
 
-- References main b2892fb5347696ff24586456c19f4b17315fac49.
+- References predecessor main b2892fb5347696ff24586456c19f4b17315fac49.
 - Workflow master d4d9739a4c38f3516cbf616c8c671638e99e78cd.
 - Project Koios revision e04fd9a715f3cd8546186fec7fb07bbda41238b1.
 - The merged References #39 optional workflow-consumer-acceptance slice.
 
 #### Outputs
 
-- A separately authorized References-owned task and validated owner revision repinned to the merged Workflow and Project Koios baselines.
+- Merged References revision 7f259105406ad318b481ca92e0037b6609977886 with validated Workflow and Project Koios provenance.
 
 #### Changes
 
-- Create a fresh References branch from b2892fb5347696ff24586456c19f4b17315fac49 only after owner authorization and task-context verification.
-- Update exact Workflow runtime and SDK provenance from b9d016935ab9807861c03e797dc7d53aa057cff4 to d4d9739a4c38f3516cbf616c8c671638e99e78cd.
-- Reconcile the exact Project Koios provenance to e04fd9a715f3cd8546186fec7fb07bbda41238b1 and update locks, assertions, and documentation only where required.
-- Rerun the existing pure, mixed, effectful, replay, seven-wheel workspace, build, and isolated-install acceptance appropriate to the repin.
-- Preserve optional test-only consumption; do not make Workflow a mandatory References runtime dependency.
+- Preserve the exact PR #40 result that repins Workflow runtime and SDK provenance from b9d016935ab9807861c03e797dc7d53aa057cff4 to d4d9739a4c38f3516cbf616c8c671638e99e78cd.
+- Preserve exact Project Koios provenance e04fd9a715f3cd8546186fec7fb07bbda41238b1 and the required lock, assertion, generated-document, and documentation updates.
+- Preserve the completed pure, mixed, effectful, replay, seven-wheel workspace, build, and isolated-install acceptance evidence.
+- Keep Workflow consumption optional and test-only for normal References use.
 
 #### Acceptance
 
-- References validates the existing acceptance slice against Workflow d4d9739a4c38f3516cbf616c8c671638e99e78cd and Project Koios e04fd9a715f3cd8546186fec7fb07bbda41238b1.
-- The repin introduces no provider execution, credentials, effect-host storage, migration, deployment, or publication.
-- The owner records exact provenance and leaves the later effectful fixture outside this task.
-- References implementation begins only after separate cross-repository mutation authorization.
+- References main is exactly 7f259105406ad318b481ca92e0037b6609977886 and contains merged PR #40.
+- The merged repin validates against Workflow d4d9739a4c38f3516cbf616c8c671638e99e78cd and Project Koios e04fd9a715f3cd8546186fec7fb07bbda41238b1.
+- The repin introduced no provider execution, credentials, effect-host storage, migration, deployment, release, or publication.
+- The later effectful fixture remained outside PR #40.
 
 #### Non-goals
 
@@ -148,52 +148,65 @@ Define an owner-executable References task that updates exact Workflow and Proje
 - Execute OpenAlex or another provider operation.
 - Merge, release, deploy, or publish without separate owner authorization.
 
-### `gate-effectful-owner-fixture` — Keep the References effectful owner fixture behind a separate gate
+### `gate-effectful-owner-fixture` — Route the AssetApplicationOperation effectful owner fixture
 
-Prevent provenance repinning from implicitly authorizing retained effect evidence, owner execution, or ambiguous-outcome policy.
+Define a bounded References-owned proof that binds Workflow effectful intent, outcome, reconciliation, and replay semantics to the existing AssetApplicationOperation without creating a production host or weakening owner authority.
 
 - Value: `risk-reduction`
-- Estimated size: `small`
+- Estimated size: `large`
 - Requirements bindings: `bootstrap-agent-boundary` (Protected operation and owner mutation boundaries), `workflow-effect-boundary` (Retained effects, replay, uncertainty, and cancellation ownership)
 
 #### Inputs
 
-- A merged and validated References repin to Workflow d4d9739a4c38f3516cbf616c8c671638e99e78cd.
-- A separately reviewed References owner operation and storage boundary.
+- References main 7f259105406ad318b481ca92e0037b6609977886 with Workflow d4d9739a4c38f3516cbf616c8c671638e99e78cd and Project Koios e04fd9a715f3cd8546186fec7fb07bbda41238b1.
+- Existing References owner operation AssetApplicationOperation with action ID projectkoios.references.asset.application@1.
+- A separately authorized References task projectkoios.tasks.workflow-asset-application-owner-fixture and fresh owner worktree.
 
 #### Outputs
 
-- A future References-owned task, or an explicit decision not to create one, for the bounded effectful owner-fixture slice.
+- A validated isolated References owner fixture with retained canonical effect intent, outcome, attempt evidence, and query-only reconciliation for AssetApplicationOperation.
 
 #### Changes
 
-- Require References to select one owner operation and define retained intent and outcome evidence before implementation.
-- Require explicit capability admission, correlation, uncertain-outcome reconciliation, and fail-closed redispatch rules.
-- Keep provider execution, credentials, migration, deployment, and publication under their separate protected-operation boundaries.
+- Create authoritative References task source specs/json/tasks/workflow-asset-application-owner-fixture.json and generated docs/tasks/workflow-asset-application-owner-fixture.md after owner authorization.
+- Use a fresh References branch and worktree from exact main 7f259105406ad318b481ca92e0037b6609977886, separate from the OpenAlex provider lane.
+- Keep implementation beneath experimental/references_workflow/owner_fixture/asset_application and focused tests beneath experimental/references_workflow/tests/owner_fixture/asset_application.
+- Bind exact Workflow EFFECTFUL selection, descriptor, manifest, bounds, error, payload, intent, outcome, validation, success-admission, and typed canonical serialization contracts from the pinned merged revisions.
+- Retain path-free canonical JSON intent-reference, success-receipt, partial-effect error, and attempt-evidence records with strict 4 KiB, 8 KiB, 8 KiB, and 16 KiB limits respectively.
+- Persist the exact canonical EffectfulTaskMethodIntent before operation entry and append immutable Workflow outcomes and owner observations in a durable SQLite fixture store.
+- Derive one deterministic start key from action, descriptor, destination capability, catalog capability, and citekey; same key and digest replays retained evidence, while a changed digest rejects before effect.
+- Represent REJECTED_BEFORE_EFFECT, KNOWN_NOT_APPLIED, SUCCEEDED, FAILED_AFTER_APPLY, and AMBIGUOUS without inventing rollback or cancellation after entry.
+- Make reconciliation query-only: it may observe destination and catalog state but may not invoke, copy, append, delete, repair, rollback, promote, or automatically redispatch.
+- Run focused crash, response-loss, restart, collision, substitution, ambiguity, reconciliation, cancellation, tamper, and payload-containment tests plus the maintained full References validation and exact wheel smoke.
 
 #### Acceptance
 
-- No owner fixture is implemented as part of the repin and acceptance task.
-- Any later fixture has an exact References-owned task, source evidence, authority boundary, and independent validation plan.
-- Bootstrap remains routing authority only and owns no Workflow effect or References provider state.
+- Persist-before-entry, authority revalidation, exact duplicate replay, changed-digest collision rejection, and backend or descriptor substitution rejection are proven deterministically.
+- Crash-before-entry, post-copy/pre-catalog failure, response loss after success, durable restart, lease-expiry observation, ambiguous-state blocking, and query-only resolution are proven.
+- Workflow tokens contain no raw path, PDF bytes, credentials, capabilities, or provider data; all PDFs are synthetic local fixtures.
+- AMBIGUOUS and FAILED_AFTER_APPLY block automatic redispatch, and any repair or new attempt requires a new attempt identity plus separate owner authorization.
+- Ruff, formatting, strict Mypy, focused and full Pytest, experimental workflow checks, lock and generated-document checks, document workspace validation, exact wheel isolated-install smoke, and git diff checks pass.
+- The fixture changes no Workflow core, provider transport, production CLI or API, asset acceptance, rights grant, catalog promotion, release, deployment, or publication behavior.
 
 #### Non-goals
 
-- Predetermine the selected owner operation or provider.
-- Create a generic effect host, workflow engine, queue, or persistent orchestration service in Bootstrap.
-- Infer production readiness from synthetic acceptance.
+- Create a production worker, queue, scheduler, lease service, generic Workflow host, or mandatory Workflow dependency.
+- Modify OpenAlex, metadata enrichment, provider transport, acquisition, or catalog-promotion behavior.
+- Migrate AssetApplicationOperation into the fixture or change existing owner semantics without a separately proven minimal defect.
+- Automatically retry, repair, delete, rollback, publish, release, or deploy.
+- Use a real provider, network, credential, or non-synthetic PDF.
 
 ## Decomposition
 
 | Parent task | Child task | Contribution |
 | --- | --- | --- |
 | `coordinate-workflow-references-consumption` | `record-merged-consumption-baselines` | Establishes the exact merged provenance and completed predecessor evidence used by all routing decisions. |
-| `coordinate-workflow-references-consumption` | `route-references-repin-acceptance` | Defines the next bounded owner task without duplicating the merged References acceptance slice. |
-| `coordinate-workflow-references-consumption` | `gate-effectful-owner-fixture` | Separates future effect-host evidence and policy from provenance repinning. |
+| `coordinate-workflow-references-consumption` | `route-references-repin-acceptance` | Preserves the completed References repin and acceptance evidence without duplicating its owner work. |
+| `coordinate-workflow-references-consumption` | `gate-effectful-owner-fixture` | Routes one exact References-owned AssetApplicationOperation fixture while preserving owner, effect, provider, and publication gates. |
 
 ## Dependencies
 
 | Prerequisite task | Required output | Dependent task | Consumed input | Rationale |
 | --- | --- | --- | --- | --- |
-| `record-merged-consumption-baselines` | One exact baseline and predecessor-evidence statement for downstream routing. | `route-references-repin-acceptance` | References main b2892fb5347696ff24586456c19f4b17315fac49. | The owner repin must start from exact merged revisions and must not recreate predecessor acceptance work. |
-| `route-references-repin-acceptance` | A separately authorized References-owned task and validated owner revision repinned to the merged Workflow and Project Koios baselines. | `gate-effectful-owner-fixture` | A merged and validated References repin to Workflow d4d9739a4c38f3516cbf616c8c671638e99e78cd. | Effect-host fixture work must target the accepted owner dependency chain rather than combine policy and provenance changes. |
+| `record-merged-consumption-baselines` | One exact merged Workflow-to-References adoption chain and predecessor-evidence statement for downstream routing. | `route-references-repin-acceptance` | References predecessor main b2892fb5347696ff24586456c19f4b17315fac49. | The retained repin evidence must name the exact predecessor and merged revisions before a downstream owner fixture is routed. |
+| `route-references-repin-acceptance` | Merged References revision 7f259105406ad318b481ca92e0037b6609977886 with validated Workflow and Project Koios provenance. | `gate-effectful-owner-fixture` | References main 7f259105406ad318b481ca92e0037b6609977886 with Workflow d4d9739a4c38f3516cbf616c8c671638e99e78cd and Project Koios e04fd9a715f3cd8546186fec7fb07bbda41238b1. | The owner fixture must target the merged and validated References dependency chain rather than combine effect policy with provenance changes. |
