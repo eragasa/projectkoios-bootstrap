@@ -7,9 +7,9 @@
 > Render this file with `python3.14 -m tools.render_documents --family Tasks --source specs/json/tasks/workflow-references-consumption-routing.json --write`; do not edit it independently.
 
 - Task document ID: `projectkoios.tasks.workflow-references-consumption-routing`
-- Document version: `0.3.0`
+- Document version: `0.4.0`
 - Status: **Draft**
-- Source SHA-256: `39d1b3710f1138968e39e220b976edd2d25b48c2edcb74be2513484adb12f736`
+- Source SHA-256: `0574dc55b34f8af3be95b25078ad89d9a7af4f6d3c65ec8932947611b73672d1`
 
 ## Purpose
 
@@ -48,10 +48,11 @@ Provide one reviewed cross-repository routing record that distinguishes merged r
 
 #### Outputs
 
-- An exact nonduplicative route from the merged Workflow and References baselines to the separately authorized References task projectkoios.tasks.workflow-reference-document-provision-owner-fixture.
+- An exact nonduplicative route from the merged Workflow and References baselines to the separately authorized References task projectkoios.tasks.references.workflows.documents.pdf.provision#implement-effectful-owner-fixture.
 
 #### Changes
 
+- Supersede the rejected hyphen-concatenated route identity projectkoios.tasks.workflow-reference-document-provision-owner-fixture#implement-reference-document-provision-effectful-owner-fixture with the semantic identity projectkoios.tasks.references.workflows.documents.pdf.provision#implement-effectful-owner-fixture without retaining an active alias; preserve the old identity only as immutable routing history.
 - Record Workflow d4d9739a4c38f3516cbf616c8c671638e99e78cd and References 7f259105406ad318b481ca92e0037b6609977886 as the current merged routing baselines.
 - Treat References PR #39 consumer acceptance and PR #40 exact repin and acceptance as completed evidence rather than work to recreate.
 - Select the existing document-named ProvideReferencePdf.provide owner action as the first bounded References effectful fixture.
@@ -162,7 +163,8 @@ Define a bounded References-owned proof that binds Workflow effectful intent, ou
 
 - References main 7f259105406ad318b481ca92e0037b6609977886 with Workflow d4d9739a4c38f3516cbf616c8c671638e99e78cd and Project Koios e04fd9a715f3cd8546186fec7fb07bbda41238b1.
 - Existing References owner action ProvideReferencePdf.provide with composed ReceivePdf receipt and BindPdfToReference binding effects.
-- A separately authorized References task projectkoios.tasks.workflow-reference-document-provision-owner-fixture and fresh owner worktree.
+- A separately authorized References task projectkoios.tasks.references.workflows.documents.pdf.provision#implement-effectful-owner-fixture and fresh owner worktree.
+- The superseded external route identity projectkoios.tasks.workflow-reference-document-provision-owner-fixture#implement-reference-document-provision-effectful-owner-fixture as immutable authorization provenance, not an active alias.
 
 #### Outputs
 
@@ -170,7 +172,8 @@ Define a bounded References-owned proof that binds Workflow effectful intent, ou
 
 #### Changes
 
-- Create authoritative References task source specs/json/tasks/workflow-reference-document-provision-owner-fixture.json and generated docs/tasks/workflow-reference-document-provision-owner-fixture.md after owner authorization.
+- Create authoritative References task source specs/json/tasks/projectkoios/references/workflows/documents/pdf/provision.json with document identity projectkoios.tasks.references.workflows.documents.pdf.provision and child task implement-effectful-owner-fixture; generate docs/tasks/projectkoios/references/workflows/documents/pdf/provision.md after owner authorization.
+- Move any uncommitted flat-path draft into the semantic hierarchy before commit rather than retaining duplicate or alias task documents.
 - Use a fresh References branch and worktree from exact main 7f259105406ad318b481ca92e0037b6609977886, separate from the OpenAlex provider lane.
 - Keep implementation beneath experimental/references_workflow/owner_fixture/reference_document_provision and focused tests beneath experimental/references_workflow/tests/owner_fixture/reference_document_provision.
 - Use operation name projectkoios.references.document.reference.intake.provide-pdf@1 and implementation revision projectkoios.references.workflow.reference-document-provision-fixture.sqlite-sha256@1 with a real exact fixture artifact or source-bundle SHA-256.
@@ -194,10 +197,12 @@ Define a bounded References-owned proof that binds Workflow effectful intent, ou
 - AMBIGUOUS and FAILED_AFTER_APPLY block automatic redispatch, and any repair or new attempt requires a new attempt identity plus separate owner authorization.
 - Ruff, formatting, strict Mypy, focused and full Pytest, experimental workflow checks, lock and generated-document checks, document workspace validation, exact wheel isolated-install smoke, and git diff checks pass.
 - The fixture changes no Workflow core, provider transport, production CLI or API, document acceptance, rights grant, binding authority, release, deployment, or publication behavior.
+- The authoritative owner task exists only at the semantic source and generated mirror paths and uses the exact dotted document and child identities named by this route.
 
 #### Non-goals
 
 - Create AssetType, retain an asset-named task alias, or rename the unrelated asset subsystem.
+- Retain the rejected hyphen-concatenated task identity as an active alias or second authoritative task.
 - Create a production worker, queue, scheduler, lease service, generic Workflow host, or mandatory Workflow dependency.
 - Modify OpenAlex, metadata enrichment, provider transport, acquisition, or catalog-promotion behavior.
 - Migrate ProvideReferencePdf into the fixture or change existing owner semantics without a separately proven minimal defect.
