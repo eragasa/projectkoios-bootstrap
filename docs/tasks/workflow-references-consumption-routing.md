@@ -7,9 +7,9 @@
 > Render this file with `python3.14 -m tools.render_documents --family Tasks --source specs/json/tasks/workflow-references-consumption-routing.json --write`; do not edit it independently.
 
 - Task document ID: `projectkoios.tasks.workflow-references-consumption-routing`
-- Document version: `0.4.1`
+- Document version: `0.4.2`
 - Status: **Draft**
-- Source SHA-256: `454404ce29db187b937f4bbc74eec3ce79e142d6b5d8b3934e1b043a75f18e75`
+- Source SHA-256: `41b4ef80eda2f6f3c19c8e81cea935ec28f44621ec49be8afda453285b652093`
 
 ## Purpose
 
@@ -175,7 +175,7 @@ Define a bounded References-owned proof that binds Workflow effectful intent, ou
 - Create authoritative References task source specs/json/tasks/projectkoios/references/workflows/documents/pdf/provision.json with document identity projectkoios.tasks.references.workflows.documents.pdf.provision and child task implement-effectful-owner-fixture; generate docs/tasks/projectkoios/references/workflows/documents/pdf/provision.md after owner authorization.
 - Move any uncommitted flat-path draft into the semantic hierarchy before commit rather than retaining duplicate or alias task documents.
 - Use a fresh References branch and worktree from exact main 7f259105406ad318b481ca92e0037b6609977886, separate from the OpenAlex provider lane.
-- Keep implementation beneath experimental/references_workflow/owner_fixture/reference/document/provision and focused tests beneath experimental/references_workflow/tests/owner_fixture/reference/document/provision, matching the semantic owner hierarchy without creating duplicate flat-path packages.
+- Keep implementation beneath experimental/references_workflow/python/src/references_workflow/documents/pdf/provision and focused tests beneath experimental/references_workflow/python/tests/references_workflow/documents/pdf/provision, using one conventional Python source/test layout and no duplicate predecessor packages.
 - Use operation name projectkoios.references.document.reference.intake.provide-pdf@1 and implementation revision projectkoios.references.workflows.documents.pdf.provision.sqlite-sha256@1 with a real exact fixture artifact or source-bundle SHA-256.
 - Bind exact Workflow EFFECTFUL selection, descriptor, manifest, bounds, error, payload, intent, outcome, validation, success-admission, and typed canonical serialization contracts from the pinned merged revisions.
 - Retain a path-free intent-reference record limited to 4 KiB containing request and binding identity, collection and citekey, staged-document observation identity, document digest and size, source-observation identity, and opaque object-store and repository capability identities.
