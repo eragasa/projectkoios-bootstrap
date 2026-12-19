@@ -1,0 +1,66 @@
+[
+  {
+    "path": "python/tests/example/calculators/dft/pw/test__PlaneWaveCalculator__execute.py",
+    "expected_findings": [
+      {
+        "code": "missing-mirrored-source",
+        "expected_path": "python/src/example/calculators/dft/pw.py"
+      }
+    ],
+    "reason": "The calculator module-name directory is missing."
+  },
+  {
+    "path": "python/tests/software_verification/example/calculators/dft/pw/calculator/test__PlaneWaveCalculator__execute.py",
+    "expected_findings": [
+      {
+        "code": "evidence-category-path-layer",
+        "expected_path": null
+      },
+      {
+        "code": "missing-mirrored-source",
+        "expected_path": "python/src/software_verification/example/calculators/dft/pw/calculator.py"
+      }
+    ],
+    "reason": "Evidence categories are pytest markers rather than directories."
+  },
+  {
+    "path": "python/tests/example/calculators/dft/pw/calculator/test__PlaneWaveCalculator.py",
+    "expected_findings": [
+      {
+        "code": "invalid-class-owned-test-name",
+        "expected_path": null
+      }
+    ],
+    "reason": "A class-owned filename requires the public method token."
+  },
+  {
+    "path": "python/tests/example/calculators/__init__/test__init__exports.py",
+    "expected_findings": [
+      {
+        "code": "missing-mirrored-source",
+        "expected_path": "python/src/example/calculators/__init__/__init__.py"
+      }
+    ],
+    "reason": "Package export tests live at the mirrored package directory, not an __init__ directory."
+  },
+  {
+    "path": "python/tests/example/calculators/test_exports.py",
+    "expected_findings": [
+      {
+        "code": "invalid-test-module-name",
+        "expected_path": null
+      }
+    ],
+    "reason": "New artifact-owned tests use test__artifact_name.py."
+  },
+  {
+    "path": "python/tests/example/missing/test__wire_contract.py",
+    "expected_findings": [
+      {
+        "code": "missing-mirrored-source-package",
+        "expected_path": "python/src/example/missing/"
+      }
+    ],
+    "reason": "The artifact-owned test has no mirrored source package."
+  }
+]

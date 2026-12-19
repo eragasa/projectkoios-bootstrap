@@ -167,6 +167,7 @@ session-evidence operations:
   /absolute/path/to/repository-a \
   /absolute/path/to/repository-b
 ./scripts/migrate-default-branch --help
+./scripts/verify-python-test-layout --help
 ./scripts/verify-staged-snapshot \
   --repository "$PWD" \
   --python "$PWD/python/.venv/bin/python"
@@ -237,6 +238,23 @@ python3.14 -m pytest -q -c python/pyproject.toml python/tests
 
 Pytest also collects the existing `unittest.TestCase` suites, so those tests can
 be migrated incrementally.
+
+Every applicable coordinated Python slice also runs the common read-only
+[source-mirrored test-layout verification](docs/policy/dev/python/source-mirrored-test-layout.md)
+against its exact base and head revisions:
+
+```bash
+./scripts/verify-python-test-layout \
+  --repository /absolute/path/to/owner-repository \
+  --base-ref <exact-base-ref> \
+  --head-ref <exact-head-ref> \
+  --source-root python/src \
+  --test-root python/tests
+```
+
+The command checks only added, copied, or renamed-to paths, imports no owner
+code, and does not force migration of modified legacy tests. Repositories with
+another accepted package layout supply their actual source and test roots.
 
 See the [configuration guide](docs/userguide/configuration/) for language and
 application setup, [AGENTS.md](AGENTS.md) for operating rules, and the
