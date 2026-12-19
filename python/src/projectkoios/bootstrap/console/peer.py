@@ -226,6 +226,23 @@ class TypeScriptControlConsolePeer(ControlConsolePeer):
     async def pi_abort(self) -> JsonObject:
         return await self._object_request("pi.abort", {})
 
+    async def invoke_browser_audit_tool(
+        self,
+        *,
+        name: str,
+        tool_call_id: str,
+        arguments: JsonObject,
+    ) -> JsonObject:
+        """Invoke one proxy through the audit-only framed callback path."""
+        return await self._object_request(
+            "browser-audit.tool.invoke",
+            {
+                "name": name,
+                "toolCallId": tool_call_id,
+                "arguments": arguments,
+            },
+        )
+
     async def _object_request(self, method: str, params: object) -> JsonObject:
         result = await self._request(method, params)
         if not isinstance(result, dict):

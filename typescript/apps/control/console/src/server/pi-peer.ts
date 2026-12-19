@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import { stdin, stdout } from "node:process";
+import { env, stdin, stdout } from "node:process";
 import {
   BRIDGE_PROTOCOL_VERSION,
   FramedJsonRpcPeer,
@@ -18,6 +18,7 @@ import {
 } from "./config.js";
 
 const MAX_ACTIVE_OPERATIONS = 8;
+const BROWSER_AUDIT = env.PROJECTKOIOS_CONTROL_CONSOLE_BROWSER_AUDIT === "1";
 
 const CAPABILITIES = [
   "console.initialize",
@@ -29,12 +30,14 @@ const CAPABILITIES = [
   "pi.abort",
   "pi.prompt.start",
   "console.cancel",
+  ...(BROWSER_AUDIT ? ["browser-audit.tool.invoke"] : []),
 ] as const;
 
 interface Services {
   config: ControlConsolePeerConfig;
   openui: PiOpenUIGenerator;
   piSessions: PiBrowserSessionController;
+  proxyTools: ReturnType<typeof createPythonProxyTools>;
 }
 
 interface ActiveOperation {
@@ -103,6 +106,7 @@ peer.register("console.initialize", async (params) => {
       ),
       config.piSession,
     ),
+    proxyTools,
   };
   return { ready: true };
 });
@@ -129,6 +133,25 @@ peer.register("pi.resume", async (params) => {
 peer.register("pi.abort", async (params) => {
   requireExactFields(params, []);
   return await required().piSessions.abort();
+});
+
+peer.register("browser-audit.tool.invoke", async (params, signal) => {
+  if (!BROWSER_AUDIT) throw new Error("browser audit tool invocation is disabled");
+  requireExactFields(params, ["name", "toolCallId", "arguments"]);
+  const name = requiredText(params, "name");
+  const toolCallId = requiredText(params, "toolCallId");
+  if (!isRecord(params.arguments)) {
+    throw new Error("browser audit tool arguments are invalid");
+  }
+  const tool = required().proxyTools.find(candidate => candidate.name === name);
+  if (tool === undefined) throw new Error("browser audit tool is unavailable");
+  return await tool.execute(
+    toolCallId,
+    params.arguments,
+    signal,
+    undefined,
+    {} as never,
+  );
 });
 
 peer.register("openui.start", (params) => {

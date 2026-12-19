@@ -9,7 +9,7 @@
 - Architecture ID: `projectkoios.bootstrap.architecture.typescript.control-console`
 - Architecture version: `0.10.0`
 - Status: **Draft**
-- Source SHA-256: `b2b38a231ee4aeea727556208b356199cbd7c9bad5b2958743fc59cdfef1bad3`
+- Source SHA-256: `76c18f68bb9fbbddb6304e9879b99e784c5b658bde04a14f196d06d7ba596bae`
 
 ## Parent relationship and responsibility
 
@@ -43,7 +43,7 @@ The restricted OpenUI library renders only its controlled component inventory. A
 
 ## Browser validation
 
-The tracked Playwright harness builds the production application, starts the real Python FastAPI control plane and real TypeScript child for lifecycle and initialization coverage, launches Chrome, and exercises deterministic views, dependency rendering, collaboration evidence, adaptive preview, Pi-session create, resume, prompt, refresh recovery, abort, HTTP and SSE behavior, responsive containment, keyboard reachability, and cross-origin mutation rejection. A deterministic audit peer supplies in-memory Pi-session and OpenUI behavior so repeatable validation contacts no model provider and writes no Pi session.
+The tracked Playwright harness builds the production application, clones the selected source HEAD into a disposable Git repository, starts the real Python FastAPI control plane and real TypeScript child against that clone, and launches Chrome. It exercises deterministic views, dependency rendering, collaboration evidence, adaptive preview, Pi-session create, resume, prompt, refresh recovery, abort, HTTP and SSE behavior, responsive containment, keyboard reachability, a successful task edit with generated Markdown and bounded Git review, stale-digest and cross-origin rejection, and a framed TypeScript proxy-tool read, edit, status, diff, and hostile-path rejection. A deterministic audit peer supplies in-memory Pi-session and OpenUI behavior so repeatable validation contacts no model provider, writes no Pi session, mutates only the disposable clone, and proves the selected source checkout remains unchanged.
 
 Profiles, traces, screenshots, logs, and test results are disposable operating-system artifacts. Automated browser evidence is not visual acceptance, release authority, deployment authority, or a substitute for a visible production smoke audit when platform or real Pi SDK behavior changes.
 

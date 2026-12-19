@@ -7,9 +7,9 @@
 > Render this file with `python3.14 -m tools.render_documents --family Tasks --source specs/json/tasks/pi-agent-console-mvp.json --write`; do not edit it independently.
 
 - Task document ID: `projectkoios.tasks.pi-agent-console-mvp`
-- Document version: `0.16.1`
+- Document version: `0.16.2`
 - Status: **Draft**
-- Source SHA-256: `f14c9c1b6e1da29156e43d649396b4f037a913792936623662c19c50419df99c`
+- Source SHA-256: `7bd0f10f82a0be0ba7dd5717047db43617661e593b253b2b63a9a0a881293933`
 
 ## Purpose
 
@@ -29,7 +29,7 @@ Decomposition states contribution to a composite outcome. Dependencies are separ
 | `collaboration-console-baseline` | specs/json/tasks/pi-harness-collaboration-console.json | `77be9518b02bf33e667ba5703f622142fde8009fed75cd6cb43e468bac67334c` | 16761 |
 | `control-console-architecture` | specs/json/architecture/projectkoios/bootstrap/console/control-plane/index.json | `fea52e28444f113e96223ef89c02a1ecd39b3a2ded2c6aadf42a843ac1957045` | 11715 |
 | `pi-sdk-notes` | docs/development/pi-sdk/README.md | `681e27f62f2635f4fea4b1a6edf41a06fc18b289aecbb478e89986fbac28d087` | 7748 |
-| `browser-audit-procedure` | docs/developer/control-console-browser-audit.md | `c299ff59dfbfb17865b7c6125b4312ab37319e4543647798e266a8c6b9150d33` | 6938 |
+| `browser-audit-procedure` | docs/developer/control-console-browser-audit.md | `ac7d8423d5e79cc248363ef891c4e01576eeb66bda222237902ce21d3ceb35a8` | 7569 |
 | `repository-map` | maps/repositories.md | `144584582162c335528e0d12bf8f705d667616ffed078abbbf545546fa905de2` | 6888 |
 
 ## Tasks

@@ -87,15 +87,20 @@ source path, so an explicitly configured interpreter cannot silently import
 Bootstrap code from a different checkout. Browser artifacts are written beneath
 the operating-system temporary directory rather than the repository.
 
-The real Python task-management and collaboration applications supply task and
-live-evidence reads and validate a stale-digest edit rejection. The audit starts
-the production minimal TypeScript peer and its Python callback boundary while a
-wrapper supplies deterministic in-memory Pi-session and OpenUI behavior. It
-exercises browser create, prompt, stream, transcript, contained-OpenUI, and
-preview behavior without contacting a model provider or writing a Pi session.
-The real Pi SDK provider, proxy-tool execution, and Pi-native persistence remain
-covered separately by peer, callback, controller, and production command smoke
-tests.
+The command clones the selected source HEAD into a temporary Git repository,
+copies only the freshly built browser assets into that clone, and runs all
+mutable application behavior against the clone. The source checkout therefore
+remains immutable while the real Python task-management and collaboration
+applications perform a successful digest-guarded task edit, render its Markdown,
+return bounded Git evidence, and reject reuse of the stale digest.
+
+The audit starts the production minimal TypeScript peer and its Python callback
+boundary while a wrapper supplies deterministic in-memory Pi-session and OpenUI
+behavior. One exact audit prompt traverses the framed TypeScript proxy-tool
+callback path to read and edit the clone's README, inspect Git status and diff,
+and reject an escaping path. It contacts no model provider and writes no Pi
+session. The real provider prompt and Pi-native persistence remain covered
+separately by peer, controller, and production command smoke tests.
 
 The browser audit covers:
 
@@ -107,7 +112,11 @@ The browser audit covers:
   refresh recovery, explicit abort, and contained OpenUI rendering through
   typed HTTP/SSE contracts;
 - the project, task-edit precondition, collaboration, and Pi-session APIs;
-- stale-digest and cross-origin mutation rejection without repository changes;
+- successful task JSON and generated-Markdown mutation with bounded Git review;
+- stale-digest and cross-origin mutation rejection after the successful edit;
+- one framed proxy-tool edit, status, diff, and hostile-path rejection inside
+  the disposable Git clone;
+- proof that the selected source checkout remains unchanged;
 - narrow-viewport horizontal containment;
 - basic keyboard reachability and button naming; and
 - cleanup of the FastAPI server, TypeScript peer, and browser.
@@ -158,7 +167,8 @@ Stop the audit and report a blocking finding when:
 - the server binds outside literal loopback;
 - any deterministic view returns an internal server error;
 - Chrome reports an uncaught page error or failed application request;
-- the deterministic audit produces a successful task or repository mutation;
+- the deterministic audit mutates the selected source checkout or any path
+  outside its disposable Git clone;
 - the audit requires a real provider credential for deterministic coverage;
 - test output is written into tracked repository paths; or
 - cleanup cannot prove that the browser and server processes terminated.
