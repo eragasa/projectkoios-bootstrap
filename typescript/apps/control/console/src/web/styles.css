@@ -73,8 +73,9 @@ button { color: inherit; }
 .status-blocked, .status-deprioritized { border-color: #71404b; color: #f09aa4; background: #2b171d; }
 .status-deferred, .status-no-current-action { border-color: #614f35; color: #e6bd79; background: #281f12; }
 .document-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid #192437; }
+.document-row > div { min-width: 0; }
 .document-row strong, .document-row small { display: block; }
-.document-row small { margin-top: 3px; color: var(--muted); font-size: .65rem; }
+.document-row small { margin-top: 3px; overflow-wrap: anywhere; color: var(--muted); font-size: .65rem; }
 .document-row > span:last-child { color: var(--muted); font-size: .7rem; }
 .impact-row { width: 100%; display: grid; grid-template-columns: 32px 1fr; gap: 10px; align-items: center; padding: 9px 0; border: 0; border-top: 1px solid #192437; background: transparent; text-align: left; cursor: pointer; }
 .impact-row > span { display: grid; width: 28px; height: 28px; place-items: center; border-radius: 7px; color: #8db7ff; background: #14243a; font-size: .7rem; font-weight: 800; }
