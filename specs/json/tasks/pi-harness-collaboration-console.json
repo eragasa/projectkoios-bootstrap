@@ -11,8 +11,8 @@
       "source_id": "bootstrap-agent-boundary",
       "role": "requirements_source",
       "repository_path": "AGENTS.md",
-      "sha256": "7696c43c1d448f3faf4044ab750eb4dd5d0bc7a2ec43e839fdf17e480d5fb966",
-      "byte_count": 5294
+      "sha256": "7249e8d31ab454c43944f15bb5aac89118fa8357ddf81f308e58eb84cf9be857",
+      "byte_count": 6034
     },
     {
       "source_id": "control-console-candidate",

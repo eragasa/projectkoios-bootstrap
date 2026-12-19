@@ -9,7 +9,7 @@
 - Task document ID: `projectkoios.tasks.architecture-document-topology-migration`
 - Document version: `0.1.2`
 - Status: **Draft**
-- Source SHA-256: `28df89d3369953d3ec447001f1533f19ad6fdb28000eee285e2fd9368197cd1d`
+- Source SHA-256: `0f94699c9329dbd9512b12cad6324f01b5a04c92f2d5aaa7715914a82a791e0e`
 
 ## Purpose
 
@@ -25,7 +25,7 @@ Decomposition states contribution to a composite outcome. Dependencies are separ
 
 | Source ID | Repository path | SHA-256 | Bytes |
 | --- | --- | --- | --- |
-| `bootstrap-agent-boundary` | AGENTS.md | `7696c43c1d448f3faf4044ab750eb4dd5d0bc7a2ec43e839fdf17e480d5fb966` | 5294 |
+| `bootstrap-agent-boundary` | AGENTS.md | `7249e8d31ab454c43944f15bb5aac89118fa8357ddf81f308e58eb84cf9be857` | 6034 |
 | `current-architecture-topology` | docs/architecture/README.md | `d5d43b2c864c750e8b2ff61e2d701d0aa91544d6e5cd695c35e5c6eb1a22a175` | 3741 |
 | `structured-document-authority` | specs/json/architecture/_system/document-authority/index.json | `1257570d7ed685174b211fa34886d6df485080e8e04c9a44ec9d8a3027404eb5` | 6708 |
 | `projectkoios-core-pin` | python/pyproject.toml | `33fa083eca300d1fec47e5c364dfdb2bcd12462ea858c96953776f630fe6d370` | 1880 |
