@@ -1,0 +1,18 @@
+[
+  {
+    "path": "python/src/example/calculators/__init__.py",
+    "content": "\"\"\"Synthetic calculator package surface for path-only verification.\"\"\"\n\n__all__ = [\"PlaneWaveCalculator\"]\n"
+  },
+  {
+    "path": "python/src/example/calculators/dft/pw/calculator.py",
+    "content": "\"\"\"Synthetic calculator source that path verification must not import.\"\"\"\n\n\nclass PlaneWaveCalculator:\n    \"\"\"Minimal synthetic class represented by the mirrored path fixture.\"\"\"\n\n    def execute(self, *, value: int) -> int:\n        \"\"\"Return the supplied synthetic value without calculator effects.\"\"\"\n        return value\n\n\nraise RuntimeError(\"path-only fixture must not execute\")\n"
+  },
+  {
+    "path": "python/tests/example/calculators/dft/pw/calculator/test__PlaneWaveCalculator__execute.py",
+    "content": "\"\"\"Compliant method-test path fixture; never collected or executed.\"\"\"\n"
+  },
+  {
+    "path": "python/tests/example/calculators/test__init__exports.py",
+    "content": "\"\"\"Compliant package-export test path fixture; never collected or executed.\"\"\"\n"
+  }
+]

@@ -9,7 +9,7 @@
 - Task document ID: `projectkoios.tasks.bootstrap.routing.workflow.effectful.compiler.runtime.owner.acceptance`
 - Document version: `0.1.0`
 - Status: **Draft**
-- Source SHA-256: `01ea9c58476adb5aa55b64a24d27dfdfb8026c13cfd37dfb6552c7068e71581a`
+- Source SHA-256: `1dcaea7d1bf0913ae4fea6935a340727d2a6f3e2bf5e89d3123367f0806b32db`
 
 ## Purpose
 
@@ -25,10 +25,10 @@ Decomposition states contribution to a composite outcome. Dependencies are separ
 
 | Source ID | Repository path | SHA-256 | Bytes |
 | --- | --- | --- | --- |
-| `bootstrap-agent-boundary` | AGENTS.md | `7696c43c1d448f3faf4044ab750eb4dd5d0bc7a2ec43e839fdf17e480d5fb966` | 5294 |
+| `bootstrap-agent-boundary` | AGENTS.md | `f477d0aa321e38b5a513d8fed69ce3e759f2ebdfc458a4bdb7b0084a09ea2b21` | 6022 |
 | `repository-ownership-map` | maps/repositories.md | `144584582162c335528e0d12bf8f705d667616ffed078abbbf545546fa905de2` | 6888 |
 | `workflow-external-effect-boundary` | specs/json/architecture/projectkoios/bootstrap/integrations/workflow/external-effect-contract/index.json | `122d93b5f289043ebc0ca2fef67eb017548b53e3ccc98f35321262e24baeb31d` | 6229 |
-| `merged-reference-pdf-provision-route` | docs/tasks/workflow-references-consumption-routing.md | `146f1414a5d29ac3fcf319b8f36f2a55df5383550187f4d6a30ecddf71203499` | 20591 |
+| `merged-reference-pdf-provision-route` | docs/tasks/workflow-references-consumption-routing.md | `325c3d2035cd20f1e6f1784bc1c57d0d2c7f418280a4c0e3c0bcdddbe2073b50` | 20591 |
 
 ## Tasks
 
