@@ -147,10 +147,25 @@ test("keeps the narrow layout bounded and keyboard reachable", async ({ page }) 
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Coordination at a glance" })).toBeVisible();
 
-  const horizontalOverflow = await page.evaluate(
-    () => document.documentElement.scrollWidth - window.innerWidth,
-  );
-  expect(horizontalOverflow).toBeLessThanOrEqual(1);
+  const layoutEvidence = await page.evaluate(() => ({
+    horizontalOverflow: document.documentElement.scrollWidth - window.innerWidth,
+    overflowingElements: [document.body, ...document.body.querySelectorAll("*")].flatMap(element => {
+      const style = window.getComputedStyle(element);
+      const overflow = element.scrollWidth - element.clientWidth;
+      if (overflow <= 1 || ["auto", "hidden", "scroll"].includes(style.overflowX)) {
+        return [];
+      }
+      return [{
+        tag: element.tagName,
+        className: element.getAttribute("class") ?? "",
+        text: (element.textContent ?? "").trim().slice(0, 80),
+        clientWidth: element.clientWidth,
+        scrollWidth: element.scrollWidth,
+      }];
+    }),
+  }));
+  expect(layoutEvidence.horizontalOverflow, JSON.stringify(layoutEvidence)).toBeLessThanOrEqual(1);
+  expect(layoutEvidence.overflowingElements).toEqual([]);
 
   await page.keyboard.press("Tab");
   const focusedTag = await page.evaluate(() => document.activeElement?.tagName ?? "");
