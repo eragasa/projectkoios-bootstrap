@@ -42,5 +42,25 @@
       }
     ],
     "reason": "Package export tests live at the mirrored package directory, not an __init__ directory."
+  },
+  {
+    "path": "python/tests/example/calculators/test_exports.py",
+    "expected_findings": [
+      {
+        "code": "invalid-test-module-name",
+        "expected_path": null
+      }
+    ],
+    "reason": "New artifact-owned tests use test__artifact_name.py."
+  },
+  {
+    "path": "python/tests/example/missing/test__wire_contract.py",
+    "expected_findings": [
+      {
+        "code": "missing-mirrored-source-package",
+        "expected_path": "python/src/example/missing/"
+      }
+    ],
+    "reason": "The artifact-owned test has no mirrored source package."
   }
 ]

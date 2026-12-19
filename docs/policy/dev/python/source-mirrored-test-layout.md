@@ -3,9 +3,9 @@
 ## Scope
 
 This is a common Bootstrap coordination check for new, copied, or renamed
-Python class-owned test modules and package-export tests in Project Koios owner
-repositories. Each agent performing applicable Python work runs it against the
-exact base and head revisions for that repository.
+Python class-owned, artifact-owned, and package-export test modules in Project
+Koios owner repositories. Each agent performing applicable Python work runs it
+against the exact base and head revisions for that repository.
 
 It supplements the owner repository's accepted contracts, `AGENTS.md`,
 `pyproject.toml`, maintained commands, and the Project Koios Python test policy.
@@ -55,9 +55,19 @@ Evidence categories including `software_verification`,
 `uncertainty_quantification` are pytest markers and declaration metadata. They
 are not test-directory layers.
 
-Artifact-owned tests other than the package-export special case remain governed
-by the owner repository and shared Python test policy. This check does not
-reinterpret every `test__artifact_name.py` as a class-owned test.
+An artifact-owned test uses repository vocabulary and lives at the mirrored
+source package directory:
+
+```text
+python/src/<package>/<subpackage>/
+python/tests/<package>/<subpackage>/test__artifact_name.py
+```
+
+The check requires that the mirrored source package contains a tracked file at
+the selected head revision. The owner repository and shared Python test policy
+still determine whether a schema, command, fixture family, wire contract,
+dependency rule, or cross-object agreement is a legitimate primary artifact;
+path conformance alone cannot establish that ownership.
 
 ## Required command
 
@@ -101,6 +111,7 @@ rewrite. An owner may separately authorize a bounded migration.
 Run the check when a slice adds, copies, or renames:
 
 - a class-owned Python test module;
+- an artifact-owned Python test module;
 - a package export test;
 - a production module when the owner enables the optional leading-underscore
   rule; or
@@ -118,6 +129,8 @@ not evidence that the changed behavior has adequate tests.
 | `python/tests/software_verification/example/calculators/dft/pw/calculator/test__PlaneWaveCalculator__execute.py` | Evidence class is a marker, not a path layer. |
 | `python/tests/example/calculators/dft/pw/calculator/test__PlaneWaveCalculator.py` | Class-owned filename omits the public method token. |
 | `python/tests/example/calculators/__init__/test__init__exports.py` | Export test belongs at the mirrored package directory, not an `__init__/` directory. |
+| `python/tests/example/calculators/test_exports.py` | New artifact tests use `test__artifact_name.py`. |
+| `python/tests/example/missing/test__wire_contract.py` | Artifact test does not mirror an existing source package. |
 
 The maintained synthetic fixture is under
 `python/tests/fixtures/python-test-layout/`. Its calculator source raises if

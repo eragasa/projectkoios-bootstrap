@@ -11,14 +11,14 @@
       "source_id": "bootstrap-agent-boundary",
       "role": "requirements_source",
       "repository_path": "AGENTS.md",
-      "sha256": "f477d0aa321e38b5a513d8fed69ce3e759f2ebdfc458a4bdb7b0084a09ea2b21",
-      "byte_count": 6022
+      "sha256": "7249e8d31ab454c43944f15bb5aac89118fa8357ddf81f308e58eb84cf9be857",
+      "byte_count": 6034
     },
     {
       "source_id": "collaboration-console-baseline",
       "role": "requirements_source",
       "repository_path": "specs/json/tasks/pi-harness-collaboration-console.json",
-      "sha256": "dc6d481f8bcfd5644bf3b6806aab229e7e03abca6670108e51c818b57f44f6cb",
+      "sha256": "77be9518b02bf33e667ba5703f622142fde8009fed75cd6cb43e468bac67334c",
       "byte_count": 16761
     },
     {

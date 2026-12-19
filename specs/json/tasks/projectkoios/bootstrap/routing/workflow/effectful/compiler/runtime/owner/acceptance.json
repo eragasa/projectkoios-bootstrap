@@ -11,8 +11,8 @@
       "source_id": "bootstrap-agent-boundary",
       "role": "requirements_source",
       "repository_path": "AGENTS.md",
-      "sha256": "f477d0aa321e38b5a513d8fed69ce3e759f2ebdfc458a4bdb7b0084a09ea2b21",
-      "byte_count": 6022
+      "sha256": "7249e8d31ab454c43944f15bb5aac89118fa8357ddf81f308e58eb84cf9be857",
+      "byte_count": 6034
     },
     {
       "source_id": "repository-ownership-map",
@@ -32,7 +32,7 @@
       "source_id": "merged-reference-pdf-provision-route",
       "role": "requirements_source",
       "repository_path": "docs/tasks/workflow-references-consumption-routing.md",
-      "sha256": "325c3d2035cd20f1e6f1784bc1c57d0d2c7f418280a4c0e3c0bcdddbe2073b50",
+      "sha256": "f6b0af36ee746d1dae575f14d6a1baaabf732040001bf4296de4bb3a082a911b",
       "byte_count": 20591
     }
   ],

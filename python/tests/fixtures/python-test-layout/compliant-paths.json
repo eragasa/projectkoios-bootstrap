@@ -12,6 +12,10 @@
     "content": "\"\"\"Compliant method-test path fixture; never collected or executed.\"\"\"\n"
   },
   {
+    "path": "python/tests/example/calculators/dft/pw/test__calculator_contract.py",
+    "content": "\"\"\"Compliant artifact-test path fixture; never collected or executed.\"\"\"\n"
+  },
+  {
     "path": "python/tests/example/calculators/test__init__exports.py",
     "content": "\"\"\"Compliant package-export test path fixture; never collected or executed.\"\"\"\n"
   }

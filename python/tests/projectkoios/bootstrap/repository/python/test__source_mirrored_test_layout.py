@@ -74,6 +74,8 @@ class TestSourceMirroredTestLayout:
         assert result.checked_test_paths == (
             "python/tests/example/calculators/dft/pw/calculator/"
             "test__PlaneWaveCalculator__execute.py",
+            "python/tests/example/calculators/dft/pw/"
+            "test__calculator_contract.py",
             "python/tests/example/calculators/test__init__exports.py",
         )
 

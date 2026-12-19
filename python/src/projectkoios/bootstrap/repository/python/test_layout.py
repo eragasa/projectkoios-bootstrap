@@ -33,6 +33,7 @@ from projectkoios.bootstrap.integrations.git.worktree.base import (
     GitRepositoryWorktreeError,
 )
 
+_ARTIFACT_NAME: re.Pattern[str] = re.compile(r"[a-z][a-z0-9_]*\Z")
 _CLASS_NAME: re.Pattern[str] = re.compile(r"[A-Z][A-Za-z0-9]*\Z")
 _METHOD_NAME: re.Pattern[str] = re.compile(r"[a-z][a-z0-9_]*\Z")
 _SLUG_NAME: re.Pattern[str] = re.compile(r"[a-z0-9][a-z0-9_]*\Z")
@@ -254,7 +255,7 @@ class PythonTestLayoutResult(DataObjectActionResult):
     changed_paths
         Added, copied, and renamed-to paths considered by the validator.
     checked_test_paths
-        Applicable class-owned and package-export test paths.
+        Applicable class-owned, artifact-owned, and package-export test paths.
     findings
         Ordered structural violations.
     """
@@ -450,7 +451,7 @@ class PythonTestLayoutValidator(
             ):
                 continue
             relative_test: PurePosixPath = path.relative_to(request.test_path)
-            if not self._is_applicable_test_module(path=relative_test):
+            if not self._is_test_module(path=relative_test):
                 continue
             checked_tests.append(path.as_posix())
             findings.extend(
@@ -813,8 +814,8 @@ class PythonTestLayoutValidator(
             )
         return None
 
-    def _is_applicable_test_module(self, *, path: PurePosixPath) -> bool:
-        """Whether one test filename belongs to this structural convention.
+    def _is_test_module(self, *, path: PurePosixPath) -> bool:
+        """Whether one changed Python file claims to be a test module.
 
         Parameters
         ----------
@@ -824,15 +825,15 @@ class PythonTestLayoutValidator(
         Returns
         -------
         bool
-            ``True`` for package-export or likely class-owned test modules.
+            ``True`` for changed ``test*.py`` modules. Package initializers and
+            pytest fixture configuration are excluded.
         """
         name: str = path.name
-        if name == "test__init__exports.py":
-            return True
-        if not name.startswith("test__") or not name.endswith(".py"):
-            return False
-        tokens: list[str] = name.removesuffix(".py").split("__")
-        return len(tokens) >= 2 and bool(tokens[1]) and tokens[1][0].isupper()
+        return (
+            name not in {"__init__.py", "conftest.py"}
+            and name.startswith("test")
+            and name.endswith(".py")
+        )
 
     def _test_path_findings(
         self,
@@ -862,6 +863,7 @@ class PythonTestLayoutValidator(
         """
         findings: list[PythonTestLayoutFinding] = []
         expected: PurePosixPath
+        name: str = relative_test.name
         category: str | None = next(
             (
                 part
@@ -881,13 +883,28 @@ class PythonTestLayoutValidator(
                     ),
                 )
             )
-        if relative_test.name == "test__init__exports.py":
+        if name == "test__init__exports.py":
             expected = source_root / relative_test.parent / "__init__.py"
-        else:
-            tokens: list[str] = relative_test.name.removesuffix(".py").split(
-                "__"
-            )
-            valid_name: bool = (
+            expected_text: str = expected.as_posix()
+            if expected_text not in head_paths:
+                findings.append(
+                    PythonTestLayoutFinding(
+                        code="missing-mirrored-source",
+                        path=path.as_posix(),
+                        expected_path=expected_text,
+                        message=(
+                            "package export test does not mirror an existing "
+                            "package initializer at the selected head revision"
+                        ),
+                    )
+                )
+            return tuple(findings)
+        tokens: list[str] = name.removesuffix(".py").split("__")
+        class_owned: bool = (
+            len(tokens) >= 2 and bool(tokens[1]) and tokens[1][0].isupper()
+        )
+        if class_owned:
+            valid_class_name: bool = (
                 len(tokens) in (3, 4)
                 and tokens[0] == "test"
                 and _CLASS_NAME.fullmatch(tokens[1]) is not None
@@ -897,7 +914,7 @@ class PythonTestLayoutValidator(
                     or _SLUG_NAME.fullmatch(tokens[3]) is not None
                 )
             )
-            if not valid_name:
+            if not valid_class_name:
                 findings.append(
                     PythonTestLayoutFinding(
                         code="invalid-class-owned-test-name",
@@ -918,16 +935,52 @@ class PythonTestLayoutValidator(
                     *module_parent.parts[:-1],
                     f"{module_parent.name}.py",
                 )
-        expected_text: str = expected.as_posix()
-        if expected_text not in head_paths:
+            expected_text = expected.as_posix()
+            if expected_text not in head_paths:
+                findings.append(
+                    PythonTestLayoutFinding(
+                        code="missing-mirrored-source",
+                        path=path.as_posix(),
+                        expected_path=expected_text,
+                        message=(
+                            "class-owned test path does not mirror an existing "
+                            "source module at the selected head revision"
+                        ),
+                    )
+                )
+            return tuple(findings)
+        artifact_name: str = name.removeprefix("test__").removesuffix(".py")
+        valid_artifact_name: bool = (
+            name.startswith("test__")
+            and "__" not in artifact_name
+            and _ARTIFACT_NAME.fullmatch(artifact_name) is not None
+        )
+        if not valid_artifact_name:
             findings.append(
                 PythonTestLayoutFinding(
-                    code="missing-mirrored-source",
+                    code="invalid-test-module-name",
+                    path=path.as_posix(),
+                    message=(
+                        "tests require a class-owned, artifact-owned, or "
+                        "package-export filename"
+                    ),
+                )
+            )
+            return tuple(findings)
+        expected = source_root / relative_test.parent
+        expected_text = f"{expected.as_posix()}/"
+        source_package_exists: bool = any(
+            source_path.startswith(expected_text) for source_path in head_paths
+        )
+        if not source_package_exists:
+            findings.append(
+                PythonTestLayoutFinding(
+                    code="missing-mirrored-source-package",
                     path=path.as_posix(),
                     expected_path=expected_text,
                     message=(
-                        "test path does not mirror an existing source module "
-                        "or package initializer at the selected head revision"
+                        "artifact-owned test path does not mirror an existing "
+                        "source package at the selected head revision"
                     ),
                 )
             )

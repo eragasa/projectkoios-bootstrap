@@ -46,7 +46,7 @@ candidates. It does not own product architecture, the reusable
   Scripts must not embed credentials, machine-specific defaults, or hidden
   runtime state.
 - For every coordinated owner-repository slice that adds, copies, or renames a
-  Python class-owned test module or package-export test, run
+  Python class-owned, artifact-owned, or package-export test module, run
   `scripts/verify-python-test-layout` with the exact repository, base and head
   revisions, source root, and test root. Require module-leaf source mirroring,
   the `constructor` token only for meaningful construction tests,
