@@ -74,7 +74,14 @@ generated Markdown lives under `docs`. Check or regenerate it with:
 ```bash
 ./scripts/render-documents --family Tasks --all --check
 ./scripts/render-documents --family Architecture --all --check
+./scripts/verify-architecture-topology
 ```
+
+The topology check statically rejects obsolete language-first paths, duplicate
+architecture authority, unsupported concern names, missing parent records,
+empty overlays, incorrect or missing generated mirrors, and broken
+repository-relative links. It imports no documented implementation modules and
+changes no repository state.
 
 After installing the Bootstrap Python package and the reviewed TypeScript
 workspace dependencies, start the loopback console with:
@@ -167,6 +174,7 @@ session-evidence operations:
   /absolute/path/to/repository-a \
   /absolute/path/to/repository-b
 ./scripts/migrate-default-branch --help
+./scripts/verify-architecture-topology --help
 ./scripts/verify-python-test-layout --help
 ./scripts/verify-staged-snapshot \
   --repository "$PWD" \

@@ -7,9 +7,9 @@
 > Render this file with `python3.14 -m tools.render_documents --family Architecture --source specs/json/architecture/_system/document-authority/index.json --write`; do not edit it independently.
 
 - Architecture ID: `projectkoios.bootstrap.architecture.document-authority`
-- Architecture version: `0.1.6`
+- Architecture version: `0.1.7`
 - Status: **Accepted**
-- Source SHA-256: `1257570d7ed685174b211fa34886d6df485080e8e04c9a44ec9d8a3027404eb5`
+- Source SHA-256: `6ee9a2bab3158ff2346a6d2345108a2cc074780f08c09f65b22eae3279be5f13`
 
 ## Current responsibility
 
@@ -42,7 +42,7 @@ specs/json/document-families/configuration.json
   -/> browser mutation
 ```
 
-scripts/render-documents is a thin repository wrapper. projectkoios.bootstrap.documents.rendering owns Bootstrap composition and delegates semantic validation and Markdown generation to the pinned Project Koios dependency.
+scripts/render-documents is a thin repository wrapper. projectkoios.bootstrap.documents.rendering owns Bootstrap composition and delegates semantic validation and Markdown generation to the pinned Project Koios dependency. projectkoios.bootstrap.documents.topology independently validates parent-first source paths, architecture-identity uniqueness, substantive language overlays, exact generated mirrors, and repository-relative Markdown links without importing documented implementation modules.
 
 ## Component architecture topology
 
@@ -77,9 +77,11 @@ Each source path mirrors beneath docs/architecture with only .json replaced by .
 - `specs/json/data-objects/bootstrap/control-console-configuration/schema/v1/schema.json`
 - `specs/json/data-objects/bootstrap/control-console-peer-configuration/schema/v1/schema.json`
 - `python/src/projectkoios/bootstrap/documents/rendering.py`
+- `python/src/projectkoios/bootstrap/documents/topology.py`
 - `python/src/projectkoios/bootstrap/console/configuration/`
 - `python/src/projectkoios/bootstrap/console/configuration_schema_command.py`
 - `tools/render_documents.py`
 - `scripts/render-documents`
-- `python/tests/projectkoios/bootstrap/documents/test__BootstrapArchitectureTopology.py`
+- `scripts/verify-architecture-topology`
+- `python/tests/projectkoios/bootstrap/documents/test__architecture_topology.py`
 - `python/tests/projectkoios/bootstrap/documents/test__BootstrapDocumentRenderingCommand.py`

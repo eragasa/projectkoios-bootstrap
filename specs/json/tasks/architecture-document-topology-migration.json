@@ -18,15 +18,15 @@
       "source_id": "current-architecture-topology",
       "role": "requirements_source",
       "repository_path": "docs/architecture/README.md",
-      "sha256": "d5d43b2c864c750e8b2ff61e2d701d0aa91544d6e5cd695c35e5c6eb1a22a175",
-      "byte_count": 3741
+      "sha256": "b5f5d8a1bc063f26dfdf19327bffff079277cad52ef95107e95d80db5fec1164",
+      "byte_count": 3991
     },
     {
       "source_id": "structured-document-authority",
       "role": "requirements_source",
       "repository_path": "specs/json/architecture/_system/document-authority/index.json",
-      "sha256": "1257570d7ed685174b211fa34886d6df485080e8e04c9a44ec9d8a3027404eb5",
-      "byte_count": 6708
+      "sha256": "6ee9a2bab3158ff2346a6d2345108a2cc074780f08c09f65b22eae3279be5f13",
+      "byte_count": 7102
     },
     {
       "source_id": "projectkoios-core-pin",

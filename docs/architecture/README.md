@@ -93,7 +93,12 @@ Run from the repository root:
 
 ```bash
 ./scripts/render-documents --family Architecture --all --check
+./scripts/verify-architecture-topology
 ```
+
+The topology validator statically checks parent-first paths, authority
+uniqueness, substantive overlays, exact generated mirrors, and
+repository-relative link integrity without importing documented owner code.
 
 Architecture-relevant changes update authoritative JSON, implementation, and
 mapped tests in the same vertical slice.
