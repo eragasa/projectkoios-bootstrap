@@ -9,7 +9,7 @@
 - Architecture ID: `projectkoios.bootstrap.architecture.package`
 - Architecture version: `0.1.0`
 - Status: **Accepted**
-- Source SHA-256: `bc678918b190aa4e4f765b915f13a06114af412da37a3fc110b9b40b58806ce4`
+- Source SHA-256: `cbf37b29eebee78cabd75703b4173a78e9bf9c3bee03b88bcbc05b85abb2887c`
 
 ## Responsibility
 
@@ -26,6 +26,7 @@
 | `harness` | Task-context, Python-intake, and offline-artifact candidates. |
 | `integrations.git` | Git repository and worktree identity, bounded execution, and external Git parsing. |
 | `integrations.herdr.session` | Herdr continuity inspection and explicit tab and pane launch operations. |
+| `integrations.workflow` | Bootstrap application composition over Workflow-owned compiler and runtime contracts and explicitly selected owner operations, without duplicating Workflow or owner semantics. |
 | `repository.git` | Repository behavior defined specifically by the Git index and object model. |
 | `worktree` | Worktree inventory, preservation, and repository-set behavior. |
 

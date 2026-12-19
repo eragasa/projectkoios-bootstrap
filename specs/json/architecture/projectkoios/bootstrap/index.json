@@ -55,6 +55,10 @@
               "Herdr continuity inspection and explicit tab and pane launch operations."
             ],
             [
+              "`integrations.workflow`",
+              "Bootstrap application composition over Workflow-owned compiler and runtime contracts and explicitly selected owner operations, without duplicating Workflow or owner semantics."
+            ],
+            [
               "`repository.git`",
               "Repository behavior defined specifically by the Git index and object model."
             ],

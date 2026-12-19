@@ -45,6 +45,17 @@ candidates. It does not own product architecture, the reusable
   inputs, safety and stop behavior, validation evidence, and reuse limits.
   Scripts must not embed credentials, machine-specific defaults, or hidden
   runtime state.
+- For every coordinated owner-repository slice that adds, copies, or renames a
+  Python class-owned, artifact-owned, or package-export test module, run
+  `scripts/verify-python-test-layout` with the exact repository, base and head
+  revisions, source root, and test root. Require module-leaf source mirroring,
+  the `constructor` token only for meaningful construction tests,
+  package-level `test__init__exports.py`, and pytest evidence markers rather
+  than evidence-category path layers. Do not use this check to sweep modified
+  legacy paths or infer behavioral coverage;
+  treat a restriction on ordinary single-leading-underscore modules as a
+  separate explicit option. See
+  `docs/policy/dev/python/source-mirrored-test-layout.md`.
 - Preserve unrelated working-tree changes.
 - For an authorized, bounded Bootstrap-local change, authorization includes
   implementation, validation, commit, and a normal fast-forward push to the
