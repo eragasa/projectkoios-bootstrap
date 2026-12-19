@@ -25,8 +25,8 @@
       "source_id": "workflow-effect-boundary",
       "role": "requirements_source",
       "repository_path": "specs/json/architecture/projectkoios/bootstrap/integrations/workflow/external-effect-contract/index.json",
-      "sha256": "122d93b5f289043ebc0ca2fef67eb017548b53e3ccc98f35321262e24baeb31d",
-      "byte_count": 6229
+      "sha256": "e4e6a3bf75a4a0ae6b1b22dea380ff16e0bf308e7e176a8956764f2f33f768f4",
+      "byte_count": 6947
     },
     {
       "source_id": "task-context-preflight",

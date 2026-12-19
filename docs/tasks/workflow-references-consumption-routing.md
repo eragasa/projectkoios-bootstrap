@@ -9,7 +9,7 @@
 - Task document ID: `projectkoios.tasks.workflow-references-consumption-routing`
 - Document version: `0.5.0`
 - Status: **Draft**
-- Source SHA-256: `9cee8490679553b4c5910a5a58b01f04f5d43fe9afda740e17afd7c6bfb728cd`
+- Source SHA-256: `4131a587ccee6f1c63572bc1f77fd6c39e4d3767376f500628d5d98c6a124b56`
 
 ## Purpose
 
@@ -27,7 +27,7 @@ Decomposition states contribution to a composite outcome. Dependencies are separ
 | --- | --- | --- | --- |
 | `bootstrap-agent-boundary` | AGENTS.md | `7249e8d31ab454c43944f15bb5aac89118fa8357ddf81f308e58eb84cf9be857` | 6034 |
 | `repository-ownership-map` | maps/repositories.md | `144584582162c335528e0d12bf8f705d667616ffed078abbbf545546fa905de2` | 6888 |
-| `workflow-effect-boundary` | specs/json/architecture/projectkoios/bootstrap/integrations/workflow/external-effect-contract/index.json | `122d93b5f289043ebc0ca2fef67eb017548b53e3ccc98f35321262e24baeb31d` | 6229 |
+| `workflow-effect-boundary` | specs/json/architecture/projectkoios/bootstrap/integrations/workflow/external-effect-contract/index.json | `e4e6a3bf75a4a0ae6b1b22dea380ff16e0bf308e7e176a8956764f2f33f768f4` | 6947 |
 | `task-context-preflight` | docs/tasks/coordination/task-context-preflight/index.md | `8220cbeffea5e660d1d6c5d1e8dca0a53fe7c94ca8a6393772ebc94ebf8a4b51` | 4280 |
 
 ## Tasks

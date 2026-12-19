@@ -25,14 +25,14 @@
       "source_id": "workflow-external-effect-boundary",
       "role": "requirements_source",
       "repository_path": "specs/json/architecture/projectkoios/bootstrap/integrations/workflow/external-effect-contract/index.json",
-      "sha256": "122d93b5f289043ebc0ca2fef67eb017548b53e3ccc98f35321262e24baeb31d",
-      "byte_count": 6229
+      "sha256": "e4e6a3bf75a4a0ae6b1b22dea380ff16e0bf308e7e176a8956764f2f33f768f4",
+      "byte_count": 6947
     },
     {
       "source_id": "merged-reference-pdf-provision-route",
       "role": "requirements_source",
       "repository_path": "docs/tasks/workflow-references-consumption-routing.md",
-      "sha256": "f6b0af36ee746d1dae575f14d6a1baaabf732040001bf4296de4bb3a082a911b",
+      "sha256": "a163fac38037483a5d669979093d55f3c377078028c72c3f10647ef4fed10970",
       "byte_count": 20591
     }
   ],
