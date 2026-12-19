@@ -7,9 +7,13 @@
 > Render this file with `python3.14 -m tools.render_documents --family Architecture --source specs/json/architecture/projectkoios/bootstrap/integrations/workflow/external-effect-contract/index.json --write`; do not edit it independently.
 
 - Architecture ID: `projectkoios.bootstrap.architecture.python.integrations.workflow.external-effect-contract`
-- Architecture version: `0.1.0`
+- Architecture version: `0.2.0`
 - Status: **Draft**
-- Source SHA-256: `122d93b5f289043ebc0ca2fef67eb017548b53e3ccc98f35321262e24baeb31d`
+- Source SHA-256: `e4e6a3bf75a4a0ae6b1b22dea380ff16e0bf308e7e176a8956764f2f33f768f4`
+
+## Parent relationship
+
+The [Workflow integration parent](../index.md) owns the shared Bootstrap, Workflow, and external-owner composition boundaries. This document preserves predecessor, test-only evidence for the earlier Workflow development-run contract; it is not the References owner host or a production effect integration.
 
 ## Scope and revision identity
 
@@ -33,7 +37,7 @@ The contract consumes Workflow's nominal DevelopmentEffectPort, DevelopmentEffec
 
 ## No-go boundary
 
-This slice adds no production Workflow dependency, service startup, SNAKES adoption, runtime dispatch registration, Git mutation, Pi session, task-status mutation, adapter-dispatched shell or network effect, protected-operation authority, human-decision admission, release, or deployment. The cohesive verifier strips ambient Git, Python, and pytest controls; disables plugin autoload and pytest caching; overrides configured addopts; requires a JUnit report containing the exact four owned tests; redirects bytecode caches to a disposable path outside both repositories; sets GIT_OPTIONAL_LOCKS=0; and rechecks exact Workflow commit, tree, and cleanliness after execution. It performs no fetch or external effect. The slice does not make Bootstrap a workflow engine or state store. Concrete repository, worktree, task, Git, Pi, browser, and repository-workspace resolution remain Bootstrap-owned; Workflow definitions, markings, occurrences, effects, retained results, restart, replay, reconciliation, cancellation policy, and completion remain Workflow-owned.
+This slice adds no production Workflow dependency, service startup, SNAKES adoption, runtime dispatch registration, Git mutation, Pi session, task-status mutation, adapter-dispatched shell or network effect, protected-operation authority, human-decision admission, release, or deployment. The cohesive verifier strips ambient Git, Python, and pytest controls; disables plugin autoload and pytest caching; overrides configured addopts; requires a JUnit report containing the exact four owned tests; redirects bytecode caches to a disposable path outside both repositories; sets GIT_OPTIONAL_LOCKS=0; and rechecks exact Workflow commit, tree, and cleanliness after execution. It performs no fetch or external effect. The slice does not make Bootstrap a workflow engine or state store. Concrete repository, worktree, task, Git, Pi, browser, and repository-workspace resolution remain Bootstrap-owned. Only the pinned predecessor `DevelopmentRunCoordinator` definitions, markings, temporary run repository, retained run results, restart, replay, and completion behavior are Workflow-owned evidence here. That pinned port exposes no cancellation contract, and this predecessor proof makes no claim that current external-owner effects, owner-state reconciliation, or cancellation authority belong to Workflow.
 
 ## Source and verification mapping
 

@@ -1,0 +1,1511 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/tasks/schema/v0/schema.json",
+  "schema_version": 1,
+  "document_id": "projectkoios.tasks.bootstrap.integrations.workflow.engine-adoption",
+  "document_version": "0.1.0",
+  "status": "Draft",
+  "title": "Deliver Bootstrap adoption of the Project Koios Workflow engine",
+  "purpose": "Decompose the first Bootstrap Workflow-engine adoption from architecture through owner-specific implementation, independent testing, cross-owner review, and a separately authorized effect-adoption gate. Workflow remains the engine owner, References remains the PDF-provision owner, and Bootstrap remains the application-composition owner.",
+  "source_materials": [
+    {
+      "source_id": "bootstrap-agent-boundary",
+      "role": "requirements_source",
+      "repository_path": "AGENTS.md",
+      "sha256": "7696c43c1d448f3faf4044ab750eb4dd5d0bc7a2ec43e839fdf17e480d5fb966",
+      "byte_count": 5294
+    },
+    {
+      "source_id": "repository-ownership-map",
+      "role": "requirements_source",
+      "repository_path": "maps/repositories.md",
+      "sha256": "144584582162c335528e0d12bf8f705d667616ffed078abbbf545546fa905de2",
+      "byte_count": 6888
+    },
+    {
+      "source_id": "workflow-integration-architecture",
+      "role": "requirements_source",
+      "repository_path": "specs/json/architecture/projectkoios/bootstrap/integrations/workflow/index.json",
+      "sha256": "3f4aa66b1bc0eb183d5ef139fbbceda41606d41e8373c3990feb7f6d4b5b15cd",
+      "byte_count": 7281
+    },
+    {
+      "source_id": "reference-pilot-architecture",
+      "role": "requirements_source",
+      "repository_path": "specs/json/architecture/projectkoios/bootstrap/integrations/workflow/reference-pdf-provision/index.json",
+      "sha256": "4b23f47eb8d661a273601467a8e8e53474a1699fef27428923ca29bcfc36f187",
+      "byte_count": 14865
+    },
+    {
+      "source_id": "predecessor-effect-contract",
+      "role": "requirements_source",
+      "repository_path": "specs/json/architecture/projectkoios/bootstrap/integrations/workflow/external-effect-contract/index.json",
+      "sha256": "e4e6a3bf75a4a0ae6b1b22dea380ff16e0bf308e7e176a8956764f2f33f768f4",
+      "byte_count": 6947
+    },
+    {
+      "source_id": "compiler-owner-acceptance-route",
+      "role": "requirements_source",
+      "repository_path": "specs/json/tasks/projectkoios/bootstrap/routing/workflow/effectful/compiler/runtime/owner/acceptance.json",
+      "sha256": "b2c68fb75735a4d1a6db8ef94563fa8f4b62fc4754b94a04fa70fd5d8729557b",
+      "byte_count": 15444
+    }
+  ],
+  "tasks": [
+    {
+      "task_id": "deliver-bootstrap-workflow-engine-adoption",
+      "title": "Deliver Bootstrap adoption of the Project Koios Workflow engine",
+      "objective": "Define, implement, verify, and review Bootstrap application composition over the Workflow-owned engine and the References PDF-provision owner pilot without moving Workflow or References semantics into Bootstrap.",
+      "inputs": [
+        "The reviewed Bootstrap Workflow parent and Reference PDF provision architecture drafts.",
+        "The merged References owner fixture and Workflow compiler/runtime continuity evidence.",
+        "Repository ownership, protected-operation, and structured-document requirements."
+      ],
+      "outputs": [
+        "A reviewed architecture-to-implementation-to-testing-to-review delivery chain for the first Bootstrap Workflow-engine adoption slice.",
+        "Separately owned Workflow, References, and Bootstrap implementation outputs with one bounded joined synthetic pilot.",
+        "An explicit final gate that distinguishes software evidence from effect-execution and production-adoption authorization."
+      ],
+      "changes": [
+        "Complete architecture ownership and runtime-boundary decisions before implementation.",
+        "Route Workflow-engine implementation to projectkoios-workflow, owner-selection and host changes to projectkoios-references, and application composition to Bootstrap.",
+        "Require owner-specific and joined tests with independent literal oracles and fail-closed substitution coverage.",
+        "Require separate architecture, implementation, test-evidence, and operator adoption reviews."
+      ],
+      "acceptance": [
+        "Every implementation responsibility has exactly one repository owner and an accepted architecture input.",
+        "The joined pilot uses compiler-emitted bindings, reviewed runtime identities, retained owner evidence, and no duplicated engine or owner semantics.",
+        "Testing and review requirements distinguish synthetic software verification from authorized effect execution, release, deployment, and publication.",
+        "Bootstrap contains application composition only and does not become the owner of Workflow engine semantics or References domain behavior."
+      ],
+      "non_goals": [
+        "Implement a second workflow engine, scheduler truth, outcome taxonomy, owner-state classifier, or attempt ledger in Bootstrap.",
+        "Authorize owner mutation, effect execution, provider access, release, deployment, publication, or production adoption through this planning record.",
+        "Treat passing tests or owner review as operator authorization."
+      ],
+      "value": "coordination",
+      "estimated_size": "large",
+      "source_bindings": [
+        {
+          "source_id": "bootstrap-agent-boundary",
+          "source_label": "Bootstrap ownership, protected-operation, and cross-repository mutation boundaries"
+        },
+        {
+          "source_id": "repository-ownership-map",
+          "source_label": "Workflow, References, and Bootstrap repository ownership"
+        },
+        {
+          "source_id": "workflow-integration-architecture",
+          "source_label": "Parent application-composition and Workflow ownership contract"
+        },
+        {
+          "source_id": "reference-pilot-architecture",
+          "source_label": "Reference PDF provision pilot composition, prerequisites, and nonclaims"
+        },
+        {
+          "source_id": "compiler-owner-acceptance-route",
+          "source_label": "Merged owner evidence and compiler/runtime continuity route"
+        }
+      ]
+    },
+    {
+      "task_id": "architecture-finalize-integration-boundary",
+      "title": "Finalize the Workflow integration architecture boundary",
+      "objective": "Complete the parent-first Bootstrap architecture for Workflow application composition and the References PDF-provision pilot before any dependency or runtime implementation change.",
+      "inputs": [
+        "The Workflow integration parent draft.",
+        "The Reference PDF provision host-composition draft.",
+        "References- and Workflow-owner architecture review findings."
+      ],
+      "outputs": [
+        "Reviewed parent and pilot architecture documents with exact ownership, evidence, sequence, nonclaims, and operational gates."
+      ],
+      "changes": [
+        "Preserve WorkflowCompiler as the only binding producer and keep selection, binding, plan membership, and intent correlation distinct.",
+        "Preserve References ownership of effect authority, durable owner evidence, state classification, query-only reconciliation, and cancellation.",
+        "Define Bootstrap as the application-composition owner for configuration, explicit operator interaction, port wiring, lifecycle, transport, and safe status projection.",
+        "Record predecessor evidence separately from the joined pilot architecture."
+      ],
+      "acceptance": [
+        "Workflow and References owner reviews report no blocking architecture finding.",
+        "Authoritative JSON and generated Markdown remain byte-current and topology validation passes.",
+        "The documents claim no joined execution, dependency adoption, production host, release, or deployment."
+      ],
+      "non_goals": [
+        "Implement runtime code or change dependencies.",
+        "Resolve protected execution or adoption authorization."
+      ],
+      "value": "clarity",
+      "estimated_size": "small",
+      "source_bindings": [
+        {
+          "source_id": "workflow-integration-architecture",
+          "source_label": "Parent application-composition and Workflow ownership contract"
+        },
+        {
+          "source_id": "reference-pilot-architecture",
+          "source_label": "Reference PDF provision pilot composition, prerequisites, and nonclaims"
+        },
+        {
+          "source_id": "predecessor-effect-contract",
+          "source_label": "Predecessor test-only external-effect evidence and its limits"
+        }
+      ]
+    },
+    {
+      "task_id": "architecture-assign-runtime-identity-history",
+      "title": "Assign runtime identity and generic history ownership",
+      "objective": "Define the exact owner and contract for occurrence identifiers, attempt identifiers, attempt ordinals, generic Workflow run history, retained-record loading, and restart boundaries missing from the compiler/runtime continuity evidence.",
+      "inputs": [
+        "The finalized Workflow integration architecture.",
+        "Workflow merge d89fb49 nominal intent and outcome contracts.",
+        "The References owner attempt store and stable-start-key behavior."
+      ],
+      "outputs": [
+        "A reviewed runtime contract assigning every identity-production, generic-history, loading, and restart responsibility to one owner."
+      ],
+      "changes": [
+        "Inventory which values are compiler-produced, caller-produced, owner-retained, or application-retained.",
+        "Define uniqueness, determinism, recurrence, collision, crash, restart, and replay invariants for occurrence and attempt production.",
+        "Separate generic Workflow run history from the References owner attempt journal and prohibit duplicate authorities.",
+        "Define ports rather than embedding concrete Bootstrap, References, Git, Pi, browser, or provider behavior in Workflow semantics."
+      ],
+      "acceptance": [
+        "No required intent field lacks an authorized producer.",
+        "No record has two persistence authorities or an unspecified loader.",
+        "Replay and restart can be described without owner reinvocation or identity regeneration.",
+        "Workflow, References, and Bootstrap owners accept the boundary before implementation."
+      ],
+      "non_goals": [
+        "Choose identifiers from wall-clock time, process-local counters, random implicit state, or mutable UI state without a reviewed contract.",
+        "Make Bootstrap the semantic owner of Workflow occurrences, attempts, or replay."
+      ],
+      "value": "integrity",
+      "estimated_size": "medium",
+      "source_bindings": [
+        {
+          "source_id": "workflow-integration-architecture",
+          "source_label": "Parent application-composition and Workflow ownership contract"
+        },
+        {
+          "source_id": "reference-pilot-architecture",
+          "source_label": "Reference PDF provision pilot composition, prerequisites, and nonclaims"
+        },
+        {
+          "source_id": "compiler-owner-acceptance-route",
+          "source_label": "Merged owner evidence and compiler/runtime continuity route"
+        }
+      ]
+    },
+    {
+      "task_id": "architecture-define-workflow-effectful-execution",
+      "title": "Define the Workflow-owned effectful execution architecture",
+      "objective": "Define in projectkoios-workflow the engine architecture required to execute compiler-emitted effectful plans without extending the pure-only executor or assigning owner-domain behavior to Workflow.",
+      "inputs": [
+        "The finalized Workflow integration architecture.",
+        "The accepted runtime identity and history architecture.",
+        "The existing pure-only Workflow executor and effectful lifecycle contracts at reviewed revisions."
+      ],
+      "outputs": [
+        "A Workflow-owned effectful execution architecture defining scheduler authority, runtime services, ports, crash behavior, replay semantics, and exclusions."
+      ],
+      "changes": [
+        "Create and review a separate Workflow-owner architecture record before any engine implementation task.",
+        "Keep the current CPN marking as the sole scheduling truth and define how effectful transition occurrences are selected and advanced without a second scheduler.",
+        "Define occurrence and attempt production according to the accepted identity architecture rather than preassigning those services to Workflow.",
+        "Define intent-before-entry ordering, host-port invocation, outcome validation and success admission, crash-before-entry, possible-entry response loss, restart, retained-record loading, and pure revalidation or re-admission.",
+        "Define persistence and loading as explicit ports with one authority each; do not infer a Workflow database from nominal records.",
+        "Keep owner effect authority, dispatch implementation, state observation, reconciliation, cancellation, and domain evidence outside Workflow engine semantics.",
+        "Explicitly prohibit reuse of `WorkflowPurePlan`, `WorkflowPureExecutor`, or `WorkflowPureReplay` for effectful plans unless a later separately reviewed architecture changes their pure-only boundary."
+      ],
+      "acceptance": [
+        "The architecture identifies one scheduling truth, one producer for every required runtime identity, one persistence authority per record, and one host invocation boundary.",
+        "Effectful execution crash, restart, replay, and terminal-result behavior is defined without owner reinvocation or owner-state inference by Workflow.",
+        "No duplicate scheduler, coordinator, attempt store, outcome taxonomy, reconciliation classifier, or owner adapter is introduced.",
+        "Workflow, References, and Bootstrap owners report no blocking ownership or integration finding."
+      ],
+      "non_goals": [
+        "Implement the effectful engine, owner host, or Bootstrap application composition.",
+        "Change the existing pure-only executor boundary as an incidental shortcut.",
+        "Authorize owner effects, release, deployment, or adoption."
+      ],
+      "value": "clarity",
+      "estimated_size": "large",
+      "source_bindings": [
+        {
+          "source_id": "repository-ownership-map",
+          "source_label": "Workflow, References, and Bootstrap repository ownership"
+        },
+        {
+          "source_id": "workflow-integration-architecture",
+          "source_label": "Parent application-composition and Workflow ownership contract"
+        },
+        {
+          "source_id": "reference-pilot-architecture",
+          "source_label": "Reference PDF provision pilot composition, prerequisites, and nonclaims"
+        },
+        {
+          "source_id": "compiler-owner-acceptance-route",
+          "source_label": "Merged owner evidence and compiler/runtime continuity route"
+        }
+      ]
+    },
+    {
+      "task_id": "architecture-define-owner-selection-admission",
+      "title": "Define canonical owner selection and admission",
+      "objective": "Specify the References-owned contract that converts one canonical provision Task and method into an exact compiler selection and admits only the matching compiler-emitted binding and plan membership.",
+      "inputs": [
+        "The finalized integration architecture.",
+        "The merged synthetic References owner fixture.",
+        "The merged Workflow compiled-binding acceptance and its fail-closed synthetic-identity evidence."
+      ],
+      "outputs": [
+        "A References-owned selection and post-compile admission architecture ready for an owner implementation task."
+      ],
+      "changes": [
+        "Define the exact selection fields: canonical task identity, method-boundary identity, descriptor, and manifest.",
+        "Define binding equality, derived content identity, task path, transition name, contract version, and exact execution-plan closure membership checks.",
+        "Define binding injection into the owner host and attempt store without aliasing or migrating synthetic history.",
+        "Define fail-closed substitution and compatibility behavior across exact owner and Workflow revisions."
+      ],
+      "acceptance": [
+        "The architecture requires only compiler-emitted bindings and rejects manual or rewritten bindings.",
+        "Synthetic fixture identities remain immutable provenance and fail closed.",
+        "No receipt, binding, storage, observation, or ProvisionSemantics behavior is duplicated outside References."
+      ],
+      "non_goals": [
+        "Implement the selector or mutate References under this Bootstrap task.",
+        "Weaken Workflow compiler validation or add identity aliases."
+      ],
+      "value": "integrity",
+      "estimated_size": "medium",
+      "source_bindings": [
+        {
+          "source_id": "repository-ownership-map",
+          "source_label": "Workflow, References, and Bootstrap repository ownership"
+        },
+        {
+          "source_id": "reference-pilot-architecture",
+          "source_label": "Reference PDF provision pilot composition, prerequisites, and nonclaims"
+        },
+        {
+          "source_id": "compiler-owner-acceptance-route",
+          "source_label": "Merged owner evidence and compiler/runtime continuity route"
+        }
+      ]
+    },
+    {
+      "task_id": "architecture-define-bootstrap-host-composition",
+      "title": "Define Bootstrap host composition",
+      "objective": "Specify Bootstrap-owned configuration, application ports, authorization interaction, process lifecycle, bounded dispatch composition, generic history adapters, and safe status projection for the joined pilot.",
+      "inputs": [
+        "The finalized integration architecture.",
+        "The accepted runtime identity and history architecture.",
+        "The accepted References selection and admission architecture.",
+        "The accepted Workflow-owned effectful execution architecture."
+      ],
+      "outputs": [
+        "A Bootstrap host-composition architecture with exact ports, configuration, lifecycle, failure, containment, and status contracts."
+      ],
+      "changes": [
+        "Define reviewed configuration for exact Workflow, SDK, Mothership, and owner compatibility identities.",
+        "Define explicit operator initiation and scoped application-grant inputs without treating UI interaction as owner authority.",
+        "Define opaque staged-document handles and path-free bounded transport.",
+        "Define application history, dispatch, restart, and status ports only where assigned by the runtime architecture.",
+        "Define fail-closed startup and shutdown behavior when any dependency, owner adapter, identity producer, or authority input is unavailable."
+      ],
+      "acceptance": [
+        "Bootstrap ports can be implemented without importing owner SQL, storage, state-classification, or provider logic.",
+        "No browser, Pi, Git, workspace path, credential, PDF byte stream, or live capability enters Workflow semantic records.",
+        "The architecture supports a local synthetic pilot without claiming production readiness."
+      ],
+      "non_goals": [
+        "Create a daemon, queue, generic worker fleet, persistent Bootstrap workflow database, or independent scheduler.",
+        "Authorize network provider execution or non-synthetic documents."
+      ],
+      "value": "maintainability",
+      "estimated_size": "medium",
+      "source_bindings": [
+        {
+          "source_id": "bootstrap-agent-boundary",
+          "source_label": "Bootstrap ownership, protected-operation, and cross-repository mutation boundaries"
+        },
+        {
+          "source_id": "workflow-integration-architecture",
+          "source_label": "Parent application-composition and Workflow ownership contract"
+        },
+        {
+          "source_id": "reference-pilot-architecture",
+          "source_label": "Reference PDF provision pilot composition, prerequisites, and nonclaims"
+        }
+      ]
+    },
+    {
+      "task_id": "implementation-workflow-runtime-foundation",
+      "title": "Implement the Workflow-owned runtime foundation",
+      "objective": "Implement in projectkoios-workflow only the engine services and ports assigned to Workflow by the accepted identity/history and effectful-execution architecture.",
+      "inputs": [
+        "The accepted runtime identity and history architecture.",
+        "The accepted Workflow-owned effectful execution architecture.",
+        "A no-blocking-findings cross-owner architecture review.",
+        "Existing Workflow compiler, binding, lifecycle, outcome, admission, and effectful retained-record validation or re-admission contracts."
+      ],
+      "outputs": [
+        "Workflow-owned engine capabilities required by the joined pilot, with stable public or explicitly experimental boundaries and no owner-domain implementation."
+      ],
+      "changes": [
+        "Create a separate Workflow owner task and fresh clean worktree before mutation.",
+        "Implement only the runtime identity, scheduling, history-port, host-port, crash, restart, and orchestration responsibilities assigned to Workflow by accepted architecture.",
+        "Keep the CPN marking as the sole scheduling truth and reject any second scheduler, queue, fired-transition set, or competing run coordinator.",
+        "Preserve compiler identity semantics, the closed outcome taxonomy, literal automatic-replacement-dispatch predicate, and effectful retained-record pure validation or re-admission behavior.",
+        "Keep owner dispatch, effect authority, domain state classification, reconciliation, cancellation, and provider behavior behind nominal ports.",
+        "Keep `WorkflowPurePlan`, `WorkflowPureExecutor`, and `WorkflowPureReplay` pure-only unless separately reviewed architecture explicitly changes them."
+      ],
+      "acceptance": [
+        "The implementation satisfies the accepted owner architecture and passes Workflow owner tests, lint, type checking, packaging, and retained-record replay checks.",
+        "Every runtime value assigned to Workflow has a deterministic producer and every unassigned value remains an explicit caller or owner input.",
+        "Intent-before-entry, host-port invocation, crash, restart, and pure retained-record revalidation behavior matches the accepted architecture.",
+        "Owner effects remain inaccessible without an explicitly configured host adapter and authority."
+      ],
+      "non_goals": [
+        "Implement Workflow engine semantics in Bootstrap or References.",
+        "Embed References-specific operation, storage, or reconciliation behavior in Workflow.",
+        "Release, deploy, publish, or adopt the engine through this coordination task."
+      ],
+      "value": "capability",
+      "estimated_size": "large",
+      "source_bindings": [
+        {
+          "source_id": "repository-ownership-map",
+          "source_label": "Workflow, References, and Bootstrap repository ownership"
+        },
+        {
+          "source_id": "workflow-integration-architecture",
+          "source_label": "Parent application-composition and Workflow ownership contract"
+        },
+        {
+          "source_id": "compiler-owner-acceptance-route",
+          "source_label": "Merged owner evidence and compiler/runtime continuity route"
+        }
+      ]
+    },
+    {
+      "task_id": "implementation-references-selection-admission",
+      "title": "Implement References canonical selection and admission",
+      "objective": "Implement the smallest References-owned adapter that supplies the canonical provision selection, admits the compiler-emitted binding and exact plan membership, and injects it unchanged into the existing owner host and attempt store.",
+      "inputs": [
+        "The accepted References selection and admission architecture.",
+        "The accepted Workflow-owned effectful execution and binding interfaces.",
+        "A no-blocking-findings cross-owner architecture review.",
+        "The merged owner fixture at ecfffa59d67b0c3d390bac4faba106ef43390373."
+      ],
+      "outputs": [
+        "A References-owned canonical selector and admission adapter with conformance tests and unchanged owner semantics."
+      ],
+      "changes": [
+        "Create a separate References owner task and clean worktree before mutation.",
+        "Reuse existing descriptor, manifest, host, persistence, ProvisionSemantics, and backend boundaries.",
+        "Reject synthetic, substituted, stale, or mismatched selection, binding, plan, request, implementation, and source evidence.",
+        "Keep historical synthetic attempts separate and immutable."
+      ],
+      "acceptance": [
+        "Only canonical compiler output reaches the owner adapter boundary selected for later owner prepare and attempt-store injection.",
+        "The existing owner outcome matrix, start-key behavior, authority checks, partial-effect handling, reconciliation, and cancellation code remains unchanged.",
+        "Pre-effect selection, admission, substitution, and non-invoking compatibility tests pass without aliasing identities or entering the synthetic owner effect.",
+        "Host and store tests that can invoke the synthetic effect remain deferred to `testing-references-owner-contracts` after explicit authorization."
+      ],
+      "non_goals": [
+        "Move owner semantics into Bootstrap or Workflow.",
+        "Execute a production provider or migrate existing owner data."
+      ],
+      "value": "integrity",
+      "estimated_size": "medium",
+      "source_bindings": [
+        {
+          "source_id": "repository-ownership-map",
+          "source_label": "Workflow, References, and Bootstrap repository ownership"
+        },
+        {
+          "source_id": "reference-pilot-architecture",
+          "source_label": "Reference PDF provision pilot composition, prerequisites, and nonclaims"
+        },
+        {
+          "source_id": "compiler-owner-acceptance-route",
+          "source_label": "Merged owner evidence and compiler/runtime continuity route"
+        }
+      ]
+    },
+    {
+      "task_id": "implementation-bootstrap-host-composition",
+      "title": "Implement Bootstrap Workflow host composition",
+      "objective": "Implement the approved Bootstrap application layer that configures and composes Workflow engine services with the References owner adapter while retaining no duplicate engine or owner authority.",
+      "inputs": [
+        "The accepted Bootstrap host-composition architecture.",
+        "The accepted Workflow and References public integration contracts.",
+        "A no-blocking-findings cross-owner architecture review."
+      ],
+      "outputs": [
+        "Bootstrap configuration, application ports, lifecycle management, bounded dispatch composition, generic history adapter where assigned, and safe status projection for the synthetic pilot."
+      ],
+      "changes": [
+        "Add exact dependency and compatibility admission only after separate review of pins and packaging.",
+        "Compose nominal Workflow and owner boundaries without importing private owner implementation modules into Bootstrap semantics.",
+        "Require explicit operator initiation and configured grants before dispatch.",
+        "Fail closed on incompatible revisions, dirty or substituted source evidence, missing identity producers, absent authority, malformed payloads, or correlation mismatch.",
+        "Expose bounded status without raw paths, bytes, credentials, capabilities, or private owner evidence."
+      ],
+      "acceptance": [
+        "Bootstrap starts and stops the local synthetic composition deterministically and leaves no orphan process or unreviewed persistent state.",
+        "No Bootstrap module implements Workflow scheduling, owner state classification, automatic retry, repair, or cancellation semantics.",
+        "The integration remains independently testable without network or private data."
+      ],
+      "non_goals": [
+        "Create a persistent orchestration service, generic queue, or second workflow database.",
+        "Wire browser or Pi actions directly to owner effects without the reviewed application boundary."
+      ],
+      "value": "capability",
+      "estimated_size": "large",
+      "source_bindings": [
+        {
+          "source_id": "bootstrap-agent-boundary",
+          "source_label": "Bootstrap ownership, protected-operation, and cross-repository mutation boundaries"
+        },
+        {
+          "source_id": "workflow-integration-architecture",
+          "source_label": "Parent application-composition and Workflow ownership contract"
+        },
+        {
+          "source_id": "reference-pilot-architecture",
+          "source_label": "Reference PDF provision pilot composition, prerequisites, and nonclaims"
+        }
+      ]
+    },
+    {
+      "task_id": "implementation-assemble-joined-pilot",
+      "title": "Assemble the joined synthetic Reference PDF pilot",
+      "objective": "Compose the exact reviewed Workflow runtime, References selector and host, and Bootstrap application layer into one local synthetic pilot without authorizing production effect execution.",
+      "inputs": [
+        "The compatible Workflow runtime foundation.",
+        "The References canonical selection and admission adapter.",
+        "The Bootstrap host-composition implementation.",
+        "Explicit authorization for the bounded local synthetic owner-effect execution."
+      ],
+      "outputs": [
+        "One bounded joined pilot using a canonical compiled provision Task, synthetic PDF fixture, durable owner evidence, and safe Bootstrap status projection."
+      ],
+      "changes": [
+        "Use exact reviewed revisions and one canonical Task and method source.",
+        "Persist or register the exact intent before owner entry according to the accepted architecture.",
+        "Exercise host dispatch, owner classification, Workflow validation or admission, retained replay, and Bootstrap projection through public boundaries.",
+        "Keep provider network access, arbitrary documents, repair, redispatch, release, and deployment disabled."
+      ],
+      "acceptance": [
+        "The joined pilot reaches only contractually valid terminal outcomes and never rewrites identities or owner evidence.",
+        "Replay performs no owner invocation.",
+        "Synthetic and substitution cases fail closed before protected effects.",
+        "The pilot can be stopped with clean repository and process state."
+      ],
+      "non_goals": [
+        "Claim production readiness, exactly-once execution, arbitrary References support, or owner cutover.",
+        "Use real credentials, private documents, or provider data."
+      ],
+      "value": "risk-reduction",
+      "estimated_size": "large",
+      "source_bindings": [
+        {
+          "source_id": "workflow-integration-architecture",
+          "source_label": "Parent application-composition and Workflow ownership contract"
+        },
+        {
+          "source_id": "reference-pilot-architecture",
+          "source_label": "Reference PDF provision pilot composition, prerequisites, and nonclaims"
+        },
+        {
+          "source_id": "compiler-owner-acceptance-route",
+          "source_label": "Merged owner evidence and compiler/runtime continuity route"
+        }
+      ]
+    },
+    {
+      "task_id": "testing-workflow-runtime-contracts",
+      "title": "Verify Workflow runtime contracts",
+      "objective": "Verify the Workflow-owned engine foundation against its accepted architecture with independent literal expectations and regression evidence.",
+      "inputs": [
+        "The Workflow runtime implementation and accepted runtime architecture.",
+        "The accepted Workflow-owned effectful execution architecture.",
+        "The applicable Project Koios Python testing and code policies at the reviewed owner revision."
+      ],
+      "outputs": [
+        "Workflow-owned unit, contract, replay, persistence-port, packaging, and adversarial validation evidence."
+      ],
+      "changes": [
+        "Test deterministic runtime identity behavior assigned to Workflow, collision and recurrence behavior, compiler-binding and plan membership, all closed outcomes, success admission, replacement-dispatch policy, crash and restart boundaries, and effectful retained-record pure validation or re-admission.",
+        "Use literal independent oracles for identities, fields, ordering, bytes, outcomes, and negative partitions rather than implementation-derived expected values.",
+        "Prove owner effects and owner-state classification are inaccessible from Workflow-only tests.",
+        "Keep `WorkflowPureReplay` and the pure-only executor out of effectful tests unless a separately accepted architecture changes their boundary.",
+        "Compare broad validation with the accepted baseline and distinguish new failures from existing debt."
+      ],
+      "acceptance": [
+        "Focused and full Workflow tests, Ruff, formatting, owner-configured service Mypy, strict Mypy for changed and new runtime modules and tests where applicable, strict standalone SDK Mypy, source and wheel builds, isolated install, generated-document, and diff checks pass at exact revisions.",
+        "A service-wide strict-Mypy probe is compared with the accepted baseline and unchanged unrelated diagnostics are reported separately rather than attributed to this slice.",
+        "Tests resolve to the accepted runtime contract and do not claim production or scientific validation."
+      ],
+      "non_goals": [
+        "Use passing round trips or production constants as the sole oracle.",
+        "Exercise live providers or protected owner effects."
+      ],
+      "value": "verification",
+      "estimated_size": "large",
+      "source_bindings": [
+        {
+          "source_id": "workflow-integration-architecture",
+          "source_label": "Parent application-composition and Workflow ownership contract"
+        },
+        {
+          "source_id": "compiler-owner-acceptance-route",
+          "source_label": "Merged owner evidence and compiler/runtime continuity route"
+        }
+      ]
+    },
+    {
+      "task_id": "testing-references-owner-contracts",
+      "title": "Verify References owner contracts",
+      "objective": "Verify canonical selection and admission plus the unchanged References host semantics with owner-independent literal expectations.",
+      "inputs": [
+        "The References selector and admission implementation.",
+        "The accepted Reference PDF pilot architecture and existing ProvisionSemantics contract.",
+        "Explicit authorization for the bounded local synthetic owner-effect execution."
+      ],
+      "outputs": [
+        "References-owned selection, admission, host, persistence, recovery, replay, and substitution evidence."
+      ],
+      "changes": [
+        "Test exact canonical selection fields and compiler-binding admission, plan membership, host and store injection, and synthetic identity rejection.",
+        "Retain independent literal matrix expectations for every owner state and Workflow outcome.",
+        "Test stable start-key collisions, duplicate intent behavior, pre-entry cancellation, response loss, restart, stale ambiguity, query-only reconciliation, and immutable replay.",
+        "Prove no test derives expected outcomes from `ProvisionSemantics` implementation code."
+      ],
+      "acceptance": [
+        "Focused and full References tests, Ruff, formatting, strict Mypy, workspace builds, isolated installation, generated documents, and diff checks pass.",
+        "Owner tests demonstrate unchanged receipt, binding, partial-effect, authority, storage, and reconciliation behavior."
+      ],
+      "non_goals": [
+        "Use production documents, provider credentials, or live services.",
+        "Treat synthetic conformance as production adoption."
+      ],
+      "value": "verification",
+      "estimated_size": "large",
+      "source_bindings": [
+        {
+          "source_id": "reference-pilot-architecture",
+          "source_label": "Reference PDF provision pilot composition, prerequisites, and nonclaims"
+        },
+        {
+          "source_id": "compiler-owner-acceptance-route",
+          "source_label": "Merged owner evidence and compiler/runtime continuity route"
+        }
+      ]
+    },
+    {
+      "task_id": "testing-bootstrap-host-contracts",
+      "title": "Verify Bootstrap host contracts",
+      "objective": "Verify Bootstrap configuration, containment, lifecycle, authorization interaction, dispatch composition, history adapters, and status projection without retesting owner semantics as Bootstrap behavior.",
+      "inputs": [
+        "The Bootstrap host-composition implementation and accepted architecture.",
+        "Sanitized fake Workflow and owner ports plus exact compatible source evidence."
+      ],
+      "outputs": [
+        "Bootstrap-owned unit, application, process-lifecycle, configuration, containment, and failure evidence."
+      ],
+      "changes": [
+        "Test exact pin admission, configuration bounds, explicit initiation, grant absence, path and capability containment, cancellation of application operations, shutdown, and restart.",
+        "Test fail-closed behavior for malformed or substituted identities, bindings, outcomes, revisions, payloads, and status evidence.",
+        "Assert that Bootstrap stores no duplicate owner attempt journal and implements no scheduler, outcome matrix, retry, repair, or cancellation policy.",
+        "Use temporary repositories and synthetic records with independent expected JSON and status envelopes."
+      ],
+      "acceptance": [
+        "Focused and full Bootstrap Python and TypeScript checks, schemas, generated documents, browser checks where applicable, and staged-snapshot verification pass.",
+        "No test requires a dirty owner checkout, private file, live provider, or ambient session state."
+      ],
+      "non_goals": [
+        "Infer owner correctness from Bootstrap mocks alone.",
+        "Use browser success as proof of Workflow or References semantic correctness."
+      ],
+      "value": "verification",
+      "estimated_size": "large",
+      "source_bindings": [
+        {
+          "source_id": "bootstrap-agent-boundary",
+          "source_label": "Bootstrap ownership, protected-operation, and cross-repository mutation boundaries"
+        },
+        {
+          "source_id": "workflow-integration-architecture",
+          "source_label": "Parent application-composition and Workflow ownership contract"
+        },
+        {
+          "source_id": "reference-pilot-architecture",
+          "source_label": "Reference PDF provision pilot composition, prerequisites, and nonclaims"
+        }
+      ]
+    },
+    {
+      "task_id": "testing-joined-synthetic-pilot",
+      "title": "Verify the joined synthetic pilot",
+      "objective": "Verify the complete Bootstrap-to-Workflow-to-References composition through real public boundaries and exact revisions without enabling production effects.",
+      "inputs": [
+        "The assembled joined synthetic pilot.",
+        "Passing owner-specific Workflow, References, and Bootstrap contract evidence.",
+        "A no-blocking-findings joined implementation review.",
+        "Explicit authorization for the bounded local synthetic owner-effect execution."
+      ],
+      "outputs": [
+        "Cross-repository conformance, crash, restart, replay, substitution, and no-protected-effect evidence for the first joined pilot."
+      ],
+      "changes": [
+        "Compile the canonical provision source and prove the admitted binding is the exact plan member used by owner prepare.",
+        "Cover success, pre-entry rejection, known non-application, partial application, ambiguity, retained replay, crash-before-entry, possible-entry response loss, restart, and stable-key collision.",
+        "Prove validation or success admission precedes owner outcome append and replay invokes no owner effect.",
+        "Reject synthetic identities, alternate plans, occurrences, attempts, manifests, revisions, staged targets, and request digests with literal expected failures.",
+        "Capture exact source commits, trees, package artifacts, commands, and clean-worktree evidence."
+      ],
+      "acceptance": [
+        "The joined suite passes against exact reviewed revisions with no network, credentials, private data, or provider execution.",
+        "Independent evidence distinguishes library behavior, owner behavior, application composition, and operator authorization.",
+        "Literal assertions prove that `SUCCEEDED`, `FAILED_AFTER_APPLY`, and `AMBIGUOUS` block automatic replacement dispatch, while `REJECTED_BEFORE_EFFECT` and `KNOWN_NOT_APPLIED` do not block the generic predicate and do not authorize another attempt.",
+        "The pilot disables every subsequent attempt after any retained result unless a separate References policy and explicit operator authorization permit one."
+      ],
+      "non_goals": [
+        "Claim deployed behavior, real-provider readiness, global exactly-once guarantees, or production recovery.",
+        "Hide missing owner evidence behind retries or test-only aliases."
+      ],
+      "value": "verification",
+      "estimated_size": "large",
+      "source_bindings": [
+        {
+          "source_id": "workflow-integration-architecture",
+          "source_label": "Parent application-composition and Workflow ownership contract"
+        },
+        {
+          "source_id": "reference-pilot-architecture",
+          "source_label": "Reference PDF provision pilot composition, prerequisites, and nonclaims"
+        },
+        {
+          "source_id": "compiler-owner-acceptance-route",
+          "source_label": "Merged owner evidence and compiler/runtime continuity route"
+        }
+      ]
+    },
+    {
+      "task_id": "review-cross-owner-architecture",
+      "title": "Review cross-owner architecture",
+      "objective": "Obtain independent Workflow, References, and Bootstrap reviews of ownership, runtime identity, persistence, authority, replay, and operational gates before implementation is accepted.",
+      "inputs": [
+        "All architecture outputs for the engine-adoption slice."
+      ],
+      "outputs": [
+        "A no-blocking-findings cross-owner architecture review."
+      ],
+      "changes": [
+        "Require each owner to review only its authority and public integration surface.",
+        "Resolve every MUST_FIX ownership or contract mismatch before implementation acceptance.",
+        "Keep technical review separate from effect, release, deployment, or publication authorization."
+      ],
+      "acceptance": [
+        "No unresolved ownership ambiguity, nonexistent contract field, duplicate authority, or false evidence claim remains.",
+        "The architecture remains parent-first and generated documents are current."
+      ],
+      "non_goals": [
+        "Use operator approval as a substitute for technical owner review.",
+        "Authorize implementation in another repository through a Bootstrap review."
+      ],
+      "value": "reviewability",
+      "estimated_size": "medium",
+      "source_bindings": [
+        {
+          "source_id": "bootstrap-agent-boundary",
+          "source_label": "Bootstrap ownership, protected-operation, and cross-repository mutation boundaries"
+        },
+        {
+          "source_id": "repository-ownership-map",
+          "source_label": "Workflow, References, and Bootstrap repository ownership"
+        },
+        {
+          "source_id": "workflow-integration-architecture",
+          "source_label": "Parent application-composition and Workflow ownership contract"
+        },
+        {
+          "source_id": "reference-pilot-architecture",
+          "source_label": "Reference PDF provision pilot composition, prerequisites, and nonclaims"
+        }
+      ]
+    },
+    {
+      "task_id": "review-implementation-boundaries",
+      "title": "Review pre-effect implementation boundaries",
+      "objective": "Independently verify the Workflow, References, and Bootstrap owner implementations before any local synthetic owner effect is invoked or joined pilot is assembled.",
+      "inputs": [
+        "The Workflow, References, and Bootstrap owner-specific implementation diffs and validation evidence.",
+        "The accepted architecture and exact dependency revisions."
+      ],
+      "outputs": [
+        "A no-blocking-findings pre-effect implementation review for Workflow, References, and Bootstrap owner slices."
+      ],
+      "changes": [
+        "Review public API use, private imports, dependency direction, persistence authority, identity production, host ports, cancellation, and shutdown behavior in the three owner-specific implementations.",
+        "Use adversarial review for aliasing, substitution, retry, capability leakage, path leakage, duplicate storage, and confused-deputy risks.",
+        "Require clean diffs and preserved unrelated work in every owner repository.",
+        "Do not assemble or invoke the joined synthetic effect during this pre-effect review."
+      ],
+      "acceptance": [
+        "All blocking owner-specific implementation findings are resolved before local synthetic authorization.",
+        "No Bootstrap code owns Workflow scheduling or References state semantics.",
+        "No Workflow code embeds References behavior and no References code weakens compiler identity checks."
+      ],
+      "non_goals": [
+        "Merge, release, deploy, or publish as part of code review.",
+        "Treat package installation alone as integration correctness."
+      ],
+      "value": "reviewability",
+      "estimated_size": "large",
+      "source_bindings": [
+        {
+          "source_id": "repository-ownership-map",
+          "source_label": "Workflow, References, and Bootstrap repository ownership"
+        },
+        {
+          "source_id": "workflow-integration-architecture",
+          "source_label": "Parent application-composition and Workflow ownership contract"
+        },
+        {
+          "source_id": "reference-pilot-architecture",
+          "source_label": "Reference PDF provision pilot composition, prerequisites, and nonclaims"
+        }
+      ]
+    },
+    {
+      "task_id": "testing-joined-pre-effect-conformance",
+      "title": "Verify joined pre-effect conformance",
+      "objective": "Verify the canonical compiled plan, reviewed runtime identities, real References prepare boundary, isolated attempt retention, substitution rejection, and retained-evidence replay before requesting authorization to enter the synthetic owner effect.",
+      "inputs": [
+        "The compatible Workflow runtime foundation.",
+        "The References canonical selection and admission adapter.",
+        "The Bootstrap host-composition implementation.",
+        "A no-blocking-findings pre-effect implementation review for Workflow, References, and Bootstrap owner slices.",
+        "Exact compatible source revisions or artifacts and the reviewed runtime identity producer."
+      ],
+      "outputs": [
+        "Joined pre-effect conformance evidence proving canonical prepare, retention, substitution rejection, and replay without owner effect entry."
+      ],
+      "changes": [
+        "Compile the canonical provision Task and method with the owner-approved selection and retrieve the exact compiler-emitted binding from the admitted plan closure.",
+        "Supply occurrence and attempt values only through the reviewed runtime producer and inject the unchanged binding and identities into the real `ReferenceDocumentProvisionHost` and an isolated owner attempt store.",
+        "Call `prepare` and verify exact intent registration without calling `start`, entering `ProvideReferencePdf.provide`, receiving a PDF, or creating collection or citekey bindings.",
+        "Exercise task, method, selection, binding, plan, transition, occurrence, attempt, descriptor, manifest, implementation, request, staged-target, and source substitution rejection through public boundaries.",
+        "Retain an allowed `REJECTED_BEFORE_EFFECT` or `KNOWN_NOT_APPLIED` result where required by the reviewed host contract; prove owner/application loading and Workflow pure revalidation, and assert that success admission rejects the retained non-success without owner invocation or a canonical applied-outcome claim.",
+        "Record exact revisions, trees, artifacts, commands, path-free fixtures, journal evidence, cleanup, and clean-worktree status."
+      ],
+      "acceptance": [
+        "The exact canonical plan member reaches owner `prepare` unchanged and the isolated owner journal contains the exact correlated intent and permitted pre-entry evidence.",
+        "No owner effect entry, PDF receipt, collection membership mutation, citekey binding, provider access, or effectful terminal success occurs.",
+        "Every substitution fails closed before owner effect entry.",
+        "Retained non-success evidence passes pure revalidation, is rejected by success admission, invokes no owner effect, and does not claim an applied canonical result.",
+        "This evidence is reviewed before any local synthetic effect authorization request."
+      ],
+      "non_goals": [
+        "Call `start`, invoke `ProvideReferencePdf.provide`, receive or bind a PDF, or exercise applied outcomes.",
+        "Treat disposable owner-journal preparation as production adoption or effect authorization."
+      ],
+      "value": "risk-reduction",
+      "estimated_size": "large",
+      "source_bindings": [
+        {
+          "source_id": "workflow-integration-architecture",
+          "source_label": "Parent application-composition and Workflow ownership contract"
+        },
+        {
+          "source_id": "reference-pilot-architecture",
+          "source_label": "Reference PDF provision pilot composition, prerequisites, and nonclaims"
+        },
+        {
+          "source_id": "compiler-owner-acceptance-route",
+          "source_label": "Merged owner evidence and compiler/runtime continuity route"
+        }
+      ]
+    },
+    {
+      "task_id": "review-authorize-local-synthetic-effect-execution",
+      "title": "Authorize local synthetic effect execution",
+      "objective": "Present the no-blocking architecture and pre-effect implementation evidence for a prospective operator decision before any joined or owner test invokes the synthetic References effect.",
+      "inputs": [
+        "A no-blocking-findings cross-owner architecture review.",
+        "A no-blocking-findings pre-effect implementation review for Workflow, References, and Bootstrap owner slices.",
+        "Joined pre-effect conformance evidence proving canonical prepare, retention, substitution rejection, and replay without owner effect entry.",
+        "The exact synthetic operation, fixture, worktrees, commands, state effects, cleanup, stop conditions, and recovery limits."
+      ],
+      "outputs": [
+        "Explicit authorization for the bounded local synthetic owner-effect execution."
+      ],
+      "changes": [
+        "Describe the exact `%PDF-` synthetic input, local owner store, expected receipt and binding state, and permitted terminal outcomes.",
+        "Identify every command that can invoke the owner host, the repository and external state it may change, and the deterministic cleanup or preservation plan.",
+        "Separate this local synthetic authorization from real-document use, provider access, release, deployment, publication, and production adoption."
+      ],
+      "acceptance": [
+        "No joined assembly or owner test invokes the synthetic effect before an explicit authorization naming that operation and scope.",
+        "A deferral produces no authorization output and leaves all effect-invoking tasks blocked without weakening tests or substituting mocks for the required later evidence."
+      ],
+      "non_goals": [
+        "Authorize real documents, live providers, credentials, production storage, release, deployment, or publication.",
+        "Convert technical review into operator authorization."
+      ],
+      "value": "governance",
+      "estimated_size": "small",
+      "source_bindings": [
+        {
+          "source_id": "bootstrap-agent-boundary",
+          "source_label": "Bootstrap ownership, protected-operation, and cross-repository mutation boundaries"
+        },
+        {
+          "source_id": "workflow-integration-architecture",
+          "source_label": "Parent application-composition and Workflow ownership contract"
+        },
+        {
+          "source_id": "reference-pilot-architecture",
+          "source_label": "Reference PDF provision pilot composition, prerequisites, and nonclaims"
+        }
+      ]
+    },
+    {
+      "task_id": "review-joined-implementation-boundary",
+      "title": "Review the joined implementation boundary",
+      "objective": "Independently review the assembled local pilot after authorized synthetic assembly and before joined effect-running verification.",
+      "inputs": [
+        "The assembled joined synthetic pilot.",
+        "The accepted architecture and owner-specific implementation reviews."
+      ],
+      "outputs": [
+        "A no-blocking-findings joined implementation review."
+      ],
+      "changes": [
+        "Review exact source and artifact identities, dependency direction, runtime identity flow, plan membership, host dispatch, intent-before-entry ordering, outcome validation-before-append, retained loading, and clean shutdown.",
+        "Verify that the joined code composes public or explicitly reviewed experimental boundaries and does not duplicate owner or engine semantics.",
+        "Apply adversarial review for substitution, aliasing, duplicate dispatch, unauthorized later attempts, capability leakage, stale evidence, and confused-deputy behavior."
+      ],
+      "acceptance": [
+        "Every joined runtime value and persisted record has one source and one authority.",
+        "No blocking cross-repository implementation finding remains before joined verification.",
+        "Owner-routed corrections keep this review incomplete until a repeated review produces the no-blocking output.",
+        "The review does not claim production readiness or authorize another protected operation."
+      ],
+      "non_goals": [
+        "Run additional owner effects during review.",
+        "Merge, release, deploy, publish, or adopt the pilot."
+      ],
+      "value": "reviewability",
+      "estimated_size": "medium",
+      "source_bindings": [
+        {
+          "source_id": "bootstrap-agent-boundary",
+          "source_label": "Bootstrap ownership, protected-operation, and cross-repository mutation boundaries"
+        },
+        {
+          "source_id": "repository-ownership-map",
+          "source_label": "Workflow, References, and Bootstrap repository ownership"
+        },
+        {
+          "source_id": "workflow-integration-architecture",
+          "source_label": "Parent application-composition and Workflow ownership contract"
+        },
+        {
+          "source_id": "reference-pilot-architecture",
+          "source_label": "Reference PDF provision pilot composition, prerequisites, and nonclaims"
+        }
+      ]
+    },
+    {
+      "task_id": "review-test-evidence",
+      "title": "Review test evidence",
+      "objective": "Review owner-specific and joined tests against the accepted contracts and Project Koios test policy, including independent oracles, negative partitions, baseline comparisons, and evidence limitations.",
+      "inputs": [
+        "All changed tests, fixtures, declarations, commands, and validation reports.",
+        "The accepted architecture and owner test policies at exact revisions."
+      ],
+      "outputs": [
+        "A policy-aware test review distinguishing verified behavior, weak or missing evidence, unchanged debt, and unproved production claims."
+      ],
+      "changes": [
+        "Map every changed test to one owning requirement and public boundary.",
+        "Reject implementation-derived oracles, broad mocks in place of public integration, hidden skips, and success-only coverage.",
+        "Compare broad failures to accepted baselines under comparable toolchains.",
+        "Separate software verification, owner-domain validation, operator acceptance, and production authorization."
+      ],
+      "acceptance": [
+        "Every accepted evidence claim has a governing contract, owner, independent oracle, exact command, and bounded limitation.",
+        "No passing suite is reported as production readiness or effect authorization."
+      ],
+      "non_goals": [
+        "Rewrite tests during read-only review without authorization.",
+        "Ask the operator to certify technical test adequacy."
+      ],
+      "value": "reviewability",
+      "estimated_size": "large",
+      "source_bindings": [
+        {
+          "source_id": "bootstrap-agent-boundary",
+          "source_label": "Bootstrap ownership, protected-operation, and cross-repository mutation boundaries"
+        },
+        {
+          "source_id": "workflow-integration-architecture",
+          "source_label": "Parent application-composition and Workflow ownership contract"
+        },
+        {
+          "source_id": "reference-pilot-architecture",
+          "source_label": "Reference PDF provision pilot composition, prerequisites, and nonclaims"
+        }
+      ]
+    },
+    {
+      "task_id": "review-authorize-effect-adoption",
+      "title": "Gate effect execution and adoption",
+      "objective": "Present the reviewed architecture, implementation, and test evidence for a separate operator decision on the next exact effect-execution or adoption step.",
+      "inputs": [
+        "No-blocking-findings architecture, pre-effect implementation, joined implementation, and test reviews.",
+        "Exact artifact, revision, environment, operation, authority, rollback, and stop-condition evidence."
+      ],
+      "outputs": [
+        "One explicit operator request for a bounded next operation or a recorded decision to defer adoption."
+      ],
+      "changes": [
+        "State the exact synthetic or real operation proposed, affected owner state, credentials or provider access, reversibility, monitoring, stop conditions, and recovery limits.",
+        "Keep local synthetic execution, owner effect execution, production deployment, release, publication, and catalog adoption as separate authorizations.",
+        "Do not infer authorization from technical review, merged code, configured credentials, or an available UI action."
+      ],
+      "acceptance": [
+        "The operator can approve or reject one concrete protected operation without assuming technical-review responsibility.",
+        "No effect executes and no artifact is released, deployed, or published before that explicit authorization."
+      ],
+      "non_goals": [
+        "Bundle multiple protected operations into one vague approval.",
+        "Treat the task record as effect authority."
+      ],
+      "value": "governance",
+      "estimated_size": "small",
+      "source_bindings": [
+        {
+          "source_id": "bootstrap-agent-boundary",
+          "source_label": "Bootstrap ownership, protected-operation, and cross-repository mutation boundaries"
+        },
+        {
+          "source_id": "workflow-integration-architecture",
+          "source_label": "Parent application-composition and Workflow ownership contract"
+        },
+        {
+          "source_id": "reference-pilot-architecture",
+          "source_label": "Reference PDF provision pilot composition, prerequisites, and nonclaims"
+        }
+      ]
+    }
+  ],
+  "decomposition_edges": [
+    {
+      "parent_task_id": "deliver-bootstrap-workflow-engine-adoption",
+      "child_task_id": "architecture-finalize-integration-boundary",
+      "contribution": "Establishes the reviewed parent and pilot architecture that governs all later work."
+    },
+    {
+      "parent_task_id": "deliver-bootstrap-workflow-engine-adoption",
+      "child_task_id": "architecture-assign-runtime-identity-history",
+      "contribution": "Closes the missing occurrence, attempt, generic-history, loading, and restart ownership contract."
+    },
+    {
+      "parent_task_id": "deliver-bootstrap-workflow-engine-adoption",
+      "child_task_id": "architecture-define-workflow-effectful-execution",
+      "contribution": "Defines the Workflow-owned effectful engine boundary before any engine implementation."
+    },
+    {
+      "parent_task_id": "deliver-bootstrap-workflow-engine-adoption",
+      "child_task_id": "architecture-define-owner-selection-admission",
+      "contribution": "Defines the References-owned canonical selection and compiler-binding admission seam."
+    },
+    {
+      "parent_task_id": "deliver-bootstrap-workflow-engine-adoption",
+      "child_task_id": "architecture-define-bootstrap-host-composition",
+      "contribution": "Defines Bootstrap application ports, configuration, lifecycle, and status responsibilities."
+    },
+    {
+      "parent_task_id": "deliver-bootstrap-workflow-engine-adoption",
+      "child_task_id": "implementation-workflow-runtime-foundation",
+      "contribution": "Builds only the Workflow-owned engine capabilities assigned by accepted architecture."
+    },
+    {
+      "parent_task_id": "deliver-bootstrap-workflow-engine-adoption",
+      "child_task_id": "implementation-references-selection-admission",
+      "contribution": "Builds only the References-owned canonical adapter while preserving owner semantics."
+    },
+    {
+      "parent_task_id": "deliver-bootstrap-workflow-engine-adoption",
+      "child_task_id": "implementation-bootstrap-host-composition",
+      "contribution": "Builds Bootstrap application composition without duplicating engine or owner authority."
+    },
+    {
+      "parent_task_id": "deliver-bootstrap-workflow-engine-adoption",
+      "child_task_id": "implementation-assemble-joined-pilot",
+      "contribution": "Combines the reviewed owner implementations after prospective synthetic-effect authorization."
+    },
+    {
+      "parent_task_id": "deliver-bootstrap-workflow-engine-adoption",
+      "child_task_id": "testing-workflow-runtime-contracts",
+      "contribution": "Provides Workflow-owner contract and regression evidence."
+    },
+    {
+      "parent_task_id": "deliver-bootstrap-workflow-engine-adoption",
+      "child_task_id": "testing-references-owner-contracts",
+      "contribution": "Provides References-owner selection, host, persistence, and recovery evidence after authorization."
+    },
+    {
+      "parent_task_id": "deliver-bootstrap-workflow-engine-adoption",
+      "child_task_id": "testing-bootstrap-host-contracts",
+      "contribution": "Provides Bootstrap configuration, containment, lifecycle, and projection evidence."
+    },
+    {
+      "parent_task_id": "deliver-bootstrap-workflow-engine-adoption",
+      "child_task_id": "testing-joined-synthetic-pilot",
+      "contribution": "Provides authorized real-boundary cross-repository conformance evidence."
+    },
+    {
+      "parent_task_id": "deliver-bootstrap-workflow-engine-adoption",
+      "child_task_id": "review-cross-owner-architecture",
+      "contribution": "Closes cross-owner architecture before implementation begins."
+    },
+    {
+      "parent_task_id": "deliver-bootstrap-workflow-engine-adoption",
+      "child_task_id": "review-implementation-boundaries",
+      "contribution": "Closes owner-specific implementation review before synthetic effects."
+    },
+    {
+      "parent_task_id": "deliver-bootstrap-workflow-engine-adoption",
+      "child_task_id": "review-authorize-local-synthetic-effect-execution",
+      "contribution": "Provides the prospective gate for any local synthetic owner effect."
+    },
+    {
+      "parent_task_id": "deliver-bootstrap-workflow-engine-adoption",
+      "child_task_id": "review-joined-implementation-boundary",
+      "contribution": "Reviews the assembled joined boundary before joined verification."
+    },
+    {
+      "parent_task_id": "deliver-bootstrap-workflow-engine-adoption",
+      "child_task_id": "review-test-evidence",
+      "contribution": "Reviews oracle independence, policy conformance, regressions, and evidence limits."
+    },
+    {
+      "parent_task_id": "deliver-bootstrap-workflow-engine-adoption",
+      "child_task_id": "review-authorize-effect-adoption",
+      "contribution": "Separates verified synthetic evidence from later real effect or adoption decisions."
+    },
+    {
+      "parent_task_id": "deliver-bootstrap-workflow-engine-adoption",
+      "child_task_id": "testing-joined-pre-effect-conformance",
+      "contribution": "Proves canonical joined prepare, retention, substitution rejection, and replay without entering the owner effect before authorization."
+    }
+  ],
+  "dependency_edges": [
+    {
+      "prerequisite_task_id": "architecture-finalize-integration-boundary",
+      "prerequisite_output": "Reviewed parent and pilot architecture documents with exact ownership, evidence, sequence, nonclaims, and operational gates.",
+      "dependent_task_id": "architecture-assign-runtime-identity-history",
+      "dependent_input": "The finalized Workflow integration architecture.",
+      "rationale": "Runtime identity and history ownership extends the reviewed parent boundary."
+    },
+    {
+      "prerequisite_task_id": "architecture-finalize-integration-boundary",
+      "prerequisite_output": "Reviewed parent and pilot architecture documents with exact ownership, evidence, sequence, nonclaims, and operational gates.",
+      "dependent_task_id": "architecture-define-owner-selection-admission",
+      "dependent_input": "The finalized integration architecture.",
+      "rationale": "Owner selection and admission preserves the parent and pilot ownership rules."
+    },
+    {
+      "prerequisite_task_id": "architecture-finalize-integration-boundary",
+      "prerequisite_output": "Reviewed parent and pilot architecture documents with exact ownership, evidence, sequence, nonclaims, and operational gates.",
+      "dependent_task_id": "architecture-define-workflow-effectful-execution",
+      "dependent_input": "The finalized Workflow integration architecture.",
+      "rationale": "Workflow effectful execution architecture begins from the accepted cross-owner boundary."
+    },
+    {
+      "prerequisite_task_id": "architecture-assign-runtime-identity-history",
+      "prerequisite_output": "A reviewed runtime contract assigning every identity-production, generic-history, loading, and restart responsibility to one owner.",
+      "dependent_task_id": "architecture-define-workflow-effectful-execution",
+      "dependent_input": "The accepted runtime identity and history architecture.",
+      "rationale": "The engine architecture cannot preassign runtime identity or history ownership."
+    },
+    {
+      "prerequisite_task_id": "architecture-assign-runtime-identity-history",
+      "prerequisite_output": "A reviewed runtime contract assigning every identity-production, generic-history, loading, and restart responsibility to one owner.",
+      "dependent_task_id": "architecture-define-bootstrap-host-composition",
+      "dependent_input": "The accepted runtime identity and history architecture.",
+      "rationale": "Bootstrap host ports need the assigned runtime and history boundary."
+    },
+    {
+      "prerequisite_task_id": "architecture-define-owner-selection-admission",
+      "prerequisite_output": "A References-owned selection and post-compile admission architecture ready for an owner implementation task.",
+      "dependent_task_id": "architecture-define-bootstrap-host-composition",
+      "dependent_input": "The accepted References selection and admission architecture.",
+      "rationale": "Bootstrap composition needs the exact owner adapter contract."
+    },
+    {
+      "prerequisite_task_id": "architecture-define-workflow-effectful-execution",
+      "prerequisite_output": "A Workflow-owned effectful execution architecture defining scheduler authority, runtime services, ports, crash behavior, replay semantics, and exclusions.",
+      "dependent_task_id": "architecture-define-bootstrap-host-composition",
+      "dependent_input": "The accepted Workflow-owned effectful execution architecture.",
+      "rationale": "Bootstrap composition needs the reviewed engine host interface."
+    },
+    {
+      "prerequisite_task_id": "architecture-finalize-integration-boundary",
+      "prerequisite_output": "Reviewed parent and pilot architecture documents with exact ownership, evidence, sequence, nonclaims, and operational gates.",
+      "dependent_task_id": "review-cross-owner-architecture",
+      "dependent_input": "All architecture outputs for the engine-adoption slice.",
+      "rationale": "Cross-owner review must close the complete architecture set before implementation."
+    },
+    {
+      "prerequisite_task_id": "architecture-assign-runtime-identity-history",
+      "prerequisite_output": "A reviewed runtime contract assigning every identity-production, generic-history, loading, and restart responsibility to one owner.",
+      "dependent_task_id": "review-cross-owner-architecture",
+      "dependent_input": "All architecture outputs for the engine-adoption slice.",
+      "rationale": "Cross-owner review must close the complete architecture set before implementation."
+    },
+    {
+      "prerequisite_task_id": "architecture-define-workflow-effectful-execution",
+      "prerequisite_output": "A Workflow-owned effectful execution architecture defining scheduler authority, runtime services, ports, crash behavior, replay semantics, and exclusions.",
+      "dependent_task_id": "review-cross-owner-architecture",
+      "dependent_input": "All architecture outputs for the engine-adoption slice.",
+      "rationale": "Cross-owner review must close the complete architecture set before implementation."
+    },
+    {
+      "prerequisite_task_id": "architecture-define-owner-selection-admission",
+      "prerequisite_output": "A References-owned selection and post-compile admission architecture ready for an owner implementation task.",
+      "dependent_task_id": "review-cross-owner-architecture",
+      "dependent_input": "All architecture outputs for the engine-adoption slice.",
+      "rationale": "Cross-owner review must close the complete architecture set before implementation."
+    },
+    {
+      "prerequisite_task_id": "architecture-define-bootstrap-host-composition",
+      "prerequisite_output": "A Bootstrap host-composition architecture with exact ports, configuration, lifecycle, failure, containment, and status contracts.",
+      "dependent_task_id": "review-cross-owner-architecture",
+      "dependent_input": "All architecture outputs for the engine-adoption slice.",
+      "rationale": "Cross-owner review must close the complete architecture set before implementation."
+    },
+    {
+      "prerequisite_task_id": "review-cross-owner-architecture",
+      "prerequisite_output": "A no-blocking-findings cross-owner architecture review.",
+      "dependent_task_id": "implementation-workflow-runtime-foundation",
+      "dependent_input": "A no-blocking-findings cross-owner architecture review.",
+      "rationale": "No owner implementation begins before architecture review closes."
+    },
+    {
+      "prerequisite_task_id": "review-cross-owner-architecture",
+      "prerequisite_output": "A no-blocking-findings cross-owner architecture review.",
+      "dependent_task_id": "implementation-references-selection-admission",
+      "dependent_input": "A no-blocking-findings cross-owner architecture review.",
+      "rationale": "No owner implementation begins before architecture review closes."
+    },
+    {
+      "prerequisite_task_id": "review-cross-owner-architecture",
+      "prerequisite_output": "A no-blocking-findings cross-owner architecture review.",
+      "dependent_task_id": "implementation-bootstrap-host-composition",
+      "dependent_input": "A no-blocking-findings cross-owner architecture review.",
+      "rationale": "No owner implementation begins before architecture review closes."
+    },
+    {
+      "prerequisite_task_id": "architecture-assign-runtime-identity-history",
+      "prerequisite_output": "A reviewed runtime contract assigning every identity-production, generic-history, loading, and restart responsibility to one owner.",
+      "dependent_task_id": "implementation-workflow-runtime-foundation",
+      "dependent_input": "The accepted runtime identity and history architecture.",
+      "rationale": "Workflow implementation follows assigned ownership."
+    },
+    {
+      "prerequisite_task_id": "architecture-define-workflow-effectful-execution",
+      "prerequisite_output": "A Workflow-owned effectful execution architecture defining scheduler authority, runtime services, ports, crash behavior, replay semantics, and exclusions.",
+      "dependent_task_id": "implementation-workflow-runtime-foundation",
+      "dependent_input": "The accepted Workflow-owned effectful execution architecture.",
+      "rationale": "Workflow implementation follows its owner architecture."
+    },
+    {
+      "prerequisite_task_id": "architecture-define-owner-selection-admission",
+      "prerequisite_output": "A References-owned selection and post-compile admission architecture ready for an owner implementation task.",
+      "dependent_task_id": "implementation-references-selection-admission",
+      "dependent_input": "The accepted References selection and admission architecture.",
+      "rationale": "References implementation follows its owner architecture."
+    },
+    {
+      "prerequisite_task_id": "architecture-define-workflow-effectful-execution",
+      "prerequisite_output": "A Workflow-owned effectful execution architecture defining scheduler authority, runtime services, ports, crash behavior, replay semantics, and exclusions.",
+      "dependent_task_id": "implementation-references-selection-admission",
+      "dependent_input": "The accepted Workflow-owned effectful execution and binding interfaces.",
+      "rationale": "References can implement in parallel against reviewed Workflow interfaces."
+    },
+    {
+      "prerequisite_task_id": "architecture-define-bootstrap-host-composition",
+      "prerequisite_output": "A Bootstrap host-composition architecture with exact ports, configuration, lifecycle, failure, containment, and status contracts.",
+      "dependent_task_id": "implementation-bootstrap-host-composition",
+      "dependent_input": "The accepted Bootstrap host-composition architecture.",
+      "rationale": "Bootstrap implementation follows its owner architecture."
+    },
+    {
+      "prerequisite_task_id": "architecture-define-workflow-effectful-execution",
+      "prerequisite_output": "A Workflow-owned effectful execution architecture defining scheduler authority, runtime services, ports, crash behavior, replay semantics, and exclusions.",
+      "dependent_task_id": "implementation-bootstrap-host-composition",
+      "dependent_input": "The accepted Workflow and References public integration contracts.",
+      "rationale": "Bootstrap composes reviewed interfaces rather than waiting for concrete artifacts."
+    },
+    {
+      "prerequisite_task_id": "architecture-define-owner-selection-admission",
+      "prerequisite_output": "A References-owned selection and post-compile admission architecture ready for an owner implementation task.",
+      "dependent_task_id": "implementation-bootstrap-host-composition",
+      "dependent_input": "The accepted Workflow and References public integration contracts.",
+      "rationale": "Bootstrap composes reviewed interfaces rather than private owner code."
+    },
+    {
+      "prerequisite_task_id": "implementation-workflow-runtime-foundation",
+      "prerequisite_output": "Workflow-owned engine capabilities required by the joined pilot, with stable public or explicitly experimental boundaries and no owner-domain implementation.",
+      "dependent_task_id": "review-implementation-boundaries",
+      "dependent_input": "The Workflow, References, and Bootstrap owner-specific implementation diffs and validation evidence.",
+      "rationale": "Owner-specific code is reviewed before any synthetic effect."
+    },
+    {
+      "prerequisite_task_id": "implementation-references-selection-admission",
+      "prerequisite_output": "A References-owned canonical selector and admission adapter with conformance tests and unchanged owner semantics.",
+      "dependent_task_id": "review-implementation-boundaries",
+      "dependent_input": "The Workflow, References, and Bootstrap owner-specific implementation diffs and validation evidence.",
+      "rationale": "Owner-specific code is reviewed before any synthetic effect."
+    },
+    {
+      "prerequisite_task_id": "implementation-bootstrap-host-composition",
+      "prerequisite_output": "Bootstrap configuration, application ports, lifecycle management, bounded dispatch composition, generic history adapter where assigned, and safe status projection for the synthetic pilot.",
+      "dependent_task_id": "review-implementation-boundaries",
+      "dependent_input": "The Workflow, References, and Bootstrap owner-specific implementation diffs and validation evidence.",
+      "rationale": "Owner-specific code is reviewed before any synthetic effect."
+    },
+    {
+      "prerequisite_task_id": "review-cross-owner-architecture",
+      "prerequisite_output": "A no-blocking-findings cross-owner architecture review.",
+      "dependent_task_id": "review-authorize-local-synthetic-effect-execution",
+      "dependent_input": "A no-blocking-findings cross-owner architecture review.",
+      "rationale": "Synthetic effects need closed architecture review."
+    },
+    {
+      "prerequisite_task_id": "review-implementation-boundaries",
+      "prerequisite_output": "A no-blocking-findings pre-effect implementation review for Workflow, References, and Bootstrap owner slices.",
+      "dependent_task_id": "review-authorize-local-synthetic-effect-execution",
+      "dependent_input": "A no-blocking-findings pre-effect implementation review for Workflow, References, and Bootstrap owner slices.",
+      "rationale": "Synthetic effects need closed pre-effect implementation review."
+    },
+    {
+      "prerequisite_task_id": "implementation-workflow-runtime-foundation",
+      "prerequisite_output": "Workflow-owned engine capabilities required by the joined pilot, with stable public or explicitly experimental boundaries and no owner-domain implementation.",
+      "dependent_task_id": "implementation-assemble-joined-pilot",
+      "dependent_input": "The compatible Workflow runtime foundation.",
+      "rationale": "The joined pilot needs the exact Workflow runtime."
+    },
+    {
+      "prerequisite_task_id": "implementation-references-selection-admission",
+      "prerequisite_output": "A References-owned canonical selector and admission adapter with conformance tests and unchanged owner semantics.",
+      "dependent_task_id": "implementation-assemble-joined-pilot",
+      "dependent_input": "The References canonical selection and admission adapter.",
+      "rationale": "The joined pilot needs canonical owner admission."
+    },
+    {
+      "prerequisite_task_id": "implementation-bootstrap-host-composition",
+      "prerequisite_output": "Bootstrap configuration, application ports, lifecycle management, bounded dispatch composition, generic history adapter where assigned, and safe status projection for the synthetic pilot.",
+      "dependent_task_id": "implementation-assemble-joined-pilot",
+      "dependent_input": "The Bootstrap host-composition implementation.",
+      "rationale": "The joined pilot needs the application composition boundary."
+    },
+    {
+      "prerequisite_task_id": "review-authorize-local-synthetic-effect-execution",
+      "prerequisite_output": "Explicit authorization for the bounded local synthetic owner-effect execution.",
+      "dependent_task_id": "implementation-assemble-joined-pilot",
+      "dependent_input": "Explicit authorization for the bounded local synthetic owner-effect execution.",
+      "rationale": "Assembly that dispatches the synthetic owner effect requires prospective authorization."
+    },
+    {
+      "prerequisite_task_id": "implementation-workflow-runtime-foundation",
+      "prerequisite_output": "Workflow-owned engine capabilities required by the joined pilot, with stable public or explicitly experimental boundaries and no owner-domain implementation.",
+      "dependent_task_id": "testing-workflow-runtime-contracts",
+      "dependent_input": "The Workflow runtime implementation and accepted runtime architecture.",
+      "rationale": "Workflow tests exercise the exact owner implementation."
+    },
+    {
+      "prerequisite_task_id": "architecture-define-workflow-effectful-execution",
+      "prerequisite_output": "A Workflow-owned effectful execution architecture defining scheduler authority, runtime services, ports, crash behavior, replay semantics, and exclusions.",
+      "dependent_task_id": "testing-workflow-runtime-contracts",
+      "dependent_input": "The accepted Workflow-owned effectful execution architecture.",
+      "rationale": "Workflow tests must map to the owner architecture."
+    },
+    {
+      "prerequisite_task_id": "implementation-references-selection-admission",
+      "prerequisite_output": "A References-owned canonical selector and admission adapter with conformance tests and unchanged owner semantics.",
+      "dependent_task_id": "testing-references-owner-contracts",
+      "dependent_input": "The References selector and admission implementation.",
+      "rationale": "References tests exercise the exact owner implementation."
+    },
+    {
+      "prerequisite_task_id": "review-authorize-local-synthetic-effect-execution",
+      "prerequisite_output": "Explicit authorization for the bounded local synthetic owner-effect execution.",
+      "dependent_task_id": "testing-references-owner-contracts",
+      "dependent_input": "Explicit authorization for the bounded local synthetic owner-effect execution.",
+      "rationale": "Owner tests that invoke the synthetic effect require prospective authorization."
+    },
+    {
+      "prerequisite_task_id": "implementation-bootstrap-host-composition",
+      "prerequisite_output": "Bootstrap configuration, application ports, lifecycle management, bounded dispatch composition, generic history adapter where assigned, and safe status projection for the synthetic pilot.",
+      "dependent_task_id": "testing-bootstrap-host-contracts",
+      "dependent_input": "The Bootstrap host-composition implementation and accepted architecture.",
+      "rationale": "Bootstrap tests exercise the exact application implementation."
+    },
+    {
+      "prerequisite_task_id": "implementation-assemble-joined-pilot",
+      "prerequisite_output": "One bounded joined pilot using a canonical compiled provision Task, synthetic PDF fixture, durable owner evidence, and safe Bootstrap status projection.",
+      "dependent_task_id": "review-joined-implementation-boundary",
+      "dependent_input": "The assembled joined synthetic pilot.",
+      "rationale": "The joined code boundary is reviewed before joined verification."
+    },
+    {
+      "prerequisite_task_id": "review-implementation-boundaries",
+      "prerequisite_output": "A no-blocking-findings pre-effect implementation review for Workflow, References, and Bootstrap owner slices.",
+      "dependent_task_id": "review-joined-implementation-boundary",
+      "dependent_input": "The accepted architecture and owner-specific implementation reviews.",
+      "rationale": "Joined review builds on closed owner-specific implementation review."
+    },
+    {
+      "prerequisite_task_id": "implementation-assemble-joined-pilot",
+      "prerequisite_output": "One bounded joined pilot using a canonical compiled provision Task, synthetic PDF fixture, durable owner evidence, and safe Bootstrap status projection.",
+      "dependent_task_id": "testing-joined-synthetic-pilot",
+      "dependent_input": "The assembled joined synthetic pilot.",
+      "rationale": "Joined tests require the assembled pilot."
+    },
+    {
+      "prerequisite_task_id": "review-joined-implementation-boundary",
+      "prerequisite_output": "A no-blocking-findings joined implementation review.",
+      "dependent_task_id": "testing-joined-synthetic-pilot",
+      "dependent_input": "A no-blocking-findings joined implementation review.",
+      "rationale": "Joined tests begin only after blocking joined code findings are resolved."
+    },
+    {
+      "prerequisite_task_id": "review-authorize-local-synthetic-effect-execution",
+      "prerequisite_output": "Explicit authorization for the bounded local synthetic owner-effect execution.",
+      "dependent_task_id": "testing-joined-synthetic-pilot",
+      "dependent_input": "Explicit authorization for the bounded local synthetic owner-effect execution.",
+      "rationale": "Joined effect-running tests require prospective authorization."
+    },
+    {
+      "prerequisite_task_id": "testing-workflow-runtime-contracts",
+      "prerequisite_output": "Workflow-owned unit, contract, replay, persistence-port, packaging, and adversarial validation evidence.",
+      "dependent_task_id": "testing-joined-synthetic-pilot",
+      "dependent_input": "Passing owner-specific Workflow, References, and Bootstrap contract evidence.",
+      "rationale": "Joined evidence starts from a verified engine boundary."
+    },
+    {
+      "prerequisite_task_id": "testing-references-owner-contracts",
+      "prerequisite_output": "References-owned selection, admission, host, persistence, recovery, replay, and substitution evidence.",
+      "dependent_task_id": "testing-joined-synthetic-pilot",
+      "dependent_input": "Passing owner-specific Workflow, References, and Bootstrap contract evidence.",
+      "rationale": "Joined evidence starts from a verified owner boundary."
+    },
+    {
+      "prerequisite_task_id": "testing-bootstrap-host-contracts",
+      "prerequisite_output": "Bootstrap-owned unit, application, process-lifecycle, configuration, containment, and failure evidence.",
+      "dependent_task_id": "testing-joined-synthetic-pilot",
+      "dependent_input": "Passing owner-specific Workflow, References, and Bootstrap contract evidence.",
+      "rationale": "Joined evidence starts from a verified application boundary."
+    },
+    {
+      "prerequisite_task_id": "testing-workflow-runtime-contracts",
+      "prerequisite_output": "Workflow-owned unit, contract, replay, persistence-port, packaging, and adversarial validation evidence.",
+      "dependent_task_id": "review-test-evidence",
+      "dependent_input": "All changed tests, fixtures, declarations, commands, and validation reports.",
+      "rationale": "Each evidence class must be reviewed against its owner contract and policy."
+    },
+    {
+      "prerequisite_task_id": "testing-references-owner-contracts",
+      "prerequisite_output": "References-owned selection, admission, host, persistence, recovery, replay, and substitution evidence.",
+      "dependent_task_id": "review-test-evidence",
+      "dependent_input": "All changed tests, fixtures, declarations, commands, and validation reports.",
+      "rationale": "Each evidence class must be reviewed against its owner contract and policy."
+    },
+    {
+      "prerequisite_task_id": "testing-bootstrap-host-contracts",
+      "prerequisite_output": "Bootstrap-owned unit, application, process-lifecycle, configuration, containment, and failure evidence.",
+      "dependent_task_id": "review-test-evidence",
+      "dependent_input": "All changed tests, fixtures, declarations, commands, and validation reports.",
+      "rationale": "Each evidence class must be reviewed against its owner contract and policy."
+    },
+    {
+      "prerequisite_task_id": "testing-joined-synthetic-pilot",
+      "prerequisite_output": "Cross-repository conformance, crash, restart, replay, substitution, and no-protected-effect evidence for the first joined pilot.",
+      "dependent_task_id": "review-test-evidence",
+      "dependent_input": "All changed tests, fixtures, declarations, commands, and validation reports.",
+      "rationale": "Each evidence class must be reviewed against its owner contract and policy."
+    },
+    {
+      "prerequisite_task_id": "review-cross-owner-architecture",
+      "prerequisite_output": "A no-blocking-findings cross-owner architecture review.",
+      "dependent_task_id": "review-authorize-effect-adoption",
+      "dependent_input": "No-blocking-findings architecture, pre-effect implementation, joined implementation, and test reviews.",
+      "rationale": "Later protected adoption requires closed architecture review."
+    },
+    {
+      "prerequisite_task_id": "review-implementation-boundaries",
+      "prerequisite_output": "A no-blocking-findings pre-effect implementation review for Workflow, References, and Bootstrap owner slices.",
+      "dependent_task_id": "review-authorize-effect-adoption",
+      "dependent_input": "No-blocking-findings architecture, pre-effect implementation, joined implementation, and test reviews.",
+      "rationale": "Later protected adoption requires closed owner-specific implementation review."
+    },
+    {
+      "prerequisite_task_id": "review-joined-implementation-boundary",
+      "prerequisite_output": "A no-blocking-findings joined implementation review.",
+      "dependent_task_id": "review-authorize-effect-adoption",
+      "dependent_input": "No-blocking-findings architecture, pre-effect implementation, joined implementation, and test reviews.",
+      "rationale": "Later protected adoption requires closed joined implementation review."
+    },
+    {
+      "prerequisite_task_id": "review-test-evidence",
+      "prerequisite_output": "A policy-aware test review distinguishing verified behavior, weak or missing evidence, unchanged debt, and unproved production claims.",
+      "dependent_task_id": "review-authorize-effect-adoption",
+      "dependent_input": "No-blocking-findings architecture, pre-effect implementation, joined implementation, and test reviews.",
+      "rationale": "Later protected adoption requires reviewed evidence and limitations."
+    },
+    {
+      "prerequisite_task_id": "implementation-workflow-runtime-foundation",
+      "prerequisite_output": "Workflow-owned engine capabilities required by the joined pilot, with stable public or explicitly experimental boundaries and no owner-domain implementation.",
+      "dependent_task_id": "testing-joined-pre-effect-conformance",
+      "dependent_input": "The compatible Workflow runtime foundation.",
+      "rationale": "Pre-effect joined conformance needs the exact Workflow runtime artifact."
+    },
+    {
+      "prerequisite_task_id": "implementation-references-selection-admission",
+      "prerequisite_output": "A References-owned canonical selector and admission adapter with conformance tests and unchanged owner semantics.",
+      "dependent_task_id": "testing-joined-pre-effect-conformance",
+      "dependent_input": "The References canonical selection and admission adapter.",
+      "rationale": "Pre-effect joined conformance needs the real owner selector and host boundary."
+    },
+    {
+      "prerequisite_task_id": "implementation-bootstrap-host-composition",
+      "prerequisite_output": "Bootstrap configuration, application ports, lifecycle management, bounded dispatch composition, generic history adapter where assigned, and safe status projection for the synthetic pilot.",
+      "dependent_task_id": "testing-joined-pre-effect-conformance",
+      "dependent_input": "The Bootstrap host-composition implementation.",
+      "rationale": "Pre-effect joined conformance needs the reviewed application composition."
+    },
+    {
+      "prerequisite_task_id": "review-implementation-boundaries",
+      "prerequisite_output": "A no-blocking-findings pre-effect implementation review for Workflow, References, and Bootstrap owner slices.",
+      "dependent_task_id": "testing-joined-pre-effect-conformance",
+      "dependent_input": "A no-blocking-findings pre-effect implementation review for Workflow, References, and Bootstrap owner slices.",
+      "rationale": "Joined prepare evidence starts only after owner implementations pass pre-effect review."
+    },
+    {
+      "prerequisite_task_id": "testing-joined-pre-effect-conformance",
+      "prerequisite_output": "Joined pre-effect conformance evidence proving canonical prepare, retention, substitution rejection, and replay without owner effect entry.",
+      "dependent_task_id": "review-authorize-local-synthetic-effect-execution",
+      "dependent_input": "Joined pre-effect conformance evidence proving canonical prepare, retention, substitution rejection, and replay without owner effect entry.",
+      "rationale": "Prospective synthetic-effect authorization requires joined canonical prepare and replay evidence without effect entry."
+    }
+  ]
+}
