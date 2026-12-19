@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 
@@ -213,10 +214,49 @@ test("serves bounded APIs and rejects cross-origin mutation", async ({ request }
   expect(editBody.schema).toBe("projectkoios.control.task-edit:1");
   expect(editBody.sourceDigest).toMatch(/^[0-9a-f]{64}$/u);
   expect(JSON.stringify(editBody)).not.toContain(path.resolve(process.cwd(), ".."));
+  const sourcePath = path.resolve(
+    process.cwd(),
+    "..",
+    "specs/json/tasks/pi-agent-console-mvp.json",
+  );
+  const sourceBefore = readFileSync(sourcePath, "utf8");
+  const updatedTitle = `${String(editBody.task.title)} (browser audit)`;
+  const changed = await request.post("/api/task/edit", {
+    data: {
+      taskId: editBody.taskId,
+      sourceDigest: editBody.sourceDigest,
+      task: { ...editBody.task, title: updatedTitle },
+    },
+  });
+  expect(changed.ok()).toBe(true);
+  const changedBody = await changed.json() as {
+    schema: string;
+    changed: boolean;
+    git: {
+      paths: string[];
+      status: Array<{ path: string }>;
+      diff: string;
+      diffTruncated: boolean;
+    };
+  };
+  expect(changedBody.schema).toBe("projectkoios.control.task-edit-result:1");
+  expect(changedBody.changed).toBe(true);
+  expect(changedBody.git.paths).toEqual([
+    "specs/json/tasks/pi-agent-console-mvp.json",
+    "docs/tasks/pi-agent-console-mvp.md",
+  ]);
+  expect(changedBody.git.status.map(entry => entry.path).sort()).toEqual([
+    "docs/tasks/pi-agent-console-mvp.md",
+    "specs/json/tasks/pi-agent-console-mvp.json",
+  ]);
+  expect(changedBody.git.diff).toContain(updatedTitle);
+  expect(changedBody.git.diffTruncated).toBe(false);
+  expect(readFileSync(sourcePath, "utf8")).toBe(sourceBefore);
+
   const stale = await request.post("/api/task/edit", {
     data: {
       taskId: editBody.taskId,
-      sourceDigest: "0".repeat(64),
+      sourceDigest: editBody.sourceDigest,
       task: editBody.task,
     },
   });
@@ -231,4 +271,28 @@ test("serves bounded APIs and rejects cross-origin mutation", async ({ request }
     data: { action: "create" },
   });
   expect(rejected.status()).toBe(403);
+});
+
+test("applies a deterministic repository edit only inside the disposable fixture", async ({ page }) => {
+  const failures = captureBrowserFailures(page);
+  const sourceReadme = path.resolve(process.cwd(), "..", "README.md");
+  const sourceBefore = readFileSync(sourceReadme, "utf8");
+
+  await page.goto("/");
+  await page.getByRole("navigation", { name: "Console views" })
+    .getByRole("button", { name: "Pi session" }).click();
+  await page.getByRole("button", { name: "New session" }).click();
+  await page.getByPlaceholder("Prompt the active Pi session")
+    .fill("Run repository mutation audit");
+  await page.getByRole("button", { name: "Send" }).click();
+
+  await expect(page.getByText("Session settled")).toBeVisible();
+  await expect(page.getByText("Repository mutation audit passed.", { exact: false }))
+    .toBeVisible();
+  await expect(page.getByText("Git status contains README.md.", { exact: false }))
+    .toBeVisible();
+  await expect(page.getByText("Hostile path rejected.", { exact: false }))
+    .toBeVisible();
+  expect(readFileSync(sourceReadme, "utf8")).toBe(sourceBefore);
+  expect(failures).toEqual({ consoleErrors: [], pageErrors: [], serverErrors: [] });
 });

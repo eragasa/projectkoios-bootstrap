@@ -77,7 +77,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The tracked Playwright harness builds the production application, starts the real Python FastAPI control plane and real TypeScript child for lifecycle and initialization coverage, launches Chrome, and exercises deterministic views, dependency rendering, collaboration evidence, adaptive preview, Pi-session create, resume, prompt, refresh recovery, abort, HTTP and SSE behavior, responsive containment, keyboard reachability, and cross-origin mutation rejection. A deterministic audit peer supplies in-memory Pi-session and OpenUI behavior so repeatable validation contacts no model provider and writes no Pi session."
+          "text": "The tracked Playwright harness builds the production application, clones the selected source HEAD into a disposable Git repository, starts the real Python FastAPI control plane and real TypeScript child against that clone, and launches Chrome. It exercises deterministic views, dependency rendering, collaboration evidence, adaptive preview, Pi-session create, resume, prompt, refresh recovery, abort, HTTP and SSE behavior, responsive containment, keyboard reachability, a successful task edit with generated Markdown and bounded Git review, stale-digest and cross-origin rejection, and a framed TypeScript proxy-tool read, edit, status, diff, and hostile-path rejection. A deterministic audit peer supplies in-memory Pi-session and OpenUI behavior so repeatable validation contacts no model provider, writes no Pi session, mutates only the disposable clone, and proves the selected source checkout remains unchanged."
         },
         {
           "type": "paragraph",
