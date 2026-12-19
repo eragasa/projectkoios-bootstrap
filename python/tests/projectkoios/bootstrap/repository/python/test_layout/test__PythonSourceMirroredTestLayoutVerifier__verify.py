@@ -226,8 +226,11 @@ class TestPythonSourceMirroredTestLayoutVerifier:
         ]
         assert strict_result.findings[0].path.endswith("/_calculator.py")
 
-    @staticmethod
-    def _fixture_cases(*, path: Path) -> list[dict[str, Any]]:
+    def _fixture_cases(
+        self,
+        *,
+        path: Path,
+    ) -> list[dict[str, Any]]:
         """Load one maintained path-fixture manifest.
 
         Parameters
@@ -240,8 +243,8 @@ class TestPythonSourceMirroredTestLayoutVerifier:
             json.loads(path.read_text(encoding="utf-8")),
         )
 
-    @staticmethod
     def _materialize(
+        self,
         *,
         repository: Path,
         cases: list[dict[str, Any]],
@@ -264,8 +267,11 @@ class TestPythonSourceMirroredTestLayoutVerifier:
                 encoding="utf-8",
             )
 
-    @staticmethod
-    def _fixture_root(*, repository_root: Path) -> Path:
+    def _fixture_root(
+        self,
+        *,
+        repository_root: Path,
+    ) -> Path:
         """Return the maintained path-only fixture root.
 
         Parameters
@@ -275,8 +281,7 @@ class TestPythonSourceMirroredTestLayoutVerifier:
         """
         return repository_root / "python/tests/fixtures/python-test-layout"
 
-    @staticmethod
-    def _verifier() -> PythonSourceMirroredTestLayoutVerifier:
+    def _verifier(self) -> PythonSourceMirroredTestLayoutVerifier:
         """Return a verifier with bounded read-only Git configuration."""
         return PythonSourceMirroredTestLayoutVerifier(
             git=GitClient(
@@ -333,8 +338,12 @@ class TestPythonSourceMirroredTestLayoutVerifier:
             arguments=("rev-parse", "HEAD"),
         ).strip()
 
-    @staticmethod
-    def _git(*, repository: Path, arguments: tuple[str, ...]) -> str:
+    def _git(
+        self,
+        *,
+        repository: Path,
+        arguments: tuple[str, ...],
+    ) -> str:
         """Run one local Git fixture command.
 
         Parameters
