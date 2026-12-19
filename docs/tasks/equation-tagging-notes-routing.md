@@ -9,7 +9,7 @@
 - Task document ID: `projectkoios.tasks.equation-tagging-notes-routing`
 - Document version: `0.1.1`
 - Status: **Draft**
-- Source SHA-256: `f5f5bf7fcc4eb2288c10b19890fed6d6ccf7e929523d8f67b5a1bb68efadfc4e`
+- Source SHA-256: `7f000fdc541edc9e0f52e897e1ef7d80d813625bd0dc5b8d747917a1711197b2`
 
 ## Purpose
 
@@ -25,7 +25,7 @@ Decomposition states contribution to a composite outcome. Dependencies are separ
 
 | Source ID | Repository path | SHA-256 | Bytes |
 | --- | --- | --- | --- |
-| `bootstrap-agent-boundary` | AGENTS.md | `7696c43c1d448f3faf4044ab750eb4dd5d0bc7a2ec43e839fdf17e480d5fb966` | 5294 |
+| `bootstrap-agent-boundary` | AGENTS.md | `7249e8d31ab454c43944f15bb5aac89118fa8357ddf81f308e58eb84cf9be857` | 6034 |
 | `repository-ownership-map` | maps/repositories.md | `144584582162c335528e0d12bf8f705d667616ffed078abbbf545546fa905de2` | 6888 |
 | `task-context-preflight` | docs/tasks/coordination/task-context-preflight/index.md | `8220cbeffea5e660d1d6c5d1e8dca0a53fe7c94ca8a6393772ebc94ebf8a4b51` | 4280 |
 
