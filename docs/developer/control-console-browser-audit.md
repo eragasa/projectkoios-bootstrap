@@ -125,6 +125,29 @@ A passing run is browser-execution evidence. It does not by itself establish
 visual quality, scientific validity, release readiness, deployment authority,
 or operator acceptance.
 
+## Installed-runtime lifecycle smoke
+
+Run the deterministic production-process and real Pi SDK lifecycle check from
+the repository root:
+
+```bash
+scripts/verify-control-console-runtime-smoke
+```
+
+The command clones the selected source HEAD, reuses the local installed
+TypeScript dependencies, and gives the fixture an isolated Pi agent directory.
+It creates one browser-owned Pi-native JSONL session through Pi's real
+`SessionManager`, starts the production `console start` process composition,
+lists and resumes the exact session through the real TypeScript peer, stops the
+managed process, restarts it, and proves the same session can be listed and
+resumed again. It submits no prompt, contacts no provider, copies no credential,
+and deletes the clone and isolated Pi state after proving both managed processes
+and runtime-state files terminated.
+
+A zombie process is treated as exited during the graceful stop wait. PID reuse
+and a live process with changed command identity remain fail-closed and are never
+force-stopped.
+
 ## Visible production smoke audit
 
 When changing production FastAPI, Pi SDK integration, browser layout, or

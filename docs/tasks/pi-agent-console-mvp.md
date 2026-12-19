@@ -7,9 +7,9 @@
 > Render this file with `python3.14 -m tools.render_documents --family Tasks --source specs/json/tasks/pi-agent-console-mvp.json --write`; do not edit it independently.
 
 - Task document ID: `projectkoios.tasks.pi-agent-console-mvp`
-- Document version: `0.16.2`
+- Document version: `0.17.0`
 - Status: **Draft**
-- Source SHA-256: `7bd0f10f82a0be0ba7dd5717047db43617661e593b253b2b63a9a0a881293933`
+- Source SHA-256: `11fe6bfafb363a44e21dad0dd09ea52ab6ec3582b916b756dbb07642caa7eb21`
 
 ## Purpose
 
@@ -29,7 +29,7 @@ Decomposition states contribution to a composite outcome. Dependencies are separ
 | `collaboration-console-baseline` | specs/json/tasks/pi-harness-collaboration-console.json | `77be9518b02bf33e667ba5703f622142fde8009fed75cd6cb43e468bac67334c` | 16761 |
 | `control-console-architecture` | specs/json/architecture/projectkoios/bootstrap/console/control-plane/index.json | `fea52e28444f113e96223ef89c02a1ecd39b3a2ded2c6aadf42a843ac1957045` | 11715 |
 | `pi-sdk-notes` | docs/development/pi-sdk/README.md | `681e27f62f2635f4fea4b1a6edf41a06fc18b289aecbb478e89986fbac28d087` | 7748 |
-| `browser-audit-procedure` | docs/developer/control-console-browser-audit.md | `ac7d8423d5e79cc248363ef891c4e01576eeb66bda222237902ce21d3ceb35a8` | 7569 |
+| `browser-audit-procedure` | docs/developer/control-console-browser-audit.md | `25bb38ae2f3934759eb774241b26b945c5c02234a58953d9cf96c59ea8374692` | 8596 |
 | `repository-map` | maps/repositories.md | `144584582162c335528e0d12bf8f705d667616ffed078abbbf545546fa905de2` | 6888 |
 
 ## Tasks
@@ -391,6 +391,7 @@ Prove the complete browser-to-FastAPI-to-Pi-peer-to-Python-tool path, task-edit 
 - Add Python unit and ASGI integration tests, cross-language peer conformance tests, TypeScript peer tests, React tests, and real-Chrome end-to-end tests with deterministic agent and repository fixtures.
 - Exercise workspace resolution, task reads and edits, rendering, spawn, resume, prompt, comments, Pi tool callbacks, file edits, status, diff, abort, cancellation, peer restart, browser refresh, containment failures, and shutdown cleanup.
 - Run a production smoke audit against a disposable Git fixture and separately verify the real Pi SDK lifecycle without exposing provider credentials.
+- Maintain a deterministic installed-runtime smoke command that uses an exact-HEAD disposable clone, a real Pi SessionManager JSONL record, production start/stop composition, restart/list/resume evidence, and no provider prompt.
 - Verify FastAPI OpenAPI and SSE transport compatibility, generated documentation, package builds, Python and TypeScript checks, and staged-snapshot integrity.
 - Collect operation-level parity, unchanged-wire compatibility, and known first-party integration evidence for the pinned mothership projectkoios.tasks contract.
 
@@ -401,6 +402,7 @@ Prove the complete browser-to-FastAPI-to-Pi-peer-to-Python-tool path, task-edit 
 - Session recovery uses Pi JSONL, comments remain Pi transcript entries, tasks remain Git-tracked authoritative JSON, and no application worker, task, comment, or tenant database appears.
 - Hostile paths, symlinks, inherited Git controls, stale edit digests, invalid task graphs, concurrent writable-agent attempts, malformed bridge messages, oversized payloads, and cross-origin mutations fail closed.
 - FastAPI is the only production HTTP listener, the TypeScript peer has no independent application authority, and all browser, server, peer, agent, and fixture processes terminate cleanly.
+- The installed-runtime smoke lists and resumes one real browser-owned Pi-native session before and after a managed-process restart, submits no provider prompt, removes runtime state, and leaves no managed process alive.
 - Parity, unchanged-wire compatibility, and known first-party evidence are sufficient for the mothership owner to confirm its task contract; exhaustive external consumer discovery is not required.
 
 #### Non-goals

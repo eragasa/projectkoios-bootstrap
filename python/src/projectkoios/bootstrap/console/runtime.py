@@ -477,11 +477,25 @@ class ControlConsoleRuntime:
     def _wait_for_process_exit(self, pid: int, timeout_seconds: float) -> bool:
         deadline = time.monotonic() + timeout_seconds
         while self._process_exists(pid):
+            if self._process_is_zombie(pid):
+                return True
             remaining = deadline - time.monotonic()
             if remaining <= 0:
                 return False
             time.sleep(min(_STOP_POLL_SECONDS, remaining))
         return True
+
+    def _process_is_zombie(self, pid: int) -> bool:
+        ps = shutil.which("ps", path=self.environ.get("PATH"))
+        if ps is None:
+            return False
+        result = subprocess.run(
+            [ps, "-p", str(pid), "-o", "state="],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        return result.returncode == 0 and result.stdout.strip().startswith("Z")
 
     def _process_matches(self, identity: ControlConsoleProcess) -> bool:
         if not self._process_exists(identity.pid):
