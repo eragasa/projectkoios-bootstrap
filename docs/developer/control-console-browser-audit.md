@@ -117,7 +117,9 @@ The browser audit covers:
 - one framed proxy-tool edit, status, diff, and hostile-path rejection inside
   the disposable Git clone;
 - proof that the selected source checkout remains unchanged;
-- narrow-viewport horizontal containment;
+- narrow-viewport horizontal containment and constrained-width task-inspector
+  reachability through the visible task-details drawer, close control, and
+  Escape key;
 - basic keyboard reachability and button naming; and
 - cleanup of the FastAPI server, TypeScript peer, and browser.
 
@@ -175,7 +177,8 @@ Inspect these observable outcomes:
    prompt, stream ordered events, abort, and recover after refresh.
 8. Adaptive and assistant-produced OpenUI remain contained in sandboxed frames.
 9. Narrow and desktop layouts remain readable without unintended horizontal
-   overflow.
+   overflow; at constrained widths, Task details opens the selected task in a
+   fully visible drawer that can be closed with its button or the Escape key.
 10. The browser network panel exposes no credentials, authentication paths, Pi
     session-file paths, or bridge invocation details.
 

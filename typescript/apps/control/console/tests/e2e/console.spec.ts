@@ -180,6 +180,47 @@ test("keeps the narrow layout bounded and keyboard reachable", async ({ page }) 
   expect(failures).toEqual({ consoleErrors: [], pageErrors: [], serverErrors: [] });
 });
 
+test("keeps task details reachable at constrained desktop widths", async ({ page }) => {
+  const failures = captureBrowserFailures(page);
+  await page.setViewportSize({ width: 1100, height: 800 });
+  await page.goto("/");
+
+  const inspector = page.getByRole("complementary", { name: "Task details" });
+  await expect(inspector).toBeHidden();
+  await expect(page.getByRole("button", { name: "Task details" })).toBeVisible();
+
+  await page.getByRole("button", { name: "All tasks" }).click();
+  await page.getByLabel("Filter tasks").fill("task-context");
+  await page.getByRole("row").filter({
+    hasText: "establish-task-context-bridge",
+  }).first().click();
+
+  await expect(inspector).toBeVisible();
+  await expect(inspector.getByRole("heading", {
+    name: "Establish the full-duplex task-context bridge",
+  })).toBeVisible();
+  await expect.poll(async () => {
+    const bounds = await inspector.boundingBox();
+    return bounds ? Math.ceil(bounds.x + bounds.width) : Number.POSITIVE_INFINITY;
+  }).toBeLessThanOrEqual(1100);
+  const bounds = await inspector.boundingBox();
+  expect(bounds).not.toBeNull();
+  expect(bounds!.x).toBeGreaterThanOrEqual(0);
+
+  await inspector.getByRole("button", { name: "Close task details" }).click();
+  await expect(inspector).toBeHidden();
+  await page.getByRole("button", { name: "Task details" }).click();
+  await expect(inspector).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(inspector).toBeHidden();
+
+  const horizontalOverflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  );
+  expect(horizontalOverflow).toBeLessThanOrEqual(1);
+  expect(failures).toEqual({ consoleErrors: [], pageErrors: [], serverErrors: [] });
+});
+
 test("serves bounded APIs and rejects cross-origin mutation", async ({ request }) => {
   const project = await request.get("/api/project");
   expect(project.ok()).toBe(true);

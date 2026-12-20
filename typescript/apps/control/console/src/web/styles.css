@@ -43,8 +43,10 @@ button { color: inherit; }
 .console-header { min-height: 124px; display: flex; justify-content: space-between; gap: 24px; padding: 28px 32px 22px; border-bottom: 1px solid var(--line); background: rgba(9,14,22,.86); }
 .console-header h1 { margin: 4px 0 5px; font-size: clamp(1.35rem, 2vw, 1.85rem); }
 .console-header > div > p:last-child { margin: 0; color: var(--muted); font-size: .84rem; }
-.header-evidence { align-self: flex-start; display: flex; gap: 8px; align-items: center; padding-top: 5px; }
+.console-header-actions { align-self: flex-start; display: flex; gap: 10px; align-items: center; }
+.header-evidence { display: flex; gap: 8px; align-items: center; padding-top: 5px; }
 .header-evidence span, .header-evidence code { padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px; color: #9eb0ca; background: #0b111b; font-size: .72rem; }
+.inspector-toggle, .task-inspector-close { display: none; padding: 8px 11px; border: 1px solid #426ca7; border-radius: 8px; color: #f3f7ff; background: #17345c; cursor: pointer; }
 .console-content { padding: 24px 28px 40px; }
 .eyebrow, .source-path { margin: 0; color: #6e9def; font-size: .66rem; font-weight: 800; letter-spacing: .11em; text-transform: uppercase; }
 
@@ -189,7 +191,9 @@ button.task-table-row:hover, button.task-table-row.selected { background: #111d2
 .pi-session-openui iframe { width: 100%; min-height: 520px; border: 1px solid var(--line); border-radius: 9px; background: #0d1522; }
 
 .task-inspector { position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 24px 20px 50px; border-left: 1px solid var(--line); background: #090e16; }
-.task-inspector header { padding: 4px 4px 18px; border-bottom: 1px solid var(--line); }
+.task-inspector header { display: flex; justify-content: space-between; gap: 16px; padding: 4px 4px 18px; border-bottom: 1px solid var(--line); }
+.task-inspector header > div { min-width: 0; }
+.task-inspector-backdrop { display: none; }
 .task-inspector h2 { margin: 7px 0 12px; font-size: 1.04rem; line-height: 1.35; }
 .preview-link { display: block; margin: 15px 0; padding: 9px 12px; border: 1px solid #365c8f; border-radius: 8px; color: #cfe0ff; background: #132a49; text-align: center; text-decoration: none; font-size: .74rem; }
 .document { margin: 13px 0; padding: 16px; border: 1px solid var(--line); border-radius: 10px; background: #0d141f; color: #aeb9c9; font-size: .73rem; line-height: 1.58; }
@@ -228,7 +232,11 @@ button.task-table-row:hover, button.task-table-row.selected { background: #111d2
 
 @media (max-width: 1280px) {
   .console-shell { grid-template-columns: 210px minmax(520px, 1fr); }
-  .task-inspector { position: relative; grid-column: 2; height: auto; border-top: 1px solid var(--line); border-left: 0; }
+  .inspector-toggle, .task-inspector-close { display: inline-flex; align-items: center; justify-content: center; }
+  .task-inspector { position: fixed; z-index: 31; top: 0; right: 0; width: min(390px, calc(100vw - 32px)); height: 100vh; border-left: 1px solid var(--line); box-shadow: -18px 0 48px rgba(0,0,0,.45); visibility: hidden; transform: translateX(100%); transition: transform 160ms ease, visibility 160ms ease; }
+  .task-inspector.open { visibility: visible; transform: translateX(0); }
+  .task-inspector-backdrop { position: fixed; z-index: 30; inset: 0; display: block; border: 0; opacity: 0; pointer-events: none; background: rgba(3,7,12,.64); transition: opacity 160ms ease; }
+  .task-inspector-backdrop.open { opacity: 1; pointer-events: auto; }
 }
 
 @media (max-width: 860px) {
@@ -237,6 +245,7 @@ button.task-table-row:hover, button.task-table-row.selected { background: #111d2
   .console-nav nav { display: grid; grid-template-columns: repeat(2, 1fr); }
   .nav-footer { display: none; }
   .console-header { flex-direction: column; padding: 22px; }
+  .console-header-actions { width: 100%; justify-content: space-between; }
   .console-content { padding: 18px; }
   .metric-grid, .dashboard-grid { grid-template-columns: 1fr 1fr; }
   .panel.span-two { grid-column: span 2; }
@@ -247,6 +256,7 @@ button.task-table-row:hover, button.task-table-row.selected { background: #111d2
 
 @media (max-width: 600px) {
   .metric-grid, .dashboard-grid { grid-template-columns: 1fr; }
+  .task-inspector { width: 100vw; }
   .panel.span-two { grid-column: auto; }
   .session-row { grid-template-columns: 34px 1fr; }
   .session-row > span { grid-column: 2; }

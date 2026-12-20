@@ -7,9 +7,9 @@
 > Render this file with `python3.14 -m tools.render_documents --family Tasks --source specs/json/tasks/pi-agent-console-mvp.json --write`; do not edit it independently.
 
 - Task document ID: `projectkoios.tasks.pi-agent-console-mvp`
-- Document version: `0.17.0`
+- Document version: `0.17.1`
 - Status: **Draft**
-- Source SHA-256: `11fe6bfafb363a44e21dad0dd09ea52ab6ec3582b916b756dbb07642caa7eb21`
+- Source SHA-256: `f3c52f0a1e759150c9ac117e51ad6d483c5578be300b5ffff970816958bedc1c`
 
 ## Purpose
 
@@ -29,7 +29,7 @@ Decomposition states contribution to a composite outcome. Dependencies are separ
 | `collaboration-console-baseline` | specs/json/tasks/pi-harness-collaboration-console.json | `77be9518b02bf33e667ba5703f622142fde8009fed75cd6cb43e468bac67334c` | 16761 |
 | `control-console-architecture` | specs/json/architecture/projectkoios/bootstrap/console/control-plane/index.json | `fea52e28444f113e96223ef89c02a1ecd39b3a2ded2c6aadf42a843ac1957045` | 11715 |
 | `pi-sdk-notes` | docs/development/pi-sdk/README.md | `681e27f62f2635f4fea4b1a6edf41a06fc18b289aecbb478e89986fbac28d087` | 7748 |
-| `browser-audit-procedure` | docs/developer/control-console-browser-audit.md | `25bb38ae2f3934759eb774241b26b945c5c02234a58953d9cf96c59ea8374692` | 8596 |
+| `browser-audit-procedure` | docs/developer/control-console-browser-audit.md | `3643fc2a61c5fa2e2a7c25796f18d7626ed3f25c02bc5e16aed50a7069b7dc27` | 8864 |
 | `repository-map` | maps/repositories.md | `144584582162c335528e0d12bf8f705d667616ffed078abbbf545546fa905de2` | 6888 |
 
 ## Tasks
@@ -394,6 +394,7 @@ Prove the complete browser-to-FastAPI-to-Pi-peer-to-Python-tool path, task-edit 
 - Maintain a deterministic installed-runtime smoke command that uses an exact-HEAD disposable clone, a real Pi SessionManager JSONL record, production start/stop composition, restart/list/resume evidence, and no provider prompt.
 - Verify FastAPI OpenAPI and SSE transport compatibility, generated documentation, package builds, Python and TypeScript checks, and staged-snapshot integrity.
 - Collect operation-level parity, unchanged-wire compatibility, and known first-party integration evidence for the pinned mothership projectkoios.tasks contract.
+- Keep the selected-task inspector reachable at constrained desktop and narrow widths through a bounded drawer with explicit open, close, backdrop, and Escape interactions.
 
 #### Acceptance
 
@@ -404,6 +405,7 @@ Prove the complete browser-to-FastAPI-to-Pi-peer-to-Python-tool path, task-edit 
 - FastAPI is the only production HTTP listener, the TypeScript peer has no independent application authority, and all browser, server, peer, agent, and fixture processes terminate cleanly.
 - The installed-runtime smoke lists and resumes one real browser-owned Pi-native session before and after a managed-process restart, submits no provider prompt, removes runtime state, and leaves no managed process alive.
 - Parity, unchanged-wire compatibility, and known first-party evidence are sufficient for the mothership owner to confirm its task contract; exhaustive external consumer discovery is not required.
+- At constrained widths, selecting a task opens its inspector fully within the viewport; the visible Task details control reopens it, its close control and Escape dismiss it, and the page has no unintended horizontal overflow.
 
 #### Non-goals
 

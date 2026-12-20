@@ -44,6 +44,7 @@ export function App() {
   const [task, setTask] = useState<TaskSnapshot>();
   const [selectedId, setSelectedId] = useState<string>();
   const [view, setView] = useState<ViewId>("overview");
+  const [inspectorOpen, setInspectorOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [error, setError] = useState<string>();
   const [collaborationError, setCollaborationError] = useState<string>();
@@ -79,6 +80,15 @@ export function App() {
     return () => abort.abort();
   }, [selectedId]);
 
+  useEffect(() => {
+    if (!inspectorOpen) return;
+    const closeOnEscape = (event: KeyboardEvent): void => {
+      if (event.key === "Escape") setInspectorOpen(false);
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [inspectorOpen]);
+
   const documentById = useMemo(
     () => new Map(project?.documents.map(document => [document.documentId, document]) ?? []),
     [project],
@@ -109,7 +119,10 @@ export function App() {
     .map(session => session.name))];
   const riskCount = project.dependencies.cycles.length + duplicateTaskClaims.length + duplicateSessionNames.length + (collaboration?.repository.dirty ? 1 : 0);
   const selectedSummary = project.tasks.find(item => item.id === selectedId);
-  const selectTask = (id: string): void => setSelectedId(id);
+  const selectTask = (id: string): void => {
+    setSelectedId(id);
+    setInspectorOpen(true);
+  };
 
   const overview = <>
     <section className="metric-grid">
@@ -140,5 +153,5 @@ export function App() {
 
   const content: Record<ViewId, ReactNode> = { overview, tasks: taskTable, dependencies: dependencyGraph, collaborators, active: activeWork, session: <PiSessionView />, reviews, risks };
 
-  return <main className="console-shell"><aside className="console-nav"><div className="brand"><span className="brand-mark">K</span><div><strong>Project Koios</strong><small>Pi control console</small></div></div><nav aria-label="Console views">{views.map(item => <button className={item.id === view ? "selected" : ""} key={item.id} type="button" onClick={() => setView(item.id)}><span>{item.mark}</span>{item.label}{item.id === "risks" && riskCount > 0 && <b>{riskCount}</b>}</button>)}</nav><div className="nav-footer"><span className="live-dot" /><div><strong>{collaboration?.workspace.label ?? "Loopback console"}</strong><small>JSON-authoritative tasks</small></div></div></aside><section className={`console-workspace${view === "session" ? " session-workspace" : ""}`}><header className="console-header"><div><p className="eyebrow">{views.find(item => item.id === view)?.label}</p><h1>{view === "overview" ? "Coordination at a glance" : views.find(item => item.id === view)?.label}</h1><p>Authoritative structured documents and bounded live evidence remain separate.</p></div><div className="header-evidence"><span>{collaboration?.repository.branch ?? "branch unavailable"}</span><code>{collaboration?.repository.head.slice(0, 8) ?? "--------"}</code></div></header><div className="console-content">{content[view]}</div></section>{view !== "session" && <aside className="task-inspector"><header><p className="eyebrow">Task node</p><h2>{selectedSummary?.title ?? "Select a task"}</h2>{selectedSummary && <div className="badge-row"><Badge value={documentById.get(selectedSummary.documentId)?.status ?? "Unknown"} /><Badge value={selectedSummary.value ?? "No value"} /><Badge value={selectedSummary.estimatedSize ?? "No estimate"} /></div>}</header>{task ? <><a className="preview-link" href={`/preview.html?task=${encodeURIComponent(task.task.id)}`} target="_blank" rel="noreferrer">Open adaptive preview</a><article className="document"><p className="source-path">{task.document.sourcePath}</p><p>{task.task.objective}</p><StringList title="Inputs" values={task.task.inputs} /><StringList title="Outputs" values={task.task.outputs} /><StringList title="Changes" values={task.task.changes} /><StringList title="Acceptance" values={task.task.acceptance} /><StringList title="Non-goals" values={task.task.nonGoals} /><section className="inspector-section"><h3>Requirements sources</h3>{task.task.sourceBindings.map(binding => <p key={`${binding.sourceId}:${binding.sourceLabel}`}><code>{binding.sourceId}</code> — {binding.sourceLabel}</p>)}</section></article></> : selectedId ? <p className="loading-inline">Loading task…</p> : <Empty>No task selected.</Empty>}</aside>}</main>;
+  return <main className="console-shell"><aside className="console-nav"><div className="brand"><span className="brand-mark">K</span><div><strong>Project Koios</strong><small>Pi control console</small></div></div><nav aria-label="Console views">{views.map(item => <button className={item.id === view ? "selected" : ""} key={item.id} type="button" onClick={() => { setView(item.id); if (item.id === "session") setInspectorOpen(false); }}><span>{item.mark}</span>{item.label}{item.id === "risks" && riskCount > 0 && <b>{riskCount}</b>}</button>)}</nav><div className="nav-footer"><span className="live-dot" /><div><strong>{collaboration?.workspace.label ?? "Loopback console"}</strong><small>JSON-authoritative tasks</small></div></div></aside><section className={`console-workspace${view === "session" ? " session-workspace" : ""}`}><header className="console-header"><div><p className="eyebrow">{views.find(item => item.id === view)?.label}</p><h1>{view === "overview" ? "Coordination at a glance" : views.find(item => item.id === view)?.label}</h1><p>Authoritative structured documents and bounded live evidence remain separate.</p></div><div className="console-header-actions">{view !== "session" && <button aria-controls="task-inspector" aria-expanded={inspectorOpen} className="inspector-toggle" type="button" onClick={() => setInspectorOpen(true)}>Task details</button>}<div className="header-evidence"><span>{collaboration?.repository.branch ?? "branch unavailable"}</span><code>{collaboration?.repository.head.slice(0, 8) ?? "--------"}</code></div></div></header><div className="console-content">{content[view]}</div></section>{view !== "session" && <><button aria-hidden={!inspectorOpen} aria-label="Dismiss task details" className={`task-inspector-backdrop${inspectorOpen ? " open" : ""}`} tabIndex={inspectorOpen ? 0 : -1} type="button" onClick={() => setInspectorOpen(false)} /><aside aria-label="Task details" className={`task-inspector${inspectorOpen ? " open" : ""}`} id="task-inspector"><header><div><p className="eyebrow">Task node</p><h2>{selectedSummary?.title ?? "Select a task"}</h2>{selectedSummary && <div className="badge-row"><Badge value={documentById.get(selectedSummary.documentId)?.status ?? "Unknown"} /><Badge value={selectedSummary.value ?? "No value"} /><Badge value={selectedSummary.estimatedSize ?? "No estimate"} /></div>}</div><button aria-label="Close task details" className="task-inspector-close" type="button" onClick={() => setInspectorOpen(false)}>×</button></header>{task ? <><a className="preview-link" href={`/preview.html?task=${encodeURIComponent(task.task.id)}`} target="_blank" rel="noreferrer">Open adaptive preview</a><article className="document"><p className="source-path">{task.document.sourcePath}</p><p>{task.task.objective}</p><StringList title="Inputs" values={task.task.inputs} /><StringList title="Outputs" values={task.task.outputs} /><StringList title="Changes" values={task.task.changes} /><StringList title="Acceptance" values={task.task.acceptance} /><StringList title="Non-goals" values={task.task.nonGoals} /><section className="inspector-section"><h3>Requirements sources</h3>{task.task.sourceBindings.map(binding => <p key={`${binding.sourceId}:${binding.sourceLabel}`}><code>{binding.sourceId}</code> — {binding.sourceLabel}</p>)}</section></article></> : selectedId ? <p className="loading-inline">Loading task…</p> : <Empty>No task selected.</Empty>}</aside></>}</main>;
 }
