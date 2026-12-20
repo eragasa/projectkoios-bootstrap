@@ -7,9 +7,9 @@
 > Render this file with `python3.14 -m tools.render_documents --family Architecture --source specs/json/architecture/projectkoios/bootstrap/console/control-plane/typescript/implementation.json --write`; do not edit it independently.
 
 - Architecture ID: `projectkoios.bootstrap.architecture.typescript.control-console`
-- Architecture version: `0.11.0`
+- Architecture version: `0.12.0`
 - Status: **Draft**
-- Source SHA-256: `cd41b5bd180936cf5c64103c24286975612f4225819ecdec9165e4ddbc34b4ac`
+- Source SHA-256: `7619fce3a2e8fe5fac1d9e5f4e56c6739c068387fb11ec22b129dab1b5e8ae42`
 
 ## Parent relationship and responsibility
 
@@ -33,7 +33,7 @@ React consumes Python-produced workspace, task-project, task, task-edit, collabo
 
 The application provides deterministic Overview, All Tasks, Dependencies, Collaborators, Active Work, Pi Session, Reviews and Handoffs, and Coordination Risks views. Task selection, graph navigation, prompt drafts, and live-stream rendering are disposable browser state. DependencyGraphView uses @xyflow/react and Dagre for read-only deterministic layout of authoritative dependency assertions without claiming readiness, completion, schedule, duration, milestones, deadlines, or critical path.
 
-Reusable browser code remains Bootstrap-local and controlled: presentation primitives, console navigation and header chrome, the selected-task inspector, and the hierarchy/dependency-roadmap surface receive Python-produced records and explicit callbacks. They perform no fetching, mutation, authorization, or persistence. Pure roadmap helpers derive display-only hierarchy, filtering, visible rows, and dependency layers from the already validated TaskProjectSnapshot; they do not become a second projectkoios.tasks semantic implementation or a published design-system package. One-off application views and orchestration state remain in App.tsx rather than being abstracted solely to reduce file length.
+The cross-repository console UI lives in the reusable projectkoios/control/console/ui library namespace rather than beneath the application package. Presentation primitives, console navigation and header chrome, the selected-task inspector, and the hierarchy/dependency-roadmap surface receive Python-produced records and explicit callbacks; they perform no fetching, mutation, authorization, or persistence. Pure roadmap helpers derive display-only hierarchy, filtering, visible rows, and dependency layers from the already validated TaskProjectSnapshot without becoming a second projectkoios.tasks semantic implementation. The apps/control/console package retains browser entrypoints, application orchestration, server composition, and one-off views. This is a reusable Project Koios console surface for configured repositories, not a generic design system or a transfer of browser-runtime authority.
 
 ## Pi peer and OpenUI implementation
 
@@ -58,6 +58,7 @@ Profiles, traces, screenshots, logs, and test results are disposable operating-s
 - `typescript/src/projectkoios/control/console/pi/browser-session.ts`
 - `typescript/src/projectkoios/control/console/pi/tool-proxy.ts`
 - `typescript/src/projectkoios/control/console/openui/`
+- `typescript/src/projectkoios/control/console/ui/`
 - `typescript/apps/control/console/src/server/config.ts`
 - `typescript/apps/control/console/src/server/pi-peer.ts`
 - `typescript/apps/control/console/src/web/`

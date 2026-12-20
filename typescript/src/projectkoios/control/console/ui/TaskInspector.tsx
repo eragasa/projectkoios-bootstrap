@@ -1,7 +1,7 @@
 import type {
   TaskProjectSnapshot,
   TaskSnapshot,
-} from "@projectkoios/core/control/console/contracts/tasks";
+} from "../contracts/tasks.js";
 import { Badge, Empty } from "./ConsolePrimitives.js";
 
 type ProjectTask = TaskProjectSnapshot["tasks"][number];

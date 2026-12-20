@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { TaskProjectSnapshot } from "@projectkoios/core/control/console/contracts/tasks";
+import type { TaskProjectSnapshot } from "../../../../../src/projectkoios/control/console/contracts/tasks.js";
 import {
   dependencyLayerByTask,
   expandedTaskIdsForVisible,
@@ -7,7 +7,7 @@ import {
   flattenedTaskRows,
   parentByChild,
   taskRootsByDocument,
-} from "../../src/web/tasks/task-roadmap-model.js";
+} from "../../../../../src/projectkoios/control/console/ui/tasks/task-roadmap-model.js";
 
 function projectFixture(): TaskProjectSnapshot {
   return {

@@ -7,6 +7,7 @@
     "dist/library"
   ],
   "exports": {
+    "./control/console/ui/styles.css": "./dist/library/projectkoios/control/console/ui/styles.css",
     "./*": {
       "types": "./dist/library/projectkoios/*.d.ts",
       "default": "./dist/library/projectkoios/*.js"
@@ -17,7 +18,7 @@
   ],
   "scripts": {
     "build": "npm run build:library && npm --workspace @projectkoios/control-console run build",
-    "build:library": "tsc -p tsconfig.build.json",
+    "build:library": "tsc -p tsconfig.build.json && mkdir -p dist/library/projectkoios/control/console/ui && cp src/projectkoios/control/console/ui/styles.css dist/library/projectkoios/control/console/ui/styles.css",
     "lint": "eslint src tests apps/control/console/src apps/control/console/tests apps/control/console/*.ts",
     "test": "vitest run --config vitest.config.ts && npm --workspace @projectkoios/control-console run test",
     "test:e2e": "playwright test --config playwright.config.ts",

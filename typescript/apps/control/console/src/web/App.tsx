@@ -7,14 +7,14 @@ import type {
 import { DependencyGraphView } from "@projectkoios/core/control/console/openui/dependency-graph";
 import { getCollaboration, getProject, getTask } from "./client.js";
 import { PiSessionView } from "./PiSessionView.js";
-import { ConsoleHeader } from "./components/ConsoleHeader.js";
+import { ConsoleHeader } from "@projectkoios/core/control/console/ui/ConsoleHeader";
 import {
   ConsoleNavigation,
   type ConsoleViewId,
-} from "./components/ConsoleNavigation.js";
-import { Badge, Empty, Metric } from "./components/ConsolePrimitives.js";
-import { TaskInspector } from "./components/TaskInspector.js";
-import { TaskRoadmapView } from "./tasks/TaskRoadmapView.js";
+} from "@projectkoios/core/control/console/ui/ConsoleNavigation";
+import { Badge, Empty, Metric } from "@projectkoios/core/control/console/ui/ConsolePrimitives";
+import { TaskInspector } from "@projectkoios/core/control/console/ui/TaskInspector";
+import { TaskRoadmapView } from "@projectkoios/core/control/console/ui/tasks/TaskRoadmapView";
 
 export function App() {
   const [project, setProject] = useState<TaskProjectSnapshot>();

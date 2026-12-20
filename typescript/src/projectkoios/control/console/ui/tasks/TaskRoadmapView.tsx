@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from "react";
-import type { TaskProjectSnapshot } from "@projectkoios/core/control/console/contracts/tasks";
-import { Empty } from "../components/ConsolePrimitives.js";
+import type { TaskProjectSnapshot } from "../../contracts/tasks.js";
+import { Empty } from "../ConsolePrimitives.js";
 import {
   dependencyLayerByTask,
   expandedTaskIdsForVisible,

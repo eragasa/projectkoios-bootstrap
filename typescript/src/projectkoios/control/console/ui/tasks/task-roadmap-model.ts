@@ -1,4 +1,4 @@
-import type { TaskProjectSnapshot } from "@projectkoios/core/control/console/contracts/tasks";
+import type { TaskProjectSnapshot } from "../../contracts/tasks.js";
 
 export type ProjectTask = TaskProjectSnapshot["tasks"][number];
 export type ProjectDependencyEdge = TaskProjectSnapshot["dependencyEdges"][number];
