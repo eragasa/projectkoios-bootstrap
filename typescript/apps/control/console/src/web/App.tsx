@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { CollaborationSnapshot } from "@projectkoios/core/control/console/contracts/collaboration";
 import type {
   TaskProjectSnapshot,
@@ -127,18 +127,21 @@ function DependencyRoadmap({
   documentTitle,
   edges,
   layerByTask,
+  onSelect,
   rows,
   selectedId,
 }: {
   documentTitle: string;
   edges: ProjectDependencyEdge[];
   layerByTask: ReadonlyMap<string, number>;
+  onSelect: (id: string) => void;
   rows: TaskTreeRow[];
   selectedId: string | undefined;
 }) {
   const rowHeight = 50;
   const headerHeight = 34;
   const columnWidth = 126;
+  const scrollContainer = useRef<HTMLDivElement>(null);
   const rowById = new Map(rows.map((row, index) => [row.node.task.id, index]));
   const visibleEdges = edges.filter(edge => rowById.has(edge.prerequisiteId) && rowById.has(edge.dependentId));
   const maximumLayer = Math.max(0, ...rows.map(row => layerByTask.get(row.node.task.id) ?? 0));
@@ -153,7 +156,25 @@ function DependencyRoadmap({
       if (edge.dependentId === selectedId) relatedIds.add(edge.prerequisiteId);
     }
   }
-  return <div className="dependency-roadmap-scroll"><svg aria-label={`${documentTitle} dependency roadmap`} className="dependency-roadmap" height={height} role="img" viewBox={`0 0 ${width} ${height}`} width={width}><defs><marker id={markerId} markerHeight="6" markerWidth="6" orient="auto" refX="5" refY="3"><path d="M 0 0 L 6 3 L 0 6 z" /></marker></defs>{Array.from({ length: layerCount }, (_, layer) => {
+  const selectedRowVisible = Boolean(selectedId && rowById.has(selectedId));
+  useEffect(() => {
+    if (!selectedId || !selectedRowVisible) return;
+    const frame = window.requestAnimationFrame(() => {
+      const container = scrollContainer.current;
+      const svg = container?.querySelector("svg");
+      if (!container || !svg) return;
+      const selectedX = (layerByTask.get(selectedId) ?? 0) * columnWidth + columnWidth / 2;
+      const containerBounds = container.getBoundingClientRect();
+      const svgBounds = svg.getBoundingClientRect();
+      const svgOffset = svgBounds.left - containerBounds.left + container.scrollLeft;
+      container.scrollTo({
+        behavior: "smooth",
+        left: Math.max(0, svgOffset + selectedX - container.clientWidth / 2),
+      });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [layerByTask, selectedId, selectedRowVisible]);
+  return <div className="dependency-roadmap-scroll" ref={scrollContainer}><svg aria-label={`${documentTitle} dependency roadmap`} className="dependency-roadmap" height={height} role="img" viewBox={`0 0 ${width} ${height}`} width={width}><defs><marker id={markerId} markerHeight="6" markerWidth="6" orient="auto" refX="5" refY="3"><path d="M 0 0 L 6 3 L 0 6 z" /></marker></defs>{Array.from({ length: layerCount }, (_, layer) => {
     const x = layer * columnWidth + columnWidth / 2;
     return <g className="dependency-layer" key={layer}><text x={x} y={20}>Layer {layer}</text><line x1={x} x2={x} y1={headerHeight} y2={height} /></g>;
   })}{rows.map((row, index) => <line className="dependency-row-guide" key={row.node.task.id} x1={0} x2={width} y1={headerHeight + (index + 1) * rowHeight} y2={headerHeight + (index + 1) * rowHeight} />)}{visibleEdges.map(edge => {
@@ -170,7 +191,8 @@ function DependencyRoadmap({
     const x = (layerByTask.get(id) ?? 0) * columnWidth + columnWidth / 2;
     const y = headerHeight + index * rowHeight + rowHeight / 2;
     const state = id === selectedId ? " selected" : relatedIds.has(id) ? " related" : selectedId ? " muted" : "";
-    return <g className={`dependency-roadmap-node${state}`} key={id}><circle cx={x} cy={y} r={7} /><title>{row.node.task.title}; dependency layer {layerByTask.get(id) ?? 0}</title></g>;
+    const label = `${row.node.task.title}; dependency layer ${layerByTask.get(id) ?? 0}`;
+    return <g className={`dependency-roadmap-node${state}`} key={id}><circle aria-label={label} cx={x} cy={y} data-task-id={id} focusable="true" onClick={() => onSelect(id)} onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onSelect(id); } }} r={7} role="button" tabIndex={0} /><title>{label}</title></g>;
   })}</svg></div>;
 }
 
@@ -180,7 +202,9 @@ export function App() {
   const [task, setTask] = useState<TaskSnapshot>();
   const [selectedId, setSelectedId] = useState<string>();
   const [view, setView] = useState<ViewId>("overview");
+  const [navigationCollapsed, setNavigationCollapsed] = useState(false);
   const [inspectorOpen, setInspectorOpen] = useState(false);
+  const [inspectorCollapsed, setInspectorCollapsed] = useState(false);
   const [expandedTaskIds, setExpandedTaskIds] = useState<Set<string>>(new Set());
   const [query, setQuery] = useState("");
   const [error, setError] = useState<string>();
@@ -224,7 +248,10 @@ export function App() {
   useEffect(() => {
     if (!inspectorOpen) return;
     const closeOnEscape = (event: KeyboardEvent): void => {
-      if (event.key === "Escape") setInspectorOpen(false);
+      if (event.key === "Escape") {
+        setInspectorOpen(false);
+        setInspectorCollapsed(true);
+      }
     };
     window.addEventListener("keydown", closeOnEscape);
     return () => window.removeEventListener("keydown", closeOnEscape);
@@ -296,6 +323,15 @@ export function App() {
   const selectTask = (id: string): void => {
     setSelectedId(id);
     setInspectorOpen(true);
+    setInspectorCollapsed(false);
+  };
+  const openInspector = (): void => {
+    setInspectorOpen(true);
+    setInspectorCollapsed(false);
+  };
+  const closeInspector = (): void => {
+    setInspectorOpen(false);
+    setInspectorCollapsed(true);
   };
   const toggleTask = (id: string): void => {
     setExpandedTaskIds(current => {
@@ -326,7 +362,7 @@ export function App() {
     if (roots.length === 0 || (visibleTaskIds && !roots.some(root => visibleTaskIds.has(root.task.id)))) return null;
     const rows = flattenedTaskRows(roots, displayedExpandedTaskIds, visibleTaskIds);
     const documentEdges = project.dependencyEdges.filter(edge => edge.documentId === document.documentId);
-    return <section className="task-tree-document" key={document.documentId}><header><div><strong>{document.title}</strong><small>{document.documentId}</small></div><span>{document.taskCount} tasks · {documentEdges.length} dependencies</span></header><div className="task-roadmap-grid"><div className="task-roadmap-tree"><div className="task-roadmap-label">Task hierarchy</div><div aria-label={`${document.title} task hierarchy`} role="tree">{roots.map(root => <TaskTreeNodeView depth={0} expandedIds={displayedExpandedTaskIds} key={root.task.id} node={root} onSelect={selectTask} onToggle={toggleTask} selectedId={selectedId} visibleIds={visibleTaskIds} />)}</div></div><DependencyRoadmap documentTitle={document.title} edges={documentEdges} layerByTask={taskDependencyLayers} rows={rows} selectedId={selectedId} /></div></section>;
+    return <section className="task-tree-document" key={document.documentId}><header><div><strong>{document.title}</strong><small>{document.documentId}</small></div><span>{document.taskCount} tasks · {documentEdges.length} dependencies</span></header><div className="task-roadmap-grid"><div className="task-roadmap-tree"><div className="task-roadmap-label">Task hierarchy</div><div aria-label={`${document.title} task hierarchy`} role="tree">{roots.map(root => <TaskTreeNodeView depth={0} expandedIds={displayedExpandedTaskIds} key={root.task.id} node={root} onSelect={selectTask} onToggle={toggleTask} selectedId={selectedId} visibleIds={visibleTaskIds} />)}</div></div><DependencyRoadmap documentTitle={document.title} edges={documentEdges} layerByTask={taskDependencyLayers} onSelect={selectTask} rows={rows} selectedId={selectedId} /></div></section>;
   })}{visibleTaskIds?.size === 0 && <Empty>No tasks match this filter.</Empty>}</section>;
 
   const dependencyGraph = <section className="panel graph-panel"><div className="panel-heading"><div><p className="eyebrow">Explicit assertions</p><h3>Task dependencies</h3></div><span className="panel-note">Prerequisite output → dependent input</span></div><DependencyGraphView tasks={project.tasks.map(item => ({ id: item.id, title: item.title, documentStatus: documentById.get(item.documentId)?.status ?? "Unknown", value: item.value ?? "No value", downstreamImpact: stateByTask.get(item.id)?.downstreamImpact ?? 0, selected: item.id === selectedId }))} links={project.dependencyEdges} onSelect={selectTask} /></section>;
@@ -341,5 +377,5 @@ export function App() {
 
   const content: Record<ViewId, ReactNode> = { overview, tasks: taskTreeView, dependencies: dependencyGraph, collaborators, active: activeWork, session: <PiSessionView />, reviews, risks };
 
-  return <main className="console-shell"><aside className="console-nav"><div className="brand"><span className="brand-mark">K</span><div><strong>Project Koios</strong><small>Pi control console</small></div></div><nav aria-label="Console views">{views.map(item => <button className={item.id === view ? "selected" : ""} key={item.id} type="button" onClick={() => { setView(item.id); if (item.id === "session") setInspectorOpen(false); }}><span>{item.mark}</span>{item.label}{item.id === "risks" && riskCount > 0 && <b>{riskCount}</b>}</button>)}</nav><div className="nav-footer"><span className="live-dot" /><div><strong>{collaboration?.workspace.label ?? "Loopback console"}</strong><small>JSON-authoritative tasks</small></div></div></aside><section className={`console-workspace${view === "session" ? " session-workspace" : ""}`}><header className="console-header"><div><p className="eyebrow">{views.find(item => item.id === view)?.label}</p><h1>{view === "overview" ? "Coordination at a glance" : views.find(item => item.id === view)?.label}</h1><p>Authoritative structured documents and bounded live evidence remain separate.</p></div><div className="console-header-actions">{view !== "session" && <button aria-controls="task-inspector" aria-expanded={inspectorOpen} className="inspector-toggle" type="button" onClick={() => setInspectorOpen(true)}>Task details</button>}<div className="header-evidence"><span>{collaboration?.repository.branch ?? "branch unavailable"}</span><code>{collaboration?.repository.head.slice(0, 8) ?? "--------"}</code></div></div></header><div className="console-content">{content[view]}</div></section>{view !== "session" && <><button aria-hidden={!inspectorOpen} aria-label="Dismiss task details" className={`task-inspector-backdrop${inspectorOpen ? " open" : ""}`} tabIndex={inspectorOpen ? 0 : -1} type="button" onClick={() => setInspectorOpen(false)} /><aside aria-label="Task details" className={`task-inspector${inspectorOpen ? " open" : ""}`} id="task-inspector"><header><div><p className="eyebrow">Task node</p><h2>{selectedSummary?.title ?? "Select a task"}</h2>{selectedSummary && <div className="badge-row"><Badge value={documentById.get(selectedSummary.documentId)?.status ?? "Unknown"} /><Badge value={selectedSummary.value ?? "No value"} /><Badge value={selectedSummary.estimatedSize ?? "No estimate"} /></div>}</div><button aria-label="Close task details" className="task-inspector-close" type="button" onClick={() => setInspectorOpen(false)}>×</button></header>{task ? <><a className="preview-link" href={`/preview.html?task=${encodeURIComponent(task.task.id)}`} target="_blank" rel="noreferrer">Open adaptive preview</a><article className="inspector-objective"><p className="source-path">{task.document.sourcePath}</p><h3>Objective</h3><p>{task.task.objective}</p></article><div className="inspector-disclosures"><DisclosureList title="Inputs" values={task.task.inputs} /><DisclosureList title="Outputs" values={task.task.outputs} /><DisclosureList title="Changes" values={task.task.changes} /><DisclosureList title="Acceptance" values={task.task.acceptance} /><DisclosureList title="Non-goals" values={task.task.nonGoals} />{task.task.sourceBindings.length > 0 && <details aria-label="Requirements sources" className="inspector-disclosure"><summary><span>Requirements sources</span><b>{task.task.sourceBindings.length}</b></summary><div className="inspector-source-list">{task.task.sourceBindings.map(binding => <p key={`${binding.sourceId}:${binding.sourceLabel}`}><code>{binding.sourceId}</code><span>{binding.sourceLabel}</span></p>)}</div></details>}</div></> : selectedId ? <p className="loading-inline">Loading task…</p> : <Empty>No task selected.</Empty>}</aside></>}</main>;
+  return <main className={`console-shell${navigationCollapsed ? " navigation-collapsed" : ""}${inspectorCollapsed ? " inspector-collapsed" : ""}`}><aside className="console-nav"><div className="brand"><span className="brand-mark">K</span><div><strong>Project Koios</strong><small>Pi control console</small></div><button aria-label={`${navigationCollapsed ? "Expand" : "Collapse"} navigation`} className="navigation-collapse" type="button" onClick={() => setNavigationCollapsed(value => !value)}>{navigationCollapsed ? "»" : "«"}</button></div><nav aria-label="Console views">{views.map(item => <button aria-label={item.label} className={item.id === view ? "selected" : ""} key={item.id} title={item.label} type="button" onClick={() => { setView(item.id); if (item.id === "session") setInspectorOpen(false); }}><span>{item.mark}</span><span className="nav-label">{item.label}</span>{item.id === "risks" && riskCount > 0 && <b>{riskCount}</b>}</button>)}</nav><div className="nav-footer"><span className="live-dot" /><div><strong>{collaboration?.workspace.label ?? "Loopback console"}</strong><small>JSON-authoritative tasks</small></div></div></aside><section className={`console-workspace${view === "session" ? " session-workspace" : ""}`}><header className="console-header"><div><p className="eyebrow">{views.find(item => item.id === view)?.label}</p><h1>{view === "overview" ? "Coordination at a glance" : views.find(item => item.id === view)?.label}</h1><p>Authoritative structured documents and bounded live evidence remain separate.</p></div><div className="console-header-actions">{view !== "session" && <button aria-controls="task-inspector" aria-expanded={inspectorOpen} className="inspector-toggle" type="button" onClick={openInspector}>Task details</button>}<div className="header-evidence"><span>{collaboration?.repository.branch ?? "branch unavailable"}</span><code>{collaboration?.repository.head.slice(0, 8) ?? "--------"}</code></div></div></header><div className="console-content">{content[view]}</div></section>{view !== "session" && <><button aria-hidden={!inspectorOpen} aria-label="Dismiss task details" className={`task-inspector-backdrop${inspectorOpen ? " open" : ""}`} tabIndex={inspectorOpen ? 0 : -1} type="button" onClick={closeInspector} /><aside aria-label="Task details" className={`task-inspector${inspectorOpen ? " open" : ""}`} id="task-inspector"><header><div><p className="eyebrow">Task node</p><h2>{selectedSummary?.title ?? "Select a task"}</h2>{selectedSummary && <div className="badge-row"><Badge value={documentById.get(selectedSummary.documentId)?.status ?? "Unknown"} /><Badge value={selectedSummary.value ?? "No value"} /><Badge value={selectedSummary.estimatedSize ?? "No estimate"} /></div>}</div><button aria-label="Close task details" className="task-inspector-close" type="button" onClick={closeInspector}>×</button></header>{task ? <><a className="preview-link" href={`/preview.html?task=${encodeURIComponent(task.task.id)}`} target="_blank" rel="noreferrer">Open adaptive preview</a><article className="inspector-objective"><p className="source-path">{task.document.sourcePath}</p><h3>Objective</h3><p>{task.task.objective}</p></article><div className="inspector-disclosures"><DisclosureList title="Inputs" values={task.task.inputs} /><DisclosureList title="Outputs" values={task.task.outputs} /><DisclosureList title="Changes" values={task.task.changes} /><DisclosureList title="Acceptance" values={task.task.acceptance} /><DisclosureList title="Non-goals" values={task.task.nonGoals} />{task.task.sourceBindings.length > 0 && <details aria-label="Requirements sources" className="inspector-disclosure"><summary><span>Requirements sources</span><b>{task.task.sourceBindings.length}</b></summary><div className="inspector-source-list">{task.task.sourceBindings.map(binding => <p key={`${binding.sourceId}:${binding.sourceLabel}`}><code>{binding.sourceId}</code><span>{binding.sourceLabel}</span></p>)}</div></details>}</div></> : selectedId ? <p className="loading-inline">Loading task…</p> : <Empty>No task selected.</Empty>}</aside></>}</main>;
 }

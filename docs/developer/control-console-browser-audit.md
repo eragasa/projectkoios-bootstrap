@@ -108,8 +108,10 @@ The browser audit covers:
 - all deterministic console views and dependency-graph rendering;
 - document-grouped hierarchical dependency-roadmap expansion,
   ancestor-preserving filtering, exact prerequisite-to-dependent connectors,
-  selection highlighting, and the compact task inspector with collapsed
-  contract sections;
+  clickable and keyboard-reachable task markers, selected-task centering,
+  selection highlighting, independently collapsible desktop navigation and
+  inspector panes, and the compact task inspector with collapsed contract
+  sections;
 - the sandboxed adaptive preview with deterministic OpenUI output;
 - browser Pi-session creation, resume, prompt streaming, transcript rendering,
   refresh recovery, explicit abort, and contained OpenUI rendering through
@@ -172,8 +174,9 @@ Inspect these observable outcomes:
    declared decomposition children, preserves matching ancestors while
    filtering, and aligns those rows with exact dependency-layer connectors.
    The layer columns are explicitly not dates, durations, readiness, or a
-   critical path. Selecting a task opens the compact inspector and highlights
-   its immediate prerequisite and dependent edges.
+   critical path. Selecting either a hierarchy row or a chart marker opens the
+   compact inspector, centers the active marker in its roadmap viewport, and
+   highlights its immediate prerequisite and dependent edges.
 3. Dependencies renders only declared edges.
 4. Collaborators and Active Work clearly distinguish durable authority from
    ephemeral session and Git evidence.
@@ -187,6 +190,9 @@ Inspect these observable outcomes:
 9. Narrow and desktop layouts remain readable without unintended horizontal
    overflow; at constrained widths, Task details opens the selected task in a
    fully visible drawer that can be closed with its button or the Escape key.
+   At desktop widths, the left navigation collapses to an accessible icon rail,
+   the right task inspector collapses independently, and reopening either pane
+   preserves the active console view.
 10. The browser network panel exposes no credentials, authentication paths, Pi
     session-file paths, or bridge invocation details.
 

@@ -83,8 +83,34 @@ test("filters tasks and renders the controlled adaptive preview", async ({ conte
   }).click();
   expect(await roadmap.locator(".dependency-roadmap-edge.selected").count())
     .toBeGreaterThan(0);
-  await page.getByRole("complementary", { name: "Task details" })
-    .getByRole("button", { name: "Close task details" }).click();
+  const validateMarker = roadmap.locator(
+    'circle[data-task-id$="#validate-python-first-console"]',
+  );
+  const inspectorPanel = page.getByRole("complementary", { name: "Task details" });
+  await inspectorPanel.getByRole("button", { name: "Close task details" }).click();
+  await expect.poll(async () => {
+    const markerBounds = await validateMarker.boundingBox();
+    const roadmapBounds = await roadmap.locator("..").boundingBox();
+    if (!markerBounds || !roadmapBounds) return Number.POSITIVE_INFINITY;
+    return Math.abs(
+      markerBounds.x + markerBounds.width / 2
+      - (roadmapBounds.x + roadmapBounds.width / 2),
+    );
+  }).toBeLessThanOrEqual(2);
+
+  const toolMarker = roadmap.locator(
+    'circle[data-task-id$="#enable-python-repository-tools"]',
+  );
+  await toolMarker.click();
+  const toolHeading = inspectorPanel.getByRole("heading", {
+    name: "Enable bounded Python repository tools for the agent",
+  });
+  await expect(toolHeading).toBeVisible();
+  await inspectorPanel.getByRole("button", { name: "Close task details" }).click();
+  await toolMarker.focus();
+  await page.keyboard.press("Enter");
+  await expect(toolHeading).toBeVisible();
+  await inspectorPanel.getByRole("button", { name: "Close task details" }).click();
 
   const rootToggle = consoleTree.getByRole("button", {
     name: "Collapse children of Deliver the Python-first Pi agent and task-management console MVP",
@@ -183,6 +209,37 @@ test("exercises the browser Pi session without a provider call", async ({ page }
   await expect(abort).toBeDisabled();
 
   expect(failures).toEqual({ consoleErrors: [], pageErrors: [], serverErrors: [] });
+});
+
+test("collapses the desktop navigation and task-details panes", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "All tasks" }).click();
+
+  const navigation = page.locator(".console-nav");
+  const workspace = page.locator(".task-tree-panel");
+  const initialNavigationBounds = await navigation.boundingBox();
+  const initialWorkspaceBounds = await workspace.boundingBox();
+  expect(initialNavigationBounds).not.toBeNull();
+  expect(initialWorkspaceBounds).not.toBeNull();
+
+  await page.getByRole("button", { name: "Collapse navigation" }).click();
+  await expect(page.getByRole("button", { name: "Expand navigation" })).toBeVisible();
+  await expect.poll(async () => (await navigation.boundingBox())?.width ?? Number.POSITIVE_INFINITY)
+    .toBeLessThan(100);
+
+  const inspector = page.getByRole("complementary", { name: "Task details" });
+  await inspector.getByRole("button", { name: "Close task details" }).click();
+  await expect(inspector).toBeHidden();
+  await expect(page.getByRole("button", { name: "Task details" })).toBeVisible();
+  await expect.poll(async () => (await workspace.boundingBox())?.width ?? 0)
+    .toBeGreaterThan(initialWorkspaceBounds!.width);
+
+  await page.getByRole("button", { name: "Task details" }).click();
+  await expect(inspector).toBeVisible();
+  await page.getByRole("button", { name: "Expand navigation" }).click();
+  await expect.poll(async () => (await navigation.boundingBox())?.width ?? 0)
+    .toBeGreaterThan(200);
 });
 
 test("keeps the narrow layout bounded and keyboard reachable", async ({ page }) => {
