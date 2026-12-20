@@ -106,8 +106,10 @@ The browser audit covers:
 
 - loading the production React bundle without page, console, or server errors;
 - all deterministic console views and dependency-graph rendering;
-- document-grouped task-tree expansion, ancestor-preserving filtering, selection,
-  and the compact task inspector with collapsed contract sections;
+- document-grouped hierarchical dependency-roadmap expansion,
+  ancestor-preserving filtering, exact prerequisite-to-dependent connectors,
+  selection highlighting, and the compact task inspector with collapsed
+  contract sections;
 - the sandboxed adaptive preview with deterministic OpenUI output;
 - browser Pi-session creation, resume, prompt streaming, transcript rendering,
   refresh recovery, explicit abort, and contained OpenUI rendering through
@@ -168,7 +170,10 @@ Inspect these observable outcomes:
 1. Overview loads without an error panel or browser-console error.
 2. All Tasks groups authoritative nodes by task document, expands and collapses
    declared decomposition children, preserves matching ancestors while
-   filtering, and opens the selected task in the compact inspector.
+   filtering, and aligns those rows with exact dependency-layer connectors.
+   The layer columns are explicitly not dates, durations, readiness, or a
+   critical path. Selecting a task opens the compact inspector and highlights
+   its immediate prerequisite and dependent edges.
 3. Dependencies renders only declared edges.
 4. Collaborators and Active Work clearly distinguish durable authority from
    ephemeral session and Git evidence.

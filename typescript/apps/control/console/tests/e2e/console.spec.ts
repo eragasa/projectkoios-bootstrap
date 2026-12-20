@@ -67,9 +67,25 @@ test("filters tasks and renders the controlled adaptive preview", async ({ conte
   await page.goto("/");
   await page.getByRole("button", { name: "All tasks" }).click();
 
+  await expect(page.getByText("Dependency layers, not dates or durations")).toBeVisible();
+  const roadmap = page.getByRole("img", {
+    name: /Deliver the Python-first Pi agent and task-management console MVP dependency roadmap/,
+  });
+  await expect(roadmap).toBeVisible();
+  expect(await roadmap.locator("path[data-prerequisite][data-dependent]").count())
+    .toBeGreaterThan(0);
   const consoleTree = page.getByRole("tree", {
     name: /Deliver the Python-first Pi agent and task-management console MVP task hierarchy/,
   });
+  await consoleTree.getByRole("button", {
+    name: "Validate the Python-first agent-console MVP validate-python-first-console",
+    exact: true,
+  }).click();
+  expect(await roadmap.locator(".dependency-roadmap-edge.selected").count())
+    .toBeGreaterThan(0);
+  await page.getByRole("complementary", { name: "Task details" })
+    .getByRole("button", { name: "Close task details" }).click();
+
   const rootToggle = consoleTree.getByRole("button", {
     name: "Collapse children of Deliver the Python-first Pi agent and task-management console MVP",
   });
@@ -100,7 +116,7 @@ test("filters tasks and renders the controlled adaptive preview", async ({ conte
     name: "Establish the full-duplex task-context bridge",
   })).toBeVisible();
   await expect(inspector.getByRole("heading", { name: "Objective" })).toBeVisible();
-  const acceptance = inspector.locator("details").filter({ hasText: "Acceptance" });
+  const acceptance = inspector.locator('details[aria-label="Acceptance"]');
   await expect(acceptance).not.toHaveAttribute("open", "");
   await acceptance.locator("summary").click();
   await expect(acceptance).toHaveAttribute("open", "");

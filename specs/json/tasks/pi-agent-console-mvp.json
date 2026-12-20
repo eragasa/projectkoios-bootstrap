@@ -2,7 +2,7 @@
   "$schema": "https://projectkoios.com/specs/json/tasks/schema/v0/schema.json",
   "schema_version": 1,
   "document_id": "projectkoios.tasks.pi-agent-console-mvp",
-  "document_version": "0.18.0",
+  "document_version": "0.19.0",
   "status": "Draft",
   "title": "Deliver the Python-first Pi agent and task-management console MVP",
   "purpose": "Define the bounded next control-console milestone: consume the complete canonical projectkoios.tasks vertical slice implemented directly in the Project Koios mothership under the existing schema, combined DevelopmentTask wire contract, and exact-revision compatibility boundary; make a loopback Python FastAPI service the primary task-management and Pi control plane; keep the browser TypeScript application thin; isolate Pi SDK behavior in a deliberately small lifecycle-bound TypeScript peer; spawn or resume one repository-scoped Pi agent; support reviewed repository and task edits through Git-backed Python services; and retain a server-owned workspace seam for later isolated multi-tenant workspaces without creating a second task package or semantic authority in Bootstrap.",
@@ -39,8 +39,8 @@
       "source_id": "browser-audit-procedure",
       "role": "requirements_source",
       "repository_path": "docs/developer/control-console-browser-audit.md",
-      "sha256": "3a00e5a1385a85d4de7ea6871eaceec7d879ddf6686439d6809e7c52c6d6003b",
-      "byte_count": 9120
+      "sha256": "c04ee594bc4a8050ef4f2af0549e7f69a027a579b4106e8389cc319dc462f2de",
+      "byte_count": 9414
     },
     {
       "source_id": "repository-map",
@@ -469,7 +469,8 @@
         "Verify FastAPI OpenAPI and SSE transport compatibility, generated documentation, package builds, Python and TypeScript checks, and staged-snapshot integrity.",
         "Collect operation-level parity, unchanged-wire compatibility, and known first-party integration evidence for the pinned mothership projectkoios.tasks contract.",
         "Keep the selected-task inspector reachable at constrained desktop and narrow widths through a bounded drawer with explicit open, close, backdrop, and Escape interactions.",
-        "Replace the flat task table with a document-grouped tree derived only from declared decomposition edges; preserve matching ancestors during filtering and keep the selected-task drawer compact through collapsed, counted contract sections."
+        "Replace the flat task table with a document-grouped tree derived only from declared decomposition edges; preserve matching ancestors during filtering and keep the selected-task drawer compact through collapsed, counted contract sections.",
+        "Align the document-grouped decomposition tree with a Gantt-like dependency roadmap that derives deterministic non-temporal layers and exact prerequisite-to-dependent connectors without asserting dates, duration, readiness, scheduling, or critical path."
       ],
       "acceptance": [
         "Real Chrome completes the deterministic Python-first task-management and repository-agent workflow without page, console, FastAPI, peer, tool, containment, or cleanup errors.",
@@ -480,7 +481,8 @@
         "The installed-runtime smoke lists and resumes one real browser-owned Pi-native session before and after a managed-process restart, submits no provider prompt, removes runtime state, and leaves no managed process alive.",
         "Parity, unchanged-wire compatibility, and known first-party evidence are sufficient for the mothership owner to confirm its task contract; exhaustive external consumer discovery is not required.",
         "At constrained widths, selecting a task opens its inspector fully within the viewport; the visible Task details control reopens it, its close control and Escape dismiss it, and the page has no unintended horizontal overflow.",
-        "All Tasks renders deterministic document roots and expandable decomposition children; filtering retains and expands ancestor paths, and the selected-task drawer initially exposes only identity and objective while contract lists remain individually expandable."
+        "All Tasks renders deterministic document roots and expandable decomposition children; filtering retains and expands ancestor paths, and the selected-task drawer initially exposes only identity and objective while contract lists remain individually expandable.",
+        "The task roadmap aligns visible hierarchy rows with exact dependency edges, labels columns only as dependency layers, highlights immediate relations for the selected task, remains horizontally contained, and makes no time or scheduling claim."
       ],
       "non_goals": [
         "Operator visual acceptance, production deployment, remote access, multi-tenant security certification, or release publication.",

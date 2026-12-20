@@ -97,7 +97,8 @@ button { color: inherit; }
 
 .task-tree-panel { padding: 0; overflow: hidden; }
 .task-tree-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 18px 20px; border-bottom: 1px solid var(--line); }
-.task-tree-toolbar h3 { margin-bottom: 0; }
+.task-tree-toolbar h3 { margin-bottom: 2px; }
+.task-tree-toolbar small { color: #71839d; font-size: .65rem; }
 .task-tree-toolbar input { width: min(300px, 45%); padding: 9px 11px; border: 1px solid #2b3b51; border-radius: 7px; outline: none; color: var(--text); background: #090f18; }
 .task-tree-toolbar input:focus { border-color: #4c76b3; }
 .task-tree-document + .task-tree-document { border-top: 1px solid var(--line-strong); }
@@ -115,6 +116,22 @@ button { color: inherit; }
 .task-tree-select strong { font-size: .76rem; }
 .task-tree-select small { margin-top: 3px; color: #687991; font-size: .62rem; }
 .task-tree-count { display: grid; width: 24px; height: 24px; place-items: center; border-radius: 999px; color: #91a6c5; background: #182438; font-size: .62rem; }
+.task-roadmap-grid { display: grid; grid-template-columns: minmax(320px, .9fr) minmax(0, 1.1fr); }
+.task-roadmap-tree { min-width: 0; border-right: 1px solid var(--line); }
+.task-roadmap-label { height: 34px; display: flex; align-items: center; padding: 0 18px; border-bottom: 1px solid #182334; color: #71839d; font-size: .62rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.dependency-roadmap-scroll { min-width: 0; overflow-x: auto; overflow-y: hidden; background: #080e17; }
+.dependency-roadmap { display: block; }
+.dependency-layer text { fill: #71839d; font-size: 9px; font-weight: 700; text-anchor: middle; text-transform: uppercase; }
+.dependency-layer line { stroke: #1b2a3e; stroke-dasharray: 3 4; }
+.dependency-row-guide { stroke: #152236; }
+.dependency-roadmap-edge { fill: none; stroke: #58759b; stroke-width: 1.4; opacity: .72; }
+.dependency-roadmap-edge.selected { stroke: #7eafff; stroke-width: 2.4; opacity: 1; }
+.dependency-roadmap-edge.muted { opacity: .15; }
+.dependency-roadmap marker path { fill: #6e8db7; }
+.dependency-roadmap-node circle { fill: #6d91c4; stroke: #0b111b; stroke-width: 3; }
+.dependency-roadmap-node.selected circle { fill: #8fc0ff; stroke: #315b91; stroke-width: 5; }
+.dependency-roadmap-node.related circle { fill: #63d1b0; }
+.dependency-roadmap-node.muted { opacity: .25; }
 
 .graph-panel { padding: 0; overflow: hidden; }
 .graph-panel > .panel-heading { padding: 18px 20px 0; }
@@ -258,6 +275,7 @@ button { color: inherit; }
   .console-header { flex-direction: column; padding: 22px; }
   .console-header-actions { width: 100%; justify-content: space-between; }
   .console-content { padding: 18px; }
+  .task-roadmap-grid { grid-template-columns: minmax(270px, .8fr) minmax(0, 1.2fr); }
   .metric-grid, .dashboard-grid { grid-template-columns: 1fr 1fr; }
   .panel.span-two { grid-column: span 2; }
   .task-inspector { grid-column: auto; }
@@ -269,6 +287,9 @@ button { color: inherit; }
   .metric-grid, .dashboard-grid { grid-template-columns: 1fr; }
   .task-tree-toolbar { align-items: stretch; flex-direction: column; }
   .task-tree-toolbar input { width: 100%; }
+  .task-roadmap-grid { grid-template-columns: 1fr; }
+  .task-roadmap-tree { border-right: 0; }
+  .dependency-roadmap-scroll { border-top: 1px solid var(--line); }
   .task-inspector { width: 100vw; }
   .panel.span-two { grid-column: auto; }
   .session-row { grid-template-columns: 34px 1fr; }

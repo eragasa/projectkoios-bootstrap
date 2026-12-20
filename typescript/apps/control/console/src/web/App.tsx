@@ -34,11 +34,13 @@ function Empty({ children }: { children: ReactNode }) {
 }
 
 type ProjectTask = TaskProjectSnapshot["tasks"][number];
+type ProjectDependencyEdge = TaskProjectSnapshot["dependencyEdges"][number];
 type TaskTreeNode = { task: ProjectTask; children: TaskTreeNode[] };
+type TaskTreeRow = { node: TaskTreeNode; depth: number };
 
 function DisclosureList({ title, values }: { title: string; values: string[] }) {
   if (values.length === 0) return null;
-  return <details className="inspector-disclosure"><summary><span>{title}</span><b>{values.length}</b></summary><ul>{values.map(value => <li key={value}>{value}</li>)}</ul></details>;
+  return <details aria-label={title} className="inspector-disclosure"><summary><span>{title}</span><b>{values.length}</b></summary><ul>{values.map(value => <li key={value}>{value}</li>)}</ul></details>;
 }
 
 function taskTree(project: TaskProjectSnapshot): Map<string, TaskTreeNode[]> {
@@ -86,6 +88,90 @@ function TaskTreeNodeView({
   const hasChildren = children.length > 0;
   const expanded = hasChildren && expandedIds.has(node.task.id);
   return <div role="none"><div aria-expanded={hasChildren ? expanded : undefined} aria-level={depth + 1} className={`task-tree-node${selectedId === node.task.id ? " selected" : ""}`} role="treeitem" style={{ paddingLeft: `${12 + depth * 18}px` }}>{hasChildren ? <button aria-label={`${expanded ? "Collapse" : "Expand"} children of ${node.task.title}`} className="task-tree-toggle" type="button" onClick={() => onToggle(node.task.id)}>{expanded ? "⌄" : "›"}</button> : <span className="task-tree-leaf" />}<button className="task-tree-select" type="button" onClick={() => onSelect(node.task.id)}><strong>{node.task.title}</strong><small>{node.task.taskId}</small></button>{hasChildren && <span className="task-tree-count">{children.length}</span>}</div>{expanded && <div role="group">{children.map(child => <TaskTreeNodeView depth={depth + 1} expandedIds={expandedIds} key={child.task.id} node={child} onSelect={onSelect} onToggle={onToggle} selectedId={selectedId} visibleIds={visibleIds} />)}</div>}</div>;
+}
+
+function flattenedTaskRows(
+  roots: TaskTreeNode[],
+  expandedIds: ReadonlySet<string>,
+  visibleIds: ReadonlySet<string> | undefined,
+): TaskTreeRow[] {
+  const rows: TaskTreeRow[] = [];
+  const visit = (node: TaskTreeNode, depth: number): void => {
+    if (visibleIds && !visibleIds.has(node.task.id)) return;
+    rows.push({ node, depth });
+    if (!expandedIds.has(node.task.id)) return;
+    for (const child of node.children) visit(child, depth + 1);
+  };
+  for (const root of roots) visit(root, 0);
+  return rows;
+}
+
+function dependencyLayerByTask(project: TaskProjectSnapshot): Map<string, number> {
+  const prerequisites = new Map<string, string[]>();
+  for (const edge of project.dependencyEdges) {
+    const values = prerequisites.get(edge.dependentId) ?? [];
+    values.push(edge.prerequisiteId);
+    prerequisites.set(edge.dependentId, values);
+  }
+  const layers = new Map(project.tasks.map(task => [task.id, 0]));
+  for (const id of project.dependencies.topologicalOrder) {
+    const incoming = prerequisites.get(id) ?? [];
+    layers.set(id, incoming.length === 0
+      ? 0
+      : Math.max(...incoming.map(prerequisite => layers.get(prerequisite) ?? 0)) + 1);
+  }
+  return layers;
+}
+
+function DependencyRoadmap({
+  documentTitle,
+  edges,
+  layerByTask,
+  rows,
+  selectedId,
+}: {
+  documentTitle: string;
+  edges: ProjectDependencyEdge[];
+  layerByTask: ReadonlyMap<string, number>;
+  rows: TaskTreeRow[];
+  selectedId: string | undefined;
+}) {
+  const rowHeight = 50;
+  const headerHeight = 34;
+  const columnWidth = 126;
+  const rowById = new Map(rows.map((row, index) => [row.node.task.id, index]));
+  const visibleEdges = edges.filter(edge => rowById.has(edge.prerequisiteId) && rowById.has(edge.dependentId));
+  const maximumLayer = Math.max(0, ...rows.map(row => layerByTask.get(row.node.task.id) ?? 0));
+  const layerCount = maximumLayer + 1;
+  const width = Math.max(420, layerCount * columnWidth);
+  const height = headerHeight + rows.length * rowHeight;
+  const markerId = `dependency-roadmap-arrow-${documentTitle.toLowerCase().replaceAll(/[^a-z0-9]+/gu, "-")}`;
+  const relatedIds = new Set<string>();
+  if (selectedId) {
+    for (const edge of visibleEdges) {
+      if (edge.prerequisiteId === selectedId) relatedIds.add(edge.dependentId);
+      if (edge.dependentId === selectedId) relatedIds.add(edge.prerequisiteId);
+    }
+  }
+  return <div className="dependency-roadmap-scroll"><svg aria-label={`${documentTitle} dependency roadmap`} className="dependency-roadmap" height={height} role="img" viewBox={`0 0 ${width} ${height}`} width={width}><defs><marker id={markerId} markerHeight="6" markerWidth="6" orient="auto" refX="5" refY="3"><path d="M 0 0 L 6 3 L 0 6 z" /></marker></defs>{Array.from({ length: layerCount }, (_, layer) => {
+    const x = layer * columnWidth + columnWidth / 2;
+    return <g className="dependency-layer" key={layer}><text x={x} y={20}>Layer {layer}</text><line x1={x} x2={x} y1={headerHeight} y2={height} /></g>;
+  })}{rows.map((row, index) => <line className="dependency-row-guide" key={row.node.task.id} x1={0} x2={width} y1={headerHeight + (index + 1) * rowHeight} y2={headerHeight + (index + 1) * rowHeight} />)}{visibleEdges.map(edge => {
+    const prerequisiteRow = rowById.get(edge.prerequisiteId)!;
+    const dependentRow = rowById.get(edge.dependentId)!;
+    const x1 = (layerByTask.get(edge.prerequisiteId) ?? 0) * columnWidth + columnWidth / 2;
+    const x2 = (layerByTask.get(edge.dependentId) ?? 0) * columnWidth + columnWidth / 2;
+    const y1 = headerHeight + prerequisiteRow * rowHeight + rowHeight / 2;
+    const y2 = headerHeight + dependentRow * rowHeight + rowHeight / 2;
+    const selected = edge.prerequisiteId === selectedId || edge.dependentId === selectedId;
+    return <path className={`dependency-roadmap-edge${selected ? " selected" : selectedId ? " muted" : ""}`} d={`M ${x1} ${y1} C ${x1 + 42} ${y1}, ${x2 - 42} ${y2}, ${x2} ${y2}`} data-dependent={edge.dependentId} data-prerequisite={edge.prerequisiteId} key={`${edge.prerequisiteId}:${edge.dependentId}`} markerEnd={`url(#${markerId})`} />;
+  })}{rows.map((row, index) => {
+    const id = row.node.task.id;
+    const x = (layerByTask.get(id) ?? 0) * columnWidth + columnWidth / 2;
+    const y = headerHeight + index * rowHeight + rowHeight / 2;
+    const state = id === selectedId ? " selected" : relatedIds.has(id) ? " related" : selectedId ? " muted" : "";
+    return <g className={`dependency-roadmap-node${state}`} key={id}><circle cx={x} cy={y} r={7} /><title>{row.node.task.title}; dependency layer {layerByTask.get(id) ?? 0}</title></g>;
+  })}</svg></div>;
 }
 
 export function App() {
@@ -160,6 +246,10 @@ export function App() {
     () => new Map(project?.decompositionEdges.map(edge => [edge.childId, edge.parentId]) ?? []),
     [project],
   );
+  const taskDependencyLayers = useMemo(
+    () => project ? dependencyLayerByTask(project) : new Map<string, number>(),
+    [project],
+  );
   const visibleTaskIds = useMemo(() => {
     const normalized = query.trim().toLowerCase();
     if (!project || !normalized) return undefined;
@@ -231,10 +321,12 @@ export function App() {
     </section>
   </>;
 
-  const taskTreeView = <section className="panel task-tree-panel"><div className="task-tree-toolbar"><div><p className="eyebrow">Configured Tasks family</p><h3>Task hierarchy</h3></div><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Filter tasks" aria-label="Filter tasks" /></div>{project.documents.map(document => {
+  const taskTreeView = <section className="panel task-tree-panel"><div className="task-tree-toolbar"><div><p className="eyebrow">Configured Tasks family</p><h3>Task dependency roadmap</h3><small>Dependency layers, not dates or durations</small></div><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Filter tasks" aria-label="Filter tasks" /></div>{project.documents.map(document => {
     const roots = taskRootsByDocument.get(document.documentId) ?? [];
     if (roots.length === 0 || (visibleTaskIds && !roots.some(root => visibleTaskIds.has(root.task.id)))) return null;
-    return <section className="task-tree-document" key={document.documentId}><header><div><strong>{document.title}</strong><small>{document.documentId}</small></div><span>{document.taskCount} tasks</span></header><div aria-label={`${document.title} task hierarchy`} role="tree">{roots.map(root => <TaskTreeNodeView depth={0} expandedIds={displayedExpandedTaskIds} key={root.task.id} node={root} onSelect={selectTask} onToggle={toggleTask} selectedId={selectedId} visibleIds={visibleTaskIds} />)}</div></section>;
+    const rows = flattenedTaskRows(roots, displayedExpandedTaskIds, visibleTaskIds);
+    const documentEdges = project.dependencyEdges.filter(edge => edge.documentId === document.documentId);
+    return <section className="task-tree-document" key={document.documentId}><header><div><strong>{document.title}</strong><small>{document.documentId}</small></div><span>{document.taskCount} tasks · {documentEdges.length} dependencies</span></header><div className="task-roadmap-grid"><div className="task-roadmap-tree"><div className="task-roadmap-label">Task hierarchy</div><div aria-label={`${document.title} task hierarchy`} role="tree">{roots.map(root => <TaskTreeNodeView depth={0} expandedIds={displayedExpandedTaskIds} key={root.task.id} node={root} onSelect={selectTask} onToggle={toggleTask} selectedId={selectedId} visibleIds={visibleTaskIds} />)}</div></div><DependencyRoadmap documentTitle={document.title} edges={documentEdges} layerByTask={taskDependencyLayers} rows={rows} selectedId={selectedId} /></div></section>;
   })}{visibleTaskIds?.size === 0 && <Empty>No tasks match this filter.</Empty>}</section>;
 
   const dependencyGraph = <section className="panel graph-panel"><div className="panel-heading"><div><p className="eyebrow">Explicit assertions</p><h3>Task dependencies</h3></div><span className="panel-note">Prerequisite output → dependent input</span></div><DependencyGraphView tasks={project.tasks.map(item => ({ id: item.id, title: item.title, documentStatus: documentById.get(item.documentId)?.status ?? "Unknown", value: item.value ?? "No value", downstreamImpact: stateByTask.get(item.id)?.downstreamImpact ?? 0, selected: item.id === selectedId }))} links={project.dependencyEdges} onSelect={selectTask} /></section>;
@@ -249,5 +341,5 @@ export function App() {
 
   const content: Record<ViewId, ReactNode> = { overview, tasks: taskTreeView, dependencies: dependencyGraph, collaborators, active: activeWork, session: <PiSessionView />, reviews, risks };
 
-  return <main className="console-shell"><aside className="console-nav"><div className="brand"><span className="brand-mark">K</span><div><strong>Project Koios</strong><small>Pi control console</small></div></div><nav aria-label="Console views">{views.map(item => <button className={item.id === view ? "selected" : ""} key={item.id} type="button" onClick={() => { setView(item.id); if (item.id === "session") setInspectorOpen(false); }}><span>{item.mark}</span>{item.label}{item.id === "risks" && riskCount > 0 && <b>{riskCount}</b>}</button>)}</nav><div className="nav-footer"><span className="live-dot" /><div><strong>{collaboration?.workspace.label ?? "Loopback console"}</strong><small>JSON-authoritative tasks</small></div></div></aside><section className={`console-workspace${view === "session" ? " session-workspace" : ""}`}><header className="console-header"><div><p className="eyebrow">{views.find(item => item.id === view)?.label}</p><h1>{view === "overview" ? "Coordination at a glance" : views.find(item => item.id === view)?.label}</h1><p>Authoritative structured documents and bounded live evidence remain separate.</p></div><div className="console-header-actions">{view !== "session" && <button aria-controls="task-inspector" aria-expanded={inspectorOpen} className="inspector-toggle" type="button" onClick={() => setInspectorOpen(true)}>Task details</button>}<div className="header-evidence"><span>{collaboration?.repository.branch ?? "branch unavailable"}</span><code>{collaboration?.repository.head.slice(0, 8) ?? "--------"}</code></div></div></header><div className="console-content">{content[view]}</div></section>{view !== "session" && <><button aria-hidden={!inspectorOpen} aria-label="Dismiss task details" className={`task-inspector-backdrop${inspectorOpen ? " open" : ""}`} tabIndex={inspectorOpen ? 0 : -1} type="button" onClick={() => setInspectorOpen(false)} /><aside aria-label="Task details" className={`task-inspector${inspectorOpen ? " open" : ""}`} id="task-inspector"><header><div><p className="eyebrow">Task node</p><h2>{selectedSummary?.title ?? "Select a task"}</h2>{selectedSummary && <div className="badge-row"><Badge value={documentById.get(selectedSummary.documentId)?.status ?? "Unknown"} /><Badge value={selectedSummary.value ?? "No value"} /><Badge value={selectedSummary.estimatedSize ?? "No estimate"} /></div>}</div><button aria-label="Close task details" className="task-inspector-close" type="button" onClick={() => setInspectorOpen(false)}>×</button></header>{task ? <><a className="preview-link" href={`/preview.html?task=${encodeURIComponent(task.task.id)}`} target="_blank" rel="noreferrer">Open adaptive preview</a><article className="inspector-objective"><p className="source-path">{task.document.sourcePath}</p><h3>Objective</h3><p>{task.task.objective}</p></article><div className="inspector-disclosures"><DisclosureList title="Inputs" values={task.task.inputs} /><DisclosureList title="Outputs" values={task.task.outputs} /><DisclosureList title="Changes" values={task.task.changes} /><DisclosureList title="Acceptance" values={task.task.acceptance} /><DisclosureList title="Non-goals" values={task.task.nonGoals} />{task.task.sourceBindings.length > 0 && <details className="inspector-disclosure"><summary><span>Requirements sources</span><b>{task.task.sourceBindings.length}</b></summary><div className="inspector-source-list">{task.task.sourceBindings.map(binding => <p key={`${binding.sourceId}:${binding.sourceLabel}`}><code>{binding.sourceId}</code><span>{binding.sourceLabel}</span></p>)}</div></details>}</div></> : selectedId ? <p className="loading-inline">Loading task…</p> : <Empty>No task selected.</Empty>}</aside></>}</main>;
+  return <main className="console-shell"><aside className="console-nav"><div className="brand"><span className="brand-mark">K</span><div><strong>Project Koios</strong><small>Pi control console</small></div></div><nav aria-label="Console views">{views.map(item => <button className={item.id === view ? "selected" : ""} key={item.id} type="button" onClick={() => { setView(item.id); if (item.id === "session") setInspectorOpen(false); }}><span>{item.mark}</span>{item.label}{item.id === "risks" && riskCount > 0 && <b>{riskCount}</b>}</button>)}</nav><div className="nav-footer"><span className="live-dot" /><div><strong>{collaboration?.workspace.label ?? "Loopback console"}</strong><small>JSON-authoritative tasks</small></div></div></aside><section className={`console-workspace${view === "session" ? " session-workspace" : ""}`}><header className="console-header"><div><p className="eyebrow">{views.find(item => item.id === view)?.label}</p><h1>{view === "overview" ? "Coordination at a glance" : views.find(item => item.id === view)?.label}</h1><p>Authoritative structured documents and bounded live evidence remain separate.</p></div><div className="console-header-actions">{view !== "session" && <button aria-controls="task-inspector" aria-expanded={inspectorOpen} className="inspector-toggle" type="button" onClick={() => setInspectorOpen(true)}>Task details</button>}<div className="header-evidence"><span>{collaboration?.repository.branch ?? "branch unavailable"}</span><code>{collaboration?.repository.head.slice(0, 8) ?? "--------"}</code></div></div></header><div className="console-content">{content[view]}</div></section>{view !== "session" && <><button aria-hidden={!inspectorOpen} aria-label="Dismiss task details" className={`task-inspector-backdrop${inspectorOpen ? " open" : ""}`} tabIndex={inspectorOpen ? 0 : -1} type="button" onClick={() => setInspectorOpen(false)} /><aside aria-label="Task details" className={`task-inspector${inspectorOpen ? " open" : ""}`} id="task-inspector"><header><div><p className="eyebrow">Task node</p><h2>{selectedSummary?.title ?? "Select a task"}</h2>{selectedSummary && <div className="badge-row"><Badge value={documentById.get(selectedSummary.documentId)?.status ?? "Unknown"} /><Badge value={selectedSummary.value ?? "No value"} /><Badge value={selectedSummary.estimatedSize ?? "No estimate"} /></div>}</div><button aria-label="Close task details" className="task-inspector-close" type="button" onClick={() => setInspectorOpen(false)}>×</button></header>{task ? <><a className="preview-link" href={`/preview.html?task=${encodeURIComponent(task.task.id)}`} target="_blank" rel="noreferrer">Open adaptive preview</a><article className="inspector-objective"><p className="source-path">{task.document.sourcePath}</p><h3>Objective</h3><p>{task.task.objective}</p></article><div className="inspector-disclosures"><DisclosureList title="Inputs" values={task.task.inputs} /><DisclosureList title="Outputs" values={task.task.outputs} /><DisclosureList title="Changes" values={task.task.changes} /><DisclosureList title="Acceptance" values={task.task.acceptance} /><DisclosureList title="Non-goals" values={task.task.nonGoals} />{task.task.sourceBindings.length > 0 && <details aria-label="Requirements sources" className="inspector-disclosure"><summary><span>Requirements sources</span><b>{task.task.sourceBindings.length}</b></summary><div className="inspector-source-list">{task.task.sourceBindings.map(binding => <p key={`${binding.sourceId}:${binding.sourceLabel}`}><code>{binding.sourceId}</code><span>{binding.sourceLabel}</span></p>)}</div></details>}</div></> : selectedId ? <p className="loading-inline">Loading task…</p> : <Empty>No task selected.</Empty>}</aside></>}</main>;
 }

@@ -7,9 +7,9 @@
 > Render this file with `python3.14 -m tools.render_documents --family Tasks --source specs/json/tasks/pi-agent-console-mvp.json --write`; do not edit it independently.
 
 - Task document ID: `projectkoios.tasks.pi-agent-console-mvp`
-- Document version: `0.18.0`
+- Document version: `0.19.0`
 - Status: **Draft**
-- Source SHA-256: `22acd322bc3efea3b844ff7e3c5d9f5e89008a0b3325ad0249b3c6187d39d44b`
+- Source SHA-256: `5d841b6583bc413142f27d89f6a9c963728ec77d3e4ca6d872b12b3b73a350bd`
 
 ## Purpose
 
@@ -29,7 +29,7 @@ Decomposition states contribution to a composite outcome. Dependencies are separ
 | `collaboration-console-baseline` | specs/json/tasks/pi-harness-collaboration-console.json | `77be9518b02bf33e667ba5703f622142fde8009fed75cd6cb43e468bac67334c` | 16761 |
 | `control-console-architecture` | specs/json/architecture/projectkoios/bootstrap/console/control-plane/index.json | `fea52e28444f113e96223ef89c02a1ecd39b3a2ded2c6aadf42a843ac1957045` | 11715 |
 | `pi-sdk-notes` | docs/development/pi-sdk/README.md | `681e27f62f2635f4fea4b1a6edf41a06fc18b289aecbb478e89986fbac28d087` | 7748 |
-| `browser-audit-procedure` | docs/developer/control-console-browser-audit.md | `3a00e5a1385a85d4de7ea6871eaceec7d879ddf6686439d6809e7c52c6d6003b` | 9120 |
+| `browser-audit-procedure` | docs/developer/control-console-browser-audit.md | `c04ee594bc4a8050ef4f2af0549e7f69a027a579b4106e8389cc319dc462f2de` | 9414 |
 | `repository-map` | maps/repositories.md | `144584582162c335528e0d12bf8f705d667616ffed078abbbf545546fa905de2` | 6888 |
 
 ## Tasks
@@ -396,6 +396,7 @@ Prove the complete browser-to-FastAPI-to-Pi-peer-to-Python-tool path, task-edit 
 - Collect operation-level parity, unchanged-wire compatibility, and known first-party integration evidence for the pinned mothership projectkoios.tasks contract.
 - Keep the selected-task inspector reachable at constrained desktop and narrow widths through a bounded drawer with explicit open, close, backdrop, and Escape interactions.
 - Replace the flat task table with a document-grouped tree derived only from declared decomposition edges; preserve matching ancestors during filtering and keep the selected-task drawer compact through collapsed, counted contract sections.
+- Align the document-grouped decomposition tree with a Gantt-like dependency roadmap that derives deterministic non-temporal layers and exact prerequisite-to-dependent connectors without asserting dates, duration, readiness, scheduling, or critical path.
 
 #### Acceptance
 
@@ -408,6 +409,7 @@ Prove the complete browser-to-FastAPI-to-Pi-peer-to-Python-tool path, task-edit 
 - Parity, unchanged-wire compatibility, and known first-party evidence are sufficient for the mothership owner to confirm its task contract; exhaustive external consumer discovery is not required.
 - At constrained widths, selecting a task opens its inspector fully within the viewport; the visible Task details control reopens it, its close control and Escape dismiss it, and the page has no unintended horizontal overflow.
 - All Tasks renders deterministic document roots and expandable decomposition children; filtering retains and expands ancestor paths, and the selected-task drawer initially exposes only identity and objective while contract lists remain individually expandable.
+- The task roadmap aligns visible hierarchy rows with exact dependency edges, labels columns only as dependency layers, highlights immediate relations for the selected task, remains horizontally contained, and makes no time or scheduling claim.
 
 #### Non-goals
 
