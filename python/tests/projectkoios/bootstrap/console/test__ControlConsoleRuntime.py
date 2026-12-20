@@ -297,6 +297,16 @@ def test__ControlConsoleRuntime__terminate__escalates_verified_process_group(
     ]
 
 
+def test__ControlConsoleRuntime__wait_for_process_exit__accepts_zombie(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    runtime = ControlConsoleRuntime(_repository(tmp_path))
+    monkeypatch.setattr(runtime, "_process_exists", lambda _pid: True)
+    monkeypatch.setattr(runtime, "_process_is_zombie", lambda _pid: True)
+
+    assert runtime._wait_for_process_exit(321, 0.0) is True
+
+
 def test__ControlConsoleRuntime__stop__removes_stale_state(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
