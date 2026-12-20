@@ -67,16 +67,43 @@ test("filters tasks and renders the controlled adaptive preview", async ({ conte
   await page.goto("/");
   await page.getByRole("button", { name: "All tasks" }).click();
 
+  const consoleTree = page.getByRole("tree", {
+    name: /Deliver the Python-first Pi agent and task-management console MVP task hierarchy/,
+  });
+  const rootToggle = consoleTree.getByRole("button", {
+    name: "Collapse children of Deliver the Python-first Pi agent and task-management console MVP",
+  });
+  const childTask = consoleTree.getByRole("button", {
+    name: "Establish the Python repository-workspace context establish-repository-workspace-context",
+    exact: true,
+  });
+  await expect(childTask).toBeVisible();
+  await rootToggle.click();
+  await expect(childTask).toBeHidden();
+  await consoleTree.getByRole("button", {
+    name: "Expand children of Deliver the Python-first Pi agent and task-management console MVP",
+  }).click();
+  await expect(childTask).toBeVisible();
+
   const filter = page.getByLabel("Filter tasks");
   await filter.fill("task-context");
-  const taskRow = page.getByRole("row").filter({
+  const taskNode = page.getByRole("treeitem").filter({
     hasText: "establish-task-context-bridge",
   }).first();
-  await expect(taskRow).toBeVisible();
-  await taskRow.click();
-  await expect(page.locator(".task-inspector h2")).toHaveText(
-    "Establish the full-duplex task-context bridge",
-  );
+  await expect(taskNode).toBeVisible();
+  await taskNode.getByRole("button", {
+    name: "Establish the full-duplex task-context bridge establish-task-context-bridge",
+    exact: true,
+  }).click();
+  const inspector = page.getByRole("complementary", { name: "Task details" });
+  await expect(inspector.getByRole("heading", {
+    name: "Establish the full-duplex task-context bridge",
+  })).toBeVisible();
+  await expect(inspector.getByRole("heading", { name: "Objective" })).toBeVisible();
+  const acceptance = inspector.locator("details").filter({ hasText: "Acceptance" });
+  await expect(acceptance).not.toHaveAttribute("open", "");
+  await acceptance.locator("summary").click();
+  await expect(acceptance).toHaveAttribute("open", "");
 
   const previewPromise = context.waitForEvent("page");
   await page.getByRole("link", { name: "Open adaptive preview" }).click();
@@ -191,9 +218,12 @@ test("keeps task details reachable at constrained desktop widths", async ({ page
 
   await page.getByRole("button", { name: "All tasks" }).click();
   await page.getByLabel("Filter tasks").fill("task-context");
-  await page.getByRole("row").filter({
+  await page.getByRole("treeitem").filter({
     hasText: "establish-task-context-bridge",
-  }).first().click();
+  }).first().getByRole("button", {
+    name: "Establish the full-duplex task-context bridge establish-task-context-bridge",
+    exact: true,
+  }).click();
 
   await expect(inspector).toBeVisible();
   await expect(inspector.getByRole("heading", {

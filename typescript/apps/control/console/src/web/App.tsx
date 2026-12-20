@@ -33,9 +33,59 @@ function Empty({ children }: { children: ReactNode }) {
   return <p className="empty-state">{children}</p>;
 }
 
-function StringList({ title, values }: { title: string; values: string[] }) {
+type ProjectTask = TaskProjectSnapshot["tasks"][number];
+type TaskTreeNode = { task: ProjectTask; children: TaskTreeNode[] };
+
+function DisclosureList({ title, values }: { title: string; values: string[] }) {
   if (values.length === 0) return null;
-  return <section className="inspector-section"><h3>{title}</h3><ul>{values.map(value => <li key={value}>{value}</li>)}</ul></section>;
+  return <details className="inspector-disclosure"><summary><span>{title}</span><b>{values.length}</b></summary><ul>{values.map(value => <li key={value}>{value}</li>)}</ul></details>;
+}
+
+function taskTree(project: TaskProjectSnapshot): Map<string, TaskTreeNode[]> {
+  const nodes = new Map<string, TaskTreeNode>(project.tasks.map(task => [
+    task.id,
+    { task, children: [] },
+  ]));
+  const childIds = new Set<string>();
+  for (const edge of project.decompositionEdges) {
+    const parent = nodes.get(edge.parentId);
+    const child = nodes.get(edge.childId);
+    if (!parent || !child) continue;
+    parent.children.push(child);
+    childIds.add(edge.childId);
+  }
+  const roots = new Map<string, TaskTreeNode[]>();
+  for (const task of project.tasks) {
+    if (childIds.has(task.id)) continue;
+    const documentRoots = roots.get(task.documentId) ?? [];
+    documentRoots.push(nodes.get(task.id)!);
+    roots.set(task.documentId, documentRoots);
+  }
+  return roots;
+}
+
+function TaskTreeNodeView({
+  depth,
+  expandedIds,
+  node,
+  onSelect,
+  onToggle,
+  selectedId,
+  visibleIds,
+}: {
+  depth: number;
+  expandedIds: ReadonlySet<string>;
+  node: TaskTreeNode;
+  onSelect: (id: string) => void;
+  onToggle: (id: string) => void;
+  selectedId: string | undefined;
+  visibleIds: ReadonlySet<string> | undefined;
+}) {
+  if (visibleIds && !visibleIds.has(node.task.id)) return null;
+  const children = node.children.filter(child => !visibleIds || visibleIds.has(child.task.id));
+  const hasChildren = children.length > 0;
+  const expanded = hasChildren && expandedIds.has(node.task.id);
+  return <div role="none"><div aria-expanded={hasChildren ? expanded : undefined} aria-level={depth + 1} className={`task-tree-node${selectedId === node.task.id ? " selected" : ""}`} role="treeitem" style={{ paddingLeft: `${12 + depth * 18}px` }}>{hasChildren ? <button aria-label={`${expanded ? "Collapse" : "Expand"} children of ${node.task.title}`} className="task-tree-toggle" type="button" onClick={() => onToggle(node.task.id)}>{expanded ? "⌄" : "›"}</button> : <span className="task-tree-leaf" />}<button className="task-tree-select" type="button" onClick={() => onSelect(node.task.id)}><strong>{node.task.title}</strong><small>{node.task.taskId}</small></button>{hasChildren && <span className="task-tree-count">{children.length}</span>}</div>{expanded && <div role="group">{children.map(child => <TaskTreeNodeView depth={depth + 1} expandedIds={expandedIds} key={child.task.id} node={child} onSelect={onSelect} onToggle={onToggle} selectedId={selectedId} visibleIds={visibleIds} />)}</div>}</div>;
 }
 
 export function App() {
@@ -45,6 +95,7 @@ export function App() {
   const [selectedId, setSelectedId] = useState<string>();
   const [view, setView] = useState<ViewId>("overview");
   const [inspectorOpen, setInspectorOpen] = useState(false);
+  const [expandedTaskIds, setExpandedTaskIds] = useState<Set<string>>(new Set());
   const [query, setQuery] = useState("");
   const [error, setError] = useState<string>();
   const [collaborationError, setCollaborationError] = useState<string>();
@@ -63,6 +114,10 @@ export function App() {
     void getProject(abort.signal).then(snapshot => {
       setProject(snapshot);
       setSelectedId(snapshot.tasks.find(item => item.taskId === "evolve-control-console")?.id ?? snapshot.tasks[0]?.id);
+      const childIds = new Set(snapshot.decompositionEdges.map(edge => edge.childId));
+      setExpandedTaskIds(new Set(snapshot.decompositionEdges
+        .map(edge => edge.parentId)
+        .filter(parentId => !childIds.has(parentId))));
     }).catch(reason => {
       if (!abort.signal.aborted) setError(String(reason));
     });
@@ -97,11 +152,40 @@ export function App() {
     () => new Map(project?.dependencies.states.map(state => [state.taskId, state]) ?? []),
     [project],
   );
-  const filteredTasks = useMemo(() => {
+  const taskRootsByDocument = useMemo(
+    () => project ? taskTree(project) : new Map<string, TaskTreeNode[]>(),
+    [project],
+  );
+  const parentByChild = useMemo(
+    () => new Map(project?.decompositionEdges.map(edge => [edge.childId, edge.parentId]) ?? []),
+    [project],
+  );
+  const visibleTaskIds = useMemo(() => {
     const normalized = query.trim().toLowerCase();
-    if (!project || !normalized) return project?.tasks ?? [];
-    return project.tasks.filter(item => `${item.id} ${item.title} ${item.objective} ${item.value ?? ""}`.toLowerCase().includes(normalized));
-  }, [project, query]);
+    if (!project || !normalized) return undefined;
+    const visible = new Set<string>();
+    for (const task of project.tasks) {
+      if (!`${task.id} ${task.title} ${task.objective} ${task.value ?? ""}`.toLowerCase().includes(normalized)) continue;
+      let current: string | undefined = task.id;
+      while (current) {
+        visible.add(current);
+        current = parentByChild.get(current);
+      }
+    }
+    return visible;
+  }, [parentByChild, project, query]);
+  const displayedExpandedTaskIds = useMemo(() => {
+    if (!visibleTaskIds) return expandedTaskIds;
+    const expanded = new Set(expandedTaskIds);
+    for (const id of visibleTaskIds) {
+      let parent = parentByChild.get(id);
+      while (parent) {
+        expanded.add(parent);
+        parent = parentByChild.get(parent);
+      }
+    }
+    return expanded;
+  }, [expandedTaskIds, parentByChild, visibleTaskIds]);
 
   if (error) return <main className="error-panel">Unable to load the console: {error}</main>;
   if (!project) return <main className="loading">Loading authoritative task JSON…</main>;
@@ -123,6 +207,14 @@ export function App() {
     setSelectedId(id);
     setInspectorOpen(true);
   };
+  const toggleTask = (id: string): void => {
+    setExpandedTaskIds(current => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
 
   const overview = <>
     <section className="metric-grid">
@@ -139,7 +231,11 @@ export function App() {
     </section>
   </>;
 
-  const taskTable = <section className="panel table-panel"><div className="table-toolbar"><div><p className="eyebrow">Configured Tasks family</p><h3>All task nodes</h3></div><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Filter tasks" aria-label="Filter tasks" /></div><div className="task-table" role="table"><div className="task-table-row task-table-head" role="row"><span>Task</span><span>Document</span><span>Value</span><span>Size</span><span>Impact</span></div>{filteredTasks.map(item => <button className={`task-table-row${item.id === selectedId ? " selected" : ""}`} role="row" type="button" key={item.id} onClick={() => selectTask(item.id)}><span><strong>{item.title}</strong><small>{item.taskId}</small></span><span>{documentById.get(item.documentId)?.title}</span><span>{item.value ?? "Not assigned"}</span><span>{item.estimatedSize ?? "Not estimated"}</span><span>{stateByTask.get(item.id)?.downstreamImpact ?? 0}</span></button>)}</div></section>;
+  const taskTreeView = <section className="panel task-tree-panel"><div className="task-tree-toolbar"><div><p className="eyebrow">Configured Tasks family</p><h3>Task hierarchy</h3></div><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Filter tasks" aria-label="Filter tasks" /></div>{project.documents.map(document => {
+    const roots = taskRootsByDocument.get(document.documentId) ?? [];
+    if (roots.length === 0 || (visibleTaskIds && !roots.some(root => visibleTaskIds.has(root.task.id)))) return null;
+    return <section className="task-tree-document" key={document.documentId}><header><div><strong>{document.title}</strong><small>{document.documentId}</small></div><span>{document.taskCount} tasks</span></header><div aria-label={`${document.title} task hierarchy`} role="tree">{roots.map(root => <TaskTreeNodeView depth={0} expandedIds={displayedExpandedTaskIds} key={root.task.id} node={root} onSelect={selectTask} onToggle={toggleTask} selectedId={selectedId} visibleIds={visibleTaskIds} />)}</div></section>;
+  })}{visibleTaskIds?.size === 0 && <Empty>No tasks match this filter.</Empty>}</section>;
 
   const dependencyGraph = <section className="panel graph-panel"><div className="panel-heading"><div><p className="eyebrow">Explicit assertions</p><h3>Task dependencies</h3></div><span className="panel-note">Prerequisite output → dependent input</span></div><DependencyGraphView tasks={project.tasks.map(item => ({ id: item.id, title: item.title, documentStatus: documentById.get(item.documentId)?.status ?? "Unknown", value: item.value ?? "No value", downstreamImpact: stateByTask.get(item.id)?.downstreamImpact ?? 0, selected: item.id === selectedId }))} links={project.dependencyEdges} onSelect={selectTask} /></section>;
 
@@ -151,7 +247,7 @@ export function App() {
 
   const risks = <section className="dashboard-grid"><article className="panel"><p className="eyebrow">Task graph</p><h3>Cycles</h3>{project.dependencies.cycles.map(cycle => <p className="risk-item" key={cycle.join(":")}>{cycle.join(" → ")}</p>)}{project.dependencies.cycles.length === 0 && <Empty>None. Configured task documents passed graph validation.</Empty>}</article><article className="panel"><p className="eyebrow">Live coordination</p><h3>Collision warnings</h3>{duplicateTaskClaims.map(([id, claims]) => <p className="risk-item" key={id}>Duplicate explicit task label: {id} ({claims.join(", ")})</p>)}{duplicateSessionNames.map(name => <p className="risk-item" key={name}>Duplicate session name: {name}</p>)}{collaboration?.repository.dirty && <p className="risk-item">Current checkout has uncommitted work.</p>}{duplicateTaskClaims.length + duplicateSessionNames.length === 0 && !collaboration?.repository.dirty && <Empty>None detected.</Empty>}</article><article className="panel"><p className="eyebrow">Explicit limits</p><h3>Not claimed</h3><ul className="plain-list"><li>Priority or readiness</li><li>Completion state</li><li>Human presence</li><li>Response waiting or completion</li><li>Dates, duration, or critical path</li><li>Task ownership from session presence</li></ul></article></section>;
 
-  const content: Record<ViewId, ReactNode> = { overview, tasks: taskTable, dependencies: dependencyGraph, collaborators, active: activeWork, session: <PiSessionView />, reviews, risks };
+  const content: Record<ViewId, ReactNode> = { overview, tasks: taskTreeView, dependencies: dependencyGraph, collaborators, active: activeWork, session: <PiSessionView />, reviews, risks };
 
-  return <main className="console-shell"><aside className="console-nav"><div className="brand"><span className="brand-mark">K</span><div><strong>Project Koios</strong><small>Pi control console</small></div></div><nav aria-label="Console views">{views.map(item => <button className={item.id === view ? "selected" : ""} key={item.id} type="button" onClick={() => { setView(item.id); if (item.id === "session") setInspectorOpen(false); }}><span>{item.mark}</span>{item.label}{item.id === "risks" && riskCount > 0 && <b>{riskCount}</b>}</button>)}</nav><div className="nav-footer"><span className="live-dot" /><div><strong>{collaboration?.workspace.label ?? "Loopback console"}</strong><small>JSON-authoritative tasks</small></div></div></aside><section className={`console-workspace${view === "session" ? " session-workspace" : ""}`}><header className="console-header"><div><p className="eyebrow">{views.find(item => item.id === view)?.label}</p><h1>{view === "overview" ? "Coordination at a glance" : views.find(item => item.id === view)?.label}</h1><p>Authoritative structured documents and bounded live evidence remain separate.</p></div><div className="console-header-actions">{view !== "session" && <button aria-controls="task-inspector" aria-expanded={inspectorOpen} className="inspector-toggle" type="button" onClick={() => setInspectorOpen(true)}>Task details</button>}<div className="header-evidence"><span>{collaboration?.repository.branch ?? "branch unavailable"}</span><code>{collaboration?.repository.head.slice(0, 8) ?? "--------"}</code></div></div></header><div className="console-content">{content[view]}</div></section>{view !== "session" && <><button aria-hidden={!inspectorOpen} aria-label="Dismiss task details" className={`task-inspector-backdrop${inspectorOpen ? " open" : ""}`} tabIndex={inspectorOpen ? 0 : -1} type="button" onClick={() => setInspectorOpen(false)} /><aside aria-label="Task details" className={`task-inspector${inspectorOpen ? " open" : ""}`} id="task-inspector"><header><div><p className="eyebrow">Task node</p><h2>{selectedSummary?.title ?? "Select a task"}</h2>{selectedSummary && <div className="badge-row"><Badge value={documentById.get(selectedSummary.documentId)?.status ?? "Unknown"} /><Badge value={selectedSummary.value ?? "No value"} /><Badge value={selectedSummary.estimatedSize ?? "No estimate"} /></div>}</div><button aria-label="Close task details" className="task-inspector-close" type="button" onClick={() => setInspectorOpen(false)}>×</button></header>{task ? <><a className="preview-link" href={`/preview.html?task=${encodeURIComponent(task.task.id)}`} target="_blank" rel="noreferrer">Open adaptive preview</a><article className="document"><p className="source-path">{task.document.sourcePath}</p><p>{task.task.objective}</p><StringList title="Inputs" values={task.task.inputs} /><StringList title="Outputs" values={task.task.outputs} /><StringList title="Changes" values={task.task.changes} /><StringList title="Acceptance" values={task.task.acceptance} /><StringList title="Non-goals" values={task.task.nonGoals} /><section className="inspector-section"><h3>Requirements sources</h3>{task.task.sourceBindings.map(binding => <p key={`${binding.sourceId}:${binding.sourceLabel}`}><code>{binding.sourceId}</code> — {binding.sourceLabel}</p>)}</section></article></> : selectedId ? <p className="loading-inline">Loading task…</p> : <Empty>No task selected.</Empty>}</aside></>}</main>;
+  return <main className="console-shell"><aside className="console-nav"><div className="brand"><span className="brand-mark">K</span><div><strong>Project Koios</strong><small>Pi control console</small></div></div><nav aria-label="Console views">{views.map(item => <button className={item.id === view ? "selected" : ""} key={item.id} type="button" onClick={() => { setView(item.id); if (item.id === "session") setInspectorOpen(false); }}><span>{item.mark}</span>{item.label}{item.id === "risks" && riskCount > 0 && <b>{riskCount}</b>}</button>)}</nav><div className="nav-footer"><span className="live-dot" /><div><strong>{collaboration?.workspace.label ?? "Loopback console"}</strong><small>JSON-authoritative tasks</small></div></div></aside><section className={`console-workspace${view === "session" ? " session-workspace" : ""}`}><header className="console-header"><div><p className="eyebrow">{views.find(item => item.id === view)?.label}</p><h1>{view === "overview" ? "Coordination at a glance" : views.find(item => item.id === view)?.label}</h1><p>Authoritative structured documents and bounded live evidence remain separate.</p></div><div className="console-header-actions">{view !== "session" && <button aria-controls="task-inspector" aria-expanded={inspectorOpen} className="inspector-toggle" type="button" onClick={() => setInspectorOpen(true)}>Task details</button>}<div className="header-evidence"><span>{collaboration?.repository.branch ?? "branch unavailable"}</span><code>{collaboration?.repository.head.slice(0, 8) ?? "--------"}</code></div></div></header><div className="console-content">{content[view]}</div></section>{view !== "session" && <><button aria-hidden={!inspectorOpen} aria-label="Dismiss task details" className={`task-inspector-backdrop${inspectorOpen ? " open" : ""}`} tabIndex={inspectorOpen ? 0 : -1} type="button" onClick={() => setInspectorOpen(false)} /><aside aria-label="Task details" className={`task-inspector${inspectorOpen ? " open" : ""}`} id="task-inspector"><header><div><p className="eyebrow">Task node</p><h2>{selectedSummary?.title ?? "Select a task"}</h2>{selectedSummary && <div className="badge-row"><Badge value={documentById.get(selectedSummary.documentId)?.status ?? "Unknown"} /><Badge value={selectedSummary.value ?? "No value"} /><Badge value={selectedSummary.estimatedSize ?? "No estimate"} /></div>}</div><button aria-label="Close task details" className="task-inspector-close" type="button" onClick={() => setInspectorOpen(false)}>×</button></header>{task ? <><a className="preview-link" href={`/preview.html?task=${encodeURIComponent(task.task.id)}`} target="_blank" rel="noreferrer">Open adaptive preview</a><article className="inspector-objective"><p className="source-path">{task.document.sourcePath}</p><h3>Objective</h3><p>{task.task.objective}</p></article><div className="inspector-disclosures"><DisclosureList title="Inputs" values={task.task.inputs} /><DisclosureList title="Outputs" values={task.task.outputs} /><DisclosureList title="Changes" values={task.task.changes} /><DisclosureList title="Acceptance" values={task.task.acceptance} /><DisclosureList title="Non-goals" values={task.task.nonGoals} />{task.task.sourceBindings.length > 0 && <details className="inspector-disclosure"><summary><span>Requirements sources</span><b>{task.task.sourceBindings.length}</b></summary><div className="inspector-source-list">{task.task.sourceBindings.map(binding => <p key={`${binding.sourceId}:${binding.sourceLabel}`}><code>{binding.sourceId}</code><span>{binding.sourceLabel}</span></p>)}</div></details>}</div></> : selectedId ? <p className="loading-inline">Loading task…</p> : <Empty>No task selected.</Empty>}</aside></>}</main>;
 }
