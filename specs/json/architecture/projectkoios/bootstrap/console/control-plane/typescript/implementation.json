@@ -2,7 +2,7 @@
   "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
   "schema_version": 1,
   "architecture_id": "projectkoios.bootstrap.architecture.typescript.control-console",
-  "architecture_version": "0.10.0",
+  "architecture_version": "0.11.0",
   "status": "Draft",
   "title": "TypeScript control-console implementation",
   "sections": [
@@ -50,6 +50,10 @@
         {
           "type": "paragraph",
           "text": "The application provides deterministic Overview, All Tasks, Dependencies, Collaborators, Active Work, Pi Session, Reviews and Handoffs, and Coordination Risks views. Task selection, graph navigation, prompt drafts, and live-stream rendering are disposable browser state. DependencyGraphView uses @xyflow/react and Dagre for read-only deterministic layout of authoritative dependency assertions without claiming readiness, completion, schedule, duration, milestones, deadlines, or critical path."
+        },
+        {
+          "type": "paragraph",
+          "text": "Reusable browser code remains Bootstrap-local and controlled: presentation primitives, console navigation and header chrome, the selected-task inspector, and the hierarchy/dependency-roadmap surface receive Python-produced records and explicit callbacks. They perform no fetching, mutation, authorization, or persistence. Pure roadmap helpers derive display-only hierarchy, filtering, visible rows, and dependency layers from the already validated TaskProjectSnapshot; they do not become a second projectkoios.tasks semantic implementation or a published design-system package. One-off application views and orchestration state remain in App.tsx rather than being abstracted solely to reduce file length."
         }
       ],
       "sections": []

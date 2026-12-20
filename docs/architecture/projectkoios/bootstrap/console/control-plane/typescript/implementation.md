@@ -7,9 +7,9 @@
 > Render this file with `python3.14 -m tools.render_documents --family Architecture --source specs/json/architecture/projectkoios/bootstrap/console/control-plane/typescript/implementation.json --write`; do not edit it independently.
 
 - Architecture ID: `projectkoios.bootstrap.architecture.typescript.control-console`
-- Architecture version: `0.10.0`
+- Architecture version: `0.11.0`
 - Status: **Draft**
-- Source SHA-256: `76c18f68bb9fbbddb6304e9879b99e784c5b658bde04a14f196d06d7ba596bae`
+- Source SHA-256: `cd41b5bd180936cf5c64103c24286975612f4225819ecdec9165e4ddbc34b4ac`
 
 ## Parent relationship and responsibility
 
@@ -32,6 +32,8 @@ The peer reads no application configuration file. Python transfers one exact ver
 React consumes Python-produced workspace, task-project, task, task-edit, collaboration, Pi-session, transcript, and stream transport records. It performs no task discovery, schema validation, source-evidence checking, graph analysis, rendering, filesystem mutation, Git review, pi-intercom invocation, or repository-path matching.
 
 The application provides deterministic Overview, All Tasks, Dependencies, Collaborators, Active Work, Pi Session, Reviews and Handoffs, and Coordination Risks views. Task selection, graph navigation, prompt drafts, and live-stream rendering are disposable browser state. DependencyGraphView uses @xyflow/react and Dagre for read-only deterministic layout of authoritative dependency assertions without claiming readiness, completion, schedule, duration, milestones, deadlines, or critical path.
+
+Reusable browser code remains Bootstrap-local and controlled: presentation primitives, console navigation and header chrome, the selected-task inspector, and the hierarchy/dependency-roadmap surface receive Python-produced records and explicit callbacks. They perform no fetching, mutation, authorization, or persistence. Pure roadmap helpers derive display-only hierarchy, filtering, visible rows, and dependency layers from the already validated TaskProjectSnapshot; they do not become a second projectkoios.tasks semantic implementation or a published design-system package. One-off application views and orchestration state remain in App.tsx rather than being abstracted solely to reduce file length.
 
 ## Pi peer and OpenUI implementation
 

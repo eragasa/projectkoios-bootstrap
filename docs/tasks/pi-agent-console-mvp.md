@@ -7,9 +7,9 @@
 > Render this file with `python3.14 -m tools.render_documents --family Tasks --source specs/json/tasks/pi-agent-console-mvp.json --write`; do not edit it independently.
 
 - Task document ID: `projectkoios.tasks.pi-agent-console-mvp`
-- Document version: `0.20.0`
+- Document version: `0.21.0`
 - Status: **Draft**
-- Source SHA-256: `c07045c38e03aa119d02823504eb73253b76e523ef7c3f65b8bd1d160aee8634`
+- Source SHA-256: `85425e1b75af88b563ea00d945245cd75ec237a2a20e2d6b4c6fc1260942d19f`
 
 ## Purpose
 
@@ -399,6 +399,7 @@ Prove the complete browser-to-FastAPI-to-Pi-peer-to-Python-tool path, task-edit 
 - Align the document-grouped decomposition tree with a Gantt-like dependency roadmap that derives deterministic non-temporal layers and exact prerequisite-to-dependent connectors without asserting dates, duration, readiness, scheduling, or critical path.
 - Make every dependency-roadmap task marker mouse- and keyboard-selectable, and center the active marker within its horizontal chart viewport when selection changes.
 - Allow desktop users to collapse the left navigation into an accessible icon rail and independently collapse the right task inspector so the roadmap can use the reclaimed workspace.
+- Extract Bootstrap-local controlled React components for console chrome, presentation primitives, the selected-task inspector, and the hierarchy/dependency-roadmap surface while keeping fetching, application orchestration, mutation authority, and one-off views in App.tsx.
 
 #### Acceptance
 
@@ -414,6 +415,7 @@ Prove the complete browser-to-FastAPI-to-Pi-peer-to-Python-tool path, task-edit 
 - The task roadmap aligns visible hierarchy rows with exact dependency edges, labels columns only as dependency layers, highlights immediate relations for the selected task, remains horizontally contained, and makes no time or scheduling claim.
 - Clicking or keyboard-activating a dependency-roadmap marker selects the exact authoritative task, opens its inspector, highlights its immediate relations, and centers the active marker in the roadmap viewport.
 - At desktop widths, the navigation and task inspector collapse and reopen independently without changing the active view or inventing task state; small widths retain the full navigation and bounded inspector drawer.
+- Reusable console components accept transport-derived records and explicit callbacks, own no fetching or persistence, preserve all browser behavior, and keep display-only roadmap derivation separate from mothership-owned task semantics.
 
 #### Non-goals
 
