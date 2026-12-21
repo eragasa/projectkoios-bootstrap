@@ -2,7 +2,7 @@
   "$schema": "https://projectkoios.com/specs/json/tasks/schema/v0/schema.json",
   "schema_version": 1,
   "document_id": "projectkoios.tasks.pi-agent-console-mvp",
-  "document_version": "0.17.0",
+  "document_version": "0.22.0",
   "status": "Draft",
   "title": "Deliver the Python-first Pi agent and task-management console MVP",
   "purpose": "Define the bounded next control-console milestone: consume the complete canonical projectkoios.tasks vertical slice implemented directly in the Project Koios mothership under the existing schema, combined DevelopmentTask wire contract, and exact-revision compatibility boundary; make a loopback Python FastAPI service the primary task-management and Pi control plane; keep the browser TypeScript application thin; isolate Pi SDK behavior in a deliberately small lifecycle-bound TypeScript peer; spawn or resume one repository-scoped Pi agent; support reviewed repository and task edits through Git-backed Python services; and retain a server-owned workspace seam for later isolated multi-tenant workspaces without creating a second task package or semantic authority in Bootstrap.",
@@ -39,8 +39,8 @@
       "source_id": "browser-audit-procedure",
       "role": "requirements_source",
       "repository_path": "docs/developer/control-console-browser-audit.md",
-      "sha256": "25bb38ae2f3934759eb774241b26b945c5c02234a58953d9cf96c59ea8374692",
-      "byte_count": 8596
+      "sha256": "aac3aad71a985eb8b84ef184f5a28fbe3112eef883d03f11f0569201b29afd63",
+      "byte_count": 9842
     },
     {
       "source_id": "repository-map",
@@ -65,7 +65,7 @@
       ],
       "changes": [
         "Make the Python FastAPI process the loopback application server and service-composition authority.",
-        "Consume the complete canonical Task family\u2014Task, DevelopmentTask, ArchitectureTask, ImplementationTask, schemas, validators, renderers, fixtures, and graph primitives\u2014directly from the mothership-owned projectkoios.tasks vertical slice.",
+        "Consume the complete canonical Task family—Task, DevelopmentTask, ArchitectureTask, ImplementationTask, schemas, validators, renderers, fixtures, and graph primitives—directly from the mothership-owned projectkoios.tasks vertical slice.",
         "Move task catalog, graph, validated task editing, repository containment, Git evidence, and tool execution from TypeScript into Python.",
         "Keep the React application as a thin typed HTTP and SSE client without task-domain or repository business logic.",
         "Keep Pi SDK integration in a small lifecycle-bound TypeScript peer communicating with Python through explicit framed full-duplex methods and callbacks.",
@@ -467,7 +467,13 @@
         "Run a production smoke audit against a disposable Git fixture and separately verify the real Pi SDK lifecycle without exposing provider credentials.",
         "Maintain a deterministic installed-runtime smoke command that uses an exact-HEAD disposable clone, a real Pi SessionManager JSONL record, production start/stop composition, restart/list/resume evidence, and no provider prompt.",
         "Verify FastAPI OpenAPI and SSE transport compatibility, generated documentation, package builds, Python and TypeScript checks, and staged-snapshot integrity.",
-        "Collect operation-level parity, unchanged-wire compatibility, and known first-party integration evidence for the pinned mothership projectkoios.tasks contract."
+        "Collect operation-level parity, unchanged-wire compatibility, and known first-party integration evidence for the pinned mothership projectkoios.tasks contract.",
+        "Keep the selected-task inspector reachable at constrained desktop and narrow widths through a bounded drawer with explicit open, close, backdrop, and Escape interactions.",
+        "Replace the flat task table with a document-grouped tree derived only from declared decomposition edges; preserve matching ancestors during filtering and keep the selected-task drawer compact through collapsed, counted contract sections.",
+        "Align the document-grouped decomposition tree with a Gantt-like dependency roadmap that derives deterministic non-temporal layers and exact prerequisite-to-dependent connectors without asserting dates, duration, readiness, scheduling, or critical path.",
+        "Make every dependency-roadmap task marker mouse- and keyboard-selectable, and center the active marker within its horizontal chart viewport when selection changes.",
+        "Allow desktop users to collapse the left navigation into an accessible icon rail and independently collapse the right task inspector so the roadmap can use the reclaimed workspace.",
+        "Extract cross-repository console UI into the reusable projectkoios/control/console/ui library namespace while keeping browser entrypoints, fetching, application orchestration, mutation authority, and one-off views in apps/control/console."
       ],
       "acceptance": [
         "Real Chrome completes the deterministic Python-first task-management and repository-agent workflow without page, console, FastAPI, peer, tool, containment, or cleanup errors.",
@@ -476,7 +482,13 @@
         "Hostile paths, symlinks, inherited Git controls, stale edit digests, invalid task graphs, concurrent writable-agent attempts, malformed bridge messages, oversized payloads, and cross-origin mutations fail closed.",
         "FastAPI is the only production HTTP listener, the TypeScript peer has no independent application authority, and all browser, server, peer, agent, and fixture processes terminate cleanly.",
         "The installed-runtime smoke lists and resumes one real browser-owned Pi-native session before and after a managed-process restart, submits no provider prompt, removes runtime state, and leaves no managed process alive.",
-        "Parity, unchanged-wire compatibility, and known first-party evidence are sufficient for the mothership owner to confirm its task contract; exhaustive external consumer discovery is not required."
+        "Parity, unchanged-wire compatibility, and known first-party evidence are sufficient for the mothership owner to confirm its task contract; exhaustive external consumer discovery is not required.",
+        "At constrained widths, selecting a task opens its inspector fully within the viewport; the visible Task details control reopens it, its close control and Escape dismiss it, and the page has no unintended horizontal overflow.",
+        "All Tasks renders deterministic document roots and expandable decomposition children; filtering retains and expands ancestor paths, and the selected-task drawer initially exposes only identity and objective while contract lists remain individually expandable.",
+        "The task roadmap aligns visible hierarchy rows with exact dependency edges, labels columns only as dependency layers, highlights immediate relations for the selected task, remains horizontally contained, and makes no time or scheduling claim.",
+        "Clicking or keyboard-activating a dependency-roadmap marker selects the exact authoritative task, opens its inspector, highlights its immediate relations, and centers the active marker in the roadmap viewport.",
+        "At desktop widths, the navigation and task inspector collapse and reopen independently without changing the active view or inventing task state; small widths retain the full navigation and bounded inspector drawer.",
+        "Cross-repository console components are exported from projectkoios/control/console/ui, accept transport-derived records and explicit callbacks, own no fetching or persistence, preserve all browser behavior, and keep display-only roadmap derivation separate from mothership-owned task semantics."
       ],
       "non_goals": [
         "Operator visual acceptance, production deployment, remote access, multi-tenant security certification, or release publication.",

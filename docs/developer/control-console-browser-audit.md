@@ -106,7 +106,12 @@ The browser audit covers:
 
 - loading the production React bundle without page, console, or server errors;
 - all deterministic console views and dependency-graph rendering;
-- task filtering, selection, and the task inspector;
+- document-grouped hierarchical dependency-roadmap expansion,
+  ancestor-preserving filtering, exact prerequisite-to-dependent connectors,
+  clickable and keyboard-reachable task markers, selected-task centering,
+  selection highlighting, independently collapsible desktop navigation and
+  inspector panes, and the compact task inspector with collapsed contract
+  sections;
 - the sandboxed adaptive preview with deterministic OpenUI output;
 - browser Pi-session creation, resume, prompt streaming, transcript rendering,
   refresh recovery, explicit abort, and contained OpenUI rendering through
@@ -117,7 +122,9 @@ The browser audit covers:
 - one framed proxy-tool edit, status, diff, and hostile-path rejection inside
   the disposable Git clone;
 - proof that the selected source checkout remains unchanged;
-- narrow-viewport horizontal containment;
+- narrow-viewport horizontal containment and constrained-width task-inspector
+  reachability through the visible task-details drawer, close control, and
+  Escape key;
 - basic keyboard reachability and button naming; and
 - cleanup of the FastAPI server, TypeScript peer, and browser.
 
@@ -163,7 +170,13 @@ projectkoios-bootstrap console stop
 Inspect these observable outcomes:
 
 1. Overview loads without an error panel or browser-console error.
-2. All Tasks filters and selects authoritative task nodes.
+2. All Tasks groups authoritative nodes by task document, expands and collapses
+   declared decomposition children, preserves matching ancestors while
+   filtering, and aligns those rows with exact dependency-layer connectors.
+   The layer columns are explicitly not dates, durations, readiness, or a
+   critical path. Selecting either a hierarchy row or a chart marker opens the
+   compact inspector, centers the active marker in its roadmap viewport, and
+   highlights its immediate prerequisite and dependent edges.
 3. Dependencies renders only declared edges.
 4. Collaborators and Active Work clearly distinguish durable authority from
    ephemeral session and Git evidence.
@@ -175,7 +188,11 @@ Inspect these observable outcomes:
    prompt, stream ordered events, abort, and recover after refresh.
 8. Adaptive and assistant-produced OpenUI remain contained in sandboxed frames.
 9. Narrow and desktop layouts remain readable without unintended horizontal
-   overflow.
+   overflow; at constrained widths, Task details opens the selected task in a
+   fully visible drawer that can be closed with its button or the Escape key.
+   At desktop widths, the left navigation collapses to an accessible icon rail,
+   the right task inspector collapses independently, and reopening either pane
+   preserves the active console view.
 10. The browser network panel exposes no credentials, authentication paths, Pi
     session-file paths, or bridge invocation details.
 

@@ -67,16 +67,85 @@ test("filters tasks and renders the controlled adaptive preview", async ({ conte
   await page.goto("/");
   await page.getByRole("button", { name: "All tasks" }).click();
 
+  await expect(page.getByText("Dependency layers, not dates or durations")).toBeVisible();
+  const roadmap = page.getByRole("img", {
+    name: /Deliver the Python-first Pi agent and task-management console MVP dependency roadmap/,
+  });
+  await expect(roadmap).toBeVisible();
+  expect(await roadmap.locator("path[data-prerequisite][data-dependent]").count())
+    .toBeGreaterThan(0);
+  const consoleTree = page.getByRole("tree", {
+    name: /Deliver the Python-first Pi agent and task-management console MVP task hierarchy/,
+  });
+  await consoleTree.getByRole("button", {
+    name: "Validate the Python-first agent-console MVP validate-python-first-console",
+    exact: true,
+  }).click();
+  expect(await roadmap.locator(".dependency-roadmap-edge.selected").count())
+    .toBeGreaterThan(0);
+  const validateMarker = roadmap.locator(
+    'circle[data-task-id$="#validate-python-first-console"]',
+  );
+  const inspectorPanel = page.getByRole("complementary", { name: "Task details" });
+  await inspectorPanel.getByRole("button", { name: "Close task details" }).click();
+  await expect.poll(async () => {
+    const markerBounds = await validateMarker.boundingBox();
+    const roadmapBounds = await roadmap.locator("..").boundingBox();
+    if (!markerBounds || !roadmapBounds) return Number.POSITIVE_INFINITY;
+    return Math.abs(
+      markerBounds.x + markerBounds.width / 2
+      - (roadmapBounds.x + roadmapBounds.width / 2),
+    );
+  }).toBeLessThanOrEqual(2);
+
+  const toolMarker = roadmap.locator(
+    'circle[data-task-id$="#enable-python-repository-tools"]',
+  );
+  await toolMarker.click();
+  const toolHeading = inspectorPanel.getByRole("heading", {
+    name: "Enable bounded Python repository tools for the agent",
+  });
+  await expect(toolHeading).toBeVisible();
+  await inspectorPanel.getByRole("button", { name: "Close task details" }).click();
+  await toolMarker.focus();
+  await page.keyboard.press("Enter");
+  await expect(toolHeading).toBeVisible();
+  await inspectorPanel.getByRole("button", { name: "Close task details" }).click();
+
+  const rootToggle = consoleTree.getByRole("button", {
+    name: "Collapse children of Deliver the Python-first Pi agent and task-management console MVP",
+  });
+  const childTask = consoleTree.getByRole("button", {
+    name: "Establish the Python repository-workspace context establish-repository-workspace-context",
+    exact: true,
+  });
+  await expect(childTask).toBeVisible();
+  await rootToggle.click();
+  await expect(childTask).toBeHidden();
+  await consoleTree.getByRole("button", {
+    name: "Expand children of Deliver the Python-first Pi agent and task-management console MVP",
+  }).click();
+  await expect(childTask).toBeVisible();
+
   const filter = page.getByLabel("Filter tasks");
   await filter.fill("task-context");
-  const taskRow = page.getByRole("row").filter({
+  const taskNode = page.getByRole("treeitem").filter({
     hasText: "establish-task-context-bridge",
   }).first();
-  await expect(taskRow).toBeVisible();
-  await taskRow.click();
-  await expect(page.locator(".task-inspector h2")).toHaveText(
-    "Establish the full-duplex task-context bridge",
-  );
+  await expect(taskNode).toBeVisible();
+  await taskNode.getByRole("button", {
+    name: "Establish the full-duplex task-context bridge establish-task-context-bridge",
+    exact: true,
+  }).click();
+  const inspector = page.getByRole("complementary", { name: "Task details" });
+  await expect(inspector.getByRole("heading", {
+    name: "Establish the full-duplex task-context bridge",
+  })).toBeVisible();
+  await expect(inspector.getByRole("heading", { name: "Objective" })).toBeVisible();
+  const acceptance = inspector.locator('details[aria-label="Acceptance"]');
+  await expect(acceptance).not.toHaveAttribute("open", "");
+  await acceptance.locator("summary").click();
+  await expect(acceptance).toHaveAttribute("open", "");
 
   const previewPromise = context.waitForEvent("page");
   await page.getByRole("link", { name: "Open adaptive preview" }).click();
@@ -142,6 +211,37 @@ test("exercises the browser Pi session without a provider call", async ({ page }
   expect(failures).toEqual({ consoleErrors: [], pageErrors: [], serverErrors: [] });
 });
 
+test("collapses the desktop navigation and task-details panes", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "All tasks" }).click();
+
+  const navigation = page.locator(".console-nav");
+  const workspace = page.locator(".task-tree-panel");
+  const initialNavigationBounds = await navigation.boundingBox();
+  const initialWorkspaceBounds = await workspace.boundingBox();
+  expect(initialNavigationBounds).not.toBeNull();
+  expect(initialWorkspaceBounds).not.toBeNull();
+
+  await page.getByRole("button", { name: "Collapse navigation" }).click();
+  await expect(page.getByRole("button", { name: "Expand navigation" })).toBeVisible();
+  await expect.poll(async () => (await navigation.boundingBox())?.width ?? Number.POSITIVE_INFINITY)
+    .toBeLessThan(100);
+
+  const inspector = page.getByRole("complementary", { name: "Task details" });
+  await inspector.getByRole("button", { name: "Close task details" }).click();
+  await expect(inspector).toBeHidden();
+  await expect(page.getByRole("button", { name: "Task details" })).toBeVisible();
+  await expect.poll(async () => (await workspace.boundingBox())?.width ?? 0)
+    .toBeGreaterThan(initialWorkspaceBounds!.width);
+
+  await page.getByRole("button", { name: "Task details" }).click();
+  await expect(inspector).toBeVisible();
+  await page.getByRole("button", { name: "Expand navigation" }).click();
+  await expect.poll(async () => (await navigation.boundingBox())?.width ?? 0)
+    .toBeGreaterThan(200);
+});
+
 test("keeps the narrow layout bounded and keyboard reachable", async ({ page }) => {
   const failures = captureBrowserFailures(page);
   await page.setViewportSize({ width: 390, height: 844 });
@@ -177,6 +277,50 @@ test("keeps the narrow layout bounded and keyboard reachable", async ({ page }) 
       .length,
   );
   expect(unnamedButtons).toBe(0);
+  expect(failures).toEqual({ consoleErrors: [], pageErrors: [], serverErrors: [] });
+});
+
+test("keeps task details reachable at constrained desktop widths", async ({ page }) => {
+  const failures = captureBrowserFailures(page);
+  await page.setViewportSize({ width: 1100, height: 800 });
+  await page.goto("/");
+
+  const inspector = page.getByRole("complementary", { name: "Task details" });
+  await expect(inspector).toBeHidden();
+  await expect(page.getByRole("button", { name: "Task details" })).toBeVisible();
+
+  await page.getByRole("button", { name: "All tasks" }).click();
+  await page.getByLabel("Filter tasks").fill("task-context");
+  await page.getByRole("treeitem").filter({
+    hasText: "establish-task-context-bridge",
+  }).first().getByRole("button", {
+    name: "Establish the full-duplex task-context bridge establish-task-context-bridge",
+    exact: true,
+  }).click();
+
+  await expect(inspector).toBeVisible();
+  await expect(inspector.getByRole("heading", {
+    name: "Establish the full-duplex task-context bridge",
+  })).toBeVisible();
+  await expect.poll(async () => {
+    const bounds = await inspector.boundingBox();
+    return bounds ? Math.ceil(bounds.x + bounds.width) : Number.POSITIVE_INFINITY;
+  }).toBeLessThanOrEqual(1100);
+  const bounds = await inspector.boundingBox();
+  expect(bounds).not.toBeNull();
+  expect(bounds!.x).toBeGreaterThanOrEqual(0);
+
+  await inspector.getByRole("button", { name: "Close task details" }).click();
+  await expect(inspector).toBeHidden();
+  await page.getByRole("button", { name: "Task details" }).click();
+  await expect(inspector).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(inspector).toBeHidden();
+
+  const horizontalOverflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  );
+  expect(horizontalOverflow).toBeLessThanOrEqual(1);
   expect(failures).toEqual({ consoleErrors: [], pageErrors: [], serverErrors: [] });
 });
 

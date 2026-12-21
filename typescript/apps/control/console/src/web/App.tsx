@@ -7,43 +7,25 @@ import type {
 import { DependencyGraphView } from "@projectkoios/core/control/console/openui/dependency-graph";
 import { getCollaboration, getProject, getTask } from "./client.js";
 import { PiSessionView } from "./PiSessionView.js";
-
-type ViewId = "overview" | "tasks" | "dependencies" | "collaborators" | "active" | "session" | "reviews" | "risks";
-
-const views: Array<{ id: ViewId; label: string; mark: string }> = [
-  { id: "overview", label: "Overview", mark: "◫" },
-  { id: "tasks", label: "All tasks", mark: "☷" },
-  { id: "dependencies", label: "Dependencies", mark: "⌘" },
-  { id: "collaborators", label: "Collaborators", mark: "◎" },
-  { id: "active", label: "Active work", mark: "◉" },
-  { id: "session", label: "Pi session", mark: "π" },
-  { id: "reviews", label: "Reviews & handoffs", mark: "◇" },
-  { id: "risks", label: "Coordination risks", mark: "△" },
-];
-
-function Badge({ value }: { value: string }) {
-  return <span className={`status-badge status-${value.toLowerCase().replaceAll(" ", "-")}`}>{value}</span>;
-}
-
-function Metric({ label, value, note }: { label: string; value: string | number; note: string }) {
-  return <article className="metric-card"><p>{label}</p><strong>{value}</strong><span>{note}</span></article>;
-}
-
-function Empty({ children }: { children: ReactNode }) {
-  return <p className="empty-state">{children}</p>;
-}
-
-function StringList({ title, values }: { title: string; values: string[] }) {
-  if (values.length === 0) return null;
-  return <section className="inspector-section"><h3>{title}</h3><ul>{values.map(value => <li key={value}>{value}</li>)}</ul></section>;
-}
+import { ConsoleHeader } from "@projectkoios/core/control/console/ui/ConsoleHeader";
+import {
+  ConsoleNavigation,
+  type ConsoleViewId,
+} from "@projectkoios/core/control/console/ui/ConsoleNavigation";
+import { Badge, Empty, Metric } from "@projectkoios/core/control/console/ui/ConsolePrimitives";
+import { TaskInspector } from "@projectkoios/core/control/console/ui/TaskInspector";
+import { TaskRoadmapView } from "@projectkoios/core/control/console/ui/tasks/TaskRoadmapView";
 
 export function App() {
   const [project, setProject] = useState<TaskProjectSnapshot>();
   const [collaboration, setCollaboration] = useState<CollaborationSnapshot>();
   const [task, setTask] = useState<TaskSnapshot>();
   const [selectedId, setSelectedId] = useState<string>();
-  const [view, setView] = useState<ViewId>("overview");
+  const [view, setView] = useState<ConsoleViewId>("overview");
+  const [navigationCollapsed, setNavigationCollapsed] = useState(false);
+  const [inspectorOpen, setInspectorOpen] = useState(false);
+  const [inspectorCollapsed, setInspectorCollapsed] = useState(false);
+  const [expandedTaskIds, setExpandedTaskIds] = useState<Set<string>>(new Set());
   const [query, setQuery] = useState("");
   const [error, setError] = useState<string>();
   const [collaborationError, setCollaborationError] = useState<string>();
@@ -62,6 +44,10 @@ export function App() {
     void getProject(abort.signal).then(snapshot => {
       setProject(snapshot);
       setSelectedId(snapshot.tasks.find(item => item.taskId === "evolve-control-console")?.id ?? snapshot.tasks[0]?.id);
+      const childIds = new Set(snapshot.decompositionEdges.map(edge => edge.childId));
+      setExpandedTaskIds(new Set(snapshot.decompositionEdges
+        .map(edge => edge.parentId)
+        .filter(parentId => !childIds.has(parentId))));
     }).catch(reason => {
       if (!abort.signal.aborted) setError(String(reason));
     });
@@ -79,6 +65,18 @@ export function App() {
     return () => abort.abort();
   }, [selectedId]);
 
+  useEffect(() => {
+    if (!inspectorOpen) return;
+    const closeOnEscape = (event: KeyboardEvent): void => {
+      if (event.key === "Escape") {
+        setInspectorOpen(false);
+        setInspectorCollapsed(true);
+      }
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [inspectorOpen]);
+
   const documentById = useMemo(
     () => new Map(project?.documents.map(document => [document.documentId, document]) ?? []),
     [project],
@@ -87,12 +85,6 @@ export function App() {
     () => new Map(project?.dependencies.states.map(state => [state.taskId, state]) ?? []),
     [project],
   );
-  const filteredTasks = useMemo(() => {
-    const normalized = query.trim().toLowerCase();
-    if (!project || !normalized) return project?.tasks ?? [];
-    return project.tasks.filter(item => `${item.id} ${item.title} ${item.objective} ${item.value ?? ""}`.toLowerCase().includes(normalized));
-  }, [project, query]);
-
   if (error) return <main className="error-panel">Unable to load the console: {error}</main>;
   if (!project) return <main className="loading">Loading authoritative task JSON…</main>;
 
@@ -109,7 +101,27 @@ export function App() {
     .map(session => session.name))];
   const riskCount = project.dependencies.cycles.length + duplicateTaskClaims.length + duplicateSessionNames.length + (collaboration?.repository.dirty ? 1 : 0);
   const selectedSummary = project.tasks.find(item => item.id === selectedId);
-  const selectTask = (id: string): void => setSelectedId(id);
+  const selectTask = (id: string): void => {
+    setSelectedId(id);
+    setInspectorOpen(true);
+    setInspectorCollapsed(false);
+  };
+  const openInspector = (): void => {
+    setInspectorOpen(true);
+    setInspectorCollapsed(false);
+  };
+  const closeInspector = (): void => {
+    setInspectorOpen(false);
+    setInspectorCollapsed(true);
+  };
+  const toggleTask = (id: string): void => {
+    setExpandedTaskIds(current => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
 
   const overview = <>
     <section className="metric-grid">
@@ -126,7 +138,7 @@ export function App() {
     </section>
   </>;
 
-  const taskTable = <section className="panel table-panel"><div className="table-toolbar"><div><p className="eyebrow">Configured Tasks family</p><h3>All task nodes</h3></div><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Filter tasks" aria-label="Filter tasks" /></div><div className="task-table" role="table"><div className="task-table-row task-table-head" role="row"><span>Task</span><span>Document</span><span>Value</span><span>Size</span><span>Impact</span></div>{filteredTasks.map(item => <button className={`task-table-row${item.id === selectedId ? " selected" : ""}`} role="row" type="button" key={item.id} onClick={() => selectTask(item.id)}><span><strong>{item.title}</strong><small>{item.taskId}</small></span><span>{documentById.get(item.documentId)?.title}</span><span>{item.value ?? "Not assigned"}</span><span>{item.estimatedSize ?? "Not estimated"}</span><span>{stateByTask.get(item.id)?.downstreamImpact ?? 0}</span></button>)}</div></section>;
+  const taskTreeView = <TaskRoadmapView expandedTaskIds={expandedTaskIds} onQueryChange={setQuery} onSelect={selectTask} onToggle={toggleTask} project={project} query={query} selectedId={selectedId} />;
 
   const dependencyGraph = <section className="panel graph-panel"><div className="panel-heading"><div><p className="eyebrow">Explicit assertions</p><h3>Task dependencies</h3></div><span className="panel-note">Prerequisite output → dependent input</span></div><DependencyGraphView tasks={project.tasks.map(item => ({ id: item.id, title: item.title, documentStatus: documentById.get(item.documentId)?.status ?? "Unknown", value: item.value ?? "No value", downstreamImpact: stateByTask.get(item.id)?.downstreamImpact ?? 0, selected: item.id === selectedId }))} links={project.dependencyEdges} onSelect={selectTask} /></section>;
 
@@ -138,7 +150,11 @@ export function App() {
 
   const risks = <section className="dashboard-grid"><article className="panel"><p className="eyebrow">Task graph</p><h3>Cycles</h3>{project.dependencies.cycles.map(cycle => <p className="risk-item" key={cycle.join(":")}>{cycle.join(" → ")}</p>)}{project.dependencies.cycles.length === 0 && <Empty>None. Configured task documents passed graph validation.</Empty>}</article><article className="panel"><p className="eyebrow">Live coordination</p><h3>Collision warnings</h3>{duplicateTaskClaims.map(([id, claims]) => <p className="risk-item" key={id}>Duplicate explicit task label: {id} ({claims.join(", ")})</p>)}{duplicateSessionNames.map(name => <p className="risk-item" key={name}>Duplicate session name: {name}</p>)}{collaboration?.repository.dirty && <p className="risk-item">Current checkout has uncommitted work.</p>}{duplicateTaskClaims.length + duplicateSessionNames.length === 0 && !collaboration?.repository.dirty && <Empty>None detected.</Empty>}</article><article className="panel"><p className="eyebrow">Explicit limits</p><h3>Not claimed</h3><ul className="plain-list"><li>Priority or readiness</li><li>Completion state</li><li>Human presence</li><li>Response waiting or completion</li><li>Dates, duration, or critical path</li><li>Task ownership from session presence</li></ul></article></section>;
 
-  const content: Record<ViewId, ReactNode> = { overview, tasks: taskTable, dependencies: dependencyGraph, collaborators, active: activeWork, session: <PiSessionView />, reviews, risks };
+  const content: Record<ConsoleViewId, ReactNode> = { overview, tasks: taskTreeView, dependencies: dependencyGraph, collaborators, active: activeWork, session: <PiSessionView />, reviews, risks };
+  const changeView = (nextView: ConsoleViewId): void => {
+    setView(nextView);
+    if (nextView === "session") setInspectorOpen(false);
+  };
 
-  return <main className="console-shell"><aside className="console-nav"><div className="brand"><span className="brand-mark">K</span><div><strong>Project Koios</strong><small>Pi control console</small></div></div><nav aria-label="Console views">{views.map(item => <button className={item.id === view ? "selected" : ""} key={item.id} type="button" onClick={() => setView(item.id)}><span>{item.mark}</span>{item.label}{item.id === "risks" && riskCount > 0 && <b>{riskCount}</b>}</button>)}</nav><div className="nav-footer"><span className="live-dot" /><div><strong>{collaboration?.workspace.label ?? "Loopback console"}</strong><small>JSON-authoritative tasks</small></div></div></aside><section className={`console-workspace${view === "session" ? " session-workspace" : ""}`}><header className="console-header"><div><p className="eyebrow">{views.find(item => item.id === view)?.label}</p><h1>{view === "overview" ? "Coordination at a glance" : views.find(item => item.id === view)?.label}</h1><p>Authoritative structured documents and bounded live evidence remain separate.</p></div><div className="header-evidence"><span>{collaboration?.repository.branch ?? "branch unavailable"}</span><code>{collaboration?.repository.head.slice(0, 8) ?? "--------"}</code></div></header><div className="console-content">{content[view]}</div></section>{view !== "session" && <aside className="task-inspector"><header><p className="eyebrow">Task node</p><h2>{selectedSummary?.title ?? "Select a task"}</h2>{selectedSummary && <div className="badge-row"><Badge value={documentById.get(selectedSummary.documentId)?.status ?? "Unknown"} /><Badge value={selectedSummary.value ?? "No value"} /><Badge value={selectedSummary.estimatedSize ?? "No estimate"} /></div>}</header>{task ? <><a className="preview-link" href={`/preview.html?task=${encodeURIComponent(task.task.id)}`} target="_blank" rel="noreferrer">Open adaptive preview</a><article className="document"><p className="source-path">{task.document.sourcePath}</p><p>{task.task.objective}</p><StringList title="Inputs" values={task.task.inputs} /><StringList title="Outputs" values={task.task.outputs} /><StringList title="Changes" values={task.task.changes} /><StringList title="Acceptance" values={task.task.acceptance} /><StringList title="Non-goals" values={task.task.nonGoals} /><section className="inspector-section"><h3>Requirements sources</h3>{task.task.sourceBindings.map(binding => <p key={`${binding.sourceId}:${binding.sourceLabel}`}><code>{binding.sourceId}</code> — {binding.sourceLabel}</p>)}</section></article></> : selectedId ? <p className="loading-inline">Loading task…</p> : <Empty>No task selected.</Empty>}</aside>}</main>;
+  return <main className={`console-shell${navigationCollapsed ? " navigation-collapsed" : ""}${inspectorCollapsed ? " inspector-collapsed" : ""}`}><ConsoleNavigation collapsed={navigationCollapsed} onCollapsedChange={setNavigationCollapsed} onViewChange={changeView} riskCount={riskCount} view={view} workspaceLabel={collaboration?.workspace.label ?? "Loopback console"} /><section className={`console-workspace${view === "session" ? " session-workspace" : ""}`}><ConsoleHeader branch={collaboration?.repository.branch ?? "branch unavailable"} head={collaboration?.repository.head.slice(0, 8) ?? "--------"} inspectorOpen={inspectorOpen} onOpenInspector={openInspector} view={view} /><div className="console-content">{content[view]}</div></section>{view !== "session" && <TaskInspector documentStatus={selectedSummary ? documentById.get(selectedSummary.documentId)?.status ?? "Unknown" : "Unknown"} onClose={closeInspector} open={inspectorOpen} selectedId={selectedId} selectedTask={selectedSummary} task={task} />}</main>;
 }
