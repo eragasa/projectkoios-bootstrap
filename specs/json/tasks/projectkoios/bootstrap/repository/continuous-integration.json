@@ -1,0 +1,674 @@
+{
+  "$schema": "https://projectkoios.com/specs/json/tasks/schema/v0/schema.json",
+  "schema_version": 1,
+  "document_id": "projectkoios.tasks.bootstrap.repository.continuous-integration",
+  "document_version": "0.1.0",
+  "status": "Draft",
+  "title": "Establish required continuous integration for Bootstrap",
+  "purpose": "Define, implement, verify, and separately activate repository-owned pull-request and default-branch checks for Project Koios Bootstrap. The work preserves the existing Python, TypeScript, document, browser, runtime-smoke, review, and protected-operation boundaries while replacing unenforced local-only validation with stable GitHub status evidence.",
+  "source_materials": [
+    {
+      "source_id": "bootstrap-agent-boundary",
+      "role": "requirements_source",
+      "repository_path": "AGENTS.md",
+      "sha256": "7249e8d31ab454c43944f15bb5aac89118fa8357ddf81f308e58eb84cf9be857",
+      "byte_count": 6034
+    },
+    {
+      "source_id": "repository-ownership-map",
+      "role": "requirements_source",
+      "repository_path": "maps/repositories.md",
+      "sha256": "144584582162c335528e0d12bf8f705d667616ffed078abbbf545546fa905de2",
+      "byte_count": 6888
+    },
+    {
+      "source_id": "continuous-integration-policy",
+      "role": "requirements_source",
+      "repository_path": "docs/policy/dev/continuous-integration.md",
+      "sha256": "f80bdd99150ad6751a4a21241343a64622a8452c332eb3aae7886643beaa9d4c",
+      "byte_count": 9528
+    },
+    {
+      "source_id": "python-end-to-end-policy",
+      "role": "requirements_source",
+      "repository_path": "docs/policy/dev/python/end-to-end.md",
+      "sha256": "8f6b1b371b70b3247eecfbfc10e86d044c96eee9ba7e2f884fcf60f60a89b10f",
+      "byte_count": 3297
+    },
+    {
+      "source_id": "typescript-end-to-end-policy",
+      "role": "requirements_source",
+      "repository_path": "docs/policy/dev/typescript/end-to-end.md",
+      "sha256": "a8958abc5fe3f3f73cad830be5292bd965163e3044f4b373662addebd5f44b93",
+      "byte_count": 3154
+    },
+    {
+      "source_id": "python-test-layout-policy",
+      "role": "requirements_source",
+      "repository_path": "docs/policy/dev/python/source-mirrored-test-layout.md",
+      "sha256": "f39f96afa9ad5dcc07bae46c6f8b205135e4d292d7986afae93a05a559ef597c",
+      "byte_count": 6149
+    },
+    {
+      "source_id": "continuous-integration-architecture",
+      "role": "requirements_source",
+      "repository_path": "specs/json/architecture/projectkoios/bootstrap/repository/continuous-integration/index.json",
+      "sha256": "d3d4a905e07dc38a8a572214bf20136e38b460e9ed8f62f877ca168920abf4c8",
+      "byte_count": 10583
+    },
+    {
+      "source_id": "python-project-contract",
+      "role": "requirements_source",
+      "repository_path": "python/pyproject.toml",
+      "sha256": "33fa083eca300d1fec47e5c364dfdb2bcd12462ea858c96953776f630fe6d370",
+      "byte_count": 1880
+    },
+    {
+      "source_id": "typescript-project-contract",
+      "role": "requirements_source",
+      "repository_path": "typescript/package.json",
+      "sha256": "98bb32f1940433947ffaaba120ad5641e681bba4ff38775c1101680551404dda",
+      "byte_count": 1910
+    },
+    {
+      "source_id": "typescript-lockfile",
+      "role": "requirements_source",
+      "repository_path": "typescript/package-lock.json",
+      "sha256": "046dde2924af849222f33bcce9f97988b934f2560623c521f512dc55042e8dfe",
+      "byte_count": 142447
+    }
+  ],
+  "tasks": [
+    {
+      "task_id": "establish-bootstrap-continuous-integration",
+      "title": "Establish required continuous integration for Bootstrap",
+      "objective": "Deliver a reviewed architecture-to-workflow-to-ruleset chain that reports stable required checks for every Bootstrap pull request without granting release, deployment, publication, provider, or automatic-merge authority.",
+      "inputs": [
+        "The reviewed Bootstrap repository, testing, document, containment, and protected-operation boundaries.",
+        "The current Python and TypeScript project contracts and maintained verification commands.",
+        "The current GitHub repository state with Actions enabled but no checked-in pull-request workflow, required checks, branch protection, or ruleset."
+      ],
+      "outputs": [
+        "A reviewed Bootstrap CI architecture and policy.",
+        "A pinned, least-privilege GitHub Actions workflow with five stable status checks.",
+        "Pull-request and default-branch evidence for the exact check graph.",
+        "A separately authorized `master` ruleset requiring the observed checks without creating an impossible approval gate."
+      ],
+      "changes": [
+        "Define architecture and policy before workflow implementation.",
+        "Pin clean Python, Node.js, dependency, browser, and action identities.",
+        "Implement fixed document, Python, TypeScript, browser end-to-end, and runtime-smoke jobs.",
+        "Validate exact event identity, failure behavior, no-provider execution, containment, cleanup, and stable check naming.",
+        "Activate default-branch enforcement only after the workflow is merged and observed on `master`."
+      ],
+      "acceptance": [
+        "Every pull request targeting `master` reports all five stable checks without path-filter omission or soft failure.",
+        "The workflow has read-only GitHub permissions, persists no checkout credential, reads no secret, uploads no artifact, and invokes no provider, release, deployment, publication, or protected owner effect.",
+        "Python and TypeScript environments install from reviewed pinned inputs; workflow and action revisions are immutable.",
+        "The default-branch ruleset is applied only under separate authorization after the exact checks have passed on a pull request and `master`.",
+        "Passing CI remains software evidence rather than task completion, human acceptance, automatic merge, or operational authority."
+      ],
+      "non_goals": [
+        "Create a generic cross-repository CI framework, workflow generator, package manager, installer, daemon, worker, telemetry service, or persistent database.",
+        "Add release, deployment, package publication, provider prompting, automatic merge, merge-queue adoption, or protected effect execution.",
+        "Replace local staged-snapshot verification, language test policy, browser policy, owner review, or operator authorization."
+      ],
+      "value": "integrity",
+      "estimated_size": "large",
+      "source_bindings": [
+        {
+          "source_id": "bootstrap-agent-boundary",
+          "source_label": "Bootstrap mutation, review, push, merge, release, and deployment boundaries"
+        },
+        {
+          "source_id": "repository-ownership-map",
+          "source_label": "Bootstrap ownership of repository-specific application and harness composition"
+        },
+        {
+          "source_id": "continuous-integration-policy",
+          "source_label": "Stable checks, security, activation, and evidence requirements"
+        },
+        {
+          "source_id": "continuous-integration-architecture",
+          "source_label": "Parent-first Bootstrap CI ownership and check topology"
+        }
+      ]
+    },
+    {
+      "task_id": "define-continuous-integration-contract",
+      "title": "Define the Bootstrap continuous-integration contract",
+      "objective": "Review the parent architecture, policy, fixed check identities, security boundary, activation sequence, and nonclaims before adding a workflow or changing GitHub settings.",
+      "inputs": [
+        "Bootstrap ownership and protected-operation rules.",
+        "The current language, browser, document, and runtime validation contracts.",
+        "The observed absence of checked-in pull-request workflows and required status checks."
+      ],
+      "outputs": [
+        "One parent architecture record, one repository CI policy, and one authoritative implementation task graph."
+      ],
+      "changes": [
+        "Assign repository-specific CI composition to Bootstrap.",
+        "Define the exact `documents`, `python`, `typescript`, `browser-e2e`, and `runtime-smoke` required job contexts under workflow `Bootstrap CI`.",
+        "Separate workflow source, workflow merge, observed evidence, and ruleset activation.",
+        "Record least-privilege, no-secret, no-artifact-upload, no-provider, and no-publication boundaries."
+      ],
+      "acceptance": [
+        "Architecture and policy are reviewed before `.github/workflows` exists.",
+        "The contract has one owner for every check and does not duplicate language or end-to-end semantics.",
+        "No workflow, ruleset, branch protection, release, deployment, or provider operation is authorized by the architecture record."
+      ],
+      "non_goals": [
+        "Implement the workflow or mutate GitHub settings in the architecture-only slice.",
+        "Define CI policy for another repository."
+      ],
+      "value": "clarity",
+      "estimated_size": "small",
+      "source_bindings": [
+        {
+          "source_id": "bootstrap-agent-boundary",
+          "source_label": "Architecture-first execution and protected-operation boundaries"
+        },
+        {
+          "source_id": "continuous-integration-policy",
+          "source_label": "Normative repository CI policy"
+        },
+        {
+          "source_id": "continuous-integration-architecture",
+          "source_label": "Parent CI architecture"
+        }
+      ]
+    },
+    {
+      "task_id": "pin-continuous-integration-environments",
+      "title": "Pin continuous-integration environments",
+      "objective": "Create reproducible clean-install inputs for the future workflow without introducing an installer or silently resolving mutable toolchains on every run.",
+      "inputs": [
+        "The reviewed CI architecture and policy.",
+        "The Python project and development dependencies.",
+        "The TypeScript workspace lockfile and compatible Chrome requirement."
+      ],
+      "outputs": [
+        "Reviewed Python, Node.js, dependency, browser, and immutable action identities for CI."
+      ],
+      "changes": [
+        "Pin one reviewed Python 3.14 runtime and one reviewed Node.js runtime.",
+        "Add one tracked exact Python CI constraints or lock artifact and install the Python project against it without update.",
+        "Retain `npm ci` and the tracked TypeScript lockfile as the TypeScript installation boundary.",
+        "Pin every GitHub Action to a full commit SHA with its reviewed upstream release recorded.",
+        "Use clean GitHub-hosted runners without a dependency or build cache in the first slice."
+      ],
+      "acceptance": [
+        "A clean runner installs the declared environments without modifying tracked dependency artifacts.",
+        "No floating action reference, ambient interpreter, ambient Node.js runtime, mutable npm install, private registry, or secret is required.",
+        "The pinned Chrome channel is compatible with the tracked Playwright harness."
+      ],
+      "non_goals": [
+        "Create a package manager, installer, dependency-update bot, private mirror, or cache service.",
+        "Publish a Python or TypeScript package."
+      ],
+      "value": "reproducibility",
+      "estimated_size": "medium",
+      "source_bindings": [
+        {
+          "source_id": "continuous-integration-policy",
+          "source_label": "Clean-install, immutable-action, and no-cache requirements"
+        },
+        {
+          "source_id": "python-project-contract",
+          "source_label": "Python runtime and development dependency inputs"
+        },
+        {
+          "source_id": "typescript-project-contract",
+          "source_label": "TypeScript scripts and declared dependencies"
+        },
+        {
+          "source_id": "typescript-lockfile",
+          "source_label": "Exact TypeScript dependency graph"
+        }
+      ]
+    },
+    {
+      "task_id": "implement-documents-check",
+      "title": "Implement the documents CI check",
+      "objective": "Report deterministic document, configuration-schema, architecture-topology, shell-syntax, whitespace, and checkout-cleanliness evidence for the exact event commit.",
+      "inputs": [
+        "Pinned CI environments.",
+        "The maintained document renderer, topology verifier, schema generator, and tracked shell sources."
+      ],
+      "outputs": [
+        "The stable `documents` required job context under workflow `Bootstrap CI`."
+      ],
+      "changes": [
+        "Run control-console configuration-schema verification.",
+        "Run Tasks and Architecture rendering in check mode.",
+        "Run Bootstrap architecture-topology verification.",
+        "Validate every tracked `#!/bin/sh` file with `/bin/sh -n`.",
+        "Run exact-range Git whitespace validation where applicable and require a clean checkout after verification."
+      ],
+      "acceptance": [
+        "Stale generated Markdown, stale schemas, invalid topology, broken repository-relative links, shell syntax failures, whitespace errors, and verification rewrites fail the job.",
+        "The job validates the event checkout and does not claim to validate a developer's staged index."
+      ],
+      "non_goals": [
+        "Replace local staged-snapshot verification.",
+        "Write generated files in CI."
+      ],
+      "value": "integrity",
+      "estimated_size": "small",
+      "source_bindings": [
+        {
+          "source_id": "continuous-integration-policy",
+          "source_label": "Documents job contract"
+        },
+        {
+          "source_id": "continuous-integration-architecture",
+          "source_label": "Stable documents check identity and evidence boundary"
+        }
+      ]
+    },
+    {
+      "task_id": "implement-python-check",
+      "title": "Implement the Python CI check",
+      "objective": "Run the complete maintained Python verification and exact-diff structural test-layout check in one stable required job.",
+      "inputs": [
+        "Pinned Python CI environment.",
+        "The exact event base and head identities.",
+        "The Python project and source-mirrored test-layout policy."
+      ],
+      "outputs": [
+        "The stable `python` required job context under workflow `Bootstrap CI`."
+      ],
+      "changes": [
+        "Run the complete Pytest suite.",
+        "Run Ruff check and Ruff format check over `python/src` and `python/tests`.",
+        "Run MyPy over `python/src` and `python/tests`.",
+        "Run the source-mirrored layout verifier against exact base and head commits."
+      ],
+      "acceptance": [
+        "Tests, lint, formatting, types, or applicable layout violations fail the job.",
+        "The layout check imports no owner code and does not force migration of modified legacy tests.",
+        "A no-applicable-path result is not presented as behavioral test coverage."
+      ],
+      "non_goals": [
+        "Change Python test semantics, migrate legacy layout, or infer scientific validity.",
+        "Run a provider or protected owner effect."
+      ],
+      "value": "verification",
+      "estimated_size": "small",
+      "source_bindings": [
+        {
+          "source_id": "python-project-contract",
+          "source_label": "Maintained Python test, lint, format, and type configuration"
+        },
+        {
+          "source_id": "python-test-layout-policy",
+          "source_label": "Exact-base/head source-mirrored layout requirements"
+        },
+        {
+          "source_id": "continuous-integration-policy",
+          "source_label": "Stable Python check and event-identity contract"
+        }
+      ]
+    },
+    {
+      "task_id": "implement-typescript-check",
+      "title": "Implement the TypeScript CI check",
+      "objective": "Run clean-lockfile TypeScript library and application validation in one stable required job.",
+      "inputs": [
+        "Pinned Node.js CI environment.",
+        "The TypeScript project scripts and exact lockfile."
+      ],
+      "outputs": [
+        "The stable `typescript` required job context under workflow `Bootstrap CI`."
+      ],
+      "changes": [
+        "Install through `npm ci` without updating the lockfile.",
+        "Run reusable-library and application tests.",
+        "Run ESLint and all TypeScript type checks.",
+        "Build the reusable library, server peer, and production browser bundles."
+      ],
+      "acceptance": [
+        "Lockfile mismatch, tests, lint, type checking, or production build failures fail the job.",
+        "The job publishes no package or build artifact.",
+        "Mutable advisory-service results are not silently mixed into the initial required status."
+      ],
+      "non_goals": [
+        "Publish `@projectkoios/core` or the control-console application.",
+        "Create a required dependency-audit policy without Python parity and mutable-advisory semantics."
+      ],
+      "value": "verification",
+      "estimated_size": "small",
+      "source_bindings": [
+        {
+          "source_id": "typescript-project-contract",
+          "source_label": "Maintained TypeScript checks and build scripts"
+        },
+        {
+          "source_id": "typescript-lockfile",
+          "source_label": "Exact clean-install dependency graph"
+        },
+        {
+          "source_id": "continuous-integration-policy",
+          "source_label": "Stable TypeScript check contract"
+        }
+      ]
+    },
+    {
+      "task_id": "implement-browser-end-to-end-check",
+      "title": "Implement the browser end-to-end CI check",
+      "objective": "Run the production real-Chrome console audit with deterministic provider replacements, disposable mutation fixtures, and complete process cleanup.",
+      "inputs": [
+        "Passing pinned Python and TypeScript setup contracts.",
+        "A compatible installed Chrome channel.",
+        "The tracked Python and TypeScript browser end-to-end policies."
+      ],
+      "outputs": [
+        "The stable `browser-e2e` required job context under workflow `Bootstrap CI`."
+      ],
+      "changes": [
+        "Install clean Python and TypeScript environments and the reviewed compatible Chrome channel.",
+        "Run `npm run test:e2e` with one worker through the tracked FastAPI audit command and framed TypeScript peer.",
+        "Keep provider and adaptive responses deterministic and offline.",
+        "Retain no uploaded profile, trace, screenshot, video, result file, or repository mutation."
+      ],
+      "acceptance": [
+        "Page, browser-console, server, protocol, containment, mutation-fixture, responsive, assertion, or cleanup failures fail the job.",
+        "The selected checkout remains unchanged and every fixture or managed process is removed.",
+        "No real provider prompt, credential, browser profile, or persistent session database is used."
+      ],
+      "non_goals": [
+        "Establish visual acceptance, complete accessibility, production provider behavior, release readiness, or deployment readiness.",
+        "Upload browser artifacts in the first workflow."
+      ],
+      "value": "verification",
+      "estimated_size": "medium",
+      "source_bindings": [
+        {
+          "source_id": "python-end-to-end-policy",
+          "source_label": "Python application, process, containment, and cleanup requirements"
+        },
+        {
+          "source_id": "typescript-end-to-end-policy",
+          "source_label": "Real-Chrome browser, production bundle, and artifact requirements"
+        },
+        {
+          "source_id": "continuous-integration-policy",
+          "source_label": "Stable browser job and no-upload boundary"
+        }
+      ]
+    },
+    {
+      "task_id": "implement-runtime-smoke-check",
+      "title": "Implement the installed-runtime smoke CI check",
+      "objective": "Prove the production console lifecycle and Pi-native session continuity on an exact-HEAD disposable clone without prompting a provider.",
+      "inputs": [
+        "Passing pinned Python and TypeScript setup contracts.",
+        "The tracked provider-free runtime-smoke command."
+      ],
+      "outputs": [
+        "The stable `runtime-smoke` required job context under workflow `Bootstrap CI`."
+      ],
+      "changes": [
+        "Run `scripts/verify-control-console-runtime-smoke` after clean dependency installation.",
+        "Require exact source and fixture HEAD equality.",
+        "Exercise production start, stop, restart, project health, Pi-native session list, and resume.",
+        "Require `providerPrompted: false`, removed runtime state, and no surviving process."
+      ],
+      "acceptance": [
+        "Clone mismatch, build failure, listener conflict, session discontinuity, process identity mismatch, cleanup failure, or provider prompting fails the job.",
+        "The source checkout remains unchanged and runtime state stays disposable."
+      ],
+      "non_goals": [
+        "Submit a provider prompt, validate model quality, deploy a service, or create autostart.",
+        "Claim global process supervision or exactly-once session behavior."
+      ],
+      "value": "verification",
+      "estimated_size": "medium",
+      "source_bindings": [
+        {
+          "source_id": "continuous-integration-policy",
+          "source_label": "Installed runtime-smoke check contract"
+        },
+        {
+          "source_id": "python-project-contract",
+          "source_label": "Production Python console runtime dependency contract"
+        },
+        {
+          "source_id": "typescript-project-contract",
+          "source_label": "Production TypeScript peer and browser build contract"
+        }
+      ]
+    },
+    {
+      "task_id": "validate-continuous-integration-graph",
+      "title": "Validate the continuous-integration check graph",
+      "objective": "Prove the exact workflow revision, stable check identities, least privilege, clean installs, expected failures, and pull-request/default-branch evidence before enforcement.",
+      "inputs": [
+        "The implemented five-job workflow.",
+        "A pull request containing the workflow implementation.",
+        "The resulting `master` workflow run after separately authorized merge."
+      ],
+      "outputs": [
+        "Reviewable pull-request and default-branch evidence for all five stable checks and their security boundary."
+      ],
+      "changes": [
+        "Inspect the effective workflow permissions, immutable action pins, checkout identity, timeouts, and absence of secrets and uploads.",
+        "Confirm all five exact status identities appear on the pull request and `master`.",
+        "Exercise or inspect fail-closed behavior for a representative document, Python, TypeScript, browser, and runtime-smoke failure without weakening the final workflow.",
+        "Verify clean working-tree and process cleanup after successful runs."
+      ],
+      "acceptance": [
+        "Every stable status appears and passes at the exact reviewed workflow revision on a pull request and `master`.",
+        "No job is conditionally absent, soft-failed, privileged, secret-bearing, artifact-uploading, provider-prompting, or mutation-authorized.",
+        "Validation distinguishes hosted software evidence from human acceptance and later GitHub-settings authorization."
+      ],
+      "non_goals": [
+        "Activate the ruleset before the exact checks exist on `master`.",
+        "Treat an infrastructure outage as a passing check."
+      ],
+      "value": "integrity",
+      "estimated_size": "medium",
+      "source_bindings": [
+        {
+          "source_id": "continuous-integration-policy",
+          "source_label": "Stable-status, failure, security, and evidence requirements"
+        },
+        {
+          "source_id": "continuous-integration-architecture",
+          "source_label": "Workflow-to-ruleset implementation sequence"
+        }
+      ]
+    },
+    {
+      "task_id": "activate-master-ruleset",
+      "title": "Activate the master branch ruleset",
+      "objective": "Under separate explicit authorization, require the exact observed CI statuses on `master` without authorizing automatic merge or an impossible self-approval requirement.",
+      "inputs": [
+        "Passing pull-request and `master` evidence for the exact five stable checks.",
+        "Separate authorization for the GitHub repository-settings mutation."
+      ],
+      "outputs": [
+        "An enforced `master` ruleset requiring pull requests, current branches, conversation resolution, the five checks, and protection from force pushes and deletion."
+      ],
+      "changes": [
+        "Create or update the `master` ruleset with the exact observed status identities.",
+        "Require the branch to be up to date and changes to arrive through a pull request.",
+        "Require conversation resolution and block force pushes and branch deletion.",
+        "Retain zero required approvals initially and leave merge queue, bypass actors, and automatic merge disabled unless separately decided."
+      ],
+      "acceptance": [
+        "GitHub reports the ruleset active for `master` with the exact intended requirements.",
+        "A pull request cannot merge while a required check is missing, pending, or failing.",
+        "The sole operator is not blocked by an impossible independent-approval requirement.",
+        "The ruleset grants no release, deployment, publication, provider, effect, or automatic-merge authority."
+      ],
+      "non_goals": [
+        "Force push, rewrite history, create bypass users, enable automatic merge, or adopt a merge queue.",
+        "Apply policy to another repository."
+      ],
+      "value": "safety",
+      "estimated_size": "small",
+      "source_bindings": [
+        {
+          "source_id": "bootstrap-agent-boundary",
+          "source_label": "Separate authorization for repository settings, merge, and protected operations"
+        },
+        {
+          "source_id": "continuous-integration-policy",
+          "source_label": "Default-branch enforcement contract"
+        },
+        {
+          "source_id": "continuous-integration-architecture",
+          "source_label": "Observed-check prerequisite and ruleset nonclaims"
+        }
+      ]
+    }
+  ],
+  "decomposition_edges": [
+    {
+      "parent_task_id": "establish-bootstrap-continuous-integration",
+      "child_task_id": "define-continuous-integration-contract",
+      "contribution": "Defines ownership, stable checks, security, activation order, and nonclaims before implementation."
+    },
+    {
+      "parent_task_id": "establish-bootstrap-continuous-integration",
+      "child_task_id": "pin-continuous-integration-environments",
+      "contribution": "Provides reproducible clean-install identities for every hosted check."
+    },
+    {
+      "parent_task_id": "establish-bootstrap-continuous-integration",
+      "child_task_id": "implement-documents-check",
+      "contribution": "Provides deterministic document, schema, topology, shell, whitespace, and cleanliness evidence."
+    },
+    {
+      "parent_task_id": "establish-bootstrap-continuous-integration",
+      "child_task_id": "implement-python-check",
+      "contribution": "Provides complete Python and structural test-layout evidence."
+    },
+    {
+      "parent_task_id": "establish-bootstrap-continuous-integration",
+      "child_task_id": "implement-typescript-check",
+      "contribution": "Provides clean-lockfile TypeScript test, lint, type, and build evidence."
+    },
+    {
+      "parent_task_id": "establish-bootstrap-continuous-integration",
+      "child_task_id": "implement-browser-end-to-end-check",
+      "contribution": "Provides deterministic production-browser, containment, mutation-fixture, responsive, and cleanup evidence."
+    },
+    {
+      "parent_task_id": "establish-bootstrap-continuous-integration",
+      "child_task_id": "implement-runtime-smoke-check",
+      "contribution": "Provides exact-HEAD production lifecycle and Pi-native session continuity evidence without a provider prompt."
+    },
+    {
+      "parent_task_id": "establish-bootstrap-continuous-integration",
+      "child_task_id": "validate-continuous-integration-graph",
+      "contribution": "Confirms the exact five checks, least privilege, failure behavior, and observed pull-request and default-branch statuses."
+    },
+    {
+      "parent_task_id": "establish-bootstrap-continuous-integration",
+      "child_task_id": "activate-master-ruleset",
+      "contribution": "Separately enforces the already observed checks on `master` without automatic merge or an impossible approval gate."
+    }
+  ],
+  "dependency_edges": [
+    {
+      "prerequisite_task_id": "define-continuous-integration-contract",
+      "prerequisite_output": "One parent architecture record, one repository CI policy, and one authoritative implementation task graph.",
+      "dependent_task_id": "pin-continuous-integration-environments",
+      "dependent_input": "The reviewed CI architecture and policy.",
+      "rationale": "Toolchain and dependency pins must implement the reviewed security and reproducibility boundary."
+    },
+    {
+      "prerequisite_task_id": "pin-continuous-integration-environments",
+      "prerequisite_output": "Reviewed Python, Node.js, dependency, browser, and immutable action identities for CI.",
+      "dependent_task_id": "implement-documents-check",
+      "dependent_input": "Pinned CI environments.",
+      "rationale": "Document verification must run in the same reproducible Python environment required by the workflow."
+    },
+    {
+      "prerequisite_task_id": "pin-continuous-integration-environments",
+      "prerequisite_output": "Reviewed Python, Node.js, dependency, browser, and immutable action identities for CI.",
+      "dependent_task_id": "implement-python-check",
+      "dependent_input": "Pinned Python CI environment.",
+      "rationale": "Python evidence is meaningful only after the exact runtime and dependency inputs are fixed."
+    },
+    {
+      "prerequisite_task_id": "pin-continuous-integration-environments",
+      "prerequisite_output": "Reviewed Python, Node.js, dependency, browser, and immutable action identities for CI.",
+      "dependent_task_id": "implement-typescript-check",
+      "dependent_input": "Pinned Node.js CI environment.",
+      "rationale": "TypeScript evidence is meaningful only after the runtime and lockfile installation boundary are fixed."
+    },
+    {
+      "prerequisite_task_id": "implement-python-check",
+      "prerequisite_output": "The stable `python` required job context under workflow `Bootstrap CI`.",
+      "dependent_task_id": "implement-browser-end-to-end-check",
+      "dependent_input": "Passing pinned Python and TypeScript setup contracts.",
+      "rationale": "The browser audit crosses the Python application boundary and reuses its reviewed clean-install contract."
+    },
+    {
+      "prerequisite_task_id": "implement-typescript-check",
+      "prerequisite_output": "The stable `typescript` required job context under workflow `Bootstrap CI`.",
+      "dependent_task_id": "implement-browser-end-to-end-check",
+      "dependent_input": "Passing pinned Python and TypeScript setup contracts.",
+      "rationale": "The browser audit builds and exercises the reviewed TypeScript library, peer, and application bundles."
+    },
+    {
+      "prerequisite_task_id": "implement-python-check",
+      "prerequisite_output": "The stable `python` required job context under workflow `Bootstrap CI`.",
+      "dependent_task_id": "implement-runtime-smoke-check",
+      "dependent_input": "Passing pinned Python and TypeScript setup contracts.",
+      "rationale": "The installed lifecycle smoke uses the production Python controller and its pinned environment."
+    },
+    {
+      "prerequisite_task_id": "implement-typescript-check",
+      "prerequisite_output": "The stable `typescript` required job context under workflow `Bootstrap CI`.",
+      "dependent_task_id": "implement-runtime-smoke-check",
+      "dependent_input": "Passing pinned Python and TypeScript setup contracts.",
+      "rationale": "The installed lifecycle smoke builds and launches the production TypeScript peer and browser assets."
+    },
+    {
+      "prerequisite_task_id": "implement-documents-check",
+      "prerequisite_output": "The stable `documents` required job context under workflow `Bootstrap CI`.",
+      "dependent_task_id": "validate-continuous-integration-graph",
+      "dependent_input": "The implemented five-job workflow.",
+      "rationale": "Graph validation requires the exact documents status identity and its failure behavior."
+    },
+    {
+      "prerequisite_task_id": "implement-python-check",
+      "prerequisite_output": "The stable `python` required job context under workflow `Bootstrap CI`.",
+      "dependent_task_id": "validate-continuous-integration-graph",
+      "dependent_input": "The implemented five-job workflow.",
+      "rationale": "Graph validation requires the exact Python status identity and its failure behavior."
+    },
+    {
+      "prerequisite_task_id": "implement-typescript-check",
+      "prerequisite_output": "The stable `typescript` required job context under workflow `Bootstrap CI`.",
+      "dependent_task_id": "validate-continuous-integration-graph",
+      "dependent_input": "The implemented five-job workflow.",
+      "rationale": "Graph validation requires the exact TypeScript status identity and its failure behavior."
+    },
+    {
+      "prerequisite_task_id": "implement-browser-end-to-end-check",
+      "prerequisite_output": "The stable `browser-e2e` required job context under workflow `Bootstrap CI`.",
+      "dependent_task_id": "validate-continuous-integration-graph",
+      "dependent_input": "The implemented five-job workflow.",
+      "rationale": "Graph validation requires the exact browser status identity and no-provider cleanup evidence."
+    },
+    {
+      "prerequisite_task_id": "implement-runtime-smoke-check",
+      "prerequisite_output": "The stable `runtime-smoke` required job context under workflow `Bootstrap CI`.",
+      "dependent_task_id": "validate-continuous-integration-graph",
+      "dependent_input": "The implemented five-job workflow.",
+      "rationale": "Graph validation requires the exact installed-runtime status identity and process-cleanup evidence."
+    },
+    {
+      "prerequisite_task_id": "validate-continuous-integration-graph",
+      "prerequisite_output": "Reviewable pull-request and default-branch evidence for all five stable checks and their security boundary.",
+      "dependent_task_id": "activate-master-ruleset",
+      "dependent_input": "Passing pull-request and `master` evidence for the exact five stable checks.",
+      "rationale": "GitHub enforcement must reference checks already observed at their exact stable identities."
+    }
+  ]
+}
