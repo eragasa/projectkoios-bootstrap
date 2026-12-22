@@ -9,7 +9,7 @@
 - Task document ID: `projectkoios.tasks.bootstrap.integrations.workflow.engine-adoption`
 - Document version: `0.1.0`
 - Status: **Draft**
-- Source SHA-256: `ef31b24ba0ad1554e3195bfbeb3b9048683b8f1d560ebf848cdb89f794dc0000`
+- Source SHA-256: `1eb323913689e079ce5e955106ec4e23b783701abd8d5144b07d37b2da97da0f`
 
 ## Purpose
 
@@ -26,11 +26,11 @@ Decomposition states contribution to a composite outcome. Dependencies are separ
 | Source ID | Repository path | SHA-256 | Bytes |
 | --- | --- | --- | --- |
 | `bootstrap-agent-boundary` | AGENTS.md | `7249e8d31ab454c43944f15bb5aac89118fa8357ddf81f308e58eb84cf9be857` | 6034 |
-| `repository-ownership-map` | maps/repositories.md | `144584582162c335528e0d12bf8f705d667616ffed078abbbf545546fa905de2` | 6888 |
+| `repository-ownership-map` | maps/repositories.md | `4c0eb2c99b3b110a0b6ff9ff59b6614e20704202e8ec8d6c218ef8fa7a753f9d` | 10380 |
 | `workflow-integration-architecture` | specs/json/architecture/projectkoios/bootstrap/integrations/workflow/index.json | `3f4aa66b1bc0eb183d5ef139fbbceda41606d41e8373c3990feb7f6d4b5b15cd` | 7281 |
 | `reference-pilot-architecture` | specs/json/architecture/projectkoios/bootstrap/integrations/workflow/reference-pdf-provision/index.json | `4b23f47eb8d661a273601467a8e8e53474a1699fef27428923ca29bcfc36f187` | 14865 |
 | `predecessor-effect-contract` | specs/json/architecture/projectkoios/bootstrap/integrations/workflow/external-effect-contract/index.json | `e4e6a3bf75a4a0ae6b1b22dea380ff16e0bf308e7e176a8956764f2f33f768f4` | 6947 |
-| `compiler-owner-acceptance-route` | specs/json/tasks/projectkoios/bootstrap/routing/workflow/effectful/compiler/runtime/owner/acceptance.json | `d07b54fc3ee122bbdfeea2da9068751a1d4c973fcc3acd42174f9478dc4a1827` | 15444 |
+| `compiler-owner-acceptance-route` | specs/json/tasks/projectkoios/bootstrap/routing/workflow/effectful/compiler/runtime/owner/acceptance.json | `33b2a56e8c038cf5598f82495cfb8bec63f02600e052386ecf4977e9cdf1ed80` | 15445 |
 
 ## Tasks
 

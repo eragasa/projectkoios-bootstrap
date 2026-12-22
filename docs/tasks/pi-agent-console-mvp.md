@@ -9,7 +9,7 @@
 - Task document ID: `projectkoios.tasks.pi-agent-console-mvp`
 - Document version: `0.22.0`
 - Status: **Draft**
-- Source SHA-256: `67d79f8c7562c4261dd26df4693532871688fdfd5905dc67088bcbbfa86d9b00`
+- Source SHA-256: `af20a6422d27cac7d3b7c7d33af45dcbd451513cf8fabe473846aa63bcb6948c`
 
 ## Purpose
 
@@ -30,7 +30,7 @@ Decomposition states contribution to a composite outcome. Dependencies are separ
 | `control-console-architecture` | specs/json/architecture/projectkoios/bootstrap/console/control-plane/index.json | `fea52e28444f113e96223ef89c02a1ecd39b3a2ded2c6aadf42a843ac1957045` | 11715 |
 | `pi-sdk-notes` | docs/development/pi-sdk/README.md | `681e27f62f2635f4fea4b1a6edf41a06fc18b289aecbb478e89986fbac28d087` | 7748 |
 | `browser-audit-procedure` | docs/developer/control-console-browser-audit.md | `aac3aad71a985eb8b84ef184f5a28fbe3112eef883d03f11f0569201b29afd63` | 9842 |
-| `repository-map` | maps/repositories.md | `144584582162c335528e0d12bf8f705d667616ffed078abbbf545546fa905de2` | 6888 |
+| `repository-map` | maps/repositories.md | `4c0eb2c99b3b110a0b6ff9ff59b6614e20704202e8ec8d6c218ef8fa7a753f9d` | 10380 |
 
 ## Tasks
 

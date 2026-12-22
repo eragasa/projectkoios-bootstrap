@@ -18,8 +18,8 @@
       "source_id": "repository-ownership-map",
       "role": "requirements_source",
       "repository_path": "maps/repositories.md",
-      "sha256": "144584582162c335528e0d12bf8f705d667616ffed078abbbf545546fa905de2",
-      "byte_count": 6888
+      "sha256": "4c0eb2c99b3b110a0b6ff9ff59b6614e20704202e8ec8d6c218ef8fa7a753f9d",
+      "byte_count": 10380
     },
     {
       "source_id": "task-context-preflight",
