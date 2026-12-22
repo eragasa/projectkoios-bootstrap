@@ -70,8 +70,8 @@ class TestBootstrapArchitectureTopology:
 
         assert result.passed
         assert result.findings == ()
-        assert len(result.source_paths) == 28
-        assert len(result.generated_output_paths) == 28
+        assert len(result.source_paths) == 29
+        assert len(result.generated_output_paths) == 29
         assert not any(
             "/src/python/" in path or "/src/typescript/" in path
             for path in result.source_paths
