@@ -25,8 +25,8 @@
       "source_id": "continuous-integration-policy",
       "role": "requirements_source",
       "repository_path": "docs/policy/dev/continuous-integration.md",
-      "sha256": "f80bdd99150ad6751a4a21241343a64622a8452c332eb3aae7886643beaa9d4c",
-      "byte_count": 9528
+      "sha256": "978b3ba1efe49bfed096770133c6885705201f2635c324829b173af0c635d7d4",
+      "byte_count": 10057
     },
     {
       "source_id": "python-end-to-end-policy",
@@ -53,8 +53,8 @@
       "source_id": "continuous-integration-architecture",
       "role": "requirements_source",
       "repository_path": "specs/json/architecture/projectkoios/bootstrap/repository/continuous-integration/index.json",
-      "sha256": "d3d4a905e07dc38a8a572214bf20136e38b460e9ed8f62f877ca168920abf4c8",
-      "byte_count": 10583
+      "sha256": "6fc75fa2db222ea614d743a4e6beea5961cf20df24d5f7aa29d580cff4ead058",
+      "byte_count": 11023
     },
     {
       "source_id": "python-project-contract",
@@ -148,7 +148,7 @@
       ],
       "changes": [
         "Assign repository-specific CI composition to Bootstrap.",
-        "Define the exact `documents`, `python`, `typescript`, `browser-e2e`, and `runtime-smoke` required job contexts under workflow `Bootstrap CI`.",
+        "Define the exact repository-specific `bootstrap-ci-documents`, `bootstrap-ci-python`, `bootstrap-ci-typescript`, `bootstrap-ci-browser-e2e`, and `bootstrap-ci-runtime-smoke` required job contexts under workflow `Bootstrap CI`.",
         "Separate workflow source, workflow merge, observed evidence, and ruleset activation.",
         "Record least-privilege, no-secret, no-artifact-upload, no-provider, and no-publication boundaries."
       ],
@@ -236,7 +236,7 @@
         "The maintained document renderer, topology verifier, schema generator, and tracked shell sources."
       ],
       "outputs": [
-        "The stable `documents` required job context under workflow `Bootstrap CI`."
+        "The stable `bootstrap-ci-documents` required job context under workflow `Bootstrap CI`."
       ],
       "changes": [
         "Run control-console configuration-schema verification.",
@@ -276,7 +276,7 @@
         "The Python project and source-mirrored test-layout policy."
       ],
       "outputs": [
-        "The stable `python` required job context under workflow `Bootstrap CI`."
+        "The stable `bootstrap-ci-python` required job context under workflow `Bootstrap CI`."
       ],
       "changes": [
         "Run the complete Pytest suite.",
@@ -319,7 +319,7 @@
         "The TypeScript project scripts and exact lockfile."
       ],
       "outputs": [
-        "The stable `typescript` required job context under workflow `Bootstrap CI`."
+        "The stable `bootstrap-ci-typescript` required job context under workflow `Bootstrap CI`."
       ],
       "changes": [
         "Install through `npm ci` without updating the lockfile.",
@@ -363,7 +363,7 @@
         "The tracked Python and TypeScript browser end-to-end policies."
       ],
       "outputs": [
-        "The stable `browser-e2e` required job context under workflow `Bootstrap CI`."
+        "The stable `bootstrap-ci-browser-e2e` required job context under workflow `Bootstrap CI`."
       ],
       "changes": [
         "Install clean Python and TypeScript environments and the reviewed compatible Chrome channel.",
@@ -406,7 +406,7 @@
         "The tracked provider-free runtime-smoke command."
       ],
       "outputs": [
-        "The stable `runtime-smoke` required job context under workflow `Bootstrap CI`."
+        "The stable `bootstrap-ci-runtime-smoke` required job context under workflow `Bootstrap CI`."
       ],
       "changes": [
         "Run `scripts/verify-control-console-runtime-smoke` after clean dependency installation.",
@@ -453,7 +453,7 @@
       ],
       "changes": [
         "Inspect the effective workflow permissions, immutable action pins, checkout identity, timeouts, and absence of secrets and uploads.",
-        "Confirm all five exact status identities appear on the pull request and `master`.",
+        "Confirm all five repository-specific status identities appear on the pull request and `master` and are emitted by the observed GitHub Actions application.",
         "Exercise or inspect fail-closed behavior for a representative document, Python, TypeScript, browser, and runtime-smoke failure without weakening the final workflow.",
         "Verify clean working-tree and process cleanup after successful runs."
       ],
@@ -488,16 +488,16 @@
         "Separate authorization for the GitHub repository-settings mutation."
       ],
       "outputs": [
-        "An enforced `master` ruleset requiring pull requests, current branches, conversation resolution, the five checks, and protection from force pushes and deletion."
+        "An enforced `master` ruleset requiring pull requests, current branches, conversation resolution, the five GitHub Actions checks, and protection from force pushes and deletion."
       ],
       "changes": [
-        "Create or update the `master` ruleset with the exact observed status identities.",
+        "Create or update the `master` ruleset with the exact observed repository-specific status identities and select the observed GitHub Actions application as each check's expected source rather than accepting any source.",
         "Require the branch to be up to date and changes to arrive through a pull request.",
         "Require conversation resolution and block force pushes and branch deletion.",
         "Retain zero required approvals initially and leave merge queue, bypass actors, and automatic merge disabled unless separately decided."
       ],
       "acceptance": [
-        "GitHub reports the ruleset active for `master` with the exact intended requirements.",
+        "GitHub reports the ruleset active for `master` with the exact intended requirements and the observed GitHub Actions application as each required check's expected source.",
         "A pull request cannot merge while a required check is missing, pending, or failing.",
         "The sole operator is not blocked by an impossible independent-approval requirement.",
         "The ruleset grants no release, deployment, publication, provider, effect, or automatic-merge authority."
@@ -602,63 +602,63 @@
     },
     {
       "prerequisite_task_id": "implement-python-check",
-      "prerequisite_output": "The stable `python` required job context under workflow `Bootstrap CI`.",
+      "prerequisite_output": "The stable `bootstrap-ci-python` required job context under workflow `Bootstrap CI`.",
       "dependent_task_id": "implement-browser-end-to-end-check",
       "dependent_input": "Passing pinned Python and TypeScript setup contracts.",
       "rationale": "The browser audit crosses the Python application boundary and reuses its reviewed clean-install contract."
     },
     {
       "prerequisite_task_id": "implement-typescript-check",
-      "prerequisite_output": "The stable `typescript` required job context under workflow `Bootstrap CI`.",
+      "prerequisite_output": "The stable `bootstrap-ci-typescript` required job context under workflow `Bootstrap CI`.",
       "dependent_task_id": "implement-browser-end-to-end-check",
       "dependent_input": "Passing pinned Python and TypeScript setup contracts.",
       "rationale": "The browser audit builds and exercises the reviewed TypeScript library, peer, and application bundles."
     },
     {
       "prerequisite_task_id": "implement-python-check",
-      "prerequisite_output": "The stable `python` required job context under workflow `Bootstrap CI`.",
+      "prerequisite_output": "The stable `bootstrap-ci-python` required job context under workflow `Bootstrap CI`.",
       "dependent_task_id": "implement-runtime-smoke-check",
       "dependent_input": "Passing pinned Python and TypeScript setup contracts.",
       "rationale": "The installed lifecycle smoke uses the production Python controller and its pinned environment."
     },
     {
       "prerequisite_task_id": "implement-typescript-check",
-      "prerequisite_output": "The stable `typescript` required job context under workflow `Bootstrap CI`.",
+      "prerequisite_output": "The stable `bootstrap-ci-typescript` required job context under workflow `Bootstrap CI`.",
       "dependent_task_id": "implement-runtime-smoke-check",
       "dependent_input": "Passing pinned Python and TypeScript setup contracts.",
       "rationale": "The installed lifecycle smoke builds and launches the production TypeScript peer and browser assets."
     },
     {
       "prerequisite_task_id": "implement-documents-check",
-      "prerequisite_output": "The stable `documents` required job context under workflow `Bootstrap CI`.",
+      "prerequisite_output": "The stable `bootstrap-ci-documents` required job context under workflow `Bootstrap CI`.",
       "dependent_task_id": "validate-continuous-integration-graph",
       "dependent_input": "The implemented five-job workflow.",
       "rationale": "Graph validation requires the exact documents status identity and its failure behavior."
     },
     {
       "prerequisite_task_id": "implement-python-check",
-      "prerequisite_output": "The stable `python` required job context under workflow `Bootstrap CI`.",
+      "prerequisite_output": "The stable `bootstrap-ci-python` required job context under workflow `Bootstrap CI`.",
       "dependent_task_id": "validate-continuous-integration-graph",
       "dependent_input": "The implemented five-job workflow.",
       "rationale": "Graph validation requires the exact Python status identity and its failure behavior."
     },
     {
       "prerequisite_task_id": "implement-typescript-check",
-      "prerequisite_output": "The stable `typescript` required job context under workflow `Bootstrap CI`.",
+      "prerequisite_output": "The stable `bootstrap-ci-typescript` required job context under workflow `Bootstrap CI`.",
       "dependent_task_id": "validate-continuous-integration-graph",
       "dependent_input": "The implemented five-job workflow.",
       "rationale": "Graph validation requires the exact TypeScript status identity and its failure behavior."
     },
     {
       "prerequisite_task_id": "implement-browser-end-to-end-check",
-      "prerequisite_output": "The stable `browser-e2e` required job context under workflow `Bootstrap CI`.",
+      "prerequisite_output": "The stable `bootstrap-ci-browser-e2e` required job context under workflow `Bootstrap CI`.",
       "dependent_task_id": "validate-continuous-integration-graph",
       "dependent_input": "The implemented five-job workflow.",
       "rationale": "Graph validation requires the exact browser status identity and no-provider cleanup evidence."
     },
     {
       "prerequisite_task_id": "implement-runtime-smoke-check",
-      "prerequisite_output": "The stable `runtime-smoke` required job context under workflow `Bootstrap CI`.",
+      "prerequisite_output": "The stable `bootstrap-ci-runtime-smoke` required job context under workflow `Bootstrap CI`.",
       "dependent_task_id": "validate-continuous-integration-graph",
       "dependent_input": "The implemented five-job workflow.",
       "rationale": "Graph validation requires the exact installed-runtime status identity and process-cleanup evidence."

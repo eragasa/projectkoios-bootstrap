@@ -9,7 +9,7 @@
 - Task document ID: `projectkoios.tasks.bootstrap.repository.continuous-integration`
 - Document version: `0.1.0`
 - Status: **Draft**
-- Source SHA-256: `05df584b18d9b1e20016cee79801b38c5f9db22cb65e14e584823ab4cef6e738`
+- Source SHA-256: `440645602248109c0455a2aec08df11f948b6d891dda1a45bcf2bf97883a5f01`
 
 ## Purpose
 
@@ -27,11 +27,11 @@ Decomposition states contribution to a composite outcome. Dependencies are separ
 | --- | --- | --- | --- |
 | `bootstrap-agent-boundary` | AGENTS.md | `7249e8d31ab454c43944f15bb5aac89118fa8357ddf81f308e58eb84cf9be857` | 6034 |
 | `repository-ownership-map` | maps/repositories.md | `144584582162c335528e0d12bf8f705d667616ffed078abbbf545546fa905de2` | 6888 |
-| `continuous-integration-policy` | docs/policy/dev/continuous-integration.md | `f80bdd99150ad6751a4a21241343a64622a8452c332eb3aae7886643beaa9d4c` | 9528 |
+| `continuous-integration-policy` | docs/policy/dev/continuous-integration.md | `978b3ba1efe49bfed096770133c6885705201f2635c324829b173af0c635d7d4` | 10057 |
 | `python-end-to-end-policy` | docs/policy/dev/python/end-to-end.md | `8f6b1b371b70b3247eecfbfc10e86d044c96eee9ba7e2f884fcf60f60a89b10f` | 3297 |
 | `typescript-end-to-end-policy` | docs/policy/dev/typescript/end-to-end.md | `a8958abc5fe3f3f73cad830be5292bd965163e3044f4b373662addebd5f44b93` | 3154 |
 | `python-test-layout-policy` | docs/policy/dev/python/source-mirrored-test-layout.md | `f39f96afa9ad5dcc07bae46c6f8b205135e4d292d7986afae93a05a559ef597c` | 6149 |
-| `continuous-integration-architecture` | specs/json/architecture/projectkoios/bootstrap/repository/continuous-integration/index.json | `d3d4a905e07dc38a8a572214bf20136e38b460e9ed8f62f877ca168920abf4c8` | 10583 |
+| `continuous-integration-architecture` | specs/json/architecture/projectkoios/bootstrap/repository/continuous-integration/index.json | `6fc75fa2db222ea614d743a4e6beea5961cf20df24d5f7aa29d580cff4ead058` | 11023 |
 | `python-project-contract` | python/pyproject.toml | `33fa083eca300d1fec47e5c364dfdb2bcd12462ea858c96953776f630fe6d370` | 1880 |
 | `typescript-project-contract` | typescript/package.json | `98bb32f1940433947ffaaba120ad5641e681bba4ff38775c1101680551404dda` | 1910 |
 | `typescript-lockfile` | typescript/package-lock.json | `046dde2924af849222f33bcce9f97988b934f2560623c521f512dc55042e8dfe` | 142447 |
@@ -102,7 +102,7 @@ Review the parent architecture, policy, fixed check identities, security boundar
 #### Changes
 
 - Assign repository-specific CI composition to Bootstrap.
-- Define the exact `documents`, `python`, `typescript`, `browser-e2e`, and `runtime-smoke` required job contexts under workflow `Bootstrap CI`.
+- Define the exact repository-specific `bootstrap-ci-documents`, `bootstrap-ci-python`, `bootstrap-ci-typescript`, `bootstrap-ci-browser-e2e`, and `bootstrap-ci-runtime-smoke` required job contexts under workflow `Bootstrap CI`.
 - Separate workflow source, workflow merge, observed evidence, and ruleset activation.
 - Record least-privilege, no-secret, no-artifact-upload, no-provider, and no-publication boundaries.
 
@@ -169,7 +169,7 @@ Report deterministic document, configuration-schema, architecture-topology, shel
 
 #### Outputs
 
-- The stable `documents` required job context under workflow `Bootstrap CI`.
+- The stable `bootstrap-ci-documents` required job context under workflow `Bootstrap CI`.
 
 #### Changes
 
@@ -205,7 +205,7 @@ Run the complete maintained Python verification and exact-diff structural test-l
 
 #### Outputs
 
-- The stable `python` required job context under workflow `Bootstrap CI`.
+- The stable `bootstrap-ci-python` required job context under workflow `Bootstrap CI`.
 
 #### Changes
 
@@ -240,7 +240,7 @@ Run clean-lockfile TypeScript library and application validation in one stable r
 
 #### Outputs
 
-- The stable `typescript` required job context under workflow `Bootstrap CI`.
+- The stable `bootstrap-ci-typescript` required job context under workflow `Bootstrap CI`.
 
 #### Changes
 
@@ -276,7 +276,7 @@ Run the production real-Chrome console audit with deterministic provider replace
 
 #### Outputs
 
-- The stable `browser-e2e` required job context under workflow `Bootstrap CI`.
+- The stable `bootstrap-ci-browser-e2e` required job context under workflow `Bootstrap CI`.
 
 #### Changes
 
@@ -311,7 +311,7 @@ Prove the production console lifecycle and Pi-native session continuity on an ex
 
 #### Outputs
 
-- The stable `runtime-smoke` required job context under workflow `Bootstrap CI`.
+- The stable `bootstrap-ci-runtime-smoke` required job context under workflow `Bootstrap CI`.
 
 #### Changes
 
@@ -351,7 +351,7 @@ Prove the exact workflow revision, stable check identities, least privilege, cle
 #### Changes
 
 - Inspect the effective workflow permissions, immutable action pins, checkout identity, timeouts, and absence of secrets and uploads.
-- Confirm all five exact status identities appear on the pull request and `master`.
+- Confirm all five repository-specific status identities appear on the pull request and `master` and are emitted by the observed GitHub Actions application.
 - Exercise or inspect fail-closed behavior for a representative document, Python, TypeScript, browser, and runtime-smoke failure without weakening the final workflow.
 - Verify clean working-tree and process cleanup after successful runs.
 
@@ -381,18 +381,18 @@ Under separate explicit authorization, require the exact observed CI statuses on
 
 #### Outputs
 
-- An enforced `master` ruleset requiring pull requests, current branches, conversation resolution, the five checks, and protection from force pushes and deletion.
+- An enforced `master` ruleset requiring pull requests, current branches, conversation resolution, the five GitHub Actions checks, and protection from force pushes and deletion.
 
 #### Changes
 
-- Create or update the `master` ruleset with the exact observed status identities.
+- Create or update the `master` ruleset with the exact observed repository-specific status identities and select the observed GitHub Actions application as each check's expected source rather than accepting any source.
 - Require the branch to be up to date and changes to arrive through a pull request.
 - Require conversation resolution and block force pushes and branch deletion.
 - Retain zero required approvals initially and leave merge queue, bypass actors, and automatic merge disabled unless separately decided.
 
 #### Acceptance
 
-- GitHub reports the ruleset active for `master` with the exact intended requirements.
+- GitHub reports the ruleset active for `master` with the exact intended requirements and the observed GitHub Actions application as each required check's expected source.
 - A pull request cannot merge while a required check is missing, pending, or failing.
 - The sole operator is not blocked by an impossible independent-approval requirement.
 - The ruleset grants no release, deployment, publication, provider, effect, or automatic-merge authority.
@@ -424,13 +424,13 @@ Under separate explicit authorization, require the exact observed CI statuses on
 | `pin-continuous-integration-environments` | Reviewed Python, Node.js, dependency, browser, and immutable action identities for CI. | `implement-documents-check` | Pinned CI environments. | Document verification must run in the same reproducible Python environment required by the workflow. |
 | `pin-continuous-integration-environments` | Reviewed Python, Node.js, dependency, browser, and immutable action identities for CI. | `implement-python-check` | Pinned Python CI environment. | Python evidence is meaningful only after the exact runtime and dependency inputs are fixed. |
 | `pin-continuous-integration-environments` | Reviewed Python, Node.js, dependency, browser, and immutable action identities for CI. | `implement-typescript-check` | Pinned Node.js CI environment. | TypeScript evidence is meaningful only after the runtime and lockfile installation boundary are fixed. |
-| `implement-python-check` | The stable `python` required job context under workflow `Bootstrap CI`. | `implement-browser-end-to-end-check` | Passing pinned Python and TypeScript setup contracts. | The browser audit crosses the Python application boundary and reuses its reviewed clean-install contract. |
-| `implement-typescript-check` | The stable `typescript` required job context under workflow `Bootstrap CI`. | `implement-browser-end-to-end-check` | Passing pinned Python and TypeScript setup contracts. | The browser audit builds and exercises the reviewed TypeScript library, peer, and application bundles. |
-| `implement-python-check` | The stable `python` required job context under workflow `Bootstrap CI`. | `implement-runtime-smoke-check` | Passing pinned Python and TypeScript setup contracts. | The installed lifecycle smoke uses the production Python controller and its pinned environment. |
-| `implement-typescript-check` | The stable `typescript` required job context under workflow `Bootstrap CI`. | `implement-runtime-smoke-check` | Passing pinned Python and TypeScript setup contracts. | The installed lifecycle smoke builds and launches the production TypeScript peer and browser assets. |
-| `implement-documents-check` | The stable `documents` required job context under workflow `Bootstrap CI`. | `validate-continuous-integration-graph` | The implemented five-job workflow. | Graph validation requires the exact documents status identity and its failure behavior. |
-| `implement-python-check` | The stable `python` required job context under workflow `Bootstrap CI`. | `validate-continuous-integration-graph` | The implemented five-job workflow. | Graph validation requires the exact Python status identity and its failure behavior. |
-| `implement-typescript-check` | The stable `typescript` required job context under workflow `Bootstrap CI`. | `validate-continuous-integration-graph` | The implemented five-job workflow. | Graph validation requires the exact TypeScript status identity and its failure behavior. |
-| `implement-browser-end-to-end-check` | The stable `browser-e2e` required job context under workflow `Bootstrap CI`. | `validate-continuous-integration-graph` | The implemented five-job workflow. | Graph validation requires the exact browser status identity and no-provider cleanup evidence. |
-| `implement-runtime-smoke-check` | The stable `runtime-smoke` required job context under workflow `Bootstrap CI`. | `validate-continuous-integration-graph` | The implemented five-job workflow. | Graph validation requires the exact installed-runtime status identity and process-cleanup evidence. |
+| `implement-python-check` | The stable `bootstrap-ci-python` required job context under workflow `Bootstrap CI`. | `implement-browser-end-to-end-check` | Passing pinned Python and TypeScript setup contracts. | The browser audit crosses the Python application boundary and reuses its reviewed clean-install contract. |
+| `implement-typescript-check` | The stable `bootstrap-ci-typescript` required job context under workflow `Bootstrap CI`. | `implement-browser-end-to-end-check` | Passing pinned Python and TypeScript setup contracts. | The browser audit builds and exercises the reviewed TypeScript library, peer, and application bundles. |
+| `implement-python-check` | The stable `bootstrap-ci-python` required job context under workflow `Bootstrap CI`. | `implement-runtime-smoke-check` | Passing pinned Python and TypeScript setup contracts. | The installed lifecycle smoke uses the production Python controller and its pinned environment. |
+| `implement-typescript-check` | The stable `bootstrap-ci-typescript` required job context under workflow `Bootstrap CI`. | `implement-runtime-smoke-check` | Passing pinned Python and TypeScript setup contracts. | The installed lifecycle smoke builds and launches the production TypeScript peer and browser assets. |
+| `implement-documents-check` | The stable `bootstrap-ci-documents` required job context under workflow `Bootstrap CI`. | `validate-continuous-integration-graph` | The implemented five-job workflow. | Graph validation requires the exact documents status identity and its failure behavior. |
+| `implement-python-check` | The stable `bootstrap-ci-python` required job context under workflow `Bootstrap CI`. | `validate-continuous-integration-graph` | The implemented five-job workflow. | Graph validation requires the exact Python status identity and its failure behavior. |
+| `implement-typescript-check` | The stable `bootstrap-ci-typescript` required job context under workflow `Bootstrap CI`. | `validate-continuous-integration-graph` | The implemented five-job workflow. | Graph validation requires the exact TypeScript status identity and its failure behavior. |
+| `implement-browser-end-to-end-check` | The stable `bootstrap-ci-browser-e2e` required job context under workflow `Bootstrap CI`. | `validate-continuous-integration-graph` | The implemented five-job workflow. | Graph validation requires the exact browser status identity and no-provider cleanup evidence. |
+| `implement-runtime-smoke-check` | The stable `bootstrap-ci-runtime-smoke` required job context under workflow `Bootstrap CI`. | `validate-continuous-integration-graph` | The implemented five-job workflow. | Graph validation requires the exact installed-runtime status identity and process-cleanup evidence. |
 | `validate-continuous-integration-graph` | Reviewable pull-request and default-branch evidence for all five stable checks and their security boundary. | `activate-master-ruleset` | Passing pull-request and `master` evidence for the exact five stable checks. | GitHub enforcement must reference checks already observed at their exact stable identities. |

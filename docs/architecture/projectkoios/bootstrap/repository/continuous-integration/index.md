@@ -9,7 +9,7 @@
 - Architecture ID: `projectkoios.bootstrap.architecture.repository.continuous-integration`
 - Architecture version: `0.1.0`
 - Status: **Draft**
-- Source SHA-256: `d3d4a905e07dc38a8a572214bf20136e38b460e9ed8f62f877ca168920abf4c8`
+- Source SHA-256: `6fc75fa2db222ea614d743a4e6beea5961cf20df24d5f7aa29d580cff4ead058`
 
 ## Responsibility
 
@@ -32,15 +32,15 @@ Superseded runs for the same pull request may be cancelled. Default-branch evide
 
 ## Stable check topology
 
-One workflow named `Bootstrap CI` exposes a fixed, non-path-filtered graph. GitHub's pull-request interface groups each job under that workflow name, but a branch ruleset identifies an ordinary workflow status by the job name alone. These job names are compatibility identifiers for later ruleset enforcement:
+One workflow named `Bootstrap CI` exposes a fixed, non-path-filtered graph. GitHub's pull-request interface groups each job under that workflow name, but a branch ruleset identifies an ordinary workflow status by the job name alone and does not distinguish the workflow, matrix, or event that produced it. Each required job name is therefore repository-specific, must not be reused by another workflow, and acts as a compatibility identifier for later ruleset enforcement:
 
-- `documents` (displayed under `Bootstrap CI`): control-console configuration schemas, Tasks and Architecture render checks, architecture topology, tracked shell syntax, exact-range whitespace evidence, and final checkout cleanliness.
-- `python` (displayed under `Bootstrap CI`): complete Pytest, Ruff check, Ruff format check, MyPy, and exact-base/head source-mirrored test-layout verification.
-- `typescript` (displayed under `Bootstrap CI`): `npm ci`, reusable-library and application tests, lint, type checking, and production builds.
-- `browser-e2e` (displayed under `Bootstrap CI`): the tracked one-worker real-Chrome FastAPI, browser, Pi-peer, containment, disposable mutation, responsive, and cleanup audit with deterministic provider replacements.
-- `runtime-smoke` (displayed under `Bootstrap CI`): the exact-HEAD installed production lifecycle smoke with real Pi-native session persistence and no provider prompt.
+- `bootstrap-ci-documents` (displayed under `Bootstrap CI`): control-console configuration schemas, Tasks and Architecture render checks, architecture topology, tracked shell syntax, exact-range whitespace evidence, and final checkout cleanliness.
+- `bootstrap-ci-python` (displayed under `Bootstrap CI`): complete Pytest, Ruff check, Ruff format check, MyPy, and exact-base/head source-mirrored test-layout verification.
+- `bootstrap-ci-typescript` (displayed under `Bootstrap CI`): `npm ci`, reusable-library and application tests, lint, type checking, and production builds.
+- `bootstrap-ci-browser-e2e` (displayed under `Bootstrap CI`): the tracked one-worker real-Chrome FastAPI, browser, Pi-peer, containment, disposable mutation, responsive, and cleanup audit with deterministic provider replacements.
+- `bootstrap-ci-runtime-smoke` (displayed under `Bootstrap CI`): the exact-HEAD installed production lifecycle smoke with real Pi-native session persistence and no provider prompt.
 
-Every pull request reports every job context. The initial graph does not omit jobs through path filters or convert setup, timeout, browser, process-cleanup, or infrastructure failures into success. Changing a required job name requires observing its replacement on a pull request and on `master` before the ruleset is changed.
+Every pull request reports every job context. The initial graph does not omit jobs through path filters or convert setup, timeout, browser, process-cleanup, or infrastructure failures into success. Changing a required job name requires observing its replacement on a pull request and on `master` before the ruleset is changed. When the ruleset is activated, each required check uses the observed GitHub Actions application as its expected source rather than accepting the context from any source.
 
 ## Reproducible setup
 
@@ -67,7 +67,7 @@ Passing jobs establish only the tracked software checks for one event identity a
 
 1. Land the reviewed workflow implementation without changing repository rules.
 2. Observe all five stable checks on an implementation pull request and on the resulting `master` commit.
-3. Under separate authorization, configure an exact `master` ruleset requiring pull requests, the five current checks, an up-to-date branch, conversation resolution, and protection from force pushes and deletion.
+3. Under separate authorization, configure an exact `master` ruleset requiring pull requests, the five current checks from their observed GitHub Actions source, an up-to-date branch, conversation resolution, and protection from force pushes and deletion.
 4. Do not require an approval count in the first ruleset because the repository currently has one operator and cannot satisfy an independent self-approval gate.
 5. Treat approval requirements, bypass actors, merge queue adoption, automatic merge, and additional required checks as later explicit policy decisions.
 

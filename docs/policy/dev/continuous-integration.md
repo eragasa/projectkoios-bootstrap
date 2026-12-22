@@ -41,23 +41,28 @@ and eventual required status-check contexts:
 
 | Job | Required ruleset context | Responsibility |
 | --- | --- | --- |
-| `documents` | `documents` | Generated documents, configuration schemas, architecture topology, tracked shell syntax, and Git whitespace evidence. |
-| `python` | `python` | Python tests, Ruff lint and formatting, MyPy, and exact-base/head source-mirrored test-layout validation. |
-| `typescript` | `typescript` | Clean-lockfile installation, unit and application tests, lint, type checking, and production builds. |
-| `browser-e2e` | `browser-e2e` | The deterministic real-Chrome FastAPI, browser, Pi-peer, containment, mutation-fixture, responsive, and cleanup audit. |
-| `runtime-smoke` | `runtime-smoke` | The installed production start, stop, restart, Pi-native session list/resume, and no-provider-prompt lifecycle smoke. |
+| `bootstrap-ci-documents` | `bootstrap-ci-documents` | Generated documents, configuration schemas, architecture topology, tracked shell syntax, and Git whitespace evidence. |
+| `bootstrap-ci-python` | `bootstrap-ci-python` | Python tests, Ruff lint and formatting, MyPy, and exact-base/head source-mirrored test-layout validation. |
+| `bootstrap-ci-typescript` | `bootstrap-ci-typescript` | Clean-lockfile installation, unit and application tests, lint, type checking, and production builds. |
+| `bootstrap-ci-browser-e2e` | `bootstrap-ci-browser-e2e` | The deterministic real-Chrome FastAPI, browser, Pi-peer, containment, mutation-fixture, responsive, and cleanup audit. |
+| `bootstrap-ci-runtime-smoke` | `bootstrap-ci-runtime-smoke` | The installed production start, stop, restart, Pi-native session list/resume, and no-provider-prompt lifecycle smoke. |
 
 GitHub's pull-request interface groups these jobs under the workflow, for
-example `Bootstrap CI / documents`, but a branch ruleset identifies an ordinary
-workflow check by its job name alone. The graph is fixed rather than
-path-filtered. Every pull request reports every job context so a ruleset cannot
-mistake an absent conditional job for successful evidence. A job may share a
-reviewed setup pattern, but it must run in its own fresh GitHub-hosted runner and
-must not consume unverified build or test output from another job.
+example `Bootstrap CI / bootstrap-ci-documents`, but a branch ruleset identifies
+an ordinary workflow check by its job name alone and does not distinguish the
+workflow, matrix, or event that produced it. Each required job name is therefore
+repository-specific and must not be reused by another workflow. The graph is
+fixed rather than path-filtered. Every pull request reports every job context so
+a ruleset cannot mistake an absent conditional job for successful evidence. A
+job may share a reviewed setup pattern, but it must run in its own fresh
+GitHub-hosted runner and must not consume unverified build or test output from
+another job.
 
 Changing a required job name is a compatibility change. Update the tracked
 workflow and observe the replacement context on a pull request and on `master`
-before separately changing the ruleset.
+before separately changing the ruleset. When the ruleset is activated, each
+required check uses the observed GitHub Actions application as its expected
+source rather than accepting the context from any source.
 
 ## Check contracts
 
@@ -100,7 +105,7 @@ The browser job installs the same Python and TypeScript project environments
 plus the Playwright-compatible Chrome channel required by the tracked harness.
 It runs `npm run test:e2e` with one worker and follows both language-specific
 end-to-end policies. Provider and adaptive responses remain deterministic and
-o real model provider is contacted. Profiles, traces, screenshots, videos, and
+no real model provider is contacted. Profiles, traces, screenshots, videos, and
 result files remain disposable and are not uploaded by the first workflow.
 
 ### Installed runtime smoke
@@ -156,9 +161,9 @@ redaction, retention, and access before uploads are added.
 Workflow implementation and GitHub ruleset activation are separate operations.
 The workflow first lands and demonstrates all five stable checks on a pull
 request and on `master`. Only then may a separately authorized GitHub settings
-change require those exact status checks, require the branch to be current with
-`master`, require pull requests, require conversation resolution, and block
-force pushes and branch deletion.
+change require those exact status checks from their observed GitHub Actions
+source, require the branch to be current with `master`, require pull requests,
+require conversation resolution, and block force pushes and branch deletion.
 
 The initial ruleset does not require an approval count because the repository
 currently has one operator and must not create an impossible self-approval
