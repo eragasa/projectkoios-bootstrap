@@ -1,0 +1,4 @@
+# Bootstrap CI installs with these exact packaging tools before installing the
+# project and its development dependencies without build isolation.
+pip==26.1.2
+setuptools==84.2.1
