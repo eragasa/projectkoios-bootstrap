@@ -300,11 +300,44 @@ def test__ControlConsoleRuntime__terminate__escalates_verified_process_group(
 def test__ControlConsoleRuntime__wait_for_process_exit__accepts_zombie(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    """A zombie child is reaped and accepted as an exited process."""
     runtime = ControlConsoleRuntime(_repository(tmp_path))
+    waited: list[tuple[int, int]] = []
+
+    def waitpid(pid: int, options: int) -> tuple[int, int]:
+        waited.append((pid, options))
+        return pid, 0
+
     monkeypatch.setattr(runtime, "_process_exists", lambda _pid: True)
     monkeypatch.setattr(runtime, "_process_is_zombie", lambda _pid: True)
+    monkeypatch.setattr(runtime_module.os, "waitpid", waitpid)
 
     assert runtime._wait_for_process_exit(321, 0.0) is True
+    assert waited == [(321, runtime_module.os.WNOHANG)]
+
+
+def test__ControlConsoleRuntime__stop__accepts_unreaped_zombie(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A non-child zombie does not make a completed shutdown fail."""
+    root = _repository(tmp_path)
+    runtime = ControlConsoleRuntime(root)
+    runtime.runtime_directory.mkdir(parents=True)
+    process = ControlConsoleProcess(
+        pid=999,
+        token="managed-token",
+        repository_root=root.resolve(),
+        url="http://127.0.0.1:4320",
+    )
+    runtime.state_path.write_text(process.to_json())
+    monkeypatch.setattr(runtime, "_process_exists", lambda _pid: True)
+    monkeypatch.setattr(runtime, "_process_matches", lambda _identity: True)
+    monkeypatch.setattr(runtime, "_terminate", lambda _identity: None)
+    monkeypatch.setattr(runtime, "_process_is_zombie", lambda _pid: True)
+
+    runtime.stop()
+
+    assert not runtime.state_path.exists()
 
 
 def test__ControlConsoleRuntime__stop__removes_stale_state(

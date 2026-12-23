@@ -1,0 +1,336 @@
+name: Bootstrap CI
+
+on:
+  pull_request:
+    branches:
+      - master
+  push:
+    branches:
+      - master
+  merge_group:
+    types:
+      - checks_requested
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bootstrap-ci-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || format('run-{0}', github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  PROJECTKOIOS_CI_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha || github.sha }}
+  PROJECTKOIOS_CI_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
+  PROJECTKOIOS_CI_PYTHON_VERSION: 3.14.6
+  PROJECTKOIOS_CI_NODE_VERSION: 26.10.0
+  PROJECTKOIOS_CI_CHROME_VERSION: 159.0.8154.112
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+  PIP_NO_CACHE_DIR: "1"
+
+jobs:
+  bootstrap-ci-documents:
+    name: bootstrap-ci-documents
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      # actions/checkout v7.0.1
+      - name: Check out the exact event head
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          ref: ${{ env.PROJECTKOIOS_CI_HEAD_SHA }}
+      # actions/setup-python v7.1.0
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: ${{ env.PROJECTKOIOS_CI_PYTHON_VERSION }}
+          check-latest: false
+      - name: Verify event revision identity
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$PROJECTKOIOS_CI_HEAD_SHA"
+          base=$PROJECTKOIOS_CI_BASE_SHA
+          if [[ -z "$base" || "$base" =~ ^0+$ ]]; then
+            base=$(git rev-parse HEAD^)
+          fi
+          git cat-file -e "$base^{commit}"
+          printf 'PROJECTKOIOS_CI_BASE_SHA=%s\n' "$base" >> "$GITHUB_ENV"
+      - name: Install the pinned Python environment
+        run: |
+          set -euo pipefail
+          constraint="$GITHUB_WORKSPACE/python/constraints-ci.txt"
+          python -m pip install --disable-pip-version-check \
+            --constraint "$constraint" \
+            pip==26.1.2 setuptools==84.2.1
+          PIP_CONSTRAINT="$constraint" python -m pip install \
+            --disable-pip-version-check \
+            --no-build-isolation \
+            --constraint "$constraint" \
+            './python[dev]'
+          python -m pip check
+      - name: Verify generated configuration schemas
+        run: |
+          set -euo pipefail
+          PROJECTKOIOS_BOOTSTRAP_PYTHON="$(command -v python)" \
+            scripts/generate-control-console-configuration-schemas --check
+      - name: Verify generated documents and architecture topology
+        run: |
+          set -euo pipefail
+          python_executable=$(command -v python)
+          PROJECTKOIOS_BOOTSTRAP_PYTHON="$python_executable" \
+            scripts/render-documents --family Tasks --all --check
+          PROJECTKOIOS_BOOTSTRAP_PYTHON="$python_executable" \
+            scripts/render-documents --family Architecture --all --check
+          PROJECTKOIOS_BOOTSTRAP_PYTHON="$python_executable" \
+            scripts/verify-architecture-topology
+      - name: Verify tracked POSIX shell syntax
+        run: |
+          set -euo pipefail
+          while IFS= read -r -d '' path; do
+            if [[ $(head -n 1 "$path") == '#!/bin/sh' ]]; then
+              /bin/sh -n "$path"
+            fi
+          done < <(git ls-files -z)
+      - name: Verify exact-range whitespace and checkout cleanliness
+        run: |
+          set -euo pipefail
+          git diff --check "$PROJECTKOIOS_CI_BASE_SHA..$PROJECTKOIOS_CI_HEAD_SHA"
+          test -z "$(git status --porcelain=v1)"
+
+  bootstrap-ci-python:
+    name: bootstrap-ci-python
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      # actions/checkout v7.0.1
+      - name: Check out the exact event head
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          ref: ${{ env.PROJECTKOIOS_CI_HEAD_SHA }}
+      # actions/setup-python v7.1.0
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: ${{ env.PROJECTKOIOS_CI_PYTHON_VERSION }}
+          check-latest: false
+      - name: Verify event revision identity
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$PROJECTKOIOS_CI_HEAD_SHA"
+          base=$PROJECTKOIOS_CI_BASE_SHA
+          if [[ -z "$base" || "$base" =~ ^0+$ ]]; then
+            base=$(git rev-parse HEAD^)
+          fi
+          git cat-file -e "$base^{commit}"
+          printf 'PROJECTKOIOS_CI_BASE_SHA=%s\n' "$base" >> "$GITHUB_ENV"
+      - name: Install the pinned Python environment
+        run: |
+          set -euo pipefail
+          constraint="$GITHUB_WORKSPACE/python/constraints-ci.txt"
+          python -m pip install --disable-pip-version-check \
+            --constraint "$constraint" \
+            pip==26.1.2 setuptools==84.2.1
+          PIP_CONSTRAINT="$constraint" python -m pip install \
+            --disable-pip-version-check \
+            --no-build-isolation \
+            --constraint "$constraint" \
+            './python[dev]'
+          python -m pip check
+      - name: Run Python tests
+        run: python -m pytest -q -c python/pyproject.toml python/tests
+      - name: Run Python lint and formatting checks
+        run: |
+          set -euo pipefail
+          python -m ruff check --config python/pyproject.toml \
+            python/src python/tests
+          python -m ruff format --check --config python/pyproject.toml \
+            python/src python/tests
+      - name: Run Python type checks
+        run: >-
+          python -m mypy --config-file python/pyproject.toml
+          python/src python/tests
+      - name: Verify source-mirrored test layout
+        run: |
+          set -euo pipefail
+          PROJECTKOIOS_BOOTSTRAP_PYTHON="$(command -v python)" \
+            scripts/verify-python-test-layout \
+              --repository "$GITHUB_WORKSPACE" \
+              --base-ref "$PROJECTKOIOS_CI_BASE_SHA" \
+              --head-ref "$PROJECTKOIOS_CI_HEAD_SHA" \
+              --source-root python/src \
+              --test-root python/tests
+      - name: Verify checkout cleanliness
+        run: test -z "$(git status --porcelain=v1)"
+
+  bootstrap-ci-typescript:
+    name: bootstrap-ci-typescript
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      # actions/checkout v7.0.1
+      - name: Check out the exact event head
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          ref: ${{ env.PROJECTKOIOS_CI_HEAD_SHA }}
+      # actions/setup-node v7.2.0
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: ${{ env.PROJECTKOIOS_CI_NODE_VERSION }}
+          check-latest: false
+          package-manager-cache: false
+      - name: Verify event revision identity
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$PROJECTKOIOS_CI_HEAD_SHA"
+      - name: Install the exact TypeScript dependency graph
+        working-directory: typescript
+        run: npm ci --ignore-scripts=false --no-audit --no-fund
+      - name: Run TypeScript tests
+        working-directory: typescript
+        run: npm test
+      - name: Run TypeScript lint and type checks
+        working-directory: typescript
+        run: |
+          set -euo pipefail
+          npm run lint
+          npm run typecheck
+      - name: Build TypeScript library and applications
+        working-directory: typescript
+        run: npm run build
+      - name: Verify checkout cleanliness
+        run: test -z "$(git status --porcelain=v1)"
+
+  bootstrap-ci-browser-e2e:
+    name: bootstrap-ci-browser-e2e
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      # actions/checkout v7.0.1
+      - name: Check out the exact event head
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          ref: ${{ env.PROJECTKOIOS_CI_HEAD_SHA }}
+      # actions/setup-python v7.1.0
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: ${{ env.PROJECTKOIOS_CI_PYTHON_VERSION }}
+          check-latest: false
+      # actions/setup-node v7.2.0
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: ${{ env.PROJECTKOIOS_CI_NODE_VERSION }}
+          check-latest: false
+          package-manager-cache: false
+      - name: Verify event revision identity
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$PROJECTKOIOS_CI_HEAD_SHA"
+      - name: Install the pinned Python environment
+        run: |
+          set -euo pipefail
+          constraint="$GITHUB_WORKSPACE/python/constraints-ci.txt"
+          python -m pip install --disable-pip-version-check \
+            --constraint "$constraint" \
+            pip==26.1.2 setuptools==84.2.1
+          PIP_CONSTRAINT="$constraint" python -m pip install \
+            --disable-pip-version-check \
+            --no-build-isolation \
+            --constraint "$constraint" \
+            './python[dev]'
+          python -m pip check
+      - name: Install the exact TypeScript dependency graph
+        working-directory: typescript
+        run: npm ci --ignore-scripts=false --no-audit --no-fund
+      # browser-actions/setup-chrome v2.2.0
+      - name: Install the reviewed Chrome for Testing build
+        id: chrome
+        uses: browser-actions/setup-chrome@48ad923757ca74d66703209fe939badbdf80f2f4
+        with:
+          chrome-version: ${{ env.PROJECTKOIOS_CI_CHROME_VERSION }}
+          install-dependencies: true
+      - name: Run deterministic real-Chrome browser audit
+        working-directory: typescript
+        env:
+          PROJECTKOIOS_CHROME_EXECUTABLE: ${{ steps.chrome.outputs.chrome-path }}
+        run: |
+          set -euo pipefail
+          export PROJECTKOIOS_BOOTSTRAP_PYTHON
+          PROJECTKOIOS_BOOTSTRAP_PYTHON=$(command -v python)
+          npm run test:e2e -- --workers=1
+      - name: Verify checkout cleanliness
+        run: test -z "$(git status --porcelain=v1)"
+
+  bootstrap-ci-runtime-smoke:
+    name: bootstrap-ci-runtime-smoke
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      # actions/checkout v7.0.1
+      - name: Check out the exact event head
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          ref: ${{ env.PROJECTKOIOS_CI_HEAD_SHA }}
+      # actions/setup-python v7.1.0
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: ${{ env.PROJECTKOIOS_CI_PYTHON_VERSION }}
+          check-latest: false
+      # actions/setup-node v7.2.0
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: ${{ env.PROJECTKOIOS_CI_NODE_VERSION }}
+          check-latest: false
+          package-manager-cache: false
+      - name: Verify event revision identity
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$PROJECTKOIOS_CI_HEAD_SHA"
+      - name: Install the pinned Python environment
+        run: |
+          set -euo pipefail
+          constraint="$GITHUB_WORKSPACE/python/constraints-ci.txt"
+          python -m pip install --disable-pip-version-check \
+            --constraint "$constraint" \
+            pip==26.1.2 setuptools==84.2.1
+          PIP_CONSTRAINT="$constraint" python -m pip install \
+            --disable-pip-version-check \
+            --no-build-isolation \
+            --constraint "$constraint" \
+            './python[dev]'
+          python -m pip check
+      - name: Install the exact TypeScript dependency graph
+        working-directory: typescript
+        run: npm ci --ignore-scripts=false --no-audit --no-fund
+      # The fixture reuses node_modules, whose workspace link resolves here.
+      - name: Build the reusable runtime library
+        working-directory: typescript
+        run: npm run build:library
+      - name: Run installed-runtime lifecycle smoke
+        run: |
+          set -euo pipefail
+          PROJECTKOIOS_BOOTSTRAP_PYTHON="$(command -v python)" \
+            scripts/verify-control-console-runtime-smoke
+      - name: Report bounded runtime diagnostics
+        if: failure()
+        run: |
+          set -euo pipefail
+          find /tmp -maxdepth 2 -type f \
+            -path '*/projectkoios-bootstrap-control-console-*/server.log' \
+            -print -exec tail -n 200 {} \;
+      - name: Verify checkout cleanliness
+        if: always()
+        run: test -z "$(git status --porcelain=v1)"
