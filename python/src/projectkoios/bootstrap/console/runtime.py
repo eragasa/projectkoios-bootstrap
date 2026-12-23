@@ -402,7 +402,9 @@ class ControlConsoleRuntime:
                 "refusing to stop a process that does not match managed state"
             )
         self._terminate(identity)
-        if self._process_exists(identity.pid):
+        if self._process_exists(identity.pid) and not self._process_is_zombie(
+            identity.pid
+        ):
             raise ControlConsoleRuntimeError(
                 "control console did not stop after the bounded wait"
             )
@@ -478,12 +480,24 @@ class ControlConsoleRuntime:
         deadline = time.monotonic() + timeout_seconds
         while self._process_exists(pid):
             if self._process_is_zombie(pid):
+                # Runtime smoke remains the server's parent, so reap that child
+                # before the later PID-existence assertion observes the zombie.
+                self._reap_child_process(pid)
                 return True
             remaining = deadline - time.monotonic()
             if remaining <= 0:
                 return False
             time.sleep(min(_STOP_POLL_SECONDS, remaining))
         return True
+
+    @staticmethod
+    def _reap_child_process(pid: int) -> None:
+        try:
+            os.waitpid(pid, os.WNOHANG)
+        except ChildProcessError, ProcessLookupError:
+            # A later CLI invocation is not the process parent; its init system
+            # owns reaping while zombie state still counts as exited.
+            return
 
     def _process_is_zombie(self, pid: int) -> bool:
         ps = shutil.which("ps", path=self.environ.get("PATH"))

@@ -324,11 +324,11 @@ jobs:
           set -euo pipefail
           PROJECTKOIOS_BOOTSTRAP_PYTHON="$(command -v python)" \
             scripts/verify-control-console-runtime-smoke
-      - name: Report bounded runtime startup diagnostics
+      - name: Report bounded runtime diagnostics
         if: failure()
         run: |
           set -euo pipefail
-          find "${RUNNER_TEMP:-/tmp}" -maxdepth 2 -type f \
+          find /tmp -maxdepth 2 -type f \
             -path '*/projectkoios-bootstrap-control-console-*/server.log' \
             -print -exec tail -n 200 {} \;
       - name: Verify checkout cleanliness
