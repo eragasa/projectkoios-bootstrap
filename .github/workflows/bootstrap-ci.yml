@@ -315,6 +315,10 @@ jobs:
       - name: Install the exact TypeScript dependency graph
         working-directory: typescript
         run: npm ci --ignore-scripts=false --no-audit --no-fund
+      # The fixture reuses node_modules, whose workspace link resolves here.
+      - name: Build the reusable runtime library
+        working-directory: typescript
+        run: npm run build:library
       - name: Run installed-runtime lifecycle smoke
         run: |
           set -euo pipefail
