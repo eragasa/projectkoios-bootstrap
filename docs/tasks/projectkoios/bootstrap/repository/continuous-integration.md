@@ -9,7 +9,7 @@
 - Task document ID: `projectkoios.tasks.bootstrap.repository.continuous-integration`
 - Document version: `0.1.0`
 - Status: **Draft**
-- Source SHA-256: `440645602248109c0455a2aec08df11f948b6d891dda1a45bcf2bf97883a5f01`
+- Source SHA-256: `35f6a37cc9a0d0db350144a7a44965963289408dcc781a6ffb5a60cf72015f8a`
 
 ## Purpose
 
@@ -26,7 +26,7 @@ Decomposition states contribution to a composite outcome. Dependencies are separ
 | Source ID | Repository path | SHA-256 | Bytes |
 | --- | --- | --- | --- |
 | `bootstrap-agent-boundary` | AGENTS.md | `7249e8d31ab454c43944f15bb5aac89118fa8357ddf81f308e58eb84cf9be857` | 6034 |
-| `repository-ownership-map` | maps/repositories.md | `144584582162c335528e0d12bf8f705d667616ffed078abbbf545546fa905de2` | 6888 |
+| `repository-ownership-map` | maps/repositories.md | `4c0eb2c99b3b110a0b6ff9ff59b6614e20704202e8ec8d6c218ef8fa7a753f9d` | 10380 |
 | `continuous-integration-policy` | docs/policy/dev/continuous-integration.md | `978b3ba1efe49bfed096770133c6885705201f2635c324829b173af0c635d7d4` | 10057 |
 | `python-end-to-end-policy` | docs/policy/dev/python/end-to-end.md | `8f6b1b371b70b3247eecfbfc10e86d044c96eee9ba7e2f884fcf60f60a89b10f` | 3297 |
 | `typescript-end-to-end-policy` | docs/policy/dev/typescript/end-to-end.md | `a8958abc5fe3f3f73cad830be5292bd965163e3044f4b373662addebd5f44b93` | 3154 |

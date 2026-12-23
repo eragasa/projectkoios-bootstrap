@@ -18,8 +18,8 @@
       "source_id": "repository-ownership-map",
       "role": "requirements_source",
       "repository_path": "maps/repositories.md",
-      "sha256": "144584582162c335528e0d12bf8f705d667616ffed078abbbf545546fa905de2",
-      "byte_count": 6888
+      "sha256": "4c0eb2c99b3b110a0b6ff9ff59b6614e20704202e8ec8d6c218ef8fa7a753f9d",
+      "byte_count": 10380
     },
     {
       "source_id": "workflow-integration-architecture",
@@ -46,8 +46,8 @@
       "source_id": "compiler-owner-acceptance-route",
       "role": "requirements_source",
       "repository_path": "specs/json/tasks/projectkoios/bootstrap/routing/workflow/effectful/compiler/runtime/owner/acceptance.json",
-      "sha256": "d07b54fc3ee122bbdfeea2da9068751a1d4c973fcc3acd42174f9478dc4a1827",
-      "byte_count": 15444
+      "sha256": "33b2a56e8c038cf5598f82495cfb8bec63f02600e052386ecf4977e9cdf1ed80",
+      "byte_count": 15445
     }
   ],
   "tasks": [
