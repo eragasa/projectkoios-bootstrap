@@ -2,7 +2,7 @@
   "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
   "schema_version": 1,
   "architecture_id": "projectkoios.bootstrap.architecture.integrations.workflow.reference-pdf-provision",
-  "architecture_version": "0.2.1",
+  "architecture_version": "0.2.2",
   "status": "Draft",
   "title": "Reference PDF provision — Workflow host composition",
   "sections": [
@@ -51,7 +51,7 @@
         },
         {
           "type": "paragraph",
-          "text": "These evidence sets do not yet prove joined EEA-4 conformance. The historical fixture is not current package authority, does not author a canonical compiler-consumable PDF-provision Task source, and does not implement Workflow EEA-3's nominal `InputMaterializer`, `TaskMethodHost`, or `OwnerRecordLoader`. EEA-3 also has no public external evidence-admission operation after an exact intent link survives a lost owner response."
+          "text": "These evidence sets do not yet prove joined EEA-4 conformance. The historical fixture is not current package authority, does not author a canonical compiler-consumable PDF-provision Task source, and does not implement Workflow EEA-3's nominal `InputMaterializer`, `TaskMethodHost`, or `OwnerRecordLoader`. EEA-3 also returns only `RetainedIntent` from `TaskMethodHost.prepare`, calls public `TaskMethodHost.start` unconditionally after a directly appended intent link, and has no public external evidence-admission operation after an exact intent link survives a lost owner response."
         }
       ],
       "sections": []
@@ -72,6 +72,27 @@
         {
           "type": "paragraph",
           "text": "The owner action receives the PDF before explicitly binding the selected collection and citekey. When explicit binding reports a conflict after durable receipt, the result remains the typed `RECEIVED_UNBOUND` partial-effect state and maps through unchanged `ProvisionSemantics` to `FAILED_AFTER_APPLY`. An absent binding alone does not establish that outcome."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Workflow-owned pre-start admission contract",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Before References adapters are implemented, Workflow must add nominal closed preparation/start-eligibility and final start-authorization-admission results with one engine branch before public `TaskMethodHost.start`. The preparation result may come from `prepare` or from one immediately following final query-only eligibility operation. It carries the exact retained intent plus a durable owner-supplied start disposition; it is not encoded only in the opaque owner reference and is not represented by raising an exception. `AuthorizationReference` remains correlation-only and does not establish current application or effect permission."
+        },
+        {
+          "type": "bullet_list",
+          "items": [
+            "The owner disposition distinguishes newly registered and pristine evidence from existing or duplicate registration, prior start claim, prior effect entry, prior outcome, and indeterminate owner evidence. References derives it from the unchanged attempt journal under owner semantics.",
+            "Workflow owns a final non-effecting authorization-admission port with closed `ADMITTED`, `NOT_ADMITTED_OR_STALE`, and `INDETERMINATE` results. Bootstrap supplies the concrete pilot adapter and evaluates current application and effect grants at invocation time; the result is exactly correlated to run, binding, occurrence, attempt, retained intent, and `AuthorizationReference`, contains no credential, and is not reusable authority.",
+            "Workflow calls public `TaskMethodHost.start` only after a directly `APPENDED` generic `IntentLinked`, a newly registered and pristine owner disposition, and an immediately evaluated final authorization result of `ADMITTED`. Missing, revoked, or expired grants produce `NOT_ADMITTED_OR_STALE`; unavailable or failed admission checks produce `INDETERMINATE`; both stop before public start.",
+            "A duplicate or non-pristine result exposes enough typed identity for the application to run exact query-only outcome discovery first. Workflow itself does not inspect owner storage, discover outcomes, reconcile, or cancel.",
+            "The preparation/start-eligibility result does not mint effect authority. References rechecks owner state and authorization at actual entry. Restart remains fenced by generic history and cannot reuse preparation readiness as a new start opportunity.",
+            "Workflow owner tests must prove the direct-new-link/newly-pristine/finally-admitted success partition with a non-effecting fake host and authorization adapter and prove exactly zero public starts for duplicate, prior-activity, indeterminate owner evidence, not-admitted-or-stale authorization, indeterminate authorization, lost-link, idempotent-link, and restart partitions."
+          ]
         }
       ],
       "sections": []
@@ -133,8 +154,8 @@
             ],
             [
               "`TaskMethodHost`",
-              "Expose the exact admitted compiler binding and owner loader; adapt Workflow `prepare` to the existing References intent registration and return durable evidence of whether this exact registration was newly created; permit Workflow `start` only when that new-registration evidence and the directly new generic intent-link fence are both present and the journal proves no prior start claim, entry, or outcome.",
-              "No rewritten binding or intent, no automatic retry, no direct call to `ProvideReferencePdf.provide`, no use of the existing host's internal reconciliation branches as EEA-4 recovery, no start after duplicate registration or lost/non-new generic linkage, and no synthetic effect during pre-effect verification."
+              "Expose the exact admitted compiler binding and owner loader; implement the owner side of Workflow's nominal closed preparation/start-eligibility contract by returning the exact retained intent plus a durable owner disposition derived from the unchanged attempt journal; at actual `start`, recheck owner state and authorization before entry.",
+              "No rewritten binding or intent, no freshness encoded only in an opaque reference, no exception-as-policy branch, no automatic retry, no direct call to `ProvideReferencePdf.provide`, no use of the existing host's internal reconciliation branches as EEA-4 recovery, no public start after duplicate or non-pristine preparation, and no synthetic effect during pre-effect verification."
             ],
             [
               "`OwnerRecordLoader`",
@@ -150,7 +171,7 @@
         },
         {
           "type": "paragraph",
-          "text": "The adapters may add query indexes, reference encodings, durable prepare-registration evidence, and nominal wrappers only when they preserve the existing journal as the sole owner evidence authority. They may not rewrite historical rows or create a second attempt ledger. Duplicate registration must not cross `TaskMethodHost.start`; the application performs exact outcome discovery first and, only when still unresolved and separately authorized, invokes owner reconciliation. EEA-4 does not rely on the existing `ReferenceDocumentProvisionHost.start` branches that internally call `reconcile`. Owner reconciliation and cancellation remain explicit References application operations, and their retained outcomes become discoverable only after those operations complete."
+          "text": "The adapters may add query indexes, reference encodings, durable prepare-registration evidence, the owner implementation of Workflow's nominal closed start disposition, and nominal wrappers only when they preserve the existing journal as the sole owner evidence authority. They may not rewrite historical rows or create a second attempt ledger. Workflow branches on the closed disposition before public `TaskMethodHost.start`; duplicate, prior-activity, or indeterminate preparation therefore returns to the application with zero public starts. The application performs exact outcome discovery first and, only when still unresolved and separately authorized, invokes owner reconciliation. EEA-4 does not rely on the existing `ReferenceDocumentProvisionHost.start` branches that internally call `reconcile`. Owner reconciliation and cancellation remain explicit References application operations, and their retained outcomes become discoverable only after those operations complete."
         }
       ],
       "sections": []
@@ -164,11 +185,13 @@
             "Bootstrap resolves one reviewed workspace, exact Workflow and References revisions or artifacts, the configured operation, explicit operator initiation, explicit application and attempt grants, and one opaque staged-document observation handle.",
             "References admits the then-current exact owner revision or artifact, authors and validates the canonical PDF-provision Task source and method, and derives the canonical Task and method-boundary identities.",
             "References selection consumes those source-derived identities. `WorkflowCompiler` emits the binding and closure, and References post-compile admission retrieves the exact plan-owned binding.",
-            "Bootstrap constructs `WorkflowEffectfulPlan`, configures one local disposable `RunHistoryRepository` adapter, one References `InputMaterializer`, and one References `TaskMethodHost` for the exact binding, then supplies the run identity and opaque authorization reference to `WorkflowEffectfulEngine` and later public Workflow operations.",
+            "Bootstrap constructs `WorkflowEffectfulPlan`, configures one local disposable `RunHistoryRepository` adapter, one concrete final start-authorization-admission adapter, one References `InputMaterializer`, and one References `TaskMethodHost` for the exact binding, then supplies the run identity, opaque correlation-only authorization reference, and absent-by-default application and effect grants to the composition.",
             "Workflow EEA-3 reconstructs the marking, selects the transition, derives and retains the occurrence identity, asks the materializer for bounded inputs, derives request commitment and attempt identity, and constructs the exact SDK intent.",
-            "The References host adapter maps Workflow `prepare` to owner intent registration and returns the exact retained intent plus durable new-registration evidence. Workflow appends the intent link through its own history operation. Owner `start` is eligible only when the generic link acknowledgement is directly `APPENDED`, owner registration is newly created, and exact journal readback proves no prior start claim, entry, or outcome.",
-            "A duplicate owner registration, idempotent or indeterminate generic intent link, lost generic history acknowledgement, or any prior owner start, entry, or outcome produces zero starts. References query-only discovery runs first. If evidence remains unavailable, execution stops; only separately authorized owner reconciliation may query and retain an outcome.",
-            "When all fences and a separate effect authorization are present, Workflow calls the References `TaskMethodHost.start` once. EEA-4 does not rely on the underlying host's internal start-to-reconcile branches; the adapter must reject or stop before that path could substitute for the explicit recovery sequence.",
+            "The References host adapter maps Workflow preparation to owner intent registration and supplies the exact retained intent plus a durable closed owner disposition through Workflow's nominal preparation/start-eligibility contract. Workflow appends the intent link through its own history operation and branches on both results before public start.",
+            "Immediately before public start, Workflow invokes Bootstrap's concrete authorization-admission adapter and validates exact result correlation. Only a directly `APPENDED` generic link, a newly registered and pristine owner disposition, and an `ADMITTED` final authorization result make public `TaskMethodHost.start` eligible. References rechecks owner state and authority at the actual entry boundary; neither readiness nor application admission grants owner authority.",
+            "A duplicate or existing registration, idempotent or indeterminate generic intent link, lost generic history acknowledgement, not-admitted-or-stale or indeterminate final authorization, indeterminate owner evidence, or any prior owner start, entry, or outcome returns `WAITING_FOR_OWNER_EVIDENCE` or another closed technical result with exactly zero public starts. No exception, preflight-only Bootstrap check, or opaque-reference encoding substitutes for this branch, and restart remains fenced by retained generic history.",
+            "After any zero-start result, References query-only discovery runs first. If evidence remains unavailable, execution stops; only separately authorized owner reconciliation may query and retain an outcome.",
+            "When all fences and authorization are present, Workflow calls the References `TaskMethodHost.start` once. EEA-4 does not rely on the underlying host's internal start-to-reconcile branches; the adapter rechecks and must reject before entry rather than use those branches as the explicit recovery sequence.",
             "If the direct response is lost, or if References later performs explicit query-only reconciliation or pre-entry cancellation through its own application boundary, References outcome discovery returns the exact already-retained outcome without invoking any owner operation.",
             "Workflow's pure EEA-4 validator checks the discovered retained outcome against the admitted plan, unmatched intent, occurrence, attempt, binding, and owner references. A public Workflow-owned operation then constructs the full `HistoryEvent`, derives the exact history key and expected head, calls Bootstrap's configured repository adapter, and owns compare-and-append, conflict, indeterminate, and exact-readback resolution.",
             "Normal Workflow replay loads the exact owner records, pauses unchanged for non-success, or re-admits and commits `SUCCEEDED` through deterministic CPN refiring. No owner operation is invoked during replay.",
@@ -221,7 +244,7 @@
             "Admit exact compatible Workflow, SDK, Mothership, References, and application configuration for one local pilot workspace.",
             "Require explicit operator initiation, one scoped application grant, one exact Workflow attempt-authorization reference, and a separately prospective effect-entry grant. UI interaction alone grants nothing.",
             "Own one local disposable generic-history adapter and its cleanup. It is not repository-tracked state, a service-wide database, a queue, a scheduler, or a substitute for the References attempt journal.",
-            "Wire the exact Workflow plan, engine, evidence-admission seam, References selector, materializer, host, loader, and discovery adapters; own startup, shutdown, cancellation of the Bootstrap application operation, and fail-closed dependency checks.",
+            "Wire the exact Workflow plan, engine, nominal pre-start and final authorization-admission surfaces, concrete current-grant admission adapter, evidence-admission surfaces, References selector, materializer, host, loader, and discovery adapters; own startup, shutdown, cancellation of the Bootstrap application operation, and fail-closed dependency checks.",
             "Project path-free bounded status containing exact run, occurrence, attempt, technical-result, outcome-kind, and opaque evidence identities while excluding raw owner evidence, paths, PDF bytes, credentials, capabilities, and private requests.",
             "Fail closed when a revision, artifact, owner grant, selection, binding, plan member, payload, history prefix, owner reference, or retained record is absent, substituted, stale, or inconsistent."
           ]
@@ -239,12 +262,12 @@
         {
           "type": "numbered_list",
           "items": [
-            "Workflow pure evidence validation plus the public Workflow-owned complete-event append and readback operation, with owner-free tests.",
+            "Workflow nominal closed preparation/start-eligibility and final start-authorization admission with the pre-start engine branch, pure evidence validation, and the public Workflow-owned complete-event append and readback operation, with non-effecting fake-host and authorization-adapter tests.",
             "References admission of the then-current exact revision or artifact, canonical PDF-provision Task-source authoring and validation, and source-derived identity tests.",
             "References canonical selection from those source-derived identities and post-compile admission with no owner host invocation.",
-            "References nominal materializer, host, loader, durable new-registration evidence, and query-only discovery adapters with pre-effect tests that never call `start`, `reconcile`, `cancel_before_entry`, or `ProvideReferencePdf.provide`, including duplicate-registration and lost-generic-history zero-start cases.",
-            "Bootstrap configuration, grants, local generic-history adapter, lifecycle, wiring, and safe projection with fake ports only.",
-            "Joined pre-effect conformance through canonical compile, plan admission, EEA-3 identity derivation, real References materialization and `prepare`, exact intent linkage, retained non-effect evidence admission, replay, substitution rejection, cleanup, and an asserted zero owner `start` count.",
+            "References nominal materializer, host, loader, owner implementation of the closed start disposition, durable new-registration evidence, and query-only discovery adapters with pre-effect tests that never call public `start`, `reconcile`, `cancel_before_entry`, or `ProvideReferencePdf.provide`, including duplicate-registration, prior-activity, indeterminate, and lost-generic-history zero-start cases.",
+            "Bootstrap configuration, grants, the concrete final start-authorization-admission adapter and grant lifecycle, local generic-history adapter, lifecycle, wiring, and safe projection with fake ports only.",
+            "Joined pre-effect conformance through canonical compile, plan admission, EEA-3 identity derivation, real References materialization and preparation, every closed owner-disposition and generic-link partition, exact intent linkage, discovery-first zero-start behavior, retained non-effect evidence admission, replay, substitution rejection, cleanup, and an asserted zero owner `start` count.",
             "Independent pre-effect review and only then a separate prospective operator request for exactly one local synthetic `%PDF-` effect. The request must identify exact fixture bytes and digest, expected receipt and binding mutations, command, cleanup, stop conditions, and response-loss limit.",
             "If and only if authorized, one later execution may cross `TaskMethodHost.start` once. Tests and review after that execution reuse retained evidence and replay; they may not obtain additional effects under the same authorization."
           ]
@@ -260,7 +283,7 @@
           "items": [
             "Workflow and Bootstrap records use opaque identities and bounded selected metadata. They contain no source URL, raw path, PDF bytes, credentials, provider data, owner capability, or complete private References request.",
             "The retained fixture limits remain request 16 KiB, intent reference 4 KiB, receipt 8 KiB, partial-effect error 8 KiB, and attempt evidence 16 KiB unless References separately reviews a compatible evolution.",
-            "A CPN marking, UI approval, type match, digest match, successful compile, available staged object, authorization reference, or new attempt identity is not a References authorization or effect-entry grant.",
+            "A CPN marking, UI approval, type match, digest match, successful compile, available staged object, correlation-only authorization reference, new attempt identity, newly registered and pristine preparation disposition, or application `ADMITTED` result is not References owner authority or an owner effect-entry grant.",
             "`SUCCEEDED`, `FAILED_AFTER_APPLY`, and `AMBIGUOUS` block automatic replacement dispatch. `REJECTED_BEFORE_EFFECT` and `KNOWN_NOT_APPLIED` do not block the generic predicate, but none of the five outcomes authorizes another attempt. The first pilot creates no attempt ordinal above zero.",
             "The local pilot is single-caller and makes no global exactly-once, queue, lease, failover, worker ownership, production recovery, or arbitrary-document claim."
           ]
