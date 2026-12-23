@@ -1,19 +1,19 @@
 <!-- Generated from specs/json/tasks/projectkoios/bootstrap/integrations/workflow/engine-adoption.json. -->
 
-# Deliver Bootstrap adoption of the Project Koios Workflow engine
+# Deliver Bootstrap EEA-4 adoption of the Project Koios Workflow engine
 
 > **GENERATED MARKDOWN.**
 > [`specs/json/tasks/projectkoios/bootstrap/integrations/workflow/engine-adoption.json`](../../../../../../specs/json/tasks/projectkoios/bootstrap/integrations/workflow/engine-adoption.json) is authoritative.
 > Render this file with `python3.14 -m tools.render_documents --family Tasks --source specs/json/tasks/projectkoios/bootstrap/integrations/workflow/engine-adoption.json --write`; do not edit it independently.
 
 - Task document ID: `projectkoios.tasks.bootstrap.integrations.workflow.engine-adoption`
-- Document version: `0.1.0`
+- Document version: `0.2.0`
 - Status: **Draft**
-- Source SHA-256: `1eb323913689e079ce5e955106ec4e23b783701abd8d5144b07d37b2da97da0f`
+- Source SHA-256: `387260aa151d5ac8ba191af8b3c635460fc5712aa43c0efe2db7fd63c34f03e8`
 
 ## Purpose
 
-Decompose the first Bootstrap Workflow-engine adoption from architecture through owner-specific implementation, independent testing, cross-owner review, and a separately authorized effect-adoption gate. Workflow remains the engine owner, References remains the PDF-provision owner, and Bootstrap remains the application-composition owner.
+Reconcile the exact merged Workflow EEA-3 and References PDF-provision owner fixture, route the smallest missing EEA-4 contracts to their owners, deliver owner-specific work as serial pre-effect slices, and require a separate prospective operator authorization before exactly one local synthetic `%PDF-` owner effect. Workflow remains the engine owner, References remains the PDF-provision owner, and Bootstrap remains the application-composition owner.
 
 ## Identity and graph semantics
 
@@ -27,869 +27,640 @@ Decomposition states contribution to a composite outcome. Dependencies are separ
 | --- | --- | --- | --- |
 | `bootstrap-agent-boundary` | AGENTS.md | `7249e8d31ab454c43944f15bb5aac89118fa8357ddf81f308e58eb84cf9be857` | 6034 |
 | `repository-ownership-map` | maps/repositories.md | `4c0eb2c99b3b110a0b6ff9ff59b6614e20704202e8ec8d6c218ef8fa7a753f9d` | 10380 |
-| `workflow-integration-architecture` | specs/json/architecture/projectkoios/bootstrap/integrations/workflow/index.json | `3f4aa66b1bc0eb183d5ef139fbbceda41606d41e8373c3990feb7f6d4b5b15cd` | 7281 |
-| `reference-pilot-architecture` | specs/json/architecture/projectkoios/bootstrap/integrations/workflow/reference-pdf-provision/index.json | `4b23f47eb8d661a273601467a8e8e53474a1699fef27428923ca29bcfc36f187` | 14865 |
+| `workflow-integration-architecture` | specs/json/architecture/projectkoios/bootstrap/integrations/workflow/index.json | `9a99346f8861de42b66c29e1d3032fdae8afcaf30ed435b043d1261530e8976a` | 13961 |
+| `reference-pilot-architecture` | specs/json/architecture/projectkoios/bootstrap/integrations/workflow/reference-pdf-provision/index.json | `9558a5fb59705fd188bc785b1534081297e84a1d72c09cabe5af83e68d65d921` | 21538 |
 | `predecessor-effect-contract` | specs/json/architecture/projectkoios/bootstrap/integrations/workflow/external-effect-contract/index.json | `e4e6a3bf75a4a0ae6b1b22dea380ff16e0bf308e7e176a8956764f2f33f768f4` | 6947 |
-| `compiler-owner-acceptance-route` | specs/json/tasks/projectkoios/bootstrap/routing/workflow/effectful/compiler/runtime/owner/acceptance.json | `33b2a56e8c038cf5598f82495cfb8bec63f02600e052386ecf4977e9cdf1ed80` | 15445 |
+| `predecessor-compiler-owner-route` | specs/json/tasks/projectkoios/bootstrap/routing/workflow/effectful/compiler/runtime/owner/acceptance.json | `33b2a56e8c038cf5598f82495cfb8bec63f02600e052386ecf4977e9cdf1ed80` | 15445 |
+| `predecessor-references-owner-route` | specs/json/tasks/workflow-references-consumption-routing.json | `7be4301e0ecff0f98d9bf54b7ad256ae7985249bdbf56da3758c6f54c31d976f` | 22699 |
 
 ## Tasks
 
-### `deliver-bootstrap-workflow-engine-adoption` — Deliver Bootstrap adoption of the Project Koios Workflow engine
+### `deliver-bootstrap-workflow-eea4-adoption` — Deliver Bootstrap Workflow EEA-4 adoption
 
-Define, implement, verify, and review Bootstrap application composition over the Workflow-owned engine and the References PDF-provision owner pilot without moving Workflow or References semantics into Bootstrap.
+Deliver the smallest exact joined path from Workflow EEA-3 and the References PDF-provision owner fixture through serial pre-effect owner slices and a separately authorized one-effect local pilot without moving Workflow or References semantics into Bootstrap.
 
 - Value: `coordination`
 - Estimated size: `large`
-- Requirements bindings: `bootstrap-agent-boundary` (Bootstrap ownership, protected-operation, and cross-repository mutation boundaries), `repository-ownership-map` (Workflow, References, and Bootstrap repository ownership), `workflow-integration-architecture` (Parent application-composition and Workflow ownership contract), `reference-pilot-architecture` (Reference PDF provision pilot composition, prerequisites, and nonclaims), `compiler-owner-acceptance-route` (Merged owner evidence and compiler/runtime continuity route)
+- Requirements bindings: `workflow-integration-architecture` (Exact Workflow, References, and Bootstrap ownership and EEA-4 gap), `reference-pilot-architecture` (Exact Reference PDF provision EEA-4 composition and gates)
 
 #### Inputs
 
-- The reviewed Bootstrap Workflow parent and Reference PDF provision architecture drafts.
-- The merged References owner fixture and Workflow compiler/runtime continuity evidence.
-- Repository ownership, protected-operation, and structured-document requirements.
+- Workflow EEA-3 merge 55071544bbecc698d6284ef8259993fea39d6957 and tree ba34fb6abb514f63659c8300481788b24be878eb.
+- References owner fixture merge ecfffa59d67b0c3d390bac4faba106ef43390373 and tree 8c71adce85d772797330fd81bfd466c90dc9ceae.
+- The reconciled Bootstrap Workflow parent and Reference PDF provision EEA-4 architecture.
 
 #### Outputs
 
-- A reviewed architecture-to-implementation-to-testing-to-review delivery chain for the first Bootstrap Workflow-engine adoption slice.
-- Separately owned Workflow, References, and Bootstrap implementation outputs with one bounded joined synthetic pilot.
-- An explicit final gate that distinguishes software evidence from effect-execution and production-adoption authorization.
+- A reviewed owner-specific delivery chain for the one missing Workflow evidence-admission seam, References canonical and nominal adapters, and Bootstrap local composition.
+- Joined pre-effect conformance with zero owner `start` calls.
+- A separate prospective authorization gate and, only if approved, one bounded local synthetic `%PDF-` owner effect.
 
 #### Changes
 
-- Complete architecture ownership and runtime-boundary decisions before implementation.
-- Route Workflow-engine implementation to projectkoios-workflow, owner-selection and host changes to projectkoios-references, and application composition to Bootstrap.
-- Require owner-specific and joined tests with independent literal oracles and fail-closed substitution coverage.
-- Require separate architecture, implementation, test-evidence, and operator adoption reviews.
+- Treat Workflow EEA-3 as the implemented engine baseline rather than recreating runtime identity, history, scheduling, or replay.
+- Keep predecessor compiler/runtime and fake-adapter evidence separate from current EEA-4 owner integration.
+- Deliver cross-repository implementation and verification serially so each later slice consumes reviewed exact public contracts from the prior owner.
+- Separate software review, protected-effect authorization, and any later production-adoption decision.
 
 #### Acceptance
 
-- Every implementation responsibility has exactly one repository owner and an accepted architecture input.
-- The joined pilot uses compiler-emitted bindings, reviewed runtime identities, retained owner evidence, and no duplicated engine or owner semantics.
-- Testing and review requirements distinguish synthetic software verification from authorized effect execution, release, deployment, and publication.
-- Bootstrap contains application composition only and does not become the owner of Workflow engine semantics or References domain behavior.
+- Every implementation responsibility has exactly one repository owner.
+- No pre-effect slice calls owner `start` or invokes `ProvideReferencePdf.provide`.
+- The eventual pilot uses compiler-emitted plan-owned bindings, EEA-3 runtime identities, unchanged References owner semantics, one Bootstrap generic-history adapter, and no duplicate authority.
+- No release, deployment, publication, production adoption, or additional effect is implied by the one-effect pilot.
 
 #### Non-goals
 
-- Implement a second workflow engine, scheduler truth, outcome taxonomy, owner-state classifier, or attempt ledger in Bootstrap.
-- Authorize owner mutation, effect execution, provider access, release, deployment, publication, or production adoption through this planning record.
-- Treat passing tests or owner review as operator authorization.
+- Implement a second workflow engine, scheduler, owner-state classifier, attempt journal, or effect service in Bootstrap.
+- Authorize another repository's mutation through this Bootstrap task document.
+- Treat passing tests, technical review, or a retained outcome as operator authorization.
 
-### `architecture-finalize-integration-boundary` — Finalize the Workflow integration architecture boundary
+### `architecture-reconcile-exact-eea4-boundary` — Reconcile the exact EEA-4 architecture boundary
 
-Complete the parent-first Bootstrap architecture for Workflow application composition and the References PDF-provision pilot before any dependency or runtime implementation change.
+Replace the pre-EEA-3 assumptions in Bootstrap architecture with the exact merged Workflow EEA-3 and References owner-fixture contracts and identify only the remaining EEA-4 seams.
 
 - Value: `clarity`
 - Estimated size: `small`
-- Requirements bindings: `workflow-integration-architecture` (Parent application-composition and Workflow ownership contract), `reference-pilot-architecture` (Reference PDF provision pilot composition, prerequisites, and nonclaims), `predecessor-effect-contract` (Predecessor test-only external-effect evidence and its limits)
+- Requirements bindings: `workflow-integration-architecture` (Reconciled parent ownership and Workflow evidence-admission seam), `reference-pilot-architecture` (Reconciled owner adapters, Bootstrap composition, and one-effect gate), `predecessor-compiler-owner-route` (Immutable pre-EEA-3 compiler/runtime acceptance provenance)
 
 #### Inputs
 
-- The Workflow integration parent draft.
-- The Reference PDF provision host-composition draft.
-- References- and Workflow-owner architecture review findings.
+- Verified Bootstrap task context task-context:sha256:d03688d7f2d730f39734915483cadb5adf0e822b5beab5c87b349b2e8de659cd.
+- Workflow merge 55071544bbecc698d6284ef8259993fea39d6957.
+- References merge ecfffa59d67b0c3d390bac4faba106ef43390373.
+- The predecessor compiler/runtime owner route and predecessor fake external-effect contract.
 
 #### Outputs
 
-- Reviewed parent and pilot architecture documents with exact ownership, evidence, sequence, nonclaims, and operational gates.
+- Current parent and Reference PDF provision architecture documents plus this serial EEA-4 task decomposition.
 
 #### Changes
 
-- Preserve WorkflowCompiler as the only binding producer and keep selection, binding, plan membership, and intent correlation distinct.
-- Preserve References ownership of effect authority, durable owner evidence, state classification, query-only reconciliation, and cancellation.
-- Define Bootstrap as the application-composition owner for configuration, explicit operator interaction, port wiring, lifecycle, transport, and safe status projection.
-- Record predecessor evidence separately from the joined pilot architecture.
+- Record that Workflow EEA-3 already owns deterministic occurrence and attempt identities, generic run history, nominal ports, the effectful engine, and pure replay.
+- Require one Workflow pure exact owner-outcome evidence-admission seam for lost-response, owner-reconciliation, and owner-cancellation outcome linkage without owner calls.
+- Require References canonical compiler selection and admission, nominal `InputMaterializer`, `TaskMethodHost`, and `OwnerRecordLoader`, and query-only outcome discovery around unchanged owner semantics and journal.
+- Assign Bootstrap exact configuration, explicit grants, one local disposable generic-history adapter, lifecycle, wiring, and safe status projection.
+- Order all future implementation and testing as serial pre-effect slices before a separate one-effect authorization request.
 
 #### Acceptance
 
-- Workflow and References owner reviews report no blocking architecture finding.
-- Authoritative JSON and generated Markdown remain byte-current and topology validation passes.
-- The documents claim no joined execution, dependency adoption, production host, release, or deployment.
+- Authoritative JSON is updated before generated Markdown and both remain byte-current.
+- The documents preserve exact merge and tree identities and keep predecessor evidence distinct.
+- The architecture authorizes no runtime implementation, owner `start`, synthetic or real effect, release, deployment, or publication.
+- Architecture topology and applicable repository document checks pass.
 
 #### Non-goals
 
+- Modify Workflow or References.
 - Implement runtime code or change dependencies.
-- Resolve protected execution or adoption authorization.
+- Request or exercise the local synthetic effect under the architecture task.
 
-### `architecture-assign-runtime-identity-history` — Assign runtime identity and generic history ownership
+### `review-cross-owner-eea4-architecture` — Review cross-owner EEA-4 architecture
 
-Define the exact owner and contract for occurrence identifiers, attempt identifiers, attempt ordinals, generic Workflow run history, retained-record loading, and restart boundaries missing from the compiler/runtime continuity evidence.
+Obtain independent Workflow, References, and Bootstrap review of the exact EEA-4 seams and serial gates before any owner repository implementation.
 
-- Value: `integrity`
+- Value: `reviewability`
 - Estimated size: `medium`
-- Requirements bindings: `workflow-integration-architecture` (Parent application-composition and Workflow ownership contract), `reference-pilot-architecture` (Reference PDF provision pilot composition, prerequisites, and nonclaims), `compiler-owner-acceptance-route` (Merged owner evidence and compiler/runtime continuity route)
+- Requirements bindings: `workflow-integration-architecture` (Cross-owner EEA-4 boundary), `reference-pilot-architecture` (Concrete owner composition)
 
 #### Inputs
 
-- The finalized Workflow integration architecture.
-- Workflow merge d89fb49 nominal intent and outcome contracts.
-- The References owner attempt store and stable-start-key behavior.
+- The reconciled parent, pilot, and task architecture outputs.
 
 #### Outputs
 
-- A reviewed runtime contract assigning every identity-production, generic-history, loading, and restart responsibility to one owner.
+- A no-blocking-findings cross-owner architecture review with technical review kept separate from mutation and effect authorization.
 
 #### Changes
 
-- Inventory which values are compiler-produced, caller-produced, owner-retained, or application-retained.
-- Define uniqueness, determinism, recurrence, collision, crash, restart, and replay invariants for occurrence and attempt production.
-- Separate generic Workflow run history from the References owner attempt journal and prohibit duplicate authorities.
-- Define ports rather than embedding concrete Bootstrap, References, Git, Pi, browser, or provider behavior in Workflow semantics.
+- Workflow reviews only its pure evidence-admission API, existing history event reuse, and replay continuation.
+- References reviews canonical selection, nominal adapters, outcome discovery, unchanged `ProvisionSemantics`, and attempt-journal authority.
+- Bootstrap reviews configuration, grants, local history, lifecycle, wiring, containment, and status projection.
+- Resolve every blocking ownership, nonexistent-contract, duplicate-authority, or false-evidence finding before implementation routing.
 
 #### Acceptance
 
-- No required intent field lacks an authorized producer.
-- No record has two persistence authorities or an unspecified loader.
-- Replay and restart can be described without owner reinvocation or identity regeneration.
-- Workflow, References, and Bootstrap owners accept the boundary before implementation.
+- No repository is assigned another owner's semantics.
+- No proposed seam requires Workflow to call owner reconciliation or cancellation.
+- No pre-effect step requires owner `start` or protected effect entry.
+- Separate owner mutation authorization remains required for every implementation slice.
 
 #### Non-goals
 
-- Choose identifiers from wall-clock time, process-local counters, random implicit state, or mutable UI state without a reviewed contract.
-- Make Bootstrap the semantic owner of Workflow occurrences, attempts, or replay.
+- Implement or authorize owner changes.
+- Use operator effect approval as a substitute for technical review.
 
-### `architecture-define-workflow-effectful-execution` — Define the Workflow-owned effectful execution architecture
+### `implementation-workflow-owner-outcome-evidence-admission` — Implement Workflow owner-outcome evidence admission
 
-Define in projectkoios-workflow the engine architecture required to execute compiler-emitted effectful plans without extending the pure-only executor or assigning owner-domain behavior to Workflow.
-
-- Value: `clarity`
-- Estimated size: `large`
-- Requirements bindings: `repository-ownership-map` (Workflow, References, and Bootstrap repository ownership), `workflow-integration-architecture` (Parent application-composition and Workflow ownership contract), `reference-pilot-architecture` (Reference PDF provision pilot composition, prerequisites, and nonclaims), `compiler-owner-acceptance-route` (Merged owner evidence and compiler/runtime continuity route)
-
-#### Inputs
-
-- The finalized Workflow integration architecture.
-- The accepted runtime identity and history architecture.
-- The existing pure-only Workflow executor and effectful lifecycle contracts at reviewed revisions.
-
-#### Outputs
-
-- A Workflow-owned effectful execution architecture defining scheduler authority, runtime services, ports, crash behavior, replay semantics, and exclusions.
-
-#### Changes
-
-- Create and review a separate Workflow-owner architecture record before any engine implementation task.
-- Keep the current CPN marking as the sole scheduling truth and define how effectful transition occurrences are selected and advanced without a second scheduler.
-- Define occurrence and attempt production according to the accepted identity architecture rather than preassigning those services to Workflow.
-- Define intent-before-entry ordering, host-port invocation, outcome validation and success admission, crash-before-entry, possible-entry response loss, restart, retained-record loading, and pure revalidation or re-admission.
-- Define persistence and loading as explicit ports with one authority each; do not infer a Workflow database from nominal records.
-- Keep owner effect authority, dispatch implementation, state observation, reconciliation, cancellation, and domain evidence outside Workflow engine semantics.
-- Explicitly prohibit reuse of `WorkflowPurePlan`, `WorkflowPureExecutor`, or `WorkflowPureReplay` for effectful plans unless a later separately reviewed architecture changes their pure-only boundary.
-
-#### Acceptance
-
-- The architecture identifies one scheduling truth, one producer for every required runtime identity, one persistence authority per record, and one host invocation boundary.
-- Effectful execution crash, restart, replay, and terminal-result behavior is defined without owner reinvocation or owner-state inference by Workflow.
-- No duplicate scheduler, coordinator, attempt store, outcome taxonomy, reconciliation classifier, or owner adapter is introduced.
-- Workflow, References, and Bootstrap owners report no blocking ownership or integration finding.
-
-#### Non-goals
-
-- Implement the effectful engine, owner host, or Bootstrap application composition.
-- Change the existing pure-only executor boundary as an incidental shortcut.
-- Authorize owner effects, release, deployment, or adoption.
-
-### `architecture-define-owner-selection-admission` — Define canonical owner selection and admission
-
-Specify the References-owned contract that converts one canonical provision Task and method into an exact compiler selection and admits only the matching compiler-emitted binding and plan membership.
-
-- Value: `integrity`
-- Estimated size: `medium`
-- Requirements bindings: `repository-ownership-map` (Workflow, References, and Bootstrap repository ownership), `reference-pilot-architecture` (Reference PDF provision pilot composition, prerequisites, and nonclaims), `compiler-owner-acceptance-route` (Merged owner evidence and compiler/runtime continuity route)
-
-#### Inputs
-
-- The finalized integration architecture.
-- The merged synthetic References owner fixture.
-- The merged Workflow compiled-binding acceptance and its fail-closed synthetic-identity evidence.
-
-#### Outputs
-
-- A References-owned selection and post-compile admission architecture ready for an owner implementation task.
-
-#### Changes
-
-- Define the exact selection fields: canonical task identity, method-boundary identity, descriptor, and manifest.
-- Define binding equality, derived content identity, task path, transition name, contract version, and exact execution-plan closure membership checks.
-- Define binding injection into the owner host and attempt store without aliasing or migrating synthetic history.
-- Define fail-closed substitution and compatibility behavior across exact owner and Workflow revisions.
-
-#### Acceptance
-
-- The architecture requires only compiler-emitted bindings and rejects manual or rewritten bindings.
-- Synthetic fixture identities remain immutable provenance and fail closed.
-- No receipt, binding, storage, observation, or ProvisionSemantics behavior is duplicated outside References.
-
-#### Non-goals
-
-- Implement the selector or mutate References under this Bootstrap task.
-- Weaken Workflow compiler validation or add identity aliases.
-
-### `architecture-define-bootstrap-host-composition` — Define Bootstrap host composition
-
-Specify Bootstrap-owned configuration, application ports, authorization interaction, process lifecycle, bounded dispatch composition, generic history adapters, and safe status projection for the joined pilot.
-
-- Value: `maintainability`
-- Estimated size: `medium`
-- Requirements bindings: `bootstrap-agent-boundary` (Bootstrap ownership, protected-operation, and cross-repository mutation boundaries), `workflow-integration-architecture` (Parent application-composition and Workflow ownership contract), `reference-pilot-architecture` (Reference PDF provision pilot composition, prerequisites, and nonclaims)
-
-#### Inputs
-
-- The finalized integration architecture.
-- The accepted runtime identity and history architecture.
-- The accepted References selection and admission architecture.
-- The accepted Workflow-owned effectful execution architecture.
-
-#### Outputs
-
-- A Bootstrap host-composition architecture with exact ports, configuration, lifecycle, failure, containment, and status contracts.
-
-#### Changes
-
-- Define reviewed configuration for exact Workflow, SDK, Mothership, and owner compatibility identities.
-- Define explicit operator initiation and scoped application-grant inputs without treating UI interaction as owner authority.
-- Define opaque staged-document handles and path-free bounded transport.
-- Define application history, dispatch, restart, and status ports only where assigned by the runtime architecture.
-- Define fail-closed startup and shutdown behavior when any dependency, owner adapter, identity producer, or authority input is unavailable.
-
-#### Acceptance
-
-- Bootstrap ports can be implemented without importing owner SQL, storage, state-classification, or provider logic.
-- No browser, Pi, Git, workspace path, credential, PDF byte stream, or live capability enters Workflow semantic records.
-- The architecture supports a local synthetic pilot without claiming production readiness.
-
-#### Non-goals
-
-- Create a daemon, queue, generic worker fleet, persistent Bootstrap workflow database, or independent scheduler.
-- Authorize network provider execution or non-synthetic documents.
-
-### `implementation-workflow-runtime-foundation` — Implement the Workflow-owned runtime foundation
-
-Implement in projectkoios-workflow only the engine services and ports assigned to Workflow by the accepted identity/history and effectful-execution architecture.
+Implement in projectkoios-workflow one pure exact seam that validates already-retained owner outcome evidence for the unmatched EEA-3 intent and produces the existing append-ready outcome-link evidence without invoking any owner operation.
 
 - Value: `capability`
-- Estimated size: `large`
-- Requirements bindings: `repository-ownership-map` (Workflow, References, and Bootstrap repository ownership), `workflow-integration-architecture` (Parent application-composition and Workflow ownership contract), `compiler-owner-acceptance-route` (Merged owner evidence and compiler/runtime continuity route)
+- Estimated size: `medium`
+- Requirements bindings: `workflow-integration-architecture` (Required Workflow pure evidence-admission seam)
 
 #### Inputs
 
-- The accepted runtime identity and history architecture.
-- The accepted Workflow-owned effectful execution architecture.
-- A no-blocking-findings cross-owner architecture review.
-- Existing Workflow compiler, binding, lifecycle, outcome, admission, and effectful retained-record validation or re-admission contracts.
+- A separately authorized Workflow owner task and clean worktree based on exact reviewed Workflow EEA-3.
+- The accepted cross-owner EEA-4 architecture.
+- Existing `OutcomeLinked`, retained-record, validation, success-admission, replay, and history repository contracts.
 
 #### Outputs
 
-- Workflow-owned engine capabilities required by the joined pilot, with stable public or explicitly experimental boundaries and no owner-domain implementation.
+- A stable or explicitly experimental Workflow API for exact owner-outcome evidence admission plus owner-free tests.
 
 #### Changes
 
-- Create a separate Workflow owner task and fresh clean worktree before mutation.
-- Implement only the runtime identity, scheduling, history-port, host-port, crash, restart, and orchestration responsibilities assigned to Workflow by accepted architecture.
-- Keep the CPN marking as the sole scheduling truth and reject any second scheduler, queue, fired-transition set, or competing run coordinator.
-- Preserve compiler identity semantics, the closed outcome taxonomy, literal automatic-replacement-dispatch predicate, and effectful retained-record pure validation or re-admission behavior.
-- Keep owner dispatch, effect authority, domain state classification, reconciliation, cancellation, and provider behavior behind nominal ports.
-- Keep `WorkflowPurePlan`, `WorkflowPureExecutor`, and `WorkflowPureReplay` pure-only unless separately reviewed architecture explicitly changes them.
+- Accept the admitted plan, verified run-history prefix ending in one unmatched intent, exact plan-owned binding, retained intent, retained outcome, and opaque owner references.
+- Validate exact occurrence, attempt, intent, outcome, kind, binding, plan membership, and reference correlation through existing Workflow contracts.
+- Return the existing exact `OutcomeLinked` candidate for generic compare-and-append; do not add another outcome event or persistence authority.
+- Reject an already linked outcome, absent intent fence, substituted record, mismatched reference, or owner evidence for another attempt.
+- Call no host `prepare` or `start`, no owner loader discovery, no reconciliation, no cancellation, and no repository mutation from the pure seam.
 
 #### Acceptance
 
-- The implementation satisfies the accepted owner architecture and passes Workflow owner tests, lint, type checking, packaging, and retained-record replay checks.
-- Every runtime value assigned to Workflow has a deterministic producer and every unassigned value remains an explicit caller or owner input.
-- Intent-before-entry, host-port invocation, crash, restart, and pure retained-record revalidation behavior matches the accepted architecture.
-- Owner effects remain inaccessible without an explicitly configured host adapter and authority.
+- The seam is deterministic, I/O-free, and reuses the existing EEA-3 event and replay model.
+- Lost-response, owner-reconciliation, and owner-cancellation retained outcomes can all be represented without Workflow knowing how they were produced.
+- No owner-state classifier, automatic retry, higher attempt ordinal, queue, lease, or second coordinator is introduced.
 
 #### Non-goals
 
-- Implement Workflow engine semantics in Bootstrap or References.
-- Embed References-specific operation, storage, or reconciliation behavior in Workflow.
-- Release, deploy, publish, or adopt the engine through this coordination task.
+- Implement References discovery or adapters in Workflow.
+- Supersede an already linked ambiguous outcome in the first EEA-4 slice.
+- Invoke a synthetic or real owner effect.
 
-### `implementation-references-selection-admission` — Implement References canonical selection and admission
+### `testing-workflow-owner-outcome-evidence-admission` — Verify Workflow owner-outcome evidence admission
 
-Implement the smallest References-owned adapter that supplies the canonical provision selection, admits the compiler-emitted binding and exact plan membership, and injects it unchanged into the existing owner host and attempt store.
+Verify the new Workflow seam against EEA-3 history and replay with independent literal oracles and zero owner calls.
+
+- Value: `verification`
+- Estimated size: `medium`
+- Requirements bindings: `workflow-integration-architecture` (Pure seam validation and exclusions)
+
+#### Inputs
+
+- The Workflow evidence-admission implementation and accepted architecture.
+- The applicable Workflow owner test and validation policies.
+
+#### Outputs
+
+- Workflow owner validation evidence for every outcome kind, exact linkage, fail-closed substitutions, and replay continuation.
+
+#### Changes
+
+- Test all five existing owner outcomes against one exact unmatched intent and literal expected `OutcomeLinked` fields.
+- Test lost-response, reconciliation-produced, and cancellation-produced retained-record provenance as opaque equivalent inputs.
+- Reject alternate plan, binding, occurrence, attempt, intent, outcome, kind, owner reference, and already-linked history.
+- Prove the seam performs no repository, host, owner loader, reconciliation, cancellation, provider, or effect call.
+- Prove appended evidence is accepted by existing pure replay and only `SUCCEEDED` can proceed through existing success admission.
+
+#### Acceptance
+
+- Focused and full Workflow validation, formatting, typing, build, isolated install, generated-document, and diff checks pass at exact revisions.
+- The tests use independent literal expectations and do not copy owner classification semantics.
+- The result makes no production, deployment, or effect claim.
+
+#### Non-goals
+
+- Test References SQL, `ProvisionSemantics`, or provider behavior.
+- Call owner `start` or another protected operation.
+
+### `implementation-references-canonical-selection-admission` — Implement References canonical selection and admission
+
+Implement the smallest References-owned path from the canonical PDF-provision Task and method to exact Workflow compiler selection and exact admitted plan-owned binding.
 
 - Value: `integrity`
 - Estimated size: `medium`
-- Requirements bindings: `repository-ownership-map` (Workflow, References, and Bootstrap repository ownership), `reference-pilot-architecture` (Reference PDF provision pilot composition, prerequisites, and nonclaims), `compiler-owner-acceptance-route` (Merged owner evidence and compiler/runtime continuity route)
+- Requirements bindings: `reference-pilot-architecture` (Canonical compiler selection and admission)
 
 #### Inputs
 
-- The accepted References selection and admission architecture.
-- The accepted Workflow-owned effectful execution and binding interfaces.
-- A no-blocking-findings cross-owner architecture review.
-- The merged owner fixture at ecfffa59d67b0c3d390bac4faba106ef43390373.
+- A separately authorized References owner task and clean worktree based on exact reviewed owner fixture lineage.
+- The verified Workflow evidence-admission artifact and exact EEA-3 compiler interfaces.
+- The accepted Reference PDF provision architecture.
 
 #### Outputs
 
-- A References-owned canonical selector and admission adapter with conformance tests and unchanged owner semantics.
+- References canonical selector, post-compile admission, and pre-effect conformance tests.
 
 #### Changes
 
-- Create a separate References owner task and clean worktree before mutation.
-- Reuse existing descriptor, manifest, host, persistence, ProvisionSemantics, and backend boundaries.
-- Reject synthetic, substituted, stale, or mismatched selection, binding, plan, request, implementation, and source evidence.
-- Keep historical synthetic attempts separate and immutable.
+- Produce only canonical task identity, EFFECTFUL method-boundary identity, existing descriptor, and existing manifest.
+- Admit only the exact compiler-emitted binding with exact derived fields and object-identity membership in the admitted plan.
+- Reject every source, selection, binding, plan, transition, descriptor, manifest, implementation, request-role, staged-target, and source-observation substitution.
+- Preserve historical synthetic fixture identities and attempts unchanged and failing closed.
 
 #### Acceptance
 
-- Only canonical compiler output reaches the owner adapter boundary selected for later owner prepare and attempt-store injection.
-- The existing owner outcome matrix, start-key behavior, authority checks, partial-effect handling, reconciliation, and cancellation code remains unchanged.
-- Pre-effect selection, admission, substitution, and non-invoking compatibility tests pass without aliasing identities or entering the synthetic owner effect.
-- Host and store tests that can invoke the synthetic effect remain deferred to `testing-references-owner-contracts` after explicit authorization.
+- Only `WorkflowCompiler` output reaches the selected owner adapter boundary.
+- No receipt, binding, storage, observation, journal, `ProvisionSemantics`, reconciliation, or cancellation behavior changes.
+- No owner host invocation or effect entry occurs.
 
 #### Non-goals
 
-- Move owner semantics into Bootstrap or Workflow.
-- Execute a production provider or migrate existing owner data.
+- Alias or migrate the manual historical binding.
+- Implement Bootstrap wiring or execute owner preparation or start.
 
-### `implementation-bootstrap-host-composition` — Implement Bootstrap Workflow host composition
+### `testing-references-canonical-selection-admission` — Verify References canonical selection and admission
 
-Implement the approved Bootstrap application layer that configures and composes Workflow engine services with the References owner adapter while retaining no duplicate engine or owner authority.
-
-- Value: `capability`
-- Estimated size: `large`
-- Requirements bindings: `bootstrap-agent-boundary` (Bootstrap ownership, protected-operation, and cross-repository mutation boundaries), `workflow-integration-architecture` (Parent application-composition and Workflow ownership contract), `reference-pilot-architecture` (Reference PDF provision pilot composition, prerequisites, and nonclaims)
-
-#### Inputs
-
-- The accepted Bootstrap host-composition architecture.
-- The accepted Workflow and References public integration contracts.
-- A no-blocking-findings cross-owner architecture review.
-
-#### Outputs
-
-- Bootstrap configuration, application ports, lifecycle management, bounded dispatch composition, generic history adapter where assigned, and safe status projection for the synthetic pilot.
-
-#### Changes
-
-- Add exact dependency and compatibility admission only after separate review of pins and packaging.
-- Compose nominal Workflow and owner boundaries without importing private owner implementation modules into Bootstrap semantics.
-- Require explicit operator initiation and configured grants before dispatch.
-- Fail closed on incompatible revisions, dirty or substituted source evidence, missing identity producers, absent authority, malformed payloads, or correlation mismatch.
-- Expose bounded status without raw paths, bytes, credentials, capabilities, or private owner evidence.
-
-#### Acceptance
-
-- Bootstrap starts and stops the local synthetic composition deterministically and leaves no orphan process or unreviewed persistent state.
-- No Bootstrap module implements Workflow scheduling, owner state classification, automatic retry, repair, or cancellation semantics.
-- The integration remains independently testable without network or private data.
-
-#### Non-goals
-
-- Create a persistent orchestration service, generic queue, or second workflow database.
-- Wire browser or Pi actions directly to owner effects without the reviewed application boundary.
-
-### `implementation-assemble-joined-pilot` — Assemble the joined synthetic Reference PDF pilot
-
-Compose the exact reviewed Workflow runtime, References selector and host, and Bootstrap application layer into one local synthetic pilot without authorizing production effect execution.
-
-- Value: `risk-reduction`
-- Estimated size: `large`
-- Requirements bindings: `workflow-integration-architecture` (Parent application-composition and Workflow ownership contract), `reference-pilot-architecture` (Reference PDF provision pilot composition, prerequisites, and nonclaims), `compiler-owner-acceptance-route` (Merged owner evidence and compiler/runtime continuity route)
-
-#### Inputs
-
-- The compatible Workflow runtime foundation.
-- The References canonical selection and admission adapter.
-- The Bootstrap host-composition implementation.
-- Explicit authorization for the bounded local synthetic owner-effect execution.
-
-#### Outputs
-
-- One bounded joined pilot using a canonical compiled provision Task, synthetic PDF fixture, durable owner evidence, and safe Bootstrap status projection.
-
-#### Changes
-
-- Use exact reviewed revisions and one canonical Task and method source.
-- Persist or register the exact intent before owner entry according to the accepted architecture.
-- Exercise host dispatch, owner classification, Workflow validation or admission, retained replay, and Bootstrap projection through public boundaries.
-- Keep provider network access, arbitrary documents, repair, redispatch, release, and deployment disabled.
-
-#### Acceptance
-
-- The joined pilot reaches only contractually valid terminal outcomes and never rewrites identities or owner evidence.
-- Replay performs no owner invocation.
-- Synthetic and substitution cases fail closed before protected effects.
-- The pilot can be stopped with clean repository and process state.
-
-#### Non-goals
-
-- Claim production readiness, exactly-once execution, arbitrary References support, or owner cutover.
-- Use real credentials, private documents, or provider data.
-
-### `testing-workflow-runtime-contracts` — Verify Workflow runtime contracts
-
-Verify the Workflow-owned engine foundation against its accepted architecture with independent literal expectations and regression evidence.
+Verify exact canonical compiler selection, binding admission, and immutable historical-identity rejection before nominal owner adapters are implemented.
 
 - Value: `verification`
-- Estimated size: `large`
-- Requirements bindings: `workflow-integration-architecture` (Parent application-composition and Workflow ownership contract), `compiler-owner-acceptance-route` (Merged owner evidence and compiler/runtime continuity route)
-
-#### Inputs
-
-- The Workflow runtime implementation and accepted runtime architecture.
-- The accepted Workflow-owned effectful execution architecture.
-- The applicable Project Koios Python testing and code policies at the reviewed owner revision.
-
-#### Outputs
-
-- Workflow-owned unit, contract, replay, persistence-port, packaging, and adversarial validation evidence.
-
-#### Changes
-
-- Test deterministic runtime identity behavior assigned to Workflow, collision and recurrence behavior, compiler-binding and plan membership, all closed outcomes, success admission, replacement-dispatch policy, crash and restart boundaries, and effectful retained-record pure validation or re-admission.
-- Use literal independent oracles for identities, fields, ordering, bytes, outcomes, and negative partitions rather than implementation-derived expected values.
-- Prove owner effects and owner-state classification are inaccessible from Workflow-only tests.
-- Keep `WorkflowPureReplay` and the pure-only executor out of effectful tests unless a separately accepted architecture changes their boundary.
-- Compare broad validation with the accepted baseline and distinguish new failures from existing debt.
-
-#### Acceptance
-
-- Focused and full Workflow tests, Ruff, formatting, owner-configured service Mypy, strict Mypy for changed and new runtime modules and tests where applicable, strict standalone SDK Mypy, source and wheel builds, isolated install, generated-document, and diff checks pass at exact revisions.
-- A service-wide strict-Mypy probe is compared with the accepted baseline and unchanged unrelated diagnostics are reported separately rather than attributed to this slice.
-- Tests resolve to the accepted runtime contract and do not claim production or scientific validation.
-
-#### Non-goals
-
-- Use passing round trips or production constants as the sole oracle.
-- Exercise live providers or protected owner effects.
-
-### `testing-references-owner-contracts` — Verify References owner contracts
-
-Verify canonical selection and admission plus the unchanged References host semantics with owner-independent literal expectations.
-
-- Value: `verification`
-- Estimated size: `large`
-- Requirements bindings: `reference-pilot-architecture` (Reference PDF provision pilot composition, prerequisites, and nonclaims), `compiler-owner-acceptance-route` (Merged owner evidence and compiler/runtime continuity route)
+- Estimated size: `medium`
+- Requirements bindings: `reference-pilot-architecture` (Fail-closed canonical admission)
 
 #### Inputs
 
 - The References selector and admission implementation.
-- The accepted Reference PDF pilot architecture and existing ProvisionSemantics contract.
-- Explicit authorization for the bounded local synthetic owner-effect execution.
+- Exact compatible Workflow compiler artifacts.
 
 #### Outputs
 
-- References-owned selection, admission, host, persistence, recovery, replay, and substitution evidence.
+- References pre-effect compiler and plan-admission evidence.
 
 #### Changes
 
-- Test exact canonical selection fields and compiler-binding admission, plan membership, host and store injection, and synthetic identity rejection.
-- Retain independent literal matrix expectations for every owner state and Workflow outcome.
-- Test stable start-key collisions, duplicate intent behavior, pre-entry cancellation, response loss, restart, stale ambiguity, query-only reconciliation, and immutable replay.
-- Prove no test derives expected outcomes from `ProvisionSemantics` implementation code.
+- Assert literal canonical selection fields and exact descriptor and manifest identities.
+- Assert exact plan-owned binding membership and every derived field.
+- Exercise all substitution partitions and historical fixture incompatibility.
+- Assert zero owner host, attempt-store mutation, staged-stream, provider, and effect calls.
 
 #### Acceptance
 
-- Focused and full References tests, Ruff, formatting, strict Mypy, workspace builds, isolated installation, generated documents, and diff checks pass.
-- Owner tests demonstrate unchanged receipt, binding, partial-effect, authority, storage, and reconciliation behavior.
+- Focused and full applicable References checks pass with no owner effect.
+- Tests use compiler output rather than direct binding construction.
+- The exact accepted artifacts are recorded for the next serial slice.
 
 #### Non-goals
 
-- Use production documents, provider credentials, or live services.
-- Treat synthetic conformance as production adoption.
+- Test the owner host or `ProvisionSemantics` as part of compiler admission.
+- Execute a synthetic PDF.
 
-### `testing-bootstrap-host-contracts` — Verify Bootstrap host contracts
+### `implementation-references-workflow-adapters` — Implement References Workflow nominal and discovery adapters
 
-Verify Bootstrap configuration, containment, lifecycle, authorization interaction, dispatch composition, history adapters, and status projection without retesting owner semantics as Bootstrap behavior.
+Implement References-owned `InputMaterializer`, `TaskMethodHost`, `OwnerRecordLoader`, and query-only outcome discovery around the unchanged PDF-provision owner fixture.
+
+- Value: `capability`
+- Estimated size: `large`
+- Requirements bindings: `reference-pilot-architecture` (Nominal adapter and query-only discovery contracts)
+
+#### Inputs
+
+- The verified canonical References selection and admission artifact.
+- The verified Workflow evidence-admission API and EEA-3 nominal ports.
+- The unchanged owner fixture at the reviewed References lineage.
+
+#### Outputs
+
+- References nominal adapters and explicit absent-or-exact outcome discovery suitable for joined pre-effect composition.
+
+#### Changes
+
+- Materialize the exact bounded owner intent-reference payload from application inputs and opaque grants without opening staged bytes.
+- Adapt Workflow `prepare` and `start` to the existing `ReferenceDocumentProvisionHost` while preserving exact binding and retained record correlation.
+- Load exact retained intents and outcomes by opaque owner reference from the existing attempt journal.
+- Discover an exact retained outcome for an unmatched intent without calling `prepare`, `start`, `reconcile`, or `cancel_before_entry` and without classifying SQL or backend state.
+- Keep `ProvisionSemantics`, stable start behavior, authority checks, attempt journal, reconciliation, cancellation, and provider composition unchanged.
+
+#### Acceptance
+
+- Every adapter is nominal and bound to the exact compiler-emitted binding.
+- Absent discovery remains unavailable evidence and is never inferred as an owner outcome.
+- No second owner attempt ledger or duplicate classifier is introduced.
+- Implementation tests can stop before the public `TaskMethodHost.start` boundary.
+
+#### Non-goals
+
+- Invoke `ProvideReferencePdf.provide` under this implementation slice.
+- Move owner adapters into Bootstrap or Workflow.
+- Supersede a generic history outcome already linked to the attempt.
+
+### `testing-references-workflow-adapters-pre-effect` — Verify References Workflow adapters before effect
+
+Verify the References materializer, host binding, retained-record loader, and outcome discovery without calling owner `start`, reconciliation, cancellation, or the PDF effect.
 
 - Value: `verification`
 - Estimated size: `large`
-- Requirements bindings: `bootstrap-agent-boundary` (Bootstrap ownership, protected-operation, and cross-repository mutation boundaries), `workflow-integration-architecture` (Parent application-composition and Workflow ownership contract), `reference-pilot-architecture` (Reference PDF provision pilot composition, prerequisites, and nonclaims)
+- Requirements bindings: `reference-pilot-architecture` (Pre-effect adapter validation and zero-start gate)
 
 #### Inputs
 
-- The Bootstrap host-composition implementation and accepted architecture.
-- Sanitized fake Workflow and owner ports plus exact compatible source evidence.
+- The References nominal and discovery adapters.
+- Sanitized retained owner records and isolated disposable attempt stores.
+- The applicable Project Koios Python test policy.
 
 #### Outputs
 
-- Bootstrap-owned unit, application, process-lifecycle, configuration, containment, and failure evidence.
+- References pre-effect adapter evidence with independent literal oracles and asserted zero owner-entry calls.
 
 #### Changes
 
-- Test exact pin admission, configuration bounds, explicit initiation, grant absence, path and capability containment, cancellation of application operations, shutdown, and restart.
-- Test fail-closed behavior for malformed or substituted identities, bindings, outcomes, revisions, payloads, and status evidence.
-- Assert that Bootstrap stores no duplicate owner attempt journal and implements no scheduler, outcome matrix, retry, repair, or cancellation policy.
-- Use temporary repositories and synthetic records with independent expected JSON and status envelopes.
+- Test exact materialized payload fields, bounds, containment, and grant correlation.
+- Test exact host binding and `prepare` registration in an isolated attempt store while instrumenting `start` as forbidden.
+- Test loader and discovery against exact retained intent, cancellation outcome, reconciliation outcome, lost-response outcome, absent evidence, and substituted references using sanitized journal fixtures.
+- Assert discovery never calls owner operations or runs `ProvisionSemantics` as a second classifier.
+- Run required owner layout, focused and full tests, formatting, typing, builds, isolated install, generated-document, and diff checks.
 
 #### Acceptance
 
-- Focused and full Bootstrap Python and TypeScript checks, schemas, generated documents, browser checks where applicable, and staged-snapshot verification pass.
-- No test requires a dirty owner checkout, private file, live provider, or ambient session state.
+- No test calls `TaskMethodHost.start`, `ReferenceDocumentProvisionHost.start`, `reconcile`, `cancel_before_entry`, or `ProvideReferencePdf.provide`.
+- The existing owner semantics and attempt-journal tests remain unchanged and passing.
+- All payloads and evidence remain synthetic, bounded, and path-free.
 
 #### Non-goals
 
-- Infer owner correctness from Bootstrap mocks alone.
-- Use browser success as proof of Workflow or References semantic correctness.
+- Exercise live owner effect outcomes.
+- Infer production correctness from adapter fixtures.
 
-### `testing-joined-synthetic-pilot` — Verify the joined synthetic pilot
+### `implementation-bootstrap-eea4-composition` — Implement Bootstrap EEA-4 composition
 
-Verify the complete Bootstrap-to-Workflow-to-References composition through real public boundaries and exact revisions without enabling production effects.
+Implement Bootstrap-owned exact configuration, explicit grants, one local disposable generic-history adapter, process lifecycle, Workflow and References wiring, and safe status projection.
+
+- Value: `capability`
+- Estimated size: `large`
+- Requirements bindings: `workflow-integration-architecture` (Bootstrap configuration, grants, local history, lifecycle, and status ownership), `reference-pilot-architecture` (Exact owner wiring and containment)
+
+#### Inputs
+
+- Verified exact Workflow and References artifacts from the preceding serial slices.
+- The accepted Bootstrap ownership boundary.
+- A separately authorized Bootstrap implementation task.
+
+#### Outputs
+
+- A local bounded Bootstrap composition that is independently testable before owner effect entry.
+
+#### Changes
+
+- Admit exact Workflow, SDK, Mothership, References, and application revisions or artifacts at startup.
+- Require explicit operator initiation, application grant, attempt authorization reference, and a separately absent-by-default effect-entry grant.
+- Implement one local single-caller `RunHistoryRepository` adapter with exact compare-and-append, bounded load, exact readback, explicit artifact location, and deterministic cleanup; create no repository-tracked or service-wide runtime database.
+- Wire only public or explicitly accepted Workflow and References boundaries and keep owner private SQL, storage, observer, and classifier code outside Bootstrap.
+- Project exact technical and owner status identities without raw paths, PDF bytes, credentials, capabilities, private requests, or owner evidence bodies.
+- Fail closed on dirty or incompatible source evidence, missing grants, malformed payloads, substituted records, unavailable adapters, and shutdown errors.
+
+#### Acceptance
+
+- Bootstrap starts and stops the pre-effect composition deterministically and removes disposable local state.
+- No Bootstrap code implements scheduling, occurrence or attempt derivation, outcome classification, retry, reconciliation, owner cancellation policy, or owner journal storage.
+- The effect-entry grant is absent and owner `start` is unreachable in default and pre-effect test configurations.
+
+#### Non-goals
+
+- Create a daemon, queue, worker fleet, persistent runtime database, or second workflow service.
+- Wire browser or Pi actions directly to owner effects.
+- Execute a synthetic or real PDF effect.
+
+### `testing-bootstrap-eea4-composition-pre-effect` — Verify Bootstrap EEA-4 composition before effect
+
+Verify configuration, grants, local history, lifecycle, containment, wiring, and status projection with fake or forbidden-start owner boundaries.
 
 - Value: `verification`
 - Estimated size: `large`
-- Requirements bindings: `workflow-integration-architecture` (Parent application-composition and Workflow ownership contract), `reference-pilot-architecture` (Reference PDF provision pilot composition, prerequisites, and nonclaims), `compiler-owner-acceptance-route` (Merged owner evidence and compiler/runtime continuity route)
+- Requirements bindings: `workflow-integration-architecture` (Bootstrap pre-effect acceptance)
 
 #### Inputs
 
-- The assembled joined synthetic pilot.
-- Passing owner-specific Workflow, References, and Bootstrap contract evidence.
-- A no-blocking-findings joined implementation review.
-- Explicit authorization for the bounded local synthetic owner-effect execution.
+- The Bootstrap composition implementation.
+- Exact compatible Workflow and References artifacts and sanitized fixtures.
 
 #### Outputs
 
-- Cross-repository conformance, crash, restart, replay, substitution, and no-protected-effect evidence for the first joined pilot.
+- Bootstrap pre-effect unit, application, lifecycle, and containment evidence.
 
 #### Changes
 
-- Compile the canonical provision source and prove the admitted binding is the exact plan member used by owner prepare.
-- Cover success, pre-entry rejection, known non-application, partial application, ambiguity, retained replay, crash-before-entry, possible-entry response loss, restart, and stable-key collision.
-- Prove validation or success admission precedes owner outcome append and replay invokes no owner effect.
-- Reject synthetic identities, alternate plans, occurrences, attempts, manifests, revisions, staged targets, and request digests with literal expected failures.
-- Capture exact source commits, trees, package artifacts, commands, and clean-worktree evidence.
+- Test exact artifact admission and all revision, binding, plan, payload, grant, history, owner-reference, and retained-record substitution failures.
+- Test compare-and-append, exact readback, indeterminacy, restart from disposable history, shutdown, cleanup, and absence of repository-tracked state.
+- Test safe status envelopes with independent expected JSON and no sensitive or owner-private fields.
+- Instrument every owner start, reconciliation, cancellation, provider, and staged-stream boundary as forbidden.
 
 #### Acceptance
 
-- The joined suite passes against exact reviewed revisions with no network, credentials, private data, or provider execution.
-- Independent evidence distinguishes library behavior, owner behavior, application composition, and operator authorization.
-- Literal assertions prove that `SUCCEEDED`, `FAILED_AFTER_APPLY`, and `AMBIGUOUS` block automatic replacement dispatch, while `REJECTED_BEFORE_EFFECT` and `KNOWN_NOT_APPLIED` do not block the generic predicate and do not authorize another attempt.
-- The pilot disables every subsequent attempt after any retained result unless a separate References policy and explicit operator authorization permit one.
+- Applicable Bootstrap Python, TypeScript, schema, generated-document, lifecycle, and staged-snapshot checks pass.
+- No test requires private data, network, ambient session state, or an owner effect.
+- No duplicate owner journal, scheduler, retry policy, or classifier is present.
 
 #### Non-goals
 
-- Claim deployed behavior, real-provider readiness, global exactly-once guarantees, or production recovery.
-- Hide missing owner evidence behind retries or test-only aliases.
+- Use browser success as proof of Workflow or References semantics.
+- Call owner `start` or prepare the one-effect authorization request before joined conformance.
 
-### `review-cross-owner-architecture` — Review cross-owner architecture
+### `testing-joined-eea4-pre-effect-conformance` — Verify joined EEA-4 pre-effect conformance
 
-Obtain independent Workflow, References, and Bootstrap reviews of ownership, runtime identity, persistence, authority, replay, and operational gates before implementation is accepted.
-
-- Value: `reviewability`
-- Estimated size: `medium`
-- Requirements bindings: `bootstrap-agent-boundary` (Bootstrap ownership, protected-operation, and cross-repository mutation boundaries), `repository-ownership-map` (Workflow, References, and Bootstrap repository ownership), `workflow-integration-architecture` (Parent application-composition and Workflow ownership contract), `reference-pilot-architecture` (Reference PDF provision pilot composition, prerequisites, and nonclaims)
-
-#### Inputs
-
-- All architecture outputs for the engine-adoption slice.
-
-#### Outputs
-
-- A no-blocking-findings cross-owner architecture review.
-
-#### Changes
-
-- Require each owner to review only its authority and public integration surface.
-- Resolve every MUST_FIX ownership or contract mismatch before implementation acceptance.
-- Keep technical review separate from effect, release, deployment, or publication authorization.
-
-#### Acceptance
-
-- No unresolved ownership ambiguity, nonexistent contract field, duplicate authority, or false evidence claim remains.
-- The architecture remains parent-first and generated documents are current.
-
-#### Non-goals
-
-- Use operator approval as a substitute for technical owner review.
-- Authorize implementation in another repository through a Bootstrap review.
-
-### `review-implementation-boundaries` — Review pre-effect implementation boundaries
-
-Independently verify the Workflow, References, and Bootstrap owner implementations before any local synthetic owner effect is invoked or joined pilot is assembled.
-
-- Value: `reviewability`
-- Estimated size: `large`
-- Requirements bindings: `repository-ownership-map` (Workflow, References, and Bootstrap repository ownership), `workflow-integration-architecture` (Parent application-composition and Workflow ownership contract), `reference-pilot-architecture` (Reference PDF provision pilot composition, prerequisites, and nonclaims)
-
-#### Inputs
-
-- The Workflow, References, and Bootstrap owner-specific implementation diffs and validation evidence.
-- The accepted architecture and exact dependency revisions.
-
-#### Outputs
-
-- A no-blocking-findings pre-effect implementation review for Workflow, References, and Bootstrap owner slices.
-
-#### Changes
-
-- Review public API use, private imports, dependency direction, persistence authority, identity production, host ports, cancellation, and shutdown behavior in the three owner-specific implementations.
-- Use adversarial review for aliasing, substitution, retry, capability leakage, path leakage, duplicate storage, and confused-deputy risks.
-- Require clean diffs and preserved unrelated work in every owner repository.
-- Do not assemble or invoke the joined synthetic effect during this pre-effect review.
-
-#### Acceptance
-
-- All blocking owner-specific implementation findings are resolved before local synthetic authorization.
-- No Bootstrap code owns Workflow scheduling or References state semantics.
-- No Workflow code embeds References behavior and no References code weakens compiler identity checks.
-
-#### Non-goals
-
-- Merge, release, deploy, or publish as part of code review.
-- Treat package installation alone as integration correctness.
-
-### `testing-joined-pre-effect-conformance` — Verify joined pre-effect conformance
-
-Verify the canonical compiled plan, reviewed runtime identities, real References prepare boundary, isolated attempt retention, substitution rejection, and retained-evidence replay before requesting authorization to enter the synthetic owner effect.
+Verify the exact canonical compiler-to-Workflow-to-References-to-Bootstrap path through owner preparation, evidence admission, replay, and status projection while proving zero owner `start` calls.
 
 - Value: `risk-reduction`
 - Estimated size: `large`
-- Requirements bindings: `workflow-integration-architecture` (Parent application-composition and Workflow ownership contract), `reference-pilot-architecture` (Reference PDF provision pilot composition, prerequisites, and nonclaims), `compiler-owner-acceptance-route` (Merged owner evidence and compiler/runtime continuity route)
+- Requirements bindings: `workflow-integration-architecture` (Serial joined pre-effect gate), `reference-pilot-architecture` (Exact pre-effect composition sequence)
 
 #### Inputs
 
-- The compatible Workflow runtime foundation.
-- The References canonical selection and admission adapter.
-- The Bootstrap host-composition implementation.
-- A no-blocking-findings pre-effect implementation review for Workflow, References, and Bootstrap owner slices.
-- Exact compatible source revisions or artifacts and the reviewed runtime identity producer.
+- The serially verified Workflow, References, and Bootstrap artifacts.
+- Exact compatible revisions and one sanitized owner request and staged observation identity.
+- A no-blocking-findings implementation review for the three owner slices.
 
 #### Outputs
 
-- Joined pre-effect conformance evidence proving canonical prepare, retention, substitution rejection, and replay without owner effect entry.
+- Joined pre-effect conformance evidence ready for an independent protected-effect authorization review.
 
 #### Changes
 
-- Compile the canonical provision Task and method with the owner-approved selection and retrieve the exact compiler-emitted binding from the admitted plan closure.
-- Supply occurrence and attempt values only through the reviewed runtime producer and inject the unchanged binding and identities into the real `ReferenceDocumentProvisionHost` and an isolated owner attempt store.
-- Call `prepare` and verify exact intent registration without calling `start`, entering `ProvideReferencePdf.provide`, receiving a PDF, or creating collection or citekey bindings.
-- Exercise task, method, selection, binding, plan, transition, occurrence, attempt, descriptor, manifest, implementation, request, staged-target, and source substitution rejection through public boundaries.
-- Retain an allowed `REJECTED_BEFORE_EFFECT` or `KNOWN_NOT_APPLIED` result where required by the reviewed host contract; prove owner/application loading and Workflow pure revalidation, and assert that success admission rejects the retained non-success without owner invocation or a canonical applied-outcome claim.
-- Record exact revisions, trees, artifacts, commands, path-free fixtures, journal evidence, cleanup, and clean-worktree status.
+- Compile the canonical PDF-provision source and admit the exact plan-owned binding.
+- Run EEA-3 through occurrence selection, materialization, attempt derivation, exact owner `prepare`, and generic intent linkage in isolated disposable stores.
+- Use sanitized already-retained non-effect outcome records to exercise query-only discovery, the pure Workflow evidence-admission seam, generic compare-and-append, replay, pause, and safe status projection.
+- Exercise every task, method, selection, binding, plan, transition, descriptor, manifest, occurrence, attempt, intent, outcome, owner reference, revision, request, staged-target, and source substitution through public boundaries.
+- Capture exact artifacts, commands, fixtures, owner and generic journal evidence, zero-start instrumentation, cleanup, and clean-worktree status.
 
 #### Acceptance
 
-- The exact canonical plan member reaches owner `prepare` unchanged and the isolated owner journal contains the exact correlated intent and permitted pre-entry evidence.
-- No owner effect entry, PDF receipt, collection membership mutation, citekey binding, provider access, or effectful terminal success occurs.
-- Every substitution fails closed before owner effect entry.
-- Retained non-success evidence passes pure revalidation, is rejected by success admission, invokes no owner effect, and does not claim an applied canonical result.
-- This evidence is reviewed before any local synthetic effect authorization request.
+- The canonical plan member reaches the real References `prepare` boundary unchanged and the exact intent is linked.
+- The retained non-effect outcome is admitted and replayed without owner operation invocation.
+- Every substitution fails closed and the owner `start` count is exactly zero.
+- No PDF bytes are opened, received, stored, or bound and no provider, reconciliation, or cancellation call occurs.
 
 #### Non-goals
 
-- Call `start`, invoke `ProvideReferencePdf.provide`, receive or bind a PDF, or exercise applied outcomes.
-- Treat disposable owner-journal preparation as production adoption or effect authorization.
+- Call owner `start` or `ProvideReferencePdf.provide`.
+- Use a real or synthetic PDF effect before prospective authorization.
+- Claim production readiness.
 
-### `review-authorize-local-synthetic-effect-execution` — Authorize local synthetic effect execution
+### `review-eea4-pre-effect-evidence` — Review EEA-4 pre-effect evidence
 
-Present the no-blocking architecture and pre-effect implementation evidence for a prospective operator decision before any joined or owner test invokes the synthetic References effect.
-
-- Value: `governance`
-- Estimated size: `small`
-- Requirements bindings: `bootstrap-agent-boundary` (Bootstrap ownership, protected-operation, and cross-repository mutation boundaries), `workflow-integration-architecture` (Parent application-composition and Workflow ownership contract), `reference-pilot-architecture` (Reference PDF provision pilot composition, prerequisites, and nonclaims)
-
-#### Inputs
-
-- A no-blocking-findings cross-owner architecture review.
-- A no-blocking-findings pre-effect implementation review for Workflow, References, and Bootstrap owner slices.
-- Joined pre-effect conformance evidence proving canonical prepare, retention, substitution rejection, and replay without owner effect entry.
-- The exact synthetic operation, fixture, worktrees, commands, state effects, cleanup, stop conditions, and recovery limits.
-
-#### Outputs
-
-- Explicit authorization for the bounded local synthetic owner-effect execution.
-
-#### Changes
-
-- Describe the exact `%PDF-` synthetic input, local owner store, expected receipt and binding state, and permitted terminal outcomes.
-- Identify every command that can invoke the owner host, the repository and external state it may change, and the deterministic cleanup or preservation plan.
-- Separate this local synthetic authorization from real-document use, provider access, release, deployment, publication, and production adoption.
-
-#### Acceptance
-
-- No joined assembly or owner test invokes the synthetic effect before an explicit authorization naming that operation and scope.
-- A deferral produces no authorization output and leaves all effect-invoking tasks blocked without weakening tests or substituting mocks for the required later evidence.
-
-#### Non-goals
-
-- Authorize real documents, live providers, credentials, production storage, release, deployment, or publication.
-- Convert technical review into operator authorization.
-
-### `review-joined-implementation-boundary` — Review the joined implementation boundary
-
-Independently review the assembled local pilot after authorized synthetic assembly and before joined effect-running verification.
-
-- Value: `reviewability`
-- Estimated size: `medium`
-- Requirements bindings: `bootstrap-agent-boundary` (Bootstrap ownership, protected-operation, and cross-repository mutation boundaries), `repository-ownership-map` (Workflow, References, and Bootstrap repository ownership), `workflow-integration-architecture` (Parent application-composition and Workflow ownership contract), `reference-pilot-architecture` (Reference PDF provision pilot composition, prerequisites, and nonclaims)
-
-#### Inputs
-
-- The assembled joined synthetic pilot.
-- The accepted architecture and owner-specific implementation reviews.
-
-#### Outputs
-
-- A no-blocking-findings joined implementation review.
-
-#### Changes
-
-- Review exact source and artifact identities, dependency direction, runtime identity flow, plan membership, host dispatch, intent-before-entry ordering, outcome validation-before-append, retained loading, and clean shutdown.
-- Verify that the joined code composes public or explicitly reviewed experimental boundaries and does not duplicate owner or engine semantics.
-- Apply adversarial review for substitution, aliasing, duplicate dispatch, unauthorized later attempts, capability leakage, stale evidence, and confused-deputy behavior.
-
-#### Acceptance
-
-- Every joined runtime value and persisted record has one source and one authority.
-- No blocking cross-repository implementation finding remains before joined verification.
-- Owner-routed corrections keep this review incomplete until a repeated review produces the no-blocking output.
-- The review does not claim production readiness or authorize another protected operation.
-
-#### Non-goals
-
-- Run additional owner effects during review.
-- Merge, release, deploy, publish, or adopt the pilot.
-
-### `review-test-evidence` — Review test evidence
-
-Review owner-specific and joined tests against the accepted contracts and Project Koios test policy, including independent oracles, negative partitions, baseline comparisons, and evidence limitations.
+Independently review the owner implementations and joined zero-start evidence before any protected-effect request is presented.
 
 - Value: `reviewability`
 - Estimated size: `large`
-- Requirements bindings: `bootstrap-agent-boundary` (Bootstrap ownership, protected-operation, and cross-repository mutation boundaries), `workflow-integration-architecture` (Parent application-composition and Workflow ownership contract), `reference-pilot-architecture` (Reference PDF provision pilot composition, prerequisites, and nonclaims)
+- Requirements bindings: `reference-pilot-architecture` (Pre-effect review and prospective request contents)
 
 #### Inputs
 
-- All changed tests, fixtures, declarations, commands, and validation reports.
-- The accepted architecture and owner test policies at exact revisions.
+- Workflow, References, Bootstrap, and joined pre-effect diffs and validation evidence.
+- Exact source revisions, package artifacts, commands, cleanup records, and clean-worktree evidence.
 
 #### Outputs
 
-- A policy-aware test review distinguishing verified behavior, weak or missing evidence, unchanged debt, and unproved production claims.
+- A no-blocking-findings pre-effect review and one exact prospective effect request package.
 
 #### Changes
 
-- Map every changed test to one owning requirement and public boundary.
-- Reject implementation-derived oracles, broad mocks in place of public integration, hidden skips, and success-only coverage.
-- Compare broad failures to accepted baselines under comparable toolchains.
-- Separate software verification, owner-domain validation, operator acceptance, and production authorization.
+- Review aliasing, private imports, capability and path leakage, duplicate storage, confused deputy, retry, outcome inference, response-loss, cancellation, shutdown, and cleanup risks.
+- Confirm every pre-effect suite instrumented owner `start` as forbidden and observed exactly zero calls.
+- Prepare but do not approve or execute the exact one-effect request.
 
 #### Acceptance
 
-- Every accepted evidence claim has a governing contract, owner, independent oracle, exact command, and bounded limitation.
-- No passing suite is reported as production readiness or effect authorization.
+- All blocking technical findings are resolved before the request reaches the operator.
+- The request names exact revisions and artifacts, one `%PDF-` fixture digest and byte count, one request target, grants, command, expected local effects, cleanup, stop conditions, and recovery limits.
+- Review outcome remains separate from operator authorization.
 
 #### Non-goals
 
-- Rewrite tests during read-only review without authorization.
-- Ask the operator to certify technical test adequacy.
+- Authorize or execute the effect.
+- Merge, release, deploy, or publish.
 
-### `review-authorize-effect-adoption` — Gate effect execution and adoption
+### `review-authorize-one-local-synthetic-pdf-effect` — Authorize one local synthetic PDF effect
 
-Present the reviewed architecture, implementation, and test evidence for a separate operator decision on the next exact effect-execution or adoption step.
+Present a prospective operator decision for exactly one local synthetic `%PDF-` owner effect after all pre-effect evidence is reviewed.
 
-- Value: `governance`
+- Value: `safety`
 - Estimated size: `small`
-- Requirements bindings: `bootstrap-agent-boundary` (Bootstrap ownership, protected-operation, and cross-repository mutation boundaries), `workflow-integration-architecture` (Parent application-composition and Workflow ownership contract), `reference-pilot-architecture` (Reference PDF provision pilot composition, prerequisites, and nonclaims)
+- Requirements bindings: `bootstrap-agent-boundary` (Protected-operation authorization boundary), `reference-pilot-architecture` (Exactly one local synthetic effect gate)
 
 #### Inputs
 
-- No-blocking-findings architecture, pre-effect implementation, joined implementation, and test reviews.
-- Exact artifact, revision, environment, operation, authority, rollback, and stop-condition evidence.
+- The no-blocking-findings cross-owner architecture and pre-effect implementation reviews.
+- Joined pre-effect conformance proving canonical prepare, exact linkage, substitution rejection, replay, cleanup, and zero owner starts.
+- The exact fixture bytes, SHA-256, byte count, collection and citekey target, grants, worktrees, commands, expected receipt and binding changes, cleanup, stop conditions, and recovery limits.
 
 #### Outputs
 
-- One explicit operator request for a bounded next operation or a recorded decision to defer adoption.
+- An explicit operator decision that either authorizes exactly one named local synthetic owner start or declines it.
 
 #### Changes
 
-- State the exact synthetic or real operation proposed, affected owner state, credentials or provider access, reversibility, monitoring, stop conditions, and recovery limits.
-- Keep local synthetic execution, owner effect execution, production deployment, release, publication, and catalog adoption as separate authorizations.
-- Do not infer authorization from technical review, merged code, configured credentials, or an available UI action.
+- State that authorization is prospective, bounded to the named artifacts and command, and cannot be inferred from technical review.
+- State whether query-only outcome discovery and, if needed, one explicitly bounded owner reconciliation query are included as recovery operations; neither permits another owner start.
+- Exclude cancellation after start claim, automatic retry, a second attempt, another fixture, network access, release, deployment, and publication.
 
 #### Acceptance
 
-- The operator can approve or reject one concrete protected operation without assuming technical-review responsibility.
-- No effect executes and no artifact is released, deployed, or published before that explicit authorization.
+- No effect begins before an explicit affirmative operator decision.
+- The authorization is invalidated by any revision, artifact, fixture, target, grant, command, or worktree change.
+- Declining the request leaves the reviewed pre-effect software evidence complete without an effect claim.
 
 #### Non-goals
 
-- Bundle multiple protected operations into one vague approval.
-- Treat the task record as effect authority.
+- Treat architecture or code review as authorization.
+- Authorize more than one owner start or any production effect.
+
+### `implementation-execute-one-local-synthetic-pdf-effect` — Execute one authorized local synthetic PDF effect
+
+If explicitly authorized, execute exactly one named local synthetic `%PDF-` owner start through the reviewed EEA-4 public composition and retain exact evidence without a second start.
+
+- Value: `risk-reduction`
+- Estimated size: `medium`
+- Requirements bindings: `reference-pilot-architecture` (One-effect execution and response-loss behavior)
+
+#### Inputs
+
+- The explicit unexpired operator authorization for the exact named effect.
+- The exact reviewed Workflow, References, and Bootstrap artifacts and clean worktrees.
+- The exact synthetic fixture, target, grants, command, cleanup, and stop conditions.
+
+#### Outputs
+
+- One bounded local execution record containing exact Workflow generic history, References owner evidence, safe Bootstrap status, cleanup, and final worktree state.
+
+#### Changes
+
+- Cross `TaskMethodHost.start` at most once and never call it again after possible entry, timeout, response loss, process interruption, or ambiguous technical state.
+- If the direct response is lost, use only the specifically authorized query-only discovery and optional bounded reconciliation query, then admit exact retained evidence through the pure Workflow seam.
+- Replay retained evidence without owner invocation and project safe status.
+- Stop immediately on incompatible artifacts, substituted inputs, missing grants, unexpected target mutation, unavailable evidence, cleanup failure, or any condition outside the authorization.
+
+#### Acceptance
+
+- The owner `start` call count is exactly one or zero if the operation stops before entry; it is never greater than one.
+- Every retained record and generic link has exact binding, occurrence, attempt, intent, outcome, and owner-reference correlation.
+- No network, credential, private document, provider data, second attempt, repair, rollback, release, deployment, or publication occurs.
+- Cleanup and final clean-worktree evidence are recorded.
+
+#### Non-goals
+
+- Exercise every owner outcome through live effects.
+- Claim exactly-once behavior, production readiness, or arbitrary-document support.
+- Reuse the authorization for another effect.
+
+### `review-one-effect-evidence-and-close-eea4` — Review one-effect evidence and close EEA-4
+
+Review the exact one-effect evidence, close all findings, and state the bounded EEA-4 conclusion without authorizing production adoption.
+
+- Value: `reviewability`
+- Estimated size: `medium`
+- Requirements bindings: `workflow-integration-architecture` (Bounded EEA-4 claims and production exclusions), `reference-pilot-architecture` (One-effect evidence and nonclaims)
+
+#### Inputs
+
+- The authorized execution record or the documented pre-entry stop record.
+- Exact retained owner and generic evidence, status projection, cleanup, validation, and worktree state.
+
+#### Outputs
+
+- A final technical review outcome and bounded EEA-4 evidence statement.
+- Any justified prospective production or broader-effect work routed separately to its owner with new authorization.
+
+#### Changes
+
+- Verify the one-start ceiling, exact correlation, replay without owner invocation, containment, cleanup, and absence of unauthorized side effects.
+- Resolve every finding by fixing within authorized scope, attaching it to existing owner work, requesting authority for justified new owner work, or explicitly closing it untracked.
+- Keep release, deployment, publication, provider execution, and production adoption as separate future decisions.
+
+#### Acceptance
+
+- No blocking finding or deferred local decision remains.
+- The final statement distinguishes pre-effect software evidence, the one authorized local effect, owner semantics, Workflow semantics, Bootstrap composition, and operator authorization.
+- No additional owner effect is executed during review.
+
+#### Non-goals
+
+- Approve production adoption, release, deployment, publication, or another effect.
+- Generalize the pilot into a workflow service or arbitrary References host.
 
 ## Decomposition
 
 | Parent task | Child task | Contribution |
 | --- | --- | --- |
-| `deliver-bootstrap-workflow-engine-adoption` | `architecture-finalize-integration-boundary` | Establishes the reviewed parent and pilot architecture that governs all later work. |
-| `deliver-bootstrap-workflow-engine-adoption` | `architecture-assign-runtime-identity-history` | Closes the missing occurrence, attempt, generic-history, loading, and restart ownership contract. |
-| `deliver-bootstrap-workflow-engine-adoption` | `architecture-define-workflow-effectful-execution` | Defines the Workflow-owned effectful engine boundary before any engine implementation. |
-| `deliver-bootstrap-workflow-engine-adoption` | `architecture-define-owner-selection-admission` | Defines the References-owned canonical selection and compiler-binding admission seam. |
-| `deliver-bootstrap-workflow-engine-adoption` | `architecture-define-bootstrap-host-composition` | Defines Bootstrap application ports, configuration, lifecycle, and status responsibilities. |
-| `deliver-bootstrap-workflow-engine-adoption` | `implementation-workflow-runtime-foundation` | Builds only the Workflow-owned engine capabilities assigned by accepted architecture. |
-| `deliver-bootstrap-workflow-engine-adoption` | `implementation-references-selection-admission` | Builds only the References-owned canonical adapter while preserving owner semantics. |
-| `deliver-bootstrap-workflow-engine-adoption` | `implementation-bootstrap-host-composition` | Builds Bootstrap application composition without duplicating engine or owner authority. |
-| `deliver-bootstrap-workflow-engine-adoption` | `implementation-assemble-joined-pilot` | Combines the reviewed owner implementations after prospective synthetic-effect authorization. |
-| `deliver-bootstrap-workflow-engine-adoption` | `testing-workflow-runtime-contracts` | Provides Workflow-owner contract and regression evidence. |
-| `deliver-bootstrap-workflow-engine-adoption` | `testing-references-owner-contracts` | Provides References-owner selection, host, persistence, and recovery evidence after authorization. |
-| `deliver-bootstrap-workflow-engine-adoption` | `testing-bootstrap-host-contracts` | Provides Bootstrap configuration, containment, lifecycle, and projection evidence. |
-| `deliver-bootstrap-workflow-engine-adoption` | `testing-joined-synthetic-pilot` | Provides authorized real-boundary cross-repository conformance evidence. |
-| `deliver-bootstrap-workflow-engine-adoption` | `review-cross-owner-architecture` | Closes cross-owner architecture before implementation begins. |
-| `deliver-bootstrap-workflow-engine-adoption` | `review-implementation-boundaries` | Closes owner-specific implementation review before synthetic effects. |
-| `deliver-bootstrap-workflow-engine-adoption` | `review-authorize-local-synthetic-effect-execution` | Provides the prospective gate for any local synthetic owner effect. |
-| `deliver-bootstrap-workflow-engine-adoption` | `review-joined-implementation-boundary` | Reviews the assembled joined boundary before joined verification. |
-| `deliver-bootstrap-workflow-engine-adoption` | `review-test-evidence` | Reviews oracle independence, policy conformance, regressions, and evidence limits. |
-| `deliver-bootstrap-workflow-engine-adoption` | `review-authorize-effect-adoption` | Separates verified synthetic evidence from later real effect or adoption decisions. |
-| `deliver-bootstrap-workflow-engine-adoption` | `testing-joined-pre-effect-conformance` | Proves canonical joined prepare, retention, substitution rejection, and replay without entering the owner effect before authorization. |
+| `deliver-bootstrap-workflow-eea4-adoption` | `architecture-reconcile-exact-eea4-boundary` | Establishes the exact merged baselines, missing seams, owner boundaries, and serial gates. |
+| `deliver-bootstrap-workflow-eea4-adoption` | `review-cross-owner-eea4-architecture` | Provides independent owner review before implementation routing. |
+| `deliver-bootstrap-workflow-eea4-adoption` | `implementation-workflow-owner-outcome-evidence-admission` | Adds the only missing Workflow EEA-4 seam without owner calls. |
+| `deliver-bootstrap-workflow-eea4-adoption` | `testing-workflow-owner-outcome-evidence-admission` | Verifies the Workflow seam before downstream owner adapters consume it. |
+| `deliver-bootstrap-workflow-eea4-adoption` | `implementation-references-canonical-selection-admission` | Connects canonical References source to exact compiler-owned plan evidence. |
+| `deliver-bootstrap-workflow-eea4-adoption` | `testing-references-canonical-selection-admission` | Verifies compiler and plan admission before runtime adapters. |
+| `deliver-bootstrap-workflow-eea4-adoption` | `implementation-references-workflow-adapters` | Provides the owner-owned nominal materializer, host, loader, and discovery adapters. |
+| `deliver-bootstrap-workflow-eea4-adoption` | `testing-references-workflow-adapters-pre-effect` | Verifies owner adapters with an explicit zero-start gate. |
+| `deliver-bootstrap-workflow-eea4-adoption` | `implementation-bootstrap-eea4-composition` | Adds application configuration, grants, local history, lifecycle, wiring, and safe projection. |
+| `deliver-bootstrap-workflow-eea4-adoption` | `testing-bootstrap-eea4-composition-pre-effect` | Verifies Bootstrap composition without owner entry. |
+| `deliver-bootstrap-workflow-eea4-adoption` | `testing-joined-eea4-pre-effect-conformance` | Proves the exact joined path through prepare, linkage, evidence admission, and replay with zero starts. |
+| `deliver-bootstrap-workflow-eea4-adoption` | `review-eea4-pre-effect-evidence` | Reviews all pre-effect evidence and prepares the prospective protected-operation request. |
+| `deliver-bootstrap-workflow-eea4-adoption` | `review-authorize-one-local-synthetic-pdf-effect` | Separates operator authorization from technical review. |
+| `deliver-bootstrap-workflow-eea4-adoption` | `implementation-execute-one-local-synthetic-pdf-effect` | Executes at most one exact authorized local owner start. |
+| `deliver-bootstrap-workflow-eea4-adoption` | `review-one-effect-evidence-and-close-eea4` | Closes the bounded EEA-4 evidence without production-adoption claims. |
 
 ## Dependencies
 
 | Prerequisite task | Required output | Dependent task | Consumed input | Rationale |
 | --- | --- | --- | --- | --- |
-| `architecture-finalize-integration-boundary` | Reviewed parent and pilot architecture documents with exact ownership, evidence, sequence, nonclaims, and operational gates. | `architecture-assign-runtime-identity-history` | The finalized Workflow integration architecture. | Runtime identity and history ownership extends the reviewed parent boundary. |
-| `architecture-finalize-integration-boundary` | Reviewed parent and pilot architecture documents with exact ownership, evidence, sequence, nonclaims, and operational gates. | `architecture-define-owner-selection-admission` | The finalized integration architecture. | Owner selection and admission preserves the parent and pilot ownership rules. |
-| `architecture-finalize-integration-boundary` | Reviewed parent and pilot architecture documents with exact ownership, evidence, sequence, nonclaims, and operational gates. | `architecture-define-workflow-effectful-execution` | The finalized Workflow integration architecture. | Workflow effectful execution architecture begins from the accepted cross-owner boundary. |
-| `architecture-assign-runtime-identity-history` | A reviewed runtime contract assigning every identity-production, generic-history, loading, and restart responsibility to one owner. | `architecture-define-workflow-effectful-execution` | The accepted runtime identity and history architecture. | The engine architecture cannot preassign runtime identity or history ownership. |
-| `architecture-assign-runtime-identity-history` | A reviewed runtime contract assigning every identity-production, generic-history, loading, and restart responsibility to one owner. | `architecture-define-bootstrap-host-composition` | The accepted runtime identity and history architecture. | Bootstrap host ports need the assigned runtime and history boundary. |
-| `architecture-define-owner-selection-admission` | A References-owned selection and post-compile admission architecture ready for an owner implementation task. | `architecture-define-bootstrap-host-composition` | The accepted References selection and admission architecture. | Bootstrap composition needs the exact owner adapter contract. |
-| `architecture-define-workflow-effectful-execution` | A Workflow-owned effectful execution architecture defining scheduler authority, runtime services, ports, crash behavior, replay semantics, and exclusions. | `architecture-define-bootstrap-host-composition` | The accepted Workflow-owned effectful execution architecture. | Bootstrap composition needs the reviewed engine host interface. |
-| `architecture-finalize-integration-boundary` | Reviewed parent and pilot architecture documents with exact ownership, evidence, sequence, nonclaims, and operational gates. | `review-cross-owner-architecture` | All architecture outputs for the engine-adoption slice. | Cross-owner review must close the complete architecture set before implementation. |
-| `architecture-assign-runtime-identity-history` | A reviewed runtime contract assigning every identity-production, generic-history, loading, and restart responsibility to one owner. | `review-cross-owner-architecture` | All architecture outputs for the engine-adoption slice. | Cross-owner review must close the complete architecture set before implementation. |
-| `architecture-define-workflow-effectful-execution` | A Workflow-owned effectful execution architecture defining scheduler authority, runtime services, ports, crash behavior, replay semantics, and exclusions. | `review-cross-owner-architecture` | All architecture outputs for the engine-adoption slice. | Cross-owner review must close the complete architecture set before implementation. |
-| `architecture-define-owner-selection-admission` | A References-owned selection and post-compile admission architecture ready for an owner implementation task. | `review-cross-owner-architecture` | All architecture outputs for the engine-adoption slice. | Cross-owner review must close the complete architecture set before implementation. |
-| `architecture-define-bootstrap-host-composition` | A Bootstrap host-composition architecture with exact ports, configuration, lifecycle, failure, containment, and status contracts. | `review-cross-owner-architecture` | All architecture outputs for the engine-adoption slice. | Cross-owner review must close the complete architecture set before implementation. |
-| `review-cross-owner-architecture` | A no-blocking-findings cross-owner architecture review. | `implementation-workflow-runtime-foundation` | A no-blocking-findings cross-owner architecture review. | No owner implementation begins before architecture review closes. |
-| `review-cross-owner-architecture` | A no-blocking-findings cross-owner architecture review. | `implementation-references-selection-admission` | A no-blocking-findings cross-owner architecture review. | No owner implementation begins before architecture review closes. |
-| `review-cross-owner-architecture` | A no-blocking-findings cross-owner architecture review. | `implementation-bootstrap-host-composition` | A no-blocking-findings cross-owner architecture review. | No owner implementation begins before architecture review closes. |
-| `architecture-assign-runtime-identity-history` | A reviewed runtime contract assigning every identity-production, generic-history, loading, and restart responsibility to one owner. | `implementation-workflow-runtime-foundation` | The accepted runtime identity and history architecture. | Workflow implementation follows assigned ownership. |
-| `architecture-define-workflow-effectful-execution` | A Workflow-owned effectful execution architecture defining scheduler authority, runtime services, ports, crash behavior, replay semantics, and exclusions. | `implementation-workflow-runtime-foundation` | The accepted Workflow-owned effectful execution architecture. | Workflow implementation follows its owner architecture. |
-| `architecture-define-owner-selection-admission` | A References-owned selection and post-compile admission architecture ready for an owner implementation task. | `implementation-references-selection-admission` | The accepted References selection and admission architecture. | References implementation follows its owner architecture. |
-| `architecture-define-workflow-effectful-execution` | A Workflow-owned effectful execution architecture defining scheduler authority, runtime services, ports, crash behavior, replay semantics, and exclusions. | `implementation-references-selection-admission` | The accepted Workflow-owned effectful execution and binding interfaces. | References can implement in parallel against reviewed Workflow interfaces. |
-| `architecture-define-bootstrap-host-composition` | A Bootstrap host-composition architecture with exact ports, configuration, lifecycle, failure, containment, and status contracts. | `implementation-bootstrap-host-composition` | The accepted Bootstrap host-composition architecture. | Bootstrap implementation follows its owner architecture. |
-| `architecture-define-workflow-effectful-execution` | A Workflow-owned effectful execution architecture defining scheduler authority, runtime services, ports, crash behavior, replay semantics, and exclusions. | `implementation-bootstrap-host-composition` | The accepted Workflow and References public integration contracts. | Bootstrap composes reviewed interfaces rather than waiting for concrete artifacts. |
-| `architecture-define-owner-selection-admission` | A References-owned selection and post-compile admission architecture ready for an owner implementation task. | `implementation-bootstrap-host-composition` | The accepted Workflow and References public integration contracts. | Bootstrap composes reviewed interfaces rather than private owner code. |
-| `implementation-workflow-runtime-foundation` | Workflow-owned engine capabilities required by the joined pilot, with stable public or explicitly experimental boundaries and no owner-domain implementation. | `review-implementation-boundaries` | The Workflow, References, and Bootstrap owner-specific implementation diffs and validation evidence. | Owner-specific code is reviewed before any synthetic effect. |
-| `implementation-references-selection-admission` | A References-owned canonical selector and admission adapter with conformance tests and unchanged owner semantics. | `review-implementation-boundaries` | The Workflow, References, and Bootstrap owner-specific implementation diffs and validation evidence. | Owner-specific code is reviewed before any synthetic effect. |
-| `implementation-bootstrap-host-composition` | Bootstrap configuration, application ports, lifecycle management, bounded dispatch composition, generic history adapter where assigned, and safe status projection for the synthetic pilot. | `review-implementation-boundaries` | The Workflow, References, and Bootstrap owner-specific implementation diffs and validation evidence. | Owner-specific code is reviewed before any synthetic effect. |
-| `review-cross-owner-architecture` | A no-blocking-findings cross-owner architecture review. | `review-authorize-local-synthetic-effect-execution` | A no-blocking-findings cross-owner architecture review. | Synthetic effects need closed architecture review. |
-| `review-implementation-boundaries` | A no-blocking-findings pre-effect implementation review for Workflow, References, and Bootstrap owner slices. | `review-authorize-local-synthetic-effect-execution` | A no-blocking-findings pre-effect implementation review for Workflow, References, and Bootstrap owner slices. | Synthetic effects need closed pre-effect implementation review. |
-| `implementation-workflow-runtime-foundation` | Workflow-owned engine capabilities required by the joined pilot, with stable public or explicitly experimental boundaries and no owner-domain implementation. | `implementation-assemble-joined-pilot` | The compatible Workflow runtime foundation. | The joined pilot needs the exact Workflow runtime. |
-| `implementation-references-selection-admission` | A References-owned canonical selector and admission adapter with conformance tests and unchanged owner semantics. | `implementation-assemble-joined-pilot` | The References canonical selection and admission adapter. | The joined pilot needs canonical owner admission. |
-| `implementation-bootstrap-host-composition` | Bootstrap configuration, application ports, lifecycle management, bounded dispatch composition, generic history adapter where assigned, and safe status projection for the synthetic pilot. | `implementation-assemble-joined-pilot` | The Bootstrap host-composition implementation. | The joined pilot needs the application composition boundary. |
-| `review-authorize-local-synthetic-effect-execution` | Explicit authorization for the bounded local synthetic owner-effect execution. | `implementation-assemble-joined-pilot` | Explicit authorization for the bounded local synthetic owner-effect execution. | Assembly that dispatches the synthetic owner effect requires prospective authorization. |
-| `implementation-workflow-runtime-foundation` | Workflow-owned engine capabilities required by the joined pilot, with stable public or explicitly experimental boundaries and no owner-domain implementation. | `testing-workflow-runtime-contracts` | The Workflow runtime implementation and accepted runtime architecture. | Workflow tests exercise the exact owner implementation. |
-| `architecture-define-workflow-effectful-execution` | A Workflow-owned effectful execution architecture defining scheduler authority, runtime services, ports, crash behavior, replay semantics, and exclusions. | `testing-workflow-runtime-contracts` | The accepted Workflow-owned effectful execution architecture. | Workflow tests must map to the owner architecture. |
-| `implementation-references-selection-admission` | A References-owned canonical selector and admission adapter with conformance tests and unchanged owner semantics. | `testing-references-owner-contracts` | The References selector and admission implementation. | References tests exercise the exact owner implementation. |
-| `review-authorize-local-synthetic-effect-execution` | Explicit authorization for the bounded local synthetic owner-effect execution. | `testing-references-owner-contracts` | Explicit authorization for the bounded local synthetic owner-effect execution. | Owner tests that invoke the synthetic effect require prospective authorization. |
-| `implementation-bootstrap-host-composition` | Bootstrap configuration, application ports, lifecycle management, bounded dispatch composition, generic history adapter where assigned, and safe status projection for the synthetic pilot. | `testing-bootstrap-host-contracts` | The Bootstrap host-composition implementation and accepted architecture. | Bootstrap tests exercise the exact application implementation. |
-| `implementation-assemble-joined-pilot` | One bounded joined pilot using a canonical compiled provision Task, synthetic PDF fixture, durable owner evidence, and safe Bootstrap status projection. | `review-joined-implementation-boundary` | The assembled joined synthetic pilot. | The joined code boundary is reviewed before joined verification. |
-| `review-implementation-boundaries` | A no-blocking-findings pre-effect implementation review for Workflow, References, and Bootstrap owner slices. | `review-joined-implementation-boundary` | The accepted architecture and owner-specific implementation reviews. | Joined review builds on closed owner-specific implementation review. |
-| `implementation-assemble-joined-pilot` | One bounded joined pilot using a canonical compiled provision Task, synthetic PDF fixture, durable owner evidence, and safe Bootstrap status projection. | `testing-joined-synthetic-pilot` | The assembled joined synthetic pilot. | Joined tests require the assembled pilot. |
-| `review-joined-implementation-boundary` | A no-blocking-findings joined implementation review. | `testing-joined-synthetic-pilot` | A no-blocking-findings joined implementation review. | Joined tests begin only after blocking joined code findings are resolved. |
-| `review-authorize-local-synthetic-effect-execution` | Explicit authorization for the bounded local synthetic owner-effect execution. | `testing-joined-synthetic-pilot` | Explicit authorization for the bounded local synthetic owner-effect execution. | Joined effect-running tests require prospective authorization. |
-| `testing-workflow-runtime-contracts` | Workflow-owned unit, contract, replay, persistence-port, packaging, and adversarial validation evidence. | `testing-joined-synthetic-pilot` | Passing owner-specific Workflow, References, and Bootstrap contract evidence. | Joined evidence starts from a verified engine boundary. |
-| `testing-references-owner-contracts` | References-owned selection, admission, host, persistence, recovery, replay, and substitution evidence. | `testing-joined-synthetic-pilot` | Passing owner-specific Workflow, References, and Bootstrap contract evidence. | Joined evidence starts from a verified owner boundary. |
-| `testing-bootstrap-host-contracts` | Bootstrap-owned unit, application, process-lifecycle, configuration, containment, and failure evidence. | `testing-joined-synthetic-pilot` | Passing owner-specific Workflow, References, and Bootstrap contract evidence. | Joined evidence starts from a verified application boundary. |
-| `testing-workflow-runtime-contracts` | Workflow-owned unit, contract, replay, persistence-port, packaging, and adversarial validation evidence. | `review-test-evidence` | All changed tests, fixtures, declarations, commands, and validation reports. | Each evidence class must be reviewed against its owner contract and policy. |
-| `testing-references-owner-contracts` | References-owned selection, admission, host, persistence, recovery, replay, and substitution evidence. | `review-test-evidence` | All changed tests, fixtures, declarations, commands, and validation reports. | Each evidence class must be reviewed against its owner contract and policy. |
-| `testing-bootstrap-host-contracts` | Bootstrap-owned unit, application, process-lifecycle, configuration, containment, and failure evidence. | `review-test-evidence` | All changed tests, fixtures, declarations, commands, and validation reports. | Each evidence class must be reviewed against its owner contract and policy. |
-| `testing-joined-synthetic-pilot` | Cross-repository conformance, crash, restart, replay, substitution, and no-protected-effect evidence for the first joined pilot. | `review-test-evidence` | All changed tests, fixtures, declarations, commands, and validation reports. | Each evidence class must be reviewed against its owner contract and policy. |
-| `review-cross-owner-architecture` | A no-blocking-findings cross-owner architecture review. | `review-authorize-effect-adoption` | No-blocking-findings architecture, pre-effect implementation, joined implementation, and test reviews. | Later protected adoption requires closed architecture review. |
-| `review-implementation-boundaries` | A no-blocking-findings pre-effect implementation review for Workflow, References, and Bootstrap owner slices. | `review-authorize-effect-adoption` | No-blocking-findings architecture, pre-effect implementation, joined implementation, and test reviews. | Later protected adoption requires closed owner-specific implementation review. |
-| `review-joined-implementation-boundary` | A no-blocking-findings joined implementation review. | `review-authorize-effect-adoption` | No-blocking-findings architecture, pre-effect implementation, joined implementation, and test reviews. | Later protected adoption requires closed joined implementation review. |
-| `review-test-evidence` | A policy-aware test review distinguishing verified behavior, weak or missing evidence, unchanged debt, and unproved production claims. | `review-authorize-effect-adoption` | No-blocking-findings architecture, pre-effect implementation, joined implementation, and test reviews. | Later protected adoption requires reviewed evidence and limitations. |
-| `implementation-workflow-runtime-foundation` | Workflow-owned engine capabilities required by the joined pilot, with stable public or explicitly experimental boundaries and no owner-domain implementation. | `testing-joined-pre-effect-conformance` | The compatible Workflow runtime foundation. | Pre-effect joined conformance needs the exact Workflow runtime artifact. |
-| `implementation-references-selection-admission` | A References-owned canonical selector and admission adapter with conformance tests and unchanged owner semantics. | `testing-joined-pre-effect-conformance` | The References canonical selection and admission adapter. | Pre-effect joined conformance needs the real owner selector and host boundary. |
-| `implementation-bootstrap-host-composition` | Bootstrap configuration, application ports, lifecycle management, bounded dispatch composition, generic history adapter where assigned, and safe status projection for the synthetic pilot. | `testing-joined-pre-effect-conformance` | The Bootstrap host-composition implementation. | Pre-effect joined conformance needs the reviewed application composition. |
-| `review-implementation-boundaries` | A no-blocking-findings pre-effect implementation review for Workflow, References, and Bootstrap owner slices. | `testing-joined-pre-effect-conformance` | A no-blocking-findings pre-effect implementation review for Workflow, References, and Bootstrap owner slices. | Joined prepare evidence starts only after owner implementations pass pre-effect review. |
-| `testing-joined-pre-effect-conformance` | Joined pre-effect conformance evidence proving canonical prepare, retention, substitution rejection, and replay without owner effect entry. | `review-authorize-local-synthetic-effect-execution` | Joined pre-effect conformance evidence proving canonical prepare, retention, substitution rejection, and replay without owner effect entry. | Prospective synthetic-effect authorization requires joined canonical prepare and replay evidence without effect entry. |
+| `architecture-reconcile-exact-eea4-boundary` | Current parent and Reference PDF provision architecture documents plus this serial EEA-4 task decomposition. | `review-cross-owner-eea4-architecture` | The reconciled parent, pilot, and task architecture outputs. | Owner review requires the exact current architecture rather than predecessor assumptions. |
+| `review-cross-owner-eea4-architecture` | A no-blocking-findings cross-owner architecture review with technical review kept separate from mutation and effect authorization. | `implementation-workflow-owner-outcome-evidence-admission` | The accepted cross-owner EEA-4 architecture. | Workflow implements the smallest missing public seam first. |
+| `implementation-workflow-owner-outcome-evidence-admission` | A stable or explicitly experimental Workflow API for exact owner-outcome evidence admission plus owner-free tests. | `testing-workflow-owner-outcome-evidence-admission` | The Workflow evidence-admission implementation and accepted architecture. | Downstream owners must consume a verified exact Workflow boundary. |
+| `testing-workflow-owner-outcome-evidence-admission` | Workflow owner validation evidence for every outcome kind, exact linkage, fail-closed substitutions, and replay continuation. | `implementation-references-canonical-selection-admission` | The verified Workflow evidence-admission artifact and exact EEA-3 compiler interfaces. | References selection targets the exact verified Workflow artifact chain. |
+| `implementation-references-canonical-selection-admission` | References canonical selector, post-compile admission, and pre-effect conformance tests. | `testing-references-canonical-selection-admission` | The References selector and admission implementation. | Canonical compiler admission must pass before runtime adapters are written. |
+| `testing-references-canonical-selection-admission` | References pre-effect compiler and plan-admission evidence. | `implementation-references-workflow-adapters` | The verified canonical References selection and admission artifact. | Nominal adapters must bind only to the verified plan-owned compiler output. |
+| `implementation-references-workflow-adapters` | References nominal adapters and explicit absent-or-exact outcome discovery suitable for joined pre-effect composition. | `testing-references-workflow-adapters-pre-effect` | The References nominal and discovery adapters. | References adapters require owner-local zero-start verification before Bootstrap wiring. |
+| `testing-references-workflow-adapters-pre-effect` | References pre-effect adapter evidence with independent literal oracles and asserted zero owner-entry calls. | `implementation-bootstrap-eea4-composition` | Verified exact Workflow and References artifacts from the preceding serial slices. | Bootstrap composes only reviewed public owner artifacts. |
+| `implementation-bootstrap-eea4-composition` | A local bounded Bootstrap composition that is independently testable before owner effect entry. | `testing-bootstrap-eea4-composition-pre-effect` | The Bootstrap composition implementation. | Bootstrap must pass owner-free lifecycle and containment checks before joined conformance. |
+| `testing-bootstrap-eea4-composition-pre-effect` | Bootstrap pre-effect unit, application, lifecycle, and containment evidence. | `testing-joined-eea4-pre-effect-conformance` | The serially verified Workflow, References, and Bootstrap artifacts. | Joined conformance begins only after every owner-specific pre-effect slice passes. |
+| `testing-joined-eea4-pre-effect-conformance` | Joined pre-effect conformance evidence ready for an independent protected-effect authorization review. | `review-eea4-pre-effect-evidence` | Workflow, References, Bootstrap, and joined pre-effect diffs and validation evidence. | The effect request must be based on complete zero-start evidence. |
+| `review-eea4-pre-effect-evidence` | A no-blocking-findings pre-effect review and one exact prospective effect request package. | `review-authorize-one-local-synthetic-pdf-effect` | The no-blocking-findings cross-owner architecture and pre-effect implementation reviews. | The operator receives one exact request only after technical findings are resolved. |
+| `review-authorize-one-local-synthetic-pdf-effect` | An explicit operator decision that either authorizes exactly one named local synthetic owner start or declines it. | `implementation-execute-one-local-synthetic-pdf-effect` | The explicit unexpired operator authorization for the exact named effect. | Protected owner entry cannot be inferred from architecture, implementation, tests, or review. |
+| `implementation-execute-one-local-synthetic-pdf-effect` | One bounded local execution record containing exact Workflow generic history, References owner evidence, safe Bootstrap status, cleanup, and final worktree state. | `review-one-effect-evidence-and-close-eea4` | The authorized execution record or the documented pre-entry stop record. | The bounded EEA-4 conclusion follows independent review of the exact authorized execution evidence. |

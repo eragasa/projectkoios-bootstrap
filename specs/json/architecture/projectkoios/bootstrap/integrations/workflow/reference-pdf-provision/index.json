@@ -2,7 +2,7 @@
   "$schema": "https://projectkoios.com/specs/json/architecture/schema/v0/schema.json",
   "schema_version": 1,
   "architecture_id": "projectkoios.bootstrap.architecture.integrations.workflow.reference-pdf-provision",
-  "architecture_version": "0.1.0",
+  "architecture_version": "0.2.0",
   "status": "Draft",
   "title": "Reference PDF provision — Workflow host composition",
   "sections": [
@@ -11,7 +11,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The [Workflow integration parent](../index.md) owns the shared Bootstrap, Workflow, and owner-composition boundaries. This document defines the first concrete owner-backed composition design for the References PDF-provision pilot."
+          "text": "The [Workflow integration parent](../index.md) owns the shared Bootstrap, Workflow, and operation-owner boundaries. This document defines the exact EEA-4 composition for the first References PDF-provision pilot and narrows all delivery before effect entry to serial pre-effect slices."
         }
       ],
       "sections": []
@@ -30,18 +30,23 @@
             [
               "References owner fixture",
               "Merge `ecfffa59d67b0c3d390bac4faba106ef43390373`, tree `8c71adce85d772797330fd81bfd466c90dc9ceae`, task `projectkoios.tasks.references.workflows.documents.pdf.provision#implement-effectful-owner-fixture`",
-              "Isolated durable owner-host behavior using synthetic local PDF input and manually declared compiled-plan-like identities."
+              "Durable synthetic PDF-provision owner behavior, unchanged `ProvisionSemantics`, stable start key, attempt journal, query-only reconciliation, and pre-entry cancellation, using manually declared compiled-plan-like identities."
             ],
             [
-              "Workflow compiler/runtime acceptance",
+              "Workflow EEA-3",
+              "Merge `55071544bbecc698d6284ef8259993fea39d6957`, tree `ba34fb6abb514f63659c8300481788b24be878eb`",
+              "Effectful-only plan admission, deterministic runtime identities, generic history, nominal owner ports, possible-entry fencing, exact returned-outcome linkage, restart, and pure replay over a non-effecting host."
+            ],
+            [
+              "Predecessor compiler/runtime acceptance",
               "Merge `d89fb49da4f670e2c8b5d6d25a00d9bafa881ac8`, tree `1add31bc6ff5f7c4fcf28f3b5c69d85a904008d3`",
-              "Compiler-emitted binding continuity through existing intent, outcome, replay, admission, and redispatch APIs without invoking the References effect."
+              "Compiler-emitted binding continuity through earlier lifecycle APIs without owner execution. It remains distinct predecessor evidence."
             ]
           ]
         },
         {
           "type": "paragraph",
-          "text": "These are separate evidence sets. They do not yet prove joined external-owner conformance, production execution, deployment, publication, global exactly-once behavior, or a released compatible artifact chain."
+          "text": "These evidence sets do not yet prove joined EEA-4 conformance. The References fixture does not implement Workflow EEA-3's nominal `InputMaterializer`, `TaskMethodHost`, or `OwnerRecordLoader`, and EEA-3 has no outcome-discovery or external evidence-admission path after an exact intent link survives a lost owner response."
         }
       ],
       "sections": []
@@ -55,54 +60,110 @@
             "Operation: `projectkoios.references.document.reference.intake.provide-pdf@1`.",
             "Implementation revision: `projectkoios.references.workflows.documents.pdf.provision.sqlite-sha256@1`.",
             "Domain action: `projectkoios.references.document.reference.intake.action.ProvideReferencePdf.provide(request=..., stream=...)`.",
-            "Workflow-facing owner boundary: `ReferenceDocumentProvisionHost.prepare`, `start`, `reconcile`, and `cancel_before_entry` in the References experimental fixture.",
-            "Bootstrap composes the owner host boundary. It does not dispatch directly to `ProvideReferencePdf.provide`, substitute `ReceivePdf`, or split receipt and binding into separate Workflow effects."
+            "Existing References owner boundary: `ReferenceDocumentProvisionHost.prepare`, `start`, `reconcile`, and `cancel_before_entry` plus `ReferenceDocumentProvisionAttemptStore` and `ProvisionSemantics`.",
+            "EEA-4 Workflow-facing boundary: References-owned nominal adapters over the exact compiler binding and existing owner fixture. Bootstrap never dispatches directly to `ProvideReferencePdf.provide`, substitutes `ReceivePdf`, or splits receipt and binding into separate Workflow effects."
           ]
         },
         {
           "type": "paragraph",
-          "text": "The owner action receives the PDF before explicitly binding the selected collection and citekey. When explicit binding reports a conflict after durable receipt, the result is the typed `RECEIVED_UNBOUND` partial-effect state, not a transaction to roll back across filesystem and SQLite boundaries. An absent binding by itself does not establish that outcome."
+          "text": "The owner action receives the PDF before explicitly binding the selected collection and citekey. When explicit binding reports a conflict after durable receipt, the result remains the typed `RECEIVED_UNBOUND` partial-effect state and maps through unchanged `ProvisionSemantics` to `FAILED_AFTER_APPLY`. An absent binding alone does not establish that outcome."
         }
       ],
       "sections": []
     },
     {
-      "title": "Composition sequence",
-      "blocks": [
-        {
-          "type": "numbered_list",
-          "items": [
-            "Bootstrap resolves one reviewed repository workspace, configured References operation, explicit operator interaction, and opaque staged-document observation handle.",
-            "An owner-reviewed References selection adapter supplies the exact `WorkflowEffectfulTaskMethodImplementationSelection` compiler input: canonical `task_identity`, canonical EFFECTFUL `method_boundary_identity`, owner descriptor, and owner manifest. Implementation revision, source-bundle digest, bounded roles, and byte limits remain inside those admitted owner records rather than becoming additional selection fields.",
-            "`WorkflowCompiler` consumes that selection and emits one `WorkflowEffectfulTaskMethodImplementationBinding` containing `content_identity`, `task_identity`, `method_boundary_identity`, `task_path`, `transition_name`, `descriptor`, `manifest`, and `contract_version`.",
-            "Post-compile admission first checks selection-to-binding equality, then retrieves the exact binding from the admitted `WorkflowExecutionPlan.effectful_task_method_bindings` closure. Enclosing-plan membership is separate from binding fields.",
-            "A separately reviewed runtime producer supplies the caller-owned `occurrence_identifier`, `attempt_identifier`, and `attempt_ordinal`. The binding contains none of those values. Bootstrap may transport them but may not invent, alias, or rewrite them.",
-            "The admitted binding and runtime-produced occurrence and attempt values are injected unchanged into `ReferenceDocumentProvisionHost`. The host constructs the intent through Workflow's lifecycle helper and registers it durably in the owner attempt store before owner operation entry. Any separate generic Workflow history repository is an application-composed concern and does not replace or duplicate that owner journal.",
-            "Bootstrap composes dispatch to `ReferenceDocumentProvisionHost`; the host enforces References start-key, request-collision, authority, staging, owner-entry, and evidence rules.",
-            "References observes and classifies owner state through the sole executable `ProvisionSemantics` matrix and constructs the bounded owner outcome. Inside the owner-host boundary, Workflow's pure correlation validator or success-admission function checks the exact binding, intent, outcome, occurrence, and attempt contracts before the host appends immutable owner observation and outcome evidence.",
-            "Replay means the owner or application loads retained binding, intent, and outcome evidence and calls Workflow's pure revalidation or success re-admission again with no owner invocation. The Workflow library does not independently provide persistence, loading, scheduling, or dispatch.",
-            "Bootstrap projects bounded application status without inferring owner success, repairing owner state, or storing a duplicate References attempt journal."
-          ]
-        }
-      ],
-      "sections": []
-    },
-    {
-      "title": "Canonical selection and admission prerequisite",
+      "title": "Canonical compiler selection and admission",
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Joined owner execution is blocked until References owns and reviews a thin canonical selection and admission seam. The current fixture hashes synthetic literals and manually constructs a compiled-plan-like binding. Workflow acceptance proves that those unchanged synthetic identities correctly fail closed against compiler-derived identities."
+          "text": "References must own one thin canonical selector and post-compile admission boundary before any EEA-3 host adapter may be configured. The current fixture's manually constructed binding remains immutable historical evidence and must continue to fail closed against canonical compiler output."
         },
         {
           "type": "bullet_list",
           "items": [
-            "Before compilation, an owner-approved selection adapter must produce exactly the canonical `task_identity`, canonical EFFECTFUL `method_boundary_identity`, owner descriptor, and owner manifest required by `WorkflowEffectfulTaskMethodImplementationSelection`. The descriptor and manifest retain the implementation revision, source-bundle digest, input, output, error, evidence, and byte-bound contracts.",
-            "After compilation, owner admission must check selection-to-binding equality across task identity, method identity, descriptor, and manifest; verify the binding's derived content identity, task path, transition name, and contract version; and retrieve that exact binding from the admitted execution-plan closure.",
-            "A separate joined-execution prerequisite must identify and review the runtime producer of occurrence identifier, attempt identifier, and attempt ordinal. Those values enter intent construction after binding admission and are not compiler-selection or binding fields.",
-            "The complete path must reject selection, binding, plan membership, occurrence, attempt, descriptor, manifest, implementation, request, and source substitutions.",
-            "It may be a thin owner-approved selector and conformance test; it must not create new receipt, binding, storage, observation, or outcome-classification semantics.",
-            "Synthetic fixture identities and retained attempts remain immutable historical evidence. They are not rewritten, aliased, regenerated, or migrated to make joined acceptance pass."
+            "The selector produces exactly the canonical PDF-provision `task_identity`, canonical EFFECTFUL `method_boundary_identity`, existing owner descriptor, and existing owner manifest required by `WorkflowEffectfulTaskMethodImplementationSelection`.",
+            "`WorkflowCompiler` remains the only producer of `WorkflowEffectfulTaskMethodImplementationBinding` and the enclosing `WorkflowExecutionPlanClosure`.",
+            "Post-compile admission requires exact selection-to-binding equality, derived binding content identity, task path, transition name, contract version, and object-identity membership in the admitted root plan's effectful binding tuple.",
+            "Admission rejects substituted Task source, method boundary, descriptor, manifest, implementation revision, source-bundle digest, plan, task path, transition, contract version, request role, staged target, and source observation.",
+            "The selector and admission layer create no receipt, binding, storage, observation, outcome, reconciliation, cancellation, or provider semantics and add no identity alias for the historical fixture."
+          ]
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "References-owned Workflow adapters",
+      "blocks": [
+        {
+          "type": "table",
+          "columns": [
+            "Adapter",
+            "Required behavior",
+            "Forbidden behavior"
+          ],
+          "rows": [
+            [
+              "`InputMaterializer`",
+              "Materialize the one exact bounded owner intent-reference payload from the admitted application request, opaque staged-document observation handle, exact capability identities, and explicit authorization reference; return payloads matching the compiler descriptor exactly.",
+              "No owner preparation or entry, no staged stream open, no authority minting, no occurrence or attempt creation, and no path, PDF byte, credential, or live capability in the payload."
+            ],
+            [
+              "`TaskMethodHost`",
+              "Expose the exact admitted compiler binding and owner loader; adapt Workflow `prepare` to the existing References intent registration; adapt Workflow `start` to the existing References `start` under the separately supplied owner runtime and grant.",
+              "No rewritten binding or intent, no automatic retry, no direct call to `ProvideReferencePdf.provide`, no reconciliation or cancellation hidden inside Workflow `start`, and no synthetic effect during pre-effect verification."
+            ],
+            [
+              "`OwnerRecordLoader`",
+              "Load exact retained intent and outcome records by opaque owner reference from the existing attempt journal and reconstruct the exact Workflow `RetainedIntent` or `RetainedOutcome`.",
+              "No owner invocation, state observation, reconciliation, cancellation, repair, mutation, classification, or fallback to a different attempt."
+            ],
+            [
+              "Outcome discovery",
+              "Query the unchanged attempt journal for the exact attempt named by the retained intent and return an explicit absent or exact retained-outcome result and opaque reference. It supports evidence retained after lost response, owner-controlled reconciliation, or owner-controlled pre-entry cancellation.",
+              "No call to `prepare`, `start`, `reconcile`, or `cancel_before_entry`; no SQL-state classification outside `ProvisionSemantics`; no inferred `KNOWN_NOT_APPLIED`; and no outcome fabrication from missing data."
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "The adapters may add query indexes, reference encodings, and nominal wrappers only when they preserve the existing journal as the sole owner evidence authority. They may not rewrite historical rows or create a second attempt ledger. Owner reconciliation and cancellation remain explicit References application operations. Their exact retained outcomes become discoverable only after those owner operations complete."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "EEA-4 composition sequence",
+      "blocks": [
+        {
+          "type": "numbered_list",
+          "items": [
+            "Bootstrap resolves one reviewed workspace, exact Workflow and References revisions or artifacts, the configured operation, explicit operator initiation, explicit application and attempt grants, and one opaque staged-document observation handle.",
+            "References canonical selection supplies the exact compiler selection. `WorkflowCompiler` emits the binding and closure, and References post-compile admission retrieves the exact plan-owned binding.",
+            "Bootstrap constructs `WorkflowEffectfulPlan`, configures one local disposable `RunHistoryRepository`, one References `InputMaterializer`, and one References `TaskMethodHost` for the exact binding, then supplies the run identity and opaque authorization reference to `WorkflowEffectfulEngine`.",
+            "Workflow EEA-3 reconstructs the marking, selects the transition, derives and retains the occurrence identity, asks the materializer for bounded inputs, derives request commitment and attempt identity, and constructs the exact SDK intent.",
+            "The References host adapter maps Workflow `prepare` to the existing owner intent registration and returns an exact opaque owner intent reference. Workflow appends the intent link; only a direct new append permits the later possible-entry `start` call.",
+            "When separately authorized, Workflow calls the References `TaskMethodHost.start` once. If the exact retained outcome returns, EEA-3 validates and links it through existing behavior.",
+            "If the response is lost, or if References later performs explicit query-only reconciliation or pre-entry cancellation through its own application boundary, References outcome discovery returns the exact already-retained outcome without invoking any owner operation.",
+            "Workflow's EEA-4 pure evidence-admission seam validates the discovered retained outcome against the admitted plan, unmatched intent, occurrence, attempt, binding, and owner references and produces the exact `OutcomeLinked` event candidate. Bootstrap's local history adapter compare-and-appends it and resolves acknowledgement by exact readback.",
+            "Normal Workflow replay loads the exact owner records, pauses unchanged for non-success, or re-admits and commits `SUCCEEDED` through deterministic CPN refiring. No owner operation is invoked during replay.",
+            "Bootstrap projects bounded status from exact Workflow technical results and selected owner outcome metadata without inferring owner success, repairing state, or storing a duplicate attempt journal."
+          ]
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Owner-outcome discovery and linkage rules",
+      "blocks": [
+        {
+          "type": "bullet_list",
+          "items": [
+            "Discovery is permitted only for a verified generic history ending in the exact unmatched `IntentLinked` record and the exact References owner intent reference.",
+            "An absent discovery result means evidence is unavailable. It does not mean the effect did not occur and cannot be converted to `KNOWN_NOT_APPLIED`, cancellation, timeout, or another owner outcome.",
+            "A discovered outcome must already exist in the References attempt journal and must pass the unchanged `ProvisionSemantics` and Workflow outcome-correlation contracts. The discovery adapter does not rerun the classifier.",
+            "The first EEA-4 slice links at most one owner outcome to the unmatched intent because EEA-3 generic history admits one outcome link per attempt. It does not supersede an already linked `AMBIGUOUS` outcome in generic history or authorize another attempt.",
+            "A reconciliation result that supersedes prior owner ambiguity may be linked only when generic history still has no outcome link and the retained References outcome cites the required prior ambiguous owner outcome. Owner journal history remains complete even though generic history links only the selected exact outcome.",
+            "Cancellation may be linked only when the owner has retained its exact `REJECTED_BEFORE_EFFECT` result before start claim and effect entry. Bootstrap never decides whether cancellation is allowed."
           ]
         }
       ],
@@ -116,9 +177,9 @@
           "items": [
             "PDF header, SHA-256, byte-size, staged-source, and capability checks; collection membership; one-to-one citekey binding; collection and citekey provenance; and the complete private owner request.",
             "Start-key derivation, request-digest collision behavior, atomic start claim, effect-entry evidence, authority admission, and constructor-bound SQLite and SHA-256 storage adapters.",
-            "The closed `ProvisionSemantics` matrix used in live execution and replay, including ordinary pre-entry rejection, known non-application, conclusive partial application, ambiguity, stale prior-ambiguity rejection, and exact retained replay.",
+            "The closed `ProvisionSemantics` matrix used in live execution and replay, including ordinary pre-entry observation, known non-application, conclusive partial application, ambiguity, prior-ambiguity linkage, and exact retained replay.",
             "`BOUND` and `ALREADY_BOUND` map to `SUCCEEDED`; `RECEIVED_UNBOUND` or conclusive partial application maps to `FAILED_AFTER_APPLY`; uncertain attribution remains `AMBIGUOUS`.",
-            "Observation and reconciliation are query-only with respect to the owner effect. They do not invoke, repair, roll back, bind, redispatch, or mutate PDF custody, receipt, or binding state. Reconciliation may append immutable owner observation and outcome evidence and cites the latest ambiguity.",
+            "Observation and reconciliation are query-only with respect to the owner effect. They do not invoke, repair, roll back, bind, redispatch, or mutate PDF custody, receipt, or binding state. Reconciliation may append immutable owner observation and outcome evidence.",
             "Cancellation is accepted only before start claim and owner entry and does not claim that owner authority has been checked."
           ]
         }
@@ -131,16 +192,35 @@
         {
           "type": "bullet_list",
           "items": [
-            "Select the configured owner operation and exact compatible contract revisions for one application workspace.",
-            "Resolve explicit operator interaction, authentication or scoped application grants, and opaque staged-document observation handles without putting paths, credentials, bytes, streams, or live capabilities into Workflow payloads.",
-            "Compose Workflow and owner ports, process lifecycle, bounded application storage and dispatch adapters, and safe status transport without redefining either owner's semantics.",
-            "Correlate the exact References receipt and attempt evidence with the exact Workflow intent and attempt for application presentation.",
-            "Fail closed when owner authority, canonical selection, exact pin compatibility, binding identity, or evidence correlation is absent or different."
+            "Admit exact compatible Workflow, SDK, Mothership, References, and application configuration for one local pilot workspace.",
+            "Require explicit operator initiation, one scoped application grant, one exact Workflow attempt-authorization reference, and a separately prospective effect-entry grant. UI interaction alone grants nothing.",
+            "Own one local disposable generic-history adapter and its cleanup. It is not repository-tracked state, a service-wide database, a queue, a scheduler, or a substitute for the References attempt journal.",
+            "Wire the exact Workflow plan, engine, evidence-admission seam, References selector, materializer, host, loader, and discovery adapters; own startup, shutdown, cancellation of the Bootstrap application operation, and fail-closed dependency checks.",
+            "Project path-free bounded status containing exact run, occurrence, attempt, technical-result, outcome-kind, and opaque evidence identities while excluding raw owner evidence, paths, PDF bytes, credentials, capabilities, and private requests.",
+            "Fail closed when a revision, artifact, owner grant, selection, binding, plan member, payload, history prefix, owner reference, or retained record is absent, substituted, stale, or inconsistent."
           ]
         },
         {
           "type": "paragraph",
-          "text": "Bootstrap does not implement PDF intake, collection binding, owner attempt classification, SQL observation, automatic retry, repair, rollback, cancellation policy, effect-grant minting, or a generic Workflow worker."
+          "text": "Bootstrap does not implement PDF intake, collection binding, owner attempt classification, SQL observation, automatic retry, repair, rollback, owner cancellation policy, effect-grant minting, or a generic Workflow worker."
+        }
+      ],
+      "sections": []
+    },
+    {
+      "title": "Serial pre-effect slices and one-effect gate",
+      "blocks": [
+        {
+          "type": "numbered_list",
+          "items": [
+            "Workflow pure evidence-admission seam and owner-free tests.",
+            "References canonical selection and post-compile admission with no owner host invocation.",
+            "References nominal materializer, host, loader, and query-only discovery adapters with pre-effect tests that never call `start`, `reconcile`, `cancel_before_entry`, or `ProvideReferencePdf.provide`.",
+            "Bootstrap configuration, grants, local generic-history adapter, lifecycle, wiring, and safe projection with fake ports only.",
+            "Joined pre-effect conformance through canonical compile, plan admission, EEA-3 identity derivation, real References materialization and `prepare`, exact intent linkage, retained non-effect evidence admission, replay, substitution rejection, cleanup, and an asserted zero owner `start` count.",
+            "Independent pre-effect review and only then a separate prospective operator request for exactly one local synthetic `%PDF-` effect. The request must identify exact fixture bytes and digest, expected receipt and binding mutations, command, cleanup, stop conditions, and response-loss limit.",
+            "If and only if authorized, one later execution may cross `TaskMethodHost.start` once. Tests and review after that execution reuse retained evidence and replay; they may not obtain additional effects under the same authorization."
+          ]
         }
       ],
       "sections": []
@@ -153,8 +233,9 @@
           "items": [
             "Workflow and Bootstrap records use opaque identities and bounded selected metadata. They contain no source URL, raw path, PDF bytes, credentials, provider data, owner capability, or complete private References request.",
             "The retained fixture limits remain request 16 KiB, intent reference 4 KiB, receipt 8 KiB, partial-effect error 8 KiB, and attempt evidence 16 KiB unless References separately reviews a compatible evolution.",
-            "A CPN marking, UI approval, type match, digest match, successful compile, or available staged object is not a References authorization.",
-            "Workflow's generic predicate blocks automatic replacement dispatch after `SUCCEEDED`, `FAILED_AFTER_APPLY`, or `AMBIGUOUS`. `REJECTED_BEFORE_EFFECT` and `KNOWN_NOT_APPLIED` do not block that predicate, but neither outcome authorizes another attempt. Repair or another attempt after any retained result remains outside this pilot and requires a separate References policy and authorization; a new Workflow attempt identity alone is insufficient because the stable owner start key and retained target evidence still apply."
+            "A CPN marking, UI approval, type match, digest match, successful compile, available staged object, authorization reference, or new attempt identity is not a References authorization or effect-entry grant.",
+            "`SUCCEEDED`, `FAILED_AFTER_APPLY`, and `AMBIGUOUS` block automatic replacement dispatch. `REJECTED_BEFORE_EFFECT` and `KNOWN_NOT_APPLIED` do not block the generic predicate, but none of the five outcomes authorizes another attempt. The first pilot creates no attempt ordinal above zero.",
+            "The local pilot is single-caller and makes no global exactly-once, queue, lease, failover, worker ownership, production recovery, or arbitrary-document claim."
           ]
         }
       ],
@@ -166,9 +247,9 @@
         {
           "type": "bullet_list",
           "items": [
-            "This architecture is composition design only. It authorizes no References or Workflow mutation, dependency update, effect execution, provider access, release, deployment, publication, catalog promotion, or owner cutover.",
-            "The first joined conformance proof remains local and synthetic and must demonstrate canonical source to compiler binding to owner prepare, exact replay, and fail-closed synthetic and substitution cases before any effect is authorized.",
-            "The pilot does not establish arbitrary asset support, generic document provisioning, automatic ingestion readiness, a production-safe worker, or a durable generic effect host."
+            "This architecture authorizes no Workflow or References mutation, Bootstrap runtime implementation, dependency update, owner `start`, reconciliation call, cancellation call, synthetic or real effect, provider access, release, deployment, publication, catalog promotion, or owner cutover.",
+            "Pre-effect software evidence is not effect authorization. The later one-effect request is prospective and must be approved before any synthetic `%PDF-` bytes cross the owner entry boundary.",
+            "The pilot does not establish arbitrary asset support, generic document provisioning, automatic ingestion readiness, production-safe workers, post-link ambiguity supersession, higher attempt ordinals, or a durable generic effect service."
           ]
         }
       ],
@@ -180,11 +261,11 @@
         {
           "type": "bullet_list",
           "items": [
-            "Bootstrap route: `specs/json/tasks/workflow-references-consumption-routing.json`.",
-            "Bootstrap compiler/runtime route: `specs/json/tasks/projectkoios/bootstrap/routing/workflow/effectful/compiler/runtime/owner/acceptance.json`.",
-            "Bootstrap predecessor fake contract: `specs/json/architecture/projectkoios/bootstrap/integrations/workflow/external-effect-contract/index.json`.",
+            "Workflow EEA-3 source: `src/python/projectkoios/workflow/execution/effectful/` and `tests/projectkoios/workflow/execution/effectful/test__effectful_execution_eea3.py` at merge `55071544bbecc698d6284ef8259993fea39d6957`.",
             "References owner source: `experimental/references_workflow/python/src/references_workflow/documents/pdf/provision/` at merge `ecfffa59d67b0c3d390bac4faba106ef43390373`.",
-            "Workflow acceptance source: `tests/projectkoios/workflow/compilation/test__ReferencesPdfProvisionCompiledBindingAcceptance__workflow_compiler__acceptance.py` at merge `d89fb49da4f670e2c8b5d6d25a00d9bafa881ac8`."
+            "Bootstrap predecessor compiler/runtime route: `specs/json/tasks/projectkoios/bootstrap/routing/workflow/effectful/compiler/runtime/owner/acceptance.json`.",
+            "Bootstrap predecessor owner-fixture route: `specs/json/tasks/workflow-references-consumption-routing.json`.",
+            "Bootstrap predecessor fake contract: `specs/json/architecture/projectkoios/bootstrap/integrations/workflow/external-effect-contract/index.json`."
           ]
         }
       ],
