@@ -1,19 +1,19 @@
 <!-- Generated from specs/json/tasks/projectkoios/bootstrap/integrations/workflow/engine-adoption.json. -->
 
-# Deliver Bootstrap EEA-4 adoption of the Project Koios Workflow engine
+# Superseded Bootstrap EEA-4 Reference PDF pilot
 
 > **GENERATED MARKDOWN.**
 > [`specs/json/tasks/projectkoios/bootstrap/integrations/workflow/engine-adoption.json`](../../../../../../specs/json/tasks/projectkoios/bootstrap/integrations/workflow/engine-adoption.json) is authoritative.
 > Render this file with `python3.14 -m tools.render_documents --family Tasks --source specs/json/tasks/projectkoios/bootstrap/integrations/workflow/engine-adoption.json --write`; do not edit it independently.
 
 - Task document ID: `projectkoios.tasks.bootstrap.integrations.workflow.engine-adoption`
-- Document version: `0.2.2`
-- Status: **Draft**
-- Source SHA-256: `fe505109b4cf27023bc5c16e61f2f9ffef0c7ac69849be81626979fb375093bf`
+- Document version: `0.3.0`
+- Status: **Superseded**
+- Source SHA-256: `81e25e779367c0fd7f1a12c350a777eac42b2348fcbb2155692a31d1eb9cc9b9`
 
 ## Purpose
 
-Reconcile Workflow EEA-3, the current exact References package baseline, and the historical PDF-provision owner fixture; route the missing EEA-4 Workflow preparation and final start-authorization admission, source-authoring, owner-registration, and history-admission contracts to their owners; deliver serial pre-effect slices; and require a separate affirmative prospective authorization before exactly one local synthetic `%PDF-` owner effect. Workflow remains the engine and generic-history semantics owner, References remains the PDF-provision and canonical Task-source owner, and Bootstrap remains the application-composition, concrete authorization-admission adapter, and repository-adapter owner.
+Preserve the reviewed Workflow admission and generic-history capability evidence while closing the Reference PDF execution route after References superseded `ProvideReferencePdf`, `ReferenceDocumentBinding`, and the PDF-provision Workflow Task as compatibility evidence. Every child task and dependency edge below is historical and supplies no active implementation, joined-conformance, authorization, or execution route. A successor requires separately accepted References and Applications owner contracts for a neutral SourceAsset link before new Bootstrap composition architecture is authored.
 
 ## Identity and graph semantics
 
@@ -27,54 +27,54 @@ Decomposition states contribution to a composite outcome. Dependencies are separ
 | --- | --- | --- | --- |
 | `bootstrap-agent-boundary` | AGENTS.md | `7249e8d31ab454c43944f15bb5aac89118fa8357ddf81f308e58eb84cf9be857` | 6034 |
 | `repository-ownership-map` | maps/repositories.md | `4c0eb2c99b3b110a0b6ff9ff59b6614e20704202e8ec8d6c218ef8fa7a753f9d` | 10380 |
-| `workflow-integration-architecture` | specs/json/architecture/projectkoios/bootstrap/integrations/workflow/index.json | `62b1085fd1738c37acd0b1cfa058c4b2b586dd3aafe8380946f3a1618413c2b1` | 21554 |
-| `reference-pilot-architecture` | specs/json/architecture/projectkoios/bootstrap/integrations/workflow/reference-pdf-provision/index.json | `203438434ab1696c26deac6637204335c281ce8f31e732ffe8e75069f89e2cf1` | 30928 |
+| `workflow-integration-architecture` | specs/json/architecture/projectkoios/bootstrap/integrations/workflow/index.json | `24887a838371d63a43d57902002f7b383a14eceb223159f9e98efb9edf46a45a` | 11068 |
+| `reference-pilot-architecture` | specs/json/architecture/projectkoios/bootstrap/integrations/workflow/reference-pdf-provision/index.json | `dadeac0c8e38044c2f20674279501da2beeea713607ef0d2a18b57853b119eb2` | 8013 |
 | `predecessor-effect-contract` | specs/json/architecture/projectkoios/bootstrap/integrations/workflow/external-effect-contract/index.json | `e4e6a3bf75a4a0ae6b1b22dea380ff16e0bf308e7e176a8956764f2f33f768f4` | 6947 |
 | `predecessor-compiler-owner-route` | specs/json/tasks/projectkoios/bootstrap/routing/workflow/effectful/compiler/runtime/owner/acceptance.json | `33b2a56e8c038cf5598f82495cfb8bec63f02600e052386ecf4977e9cdf1ed80` | 15445 |
 | `predecessor-references-owner-route` | specs/json/tasks/workflow-references-consumption-routing.json | `7be4301e0ecff0f98d9bf54b7ad256ae7985249bdbf56da3758c6f54c31d976f` | 22699 |
 
 ## Tasks
 
-### `deliver-bootstrap-workflow-eea4-adoption` — Deliver Bootstrap Workflow EEA-4 adoption
+### `deliver-bootstrap-workflow-eea4-adoption` — Close the superseded Bootstrap Reference PDF pilot
 
-Deliver the smallest exact joined path from Workflow EEA-3 and the References PDF-provision owner fixture through serial pre-effect owner slices and a separately authorized one-effect local pilot without moving Workflow or References semantics into Bootstrap.
+Preserve the reviewed Workflow EEA-4 admission and generic-history capability while closing every active route from the predecessor References PDF-provision fixture to Bootstrap composition or protected effect execution.
 
-- Value: `coordination`
-- Estimated size: `large`
-- Requirements bindings: `workflow-integration-architecture` (Exact Workflow, References, and Bootstrap ownership and EEA-4 gap), `reference-pilot-architecture` (Exact Reference PDF provision EEA-4 composition and gates)
+- Value: `correctness`
+- Estimated size: `small`
+- Requirements bindings: `workflow-integration-architecture` (Current owner boundaries, retained Workflow capability, and successor prerequisites), `reference-pilot-architecture` (Superseded pilot and closed execution gate)
 
 #### Inputs
 
-- Workflow EEA-3 merge 55071544bbecc698d6284ef8259993fea39d6957 and tree ba34fb6abb514f63659c8300481788b24be878eb.
-- Current References PR #42 merge d9bf7d044eb7b9aad3cb1276f3925652d9a21622 and tree 044998889e0ec428efbe4f8eef194bf8bf92baa2, to be revalidated against the then-current exact implementation artifact.
-- Historical References owner fixture merge ecfffa59d67b0c3d390bac4faba106ef43390373 and tree 8c71adce85d772797330fd81bfd466c90dc9ceae.
-- The reconciled Bootstrap Workflow parent and Reference PDF provision EEA-4 architecture.
+- Workflow EEA-3 merge 55071544bbecc698d6284ef8259993fea39d6957 and Workflow EEA-4 admission merge 314b5a80147b092bbcf82d4aa10dc141e01822bb.
+- References PR #44 merge e66425151fe1333a2ddb6f0d21e95bd1dc465c9a, which marks the PDF-provision Workflow Task version 0.5.0 Superseded.
+- Current References main PR #45 merge ee42d6c22fa4291df291bed51a66c3870018d610 and tree 23389e1b0821f00bdd56341da54b5d3a96f98fc0.
+- The corrected Bootstrap Workflow parent and superseded Reference PDF pilot architecture.
 
 #### Outputs
 
-- A reviewed owner-specific delivery chain for Workflow nominal preparation and final start-authorization admission, pure evidence validation, and public history append orchestration, References canonical Task-source authoring and nominal adapters, and Bootstrap local authorization and history adapters plus composition.
-- Joined pre-effect conformance with zero owner `start` calls.
-- A separate prospective authorization gate and, only if approved, one bounded local synthetic `%PDF-` owner effect.
+- A fail-closed record that the Reference PDF pilot, its child tasks, dependency edges, joined-conformance route, and one-effect authorization route are superseded.
+- Retained reusable Workflow admission and history capability evidence with no selected replacement owner operation.
+- An explicit prerequisite for separately accepted References and Applications contracts before any successor Bootstrap composition task.
 
 #### Changes
 
-- Treat Workflow EEA-3 as the implemented engine baseline rather than recreating runtime identity, history, scheduling, or replay.
-- Keep predecessor compiler/runtime and fake-adapter evidence separate from current EEA-4 owner integration.
-- Deliver cross-repository implementation and verification serially so each later slice consumes reviewed exact public contracts from the prior owner.
-- Separate software review, protected-effect authorization, and any later production-adoption decision.
+- Retain Workflow merge 314b5a8 as owner-neutral capability evidence rather than as authorization to continue the predecessor pilot.
+- Record that `ProvideReferencePdf`, `ReceivePdf`, `ReferenceDocumentBinding`, and the canonical PDF Task-source slices are compatibility evidence only.
+- Block Bootstrap wiring, joined conformance, protected-effect authorization, and execution until an accepted neutral SourceAsset-link operation and Applications intent boundary exist.
+- Keep every historical child task and dependency edge below as review provenance only; none is active or dependency-satisfying.
 
 #### Acceptance
 
-- Every implementation responsibility has exactly one repository owner.
-- No pre-effect slice calls owner `start` or invokes `ProvideReferencePdf.provide`.
-- The eventual pilot uses compiler-emitted plan-owned bindings, EEA-3 runtime identities, unchanged References owner semantics, one Bootstrap generic-history adapter, and no duplicate authority.
-- No release, deployment, publication, production adoption, or additional effect is implied by the one-effect pilot.
+- The authoritative task status is Superseded and generated Markdown is byte-current.
+- The parent architecture retains Workflow capability ownership while selecting no current References product operation.
+- The pilot architecture authorizes no owner adapter, owner call, SourceAsset-link mutation, synthetic effect, release, deployment, or publication.
+- A successor requires new reviewed owner contracts and new explicit task dependencies.
 
 #### Non-goals
 
-- Implement a second workflow engine, scheduler, owner-state classifier, attempt journal, or effect service in Bootstrap.
-- Authorize another repository's mutation through this Bootstrap task document.
-- Treat passing tests, technical review, or a retained outcome as operator authorization.
+- Design or name the future References SourceAsset-link actionizer in Bootstrap.
+- Treat Draft reference-resolution or SourceAsset-link proposals as accepted execution contracts.
+- Authorize another repository's mutation, a protected effect, PR, merge, release, deployment, or publication.
 
 ### `architecture-reconcile-exact-eea4-boundary` — Reconcile the exact EEA-4 architecture boundary
 
